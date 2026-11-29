@@ -350,6 +350,7 @@
     <button class="ghostBtn" id="btnSaveContinue" type="button">💾 Save &amp; continue</button>
     <button class="ghostBtn" id="btnRestart" type="button">↻ Restart run</button>
     <button class="ghostBtn" id="btnQuitMenu" type="button">← Back to menu</button>
+    <button class="ghostBtn" id="btnPauseFull" type="button">⛶ Full screen</button>
   </div>
 </div>
 
@@ -4126,6 +4127,7 @@ el("btnResume").addEventListener("click", function(){ resumeGame(); });
 el("btnSaveContinue").addEventListener("click", function(){ if(saveRun()) resumeGame(); });
 el("btnRestart").addEventListener("click", function(){ startRun(); });
 el("btnQuitMenu").addEventListener("click", function(){ showMenu(); });
+el("btnPauseFull").addEventListener("click", function(){ toggleFull(); });
 el("btnContinue").addEventListener("click", function(){ audioEnsure(); continueRun(); });
 /* Round 45 (Brant): a [Clear saved game] button sits under the
    saved-run note. Two taps to actually clear it — a single curious
