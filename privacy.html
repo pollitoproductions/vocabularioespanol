@@ -168,6 +168,7 @@ html.pp-dark footer p{color:#d4d4d4!important}
 <p><b>Vocabulario Español</b> is a free browser game for learning Spanish vocabulary.</p>
 <h2>Information we collect</h2>
 <p>We do not ask for your name, email, or account. Your progress and settings (such as sound volume) are saved only in your own browser using local storage. This data never leaves your device.</p>
+<p>We use Cloudflare Web Analytics, which is privacy-first: no cookies, no fingerprinting, no tracking across sites. It counts page visits so we can see which pages are used.</p>
 <h2>Voice features</h2>
 <p>Some tools can speak Spanish words aloud using your browser's built-in text-to-speech. The words spoken are the learning content itself. Depending on your browser, this may briefly send the word to your browser maker's speech service; we do not receive or store it.</p>
 <p>Some tools also let students say a word or phrase aloud to check their pronunciation. The microphone only turns on when the student taps the microphone button — it is never listening in the background — and speaking is always optional: it never blocks learning or progress. When a student speaks, their voice is sent to their browser maker's speech service so it can be transcribed and checked. We do not record or store voice recordings, and no voice audio is sent to us.</p>
@@ -184,4 +185,5 @@ html.pp-dark footer p{color:#d4d4d4!important}
 </footer>
 </main><!-- Pollito dark-theme toggle wiring -->
 <script>(function(){var bs=document.querySelectorAll('.pp-theme-toggle');if(!bs.length){return;}function lbl(){var d=document.documentElement.classList.contains('pp-dark');for(var i=0;i<bs.length;i++){bs[i].textContent=d?'☀️ Light mode':'🌙 Dark mode';}}lbl();for(var j=0;j<bs.length;j++){bs[j].addEventListener('click',function(){var d=document.documentElement.classList.toggle('pp-dark');try{localStorage.setItem('pp-theme',d?'dark':'light');}catch(e){}lbl();});}})();</script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0426ac3e9ee74f9f8fdc3998faa0bd2e"}'></script><!-- End Cloudflare Web Analytics -->
 </body></html>
