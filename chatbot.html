@@ -7,10 +7,10 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #fffdf3; color: #222; min-height: 100vh; display: flex; flex-direction: column; }
-  header { background: #ffc93c; color: #000; padding: 18px 20px; text-align: center; }
+  header { background: #ffc93c; color: #000; padding: 14px 20px; text-align: left; }
   header h1 { font-size: 1.6rem; color: #000; }
   header p { opacity: .9; margin-top: 4px; font-size: .95rem; color: #000; }
-  header a { color: #000; }
+  header a { color: #000; font-weight: 700; text-decoration: none; }
   main { flex: 1; max-width: 720px; width: 100%; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
   .modes { display: flex; gap: 8px; }
   .lang { display: flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: nowrap; white-space: nowrap; font-weight: 700; color: #444; font-size: .95rem; }
@@ -65,6 +65,10 @@
   .accents button:hover { background: #ffedb3; }
   .accents button:active { background: #ffc93c; color: #000; }
   .hint { font-size: .9rem; color: #666; text-align: center; margin: 0; line-height: 1.35; }
+  #discBtn { display: block; margin: 10px auto 0; padding: 6px 14px; font-size: .9rem; border-radius: 999px; border: 2px solid #ffc93c; background: #fff; color: #8a5f00; cursor: pointer; font-weight: 700; }
+  #discBody { margin-top: 8px; }
+  #discBody .hint + .hint { margin-top: 6px; }
+  html.pp-dark #discBtn { background: #111; color: #facc15; border-color: #facc15; }
   .inBoxBtn.listening { background: #dc2626; color: #fff; border-radius: 50%; animation: pulse 1s ease-in-out infinite alternate; }
   @keyframes pulse { from { opacity: 1; } to { opacity: .55; } }
   /* Mobile: shrink the input row and pop-up so everything fits on a phone. */
@@ -213,8 +217,7 @@ html.pp-dark footer p{color:#d4d4d4!important}
 </head>
 <body>
 <header>
-  <h1 id="pageTitle">🐣 Chat with Pollito</h1>
-  <p id="pageSub">Practice Spanish with a friendly chatbot — in Spanish, with English help when you need it. <a id="backLink" href="../index.html">← Back to Pollito Productions</a></p>
+  <a id="backLink" href="../index.html">← Back</a>
 </header>
 <main>
   <div class="lang"><span id="learnLabel">I'm learning:</span>
@@ -236,8 +239,11 @@ html.pp-dark footer p{color:#d4d4d4!important}
     <button class="inBoxBtn" id="send" type="button" title="Send" aria-label="Send">➤</button>
   </div>
   <p class="hint" id="hintSafe">🛡️ Pollito is a robot, not a real person. Never share personal information. If you feel unsafe, tell a trusted adult right away.</p>
-  <p class="hint"><span id="hintTutor">Pollito is an AI tutor. It can make mistakes — if something looks wrong, ask your teacher.</span> <span id="hintWrite">Write in Spanish, or in English if you're stuck.</span></p>
-  <p class="hint" id="hintPriv">🔒 Privacy: your messages are sent to Groq (the AI service that powers Pollito) only to generate a reply. Groq does not use your messages to train its models. Your messages are not stored. The only exception is if a message is flagged for safety: that message is saved, and the developer will read it. Pollito never asks for your name or personal information — please don't share anything sensitive. See our <a href="../privacy-policy.html">Privacy Policy</a>.</p>
+  <button id="discBtn" type="button" aria-expanded="false" aria-controls="discBody">ℹ️ Disclaimer</button>
+  <div id="discBody" hidden>
+    <p class="hint"><span id="hintTutor">Pollito is an AI tutor. It can make mistakes — if something looks wrong, ask your teacher.</span> <span id="hintWrite">Write in Spanish, or in English if you're stuck.</span></p>
+    <p class="hint" id="hintPriv">🔒 Privacy: your messages are sent to Groq (the AI service that powers Pollito) only to generate a reply. Groq does not use your messages to train its models. Your messages are not stored. The only exception is if a message is flagged for safety: that message is saved, and the developer will read it. Pollito never asks for your name or personal information — please don't share anything sensitive. See our <a href="../privacy-policy.html">Privacy Policy</a>.</p>
+  </div>
 </main>
 <footer>© 2026 Brant Fuller · Pollito Productions · <a href="../index.html">Home</a><button class="pp-theme-toggle foot" type="button" aria-label="Switch between dark and light theme">🌙 Dark mode</button>
 </footer>
@@ -438,12 +444,9 @@ function setLearning(l) {
   document.getElementById("learnLabel").textContent = l === "english" ? "Estoy aprendiendo:" : "I'm learning:";
   document.getElementById("hintTutor").textContent = l === "english" ? "Pollito es un tutor de IA. Puede cometer errores — si algo parece incorrecto, pregúntale a tu maestro." : "Pollito is an AI tutor. It can make mistakes — if something looks wrong, ask your teacher.";
   document.getElementById("hintSafe").textContent = l === "english" ? "🛡️ Pollito es un robot, no una persona real. Nunca compartas información personal. Si te sientes inseguro, díselo a un adulto de confianza de inmediato." : "🛡️ Pollito is a robot, not a real person. Never share personal information. If you feel unsafe, tell a trusted adult right away.";
+  document.getElementById("discBtn").textContent = l === "english" ? "ℹ️ Aviso" : "ℹ️ Disclaimer";
   document.getElementById("hintPriv").innerHTML = l === "english" ? "🔒 Privacidad: tus mensajes se envían a Groq (el servicio de IA que hace funcionar a Pollito) solo para generar una respuesta. Groq no usa tus mensajes para entrenar sus modelos. Tus mensajes no se guardan. La única excepción es si se marca un mensaje por seguridad: ese mensaje se guarda y el desarrollador lo leerá. Pollito nunca te pide tu nombre ni información personal — por favor, no compartas nada sensible. Consulta nuestra <a href=\"../privacy-policy.html\">Política de privacidad</a>." : "🔒 Privacy: your messages are sent to Groq (the AI service that powers Pollito) only to generate a reply. Groq does not use your messages to train its models. Your messages are not stored. The only exception is if a message is flagged for safety: that message is saved, and the developer will read it. Pollito never asks for your name or personal information — please don't share anything sensitive. See our <a href=\"../privacy-policy.html\">Privacy Policy</a>.";
-  document.getElementById("pageTitle").textContent = l === "english" ? "🐣 Chatea con Pollito" : "🐣 Chat with Pollito";
-  document.getElementById("backLink").textContent = l === "english" ? "← Volver a Pollito Productions" : "← Back to Pollito Productions";
-  document.getElementById("pageSub").firstChild.textContent = l === "english"
-    ? "Practica inglés con un chatbot amigable — en inglés, con ayuda en español cuando la necesites. "
-    : "Practice Spanish with a friendly chatbot — in Spanish, with English help when you need it. ";
+  document.getElementById("backLink").textContent = l === "english" ? "← Volver" : "← Back";
   document.title = l === "english"
     ? "Chatea con Pollito — Practica inglés | Pollito Productions"
     : "Chat with Pollito — Practice Spanish | Pollito Productions";
@@ -457,6 +460,35 @@ function setLearning(l) {
 }
 langEsBtn.addEventListener("click", () => setLearning("spanish"));
 langEnBtn.addEventListener("click", () => setLearning("english"));
+// Disclaimer toggle: the safety line above stays visible; the tutor note
+// and privacy paragraph expand/collapse on tap.
+var discBtn = document.getElementById("discBtn");
+var discBody = document.getElementById("discBody");
+discBtn.addEventListener("click", () => {
+  var open = discBody.hidden;
+  discBody.hidden = !open;
+  discBtn.setAttribute("aria-expanded", open ? "true" : "false");
+});
+
+// Swipe right to go back: a mostly-horizontal swipe right, starting
+// anywhere except a text field or button, follows the back link.
+// Vertical scrolling is untouched.
+var swipeX = null, swipeY = null, swipeT = 0;
+document.addEventListener("touchstart", (e) => {
+  var t = e.target;
+  if (t.closest && t.closest("textarea, input, select, button")) return;
+  var touch = e.changedTouches[0];
+  swipeX = touch.clientX; swipeY = touch.clientY; swipeT = Date.now();
+}, { passive: true });
+document.addEventListener("touchend", (e) => {
+  if (swipeX === null) return;
+  var touch = e.changedTouches[0];
+  var dx = touch.clientX - swipeX, dy = touch.clientY - swipeY;
+  swipeX = null; swipeY = null;
+  if (dx > 90 && Math.abs(dy) < 60 && Date.now() - swipeT < 1000) {
+    window.location.href = document.getElementById("backLink").href;
+  }
+}, { passive: true });
 
 TOPICS.forEach(t => {
   const b = document.createElement("button");
@@ -649,6 +681,5 @@ startChat();
 </script>
 <!-- Pollito dark-theme toggle wiring -->
 <script>(function(){var bs=document.querySelectorAll('.pp-theme-toggle');if(!bs.length){return;}function lbl(){var d=document.documentElement.classList.contains('pp-dark');for(var i=0;i<bs.length;i++){bs[i].textContent=d?'☀️ Light mode':'🌙 Dark mode';}}lbl();for(var j=0;j<bs.length;j++){bs[j].addEventListener('click',function(){var d=document.documentElement.classList.toggle('pp-dark');try{localStorage.setItem('pp-theme',d?'dark':'light');}catch(e){}lbl();});}})();</script>
-<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0426ac3e9ee74f9f8fdc3998faa0bd2e"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
