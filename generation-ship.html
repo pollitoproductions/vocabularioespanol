@@ -6351,8 +6351,9 @@ function updateFlight(dt) {
   // exactly where look leaves it. Steering never touches the look
   // offsets, so steering fights nothing.
   // Camera height is fixed 7 m above the shuttle (look target = the
-  // shuttle itself, so the top reads in frame). Eased, never snapped
-  // (the camera position itself is additionally lerped at 8/s below).
+  // shuttle itself, so the top reads in frame). Height eases, never snaps;
+  // the camera POSITION is rigid (copied every frame, Dec 4 2026 — the old
+  // 8/s lerp lagged behind the ship at speed, see below).
   camHeight += (7 - camHeight) * (1 - Math.exp(-CAM_EASE_RATE * dt)); // height is constant 7 m; the blend only smooths the undock reset
   // Neutral trailing is NOSE-ONLY (round 30 fix): the camera base trails
   // the spacecraft's nose direction, never the velocity. The old blend
@@ -6371,7 +6372,14 @@ function updateFlight(dt) {
   camFwd.applyAxisAngle(camRight, -camPitch); // positive camPitch looks up
   const camUp = upS.clone().applyAxisAngle(camRight, -camPitch);
   const desired = shuttle.position.clone().addScaledVector(camFwd, -20).addScaledVector(camUp, camHeight);
-  camera.position.lerp(desired, 1 - Math.exp(-8 * dt));
+  // Rigid chase (Dec 4, 2026 — Brant: at speed the camera would not swing
+  // around to look behind, it hung back along the travel direction): the
+  // old 8/s lerp chased a moving target, so it lagged behind the ship by
+  // speed/8 — at high speed the lag outgrew the 20 m look radius and the
+  // look offsets could not swing the camera around at all. The camera now
+  // sits exactly on the desired spot every frame, so it trails the SHIP
+  // (nose + look offsets), never the velocity. Height still eases above.
+  camera.position.copy(desired);
   // Plain nose-parallel chase (round 30, roll-free fix): the old
   // pitch-leveling is REMOVED — it treated a symptom. With
   // the shuttle's orientation roll-free by construction, the chase view
@@ -9162,6 +9170,5 @@ applyCellVisibility(); // cells: start docked — interior on, exterior off (tit
 showTitle(); // title first: no play begins until Resume or Begin is chosen
 renderer.setAnimationLoop(animate);
 </script>
-<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0426ac3e9ee74f9f8fdc3998faa0bd2e"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
