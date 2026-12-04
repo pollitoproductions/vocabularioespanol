@@ -616,6 +616,7 @@
 
       /* ---------- Inside the drop-downs: mini tools ---------- */
       .mini { margin-top: 14px; border-top: 2px dashed var(--line); padding-top: 12px; }
+      .quiz-body { margin-top: 10px; }
       .mini-title { font-family: "Baloo 2", sans-serif; font-weight: 700; color: var(--ink); font-size: .98rem; margin-bottom: 10px; }
       .qscore { font-size: .85rem; font-weight: 800; color: var(--ink-soft); margin-bottom: 10px; }
       .quiz-q { margin-bottom: 14px; }
@@ -1167,7 +1168,7 @@
           var ex = EXTRA[item.k || item.n];
           if (ex) {
             var xhtml = (learnMode === 'en' && ex.xes) ? ex.xes : ex.x;
-            if (xhtml) { var xd = document.createElement('div'); xd.innerHTML = xhtml; paintBi(xd); det.appendChild(xd); }
+            if (xhtml) { var xd = document.createElement('div'); xd.className = 'ref-block'; xd.innerHTML = xhtml; paintBi(xd); det.appendChild(xd); }
             if (ex.q) {
               var qs = ex.q;
               if (learnMode === 'en' && ex.wes) qs = ex.q.map(function (q, i) { return { q: q.q, o: q.o, a: q.a, w: ex.wes[i] || q.w }; });
@@ -1284,13 +1285,35 @@
       function mountQuiz(host, qs) {
         var wrap = document.createElement('div');
         wrap.className = 'mini';
-        var title = document.createElement('div');
-        title.className = 'mini-title';
-        title.textContent = biPair('Prueba rápida', 'Quick check') + ' — ' + uiText('try the tool right here', 'prueba la herramienta aquí mismo');
-        wrap.appendChild(title);
+        /* The quiz starts collapsed behind its own button: the reference
+           list above it gives away the answers, so opening the quiz hides
+           that list, and closing the quiz brings the list back. */
+        var toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'mini-btn quiz-toggle';
+        toggle.setAttribute('aria-expanded', 'false');
+        var quizBody = document.createElement('div');
+        quizBody.className = 'quiz-body';
+        quizBody.hidden = true;
+        function paintToggle(open) {
+          toggle.textContent = open
+            ? uiText('Close the quick check — show the list again', 'Cerrar la prueba — ver la lista otra vez')
+            : uiText('Quick check — try it here', 'Prueba rápida — inténtalo aquí');
+          toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+        paintToggle(false);
+        toggle.addEventListener('click', function () {
+          var open = quizBody.hidden;
+          quizBody.hidden = !open;
+          paintToggle(open);
+          var ref = host.querySelector('.ref-block');
+          if (ref) ref.hidden = open;
+        });
+        wrap.appendChild(toggle);
+        wrap.appendChild(quizBody);
         var score = document.createElement('div');
         score.className = 'qscore';
-        wrap.appendChild(score);
+        quizBody.appendChild(score);
         var done = 0;
         function paintScore() {
           score.textContent = biPair('Aciertos', 'Score') + ': ' + done + ' / ' + qs.length + (done === qs.length ? ' — ¡Muy bien!' : '');
@@ -1333,7 +1356,7 @@
           });
           box.appendChild(opts);
           box.appendChild(fb);
-          wrap.appendChild(box);
+          quizBody.appendChild(box);
         });
         host.appendChild(wrap);
       }
@@ -1558,8 +1581,16 @@
         el.addEventListener('click', function () {
           var view = el.getAttribute('data-goto');
           showView(view);
+          /* Push a history entry for non-home views so the phone's back
+             gesture returns to Home instead of closing the app. */
+          if (view !== 'home') {
+            try { history.pushState({ view: view }, '', '#' + view); } catch (e) {}
+          }
           if (el.classList.contains('menu-item')) openItem(view, menuLabel(el));
         });
+      });
+      window.addEventListener('popstate', function (event) {
+        showView((event.state && event.state.view) || 'home');
       });
 
       /* ---------- Theme toggle (dark ⇄ light), button in the footer — persisted as pp-theme, shared with tool/article pages.
@@ -1662,8 +1693,8 @@
       function paintToday() {
         if (!todayMain) return;
         var hourNow = new Date().getHours();
-        var dpEs = hourNow < 12 ? '¡Buenos días!' : (hourNow < 19 ? '¡Buenas tardes!' : '¡Buenas noches!');
-        var dpEn = hourNow < 12 ? 'Good morning!' : (hourNow < 19 ? 'Good afternoon!' : 'Good evening!');
+        var dpEs = hourNow < 5 ? '¡Buenas noches!' : (hourNow < 12 ? '¡Buenos días!' : (hourNow < 19 ? '¡Buenas tardes!' : '¡Buenas noches!'));
+        var dpEn = hourNow < 5 ? 'Good night!' : (hourNow < 12 ? 'Good morning!' : (hourNow < 19 ? 'Good afternoon!' : 'Good evening!'));
         /* Each language's greeting is two parts — the welcome and
            the daypart line with its question in <strong> — wrapped
            in .gl spans. In portrait each part sits on its own line
@@ -2264,6 +2295,5 @@ document.querySelectorAll("#cwAccents button").forEach(function(b){
 startChat();
 })();
 </script>
-<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0426ac3e9ee74f9f8fdc3998faa0bd2e"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
