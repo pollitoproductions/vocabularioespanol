@@ -288,7 +288,6 @@
   <div id="hudRight">
     <button class="iconBtn" id="btnMute" type="button" title="Mute">🔊</button>
     <button class="iconBtn" id="btnPause" type="button" title="Pause">⏸</button>
-    <button class="iconBtn" id="btnFull" type="button" title="Full screen">⛶</button>
   </div>
 </div>
 <div id="hopHint" class="hidden">↑ Tap to hop</div>
@@ -4122,7 +4121,6 @@ el("btnHowClose").addEventListener("click", function(){
 });
 el("btnPause").addEventListener("click", function(){ togglePause(); });
 el("btnMute").addEventListener("click", function(){ audioEnsure(); setMuted(!muted); });
-el("btnFull").addEventListener("click", function(){ toggleFull(); });
 el("btnResume").addEventListener("click", function(){ resumeGame(); });
 el("btnSaveContinue").addEventListener("click", function(){ if(saveRun()) resumeGame(); });
 el("btnRestart").addEventListener("click", function(){ startRun(); });
@@ -4211,6 +4209,5 @@ resetTrack();
 frame();
 
 </script>
-<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0426ac3e9ee74f9f8fdc3998faa0bd2e"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
