@@ -189,7 +189,6 @@ html,body{margin:0;padding:0;background:#000;font-family:'Segoe UI',system-ui,-a
       <div id="progWrap"><div id="progBar"></div></div>
       <span id="progPct">0%</span>
       <span id="hudAtt">Attempts: 0</span>
-      <button class="hudBtn" id="btnFull" type="button" title="Full screen">⛶</button>
     </div>
 
     <div id="menu" class="overlay">
@@ -2361,7 +2360,6 @@ function toggleFull(){
   }catch(e){}
 }
 document.getElementById("btnMute").addEventListener("click",function(){ audioEnsure(); setMuted(!muted); });
-document.getElementById("btnFull").addEventListener("click",function(){ toggleFull(); });
 document.getElementById("btnPauseFull").addEventListener("click",function(){ toggleFull(); });
 document.getElementById("volMusic").addEventListener("input",function(){ audioEnsure(); setMusicVol(this.value/100); });
 document.getElementById("volSfx").addEventListener("input",function(){ audioEnsure(); setSfxVol(this.value/100); });
@@ -2434,6 +2432,5 @@ document.getElementById("volSfx").value=Math.round(sfxVol*100);
 showMenu();
 requestAnimationFrame(loop);
 </script>
-<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0426ac3e9ee74f9f8fdc3998faa0bd2e"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
