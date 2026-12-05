@@ -136,7 +136,7 @@
   button.ctl .lbl { display: block; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; line-height: 1.2; }
   /* JUMP is the fixed corner anchor: bottom-right corner (right 16,
      bottom 26), visible in every walk state, never moved or hidden by
-     other buttons appearing/disappearing. JUMP, BRAKE and STEER are
+     other buttons appearing/disappearing. JUMP, ANCHOR and STEER are
      72 px now (50% bigger than the 48 px base, Brant Nov 22 — thumb
      buttons on a phone), so the column beside them moved out to
      right 120 (32 px gap) and the row above moved up to bottom 130.
@@ -146,7 +146,7 @@
   #btn-jump .lbl { font-size: 15px; }
   #btn-brake, #btn-looksteer { width: 72px; height: 72px; font-size: 16px; }
   /* Breakout pattern, copied from backrooms-breakout: the big three
-     (JUMP/BRAKE/STEER, 72 px) sit in the bottom row at right 16 /
+     (JUMP/ANCHOR/STEER, 72 px) sit in the bottom row at right 16 /
      right 120 (72 px button + 32 px gap), and the 56 px buttons stack
      above them at bottom 130 / 205 / 280 (75 px pitch). All eight
      buttons live in this bottom-right zone. */
@@ -490,9 +490,9 @@
   </div><button class="subHead" data-sub="manual" data-label="CREW MANUAL // CONTROLS" type="button">▸ CREW MANUAL // CONTROLS</button><div class="subBody" id="sub-manual">
   <div class="controls">
 <div class="mHead">DESKTOP</div>
-    <div class="mBody">Click to look &middot; WASD walk &middot; Shift run &middot; Q auto-walk &middot; Space jump &middot; F depart at an Exploration Terminal — one stands inside each hull port, eight in all (docking is automatic) &middot; H ship menu &middot; W/S thrust / retro &middot; A/D turn &middot; &uarr;/&darr; pitch &middot; Space, B, or the BRAKE button to brake in flight &middot; hold M within 100 m of any asteroid to mine (about 3 seconds) &middot; R takes the fail screen&rsquo;s action after a crash &middot; in flight, the mouse looks around in LOOK mode or steers the ship in STEER mode (the LOOK/STEER button switches; A/D + &uarr;/&darr; steer in both modes; the camera stays where you leave it — drag to look around) &middot; the nav readout is always on while flying</div>
+    <div class="mBody">Click to look &middot; WASD walk &middot; Shift run &middot; Q auto-walk &middot; Space jump &middot; F depart at an Exploration Terminal — one stands inside each hull port, eight in all (docking is automatic) &middot; H ship menu &middot; W/S thrust / retro &middot; A/D turn &middot; &uarr;/&darr; pitch &middot; Space, B, or the ANCHOR button to drop the gravity anchor in flight &middot; hold M within 100 m of any asteroid to mine (about 3 seconds) &middot; R takes the fail screen&rsquo;s action after a crash &middot; in flight, the mouse looks around in LOOK mode or steers the ship in STEER mode (the LOOK/STEER button switches; A/D + &uarr;/&darr; steer in both modes; the camera stays where you leave it — drag to look around) &middot; the nav readout is always on while flying</div>
     <div class="mHead">TOUCH</div>
-    <div class="mBody">Left half: floating stick (push to its edge to run; in flight it turns + thrusts) &middot; right half: floating stick in STEER — hold it to turn and climb, no swiping (the LOOK/STEER button switches to LOOK mode, where the right side drags to look around; the camera stays where you leave it) &middot; DEPART at an Exploration Terminal — one inside each hull port, eight in all (docking is automatic within 100 m of any port) &middot; JUMP while walking aboard &middot; hold MINE within 100 m of any asteroid (about 3 seconds) &middot; hold BRAKE to stop in flight &middot; &#9776; ship menu &middot; the nav readout is always on while flying</div>
+    <div class="mBody">Left half: floating stick (push to its edge to run; in flight it turns + thrusts) &middot; right half: floating stick in STEER — hold it to turn and climb, no swiping (the LOOK/STEER button switches to LOOK mode, where the right side drags to look around; the camera stays where you leave it) &middot; DEPART at an Exploration Terminal — one inside each hull port, eight in all (docking is automatic within 100 m of any port) &middot; JUMP while walking aboard &middot; hold MINE within 100 m of any asteroid (about 3 seconds) &middot; hold ANCHOR to stop in flight &middot; &#9776; ship menu &middot; the nav readout is always on while flying</div>
     <div class="mHead">LEARNING STATIONS</div>
     <div class="mBody">The nine tool stations are walk-up consoles in the agriculture ring: walk up to a glowing ring and tap LEARN (or press Enter); Close or Escape returns you to walking. Every station speaks in Spanish and English and lets you practise saying it (ding on a correct answer). A station never blocks you &mdash; speaking is feedback only, except that spoken Spanish earns progress and +5 WATER / +5 METAL, the same reward as answering that question out in space. On Practice, Conjugation, Ser vs. estar, and Saber vs. conocer, the audio row stays hidden until you answer &mdash; answer first, then listen.</div>
     <div class="mHead">COLLECTING IN SPACE</div>
@@ -631,7 +631,7 @@
   <button class="ctl" id="btn-jump" type="button">&#8679;<span class="lbl">JUMP</span></button>
   <button class="ctl" id="btn-mine" type="button" style="display:none">MINE</button>
   <button class="ctl on" id="btn-looksteer" type="button" style="display:none">STEER</button>
-  <button class="ctl" id="btn-brake" type="button" style="display:none">BRAKE</button>
+  <button class="ctl" id="btn-brake" type="button" style="display:none">ANCHOR</button>
   <button class="ctl" id="btn-station" type="button" style="display:none">LEARN</button>
   <button class="ctl" id="btn-terminal" type="button" style="display:none">REVIEW</button>
   <button class="ctl" id="btn-deposit" type="button" style="display:none">DEPOSIT</button>
@@ -4263,7 +4263,7 @@ shuttle.add(flame);
 // Retro (front) thrusters (round 30 shuttle pass): twin nose-side glows,
 // same orange burn family as the main flame. They fire on REVERSE THRUST
 // (S key / stick pulled back, thrust < -0.05 -> 'RETRO BURN') — NOT on the
-// Space brake assist, which is a separate drive state. Visual only.
+// Space anchor assist, which is a separate drive state. Visual only.
 const retroFlameGeo = new THREE.ConeGeometry(0.32, 1.4, 12);
 retroFlameGeo.rotateX(Math.PI / 2); // tip -> +Z (exhaust pushes forward)
 const retroFlameMat = new THREE.MeshBasicMaterial({ color: 0xffa63d });
@@ -4729,7 +4729,7 @@ const menuMetal = document.getElementById('menuMetal');
 const btnMine = document.getElementById('btn-mine');
 const btnLookSteer = document.getElementById('btn-looksteer');
 const btnBrake = document.getElementById('btn-brake');
-let brakeHeld = false; // hold-to-brake (BRAKE button, Space, or B; same decay)
+let brakeHeld = false; // hold-to-anchor (ANCHOR button, Space, or B; same decay)
 // Round 25: Backrooms-style auto-walk (ship walk mode only). Toggle with
 // Q; stops on tool/collect open,
 // dock/undock, menu/title open, or crash (see stopAutoWalk call sites
@@ -5743,11 +5743,11 @@ document.getElementById('btn-mine').addEventListener('pointercancel', releaseMin
 document.getElementById('btn-mine').addEventListener('pointerleave', releaseMine);
 window.addEventListener('pointerup', releaseMine);
 window.addEventListener('pointercancel', releaseMine);
-// Round 30 BRAKE button: HOLD to brake (touch + desktop) — exactly the
+// Round 30 ANCHOR button: HOLD to anchor (touch + desktop) — exactly the
 // Space brake decay, no new physics constant. pointerup/leave/cancel
-// release only the pointer that pressed BRAKE (multi-touch safe), so a
-// slide-off the button can never stick the brake on.
-// Multi-touch: BRAKE is a hold tracked by pointerId — lifting any OTHER
+// release only the pointer that pressed ANCHOR (multi-touch safe), so a
+// slide-off the button can never stick the anchor on.
+// Multi-touch: ANCHOR is a hold tracked by pointerId — lifting any OTHER
 // finger (e.g. the steering finger) must not release it.
 let brakePointerId = null;
 document.getElementById('btn-brake').addEventListener('pointerdown', function (e) {
@@ -6220,17 +6220,17 @@ function updateFlight(dt) {
   rotateShuttle(yawIn * SHUTTLE_YAW_RATE * dt, pitchIn * SHUTTLE_PITCH_RATE * dt);
   const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(shuttle.quaternion);
   shuttleVel.addScaledVector(fwd, thrust * SHUTTLE_THRUST * dt);
-  if (keys.Space || keys.KeyB || brakeHeld) shuttleVel.multiplyScalar(Math.max(0, 1 - 2.5 * dt)); // brake assist only (Space, B, or BRAKE button); no ambient drag
+  if (keys.Space || keys.KeyB || brakeHeld) shuttleVel.multiplyScalar(Math.max(0, 1 - 2.5 * dt)); // anchor assist only (Space, B, or ANCHOR button); no ambient drag
   shuttle.position.addScaledVector(shuttleVel, dt);
   flame.visible = thrust > 0.05;
-  retroL.visible = retroR.visible = thrust < -0.05; // reverse thrust only, never the Space brake
+  retroL.visible = retroR.visible = thrust < -0.05; // reverse thrust only, never the Space anchor
   sideR.visible = yawIn > 0.05; // left turn fires the right-rear pod
   sideL.visible = yawIn < -0.05; // right turn fires the left-rear pod
 
   // Drive state for the ship-status menu (real thrust state, never faked).
   if (thrust > 0.05) driveState = 'BURNING — MAIN DRIVE';
   else if (thrust < -0.05) driveState = 'RETRO BURN';
-  else if (keys.Space || keys.KeyB || brakeHeld) driveState = 'BRAKING';
+  else if (keys.Space || keys.KeyB || brakeHeld) driveState = 'ANCHORED';
   else driveState = 'COAST';
 
   // Beacon range (round 14, thresholds round 32): distance is measured from the ship centre
@@ -6455,7 +6455,7 @@ function updateFlight(dt) {
     // LOOK/STEER toggle: flight only — hidden docked / crashed / while any
     // prompt or panel is open (collect, station, review, menu).
     btnLookSteer.style.display = (mode === 'flight' && !crashed && !collectOpen && !toolOpen && !reviewOpen && !menuOn) ? '' : 'none';
-    // BRAKE button: flight only — same visibility as LOOK/STEER.
+    // ANCHOR button: flight only — same visibility as LOOK/STEER.
     btnBrake.style.display = (mode === 'flight' && !crashed && !collectOpen && !toolOpen && !reviewOpen && !menuOn) ? '' : 'none';
     // Word guidance (guidance round, round 30 correction): gold arrow +
     // distance to the nearest uncollected, unsuppressed item of ANY type
