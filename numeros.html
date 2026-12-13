@@ -5,43 +5,43 @@
 <script>try{if(localStorage.getItem("pp-theme")!=="light"){document.documentElement.classList.add("pp-dark");}}catch(e){document.documentElement.classList.add("pp-dark");}</script>
 <style>*,*::before,*::after{box-sizing:border-box}
 body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#fff;color:#111;line-height:1.5}
-main{max-width:720px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(28px + env(safe-area-inset-bottom,0px))}
-a.back{display:inline-block;padding:7px 14px;line-height:1.25;border-radius:999px;background:#facc15;color:#000;text-decoration:none;font-weight:700;letter-spacing:.06em;font-size:.85rem;box-shadow:0 2px 0 #333}
-h1{font-size:clamp(1.55rem,5vw,2.1rem);color:#000;margin:14px 0 4px;line-height:1.15}
-.lead{font-size:1rem;color:#333;margin:4px 0;line-height:1.45}
-.langswitch{display:flex;gap:6px;align-items:center;flex-wrap:nowrap;white-space:nowrap;margin:8px 0;overflow-x:auto}
-.langswitch-label{font-weight:700;font-size:.9rem}
-.langbtn{min-height:44px;padding:6px 11px;line-height:1.2;border:2px solid #000;border-radius:999px;background:#fff;color:#000;cursor:pointer;font:inherit;font-size:.92rem;white-space:nowrap}
+main{max-width:720px;margin:0 auto;padding:calc(6px + env(safe-area-inset-top,0px)) 14px calc(20px + env(safe-area-inset-bottom,0px))}
+a.back{display:inline-block;padding:5px 11px;vertical-align:middle;line-height:1.25;border-radius:999px;background:#facc15;color:#000;text-decoration:none;font-weight:700;letter-spacing:.06em;font-size:.78rem;box-shadow:0 2px 0 #333}
+h1{display:inline-block;vertical-align:middle;font-size:1.08rem;color:#000;margin:0 0 0 8px;line-height:1.2}
+.lead{display:none}
+.langswitch{display:flex;gap:6px;align-items:center;flex-wrap:nowrap;white-space:nowrap;margin:3px 0;overflow-x:auto}
+.langswitch-label{font-weight:700;font-size:.84rem}
+.langbtn{min-height:44px;padding:4px 10px;line-height:1.2;border:2px solid #000;border-radius:999px;background:#fff;color:#000;cursor:pointer;font:inherit;font-size:.85rem;white-space:nowrap}
 .langbtn.on{background:#facc15;border-color:#facc15;color:#000;font-weight:700}
-.tool{background:#fff;border:1px solid #ddd;border-radius:16px;padding:12px;box-shadow:0 6px 18px rgba(0,0,0,.10);margin:12px 0 18px}
-.tabs{display:flex;gap:6px;flex-wrap:nowrap;margin:0 0 8px}
+.tool{background:#fff;border:1px solid #ddd;border-radius:16px;padding:8px 10px;box-shadow:0 6px 18px rgba(0,0,0,.10);margin:6px 0 10px}
+.tabs{display:flex;gap:5px;flex-wrap:nowrap;margin:0 0 5px}
 .tab{flex:1 1 0;min-width:0;padding:6px 2px;border:2px solid #000;border-radius:10px;background:#fff;color:#000;cursor:pointer;font:inherit;font-weight:700;font-size:clamp(.74rem,3.4vw,.92rem);line-height:1.15;min-height:44px}
 .tab.on{background:#facc15}
-.levels{display:flex;gap:6px;flex-wrap:nowrap;margin:0 0 8px}
+.levels{display:flex;gap:5px;flex-wrap:nowrap;margin:0 0 5px}
 .level{flex:1 1 0;min-width:0;padding:6px 2px;border:2px solid #000;border-radius:999px;background:#fff;color:#000;cursor:pointer;font:inherit;font-weight:700;font-size:clamp(.7rem,3.3vw,.9rem);line-height:1.2;min-height:44px;white-space:nowrap}
 .level.on{background:#000;color:#facc15}
-.qbox{border:2px solid #000;border-radius:14px;padding:16px 12px;text-align:center;min-height:96px;display:flex;flex-direction:column;justify-content:center}
-.qbox .ctx{font-size:1.9rem;font-weight:800;color:#000;line-height:1.2;word-break:break-word}
-.qbox .sen{font-size:1.3rem;color:#000;line-height:1.3;margin-top:6px}
-.qbox span.hint{font-size:.85rem;color:#333;margin-top:4px;line-height:1.3}
-.opts{display:flex;gap:8px;margin:10px 0 2px}
-.opts button{flex:1;padding:10px 6px;font-size:1.12rem;line-height:1.25;margin:0;min-height:52px}
+.qbox{border:2px solid #000;border-radius:14px;padding:9px 10px;text-align:center;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.qbox .ctx{font-size:1.65rem;font-weight:800;color:#000;line-height:1.2;word-break:break-word}
+.qbox .sen{font-size:1.15rem;color:#000;line-height:1.3;margin-top:3px}
+.qbox span.hint{font-size:.82rem;color:#333;margin-top:2px;line-height:1.3}
+.opts{display:flex;gap:8px;margin:7px 0 2px}
+.opts button{flex:1;padding:8px 6px;font-size:1.08rem;line-height:1.25;margin:0;min-height:48px}
 .btn{display:inline-block;margin:4px 8px 0 0;padding:10px 18px;line-height:1.25;min-height:44px;border-radius:12px;background:#facc15;color:#000;font-weight:700;letter-spacing:.04em;box-shadow:0 3px 0 #333;border:0;cursor:pointer;font:inherit;-webkit-appearance:none;appearance:none}
 .btn:hover,.btn:focus-visible{background:#000;color:#fff}
-.btn.alt{background:#fff;color:#000;border:2px solid #000;box-shadow:none;padding:8px 16px}
-.trans{font-size:.92rem;color:#333;margin:6px 0;line-height:1.35}
-.reveal{display:none;border-top:1px solid #ddd;margin-top:10px;padding-top:10px;line-height:1.4}
-.reveal p{margin:4px 0}
+.btn.alt{background:#fff;color:#000;border:2px solid #000;box-shadow:none;padding:6px 14px}
+.trans{font-size:.9rem;color:#333;margin:4px 0;line-height:1.35}
+.reveal{display:none;border-top:1px solid #ddd;margin-top:6px;padding-top:6px;line-height:1.35}
+.reveal p{margin:2px 0}
 .reveal.show{display:block}
-.reveal b{color:#000;font-size:1.15rem}
-.feedback{min-height:1.35em;font-size:.95rem;line-height:1.35;margin:5px 0;color:#333}
+.reveal b{color:#000;font-size:1.08rem}
+.feedback{min-height:1.35em;font-size:.95rem;line-height:1.35;margin:4px 0;color:#333}
 .feedback.ok{color:#1f5c3f;font-weight:700}
 .feedback.bad{color:#8a3b00}
-.count{font-size:.85rem;color:#333;margin:8px 0 2px;line-height:1.3}
-.speakctl{display:flex;gap:6px;margin:10px 0 2px;flex-wrap:nowrap}
+.count{font-size:.82rem;color:#333;margin:5px 0 2px;line-height:1.3}
+.speakctl{display:flex;gap:6px;margin:7px 0 2px;flex-wrap:nowrap}
 .speakctl button{flex:1 1 0;min-width:0;padding:8px 3px;margin:0;min-height:48px;font-size:clamp(.78rem,3.6vw,.95rem);line-height:1.2;white-space:nowrap}
-.ctl{display:flex;gap:8px;margin-top:10px}
-.ctl button{flex:1;padding:10px 8px;text-align:center;margin:0;min-height:48px}
+.ctl{display:flex;gap:8px;margin-top:6px}
+.ctl button{flex:1;padding:8px;text-align:center;margin:0;min-height:46px}
 .listening{outline:3px solid #facc15;outline-offset:2px}
 footer{margin-top:22px;padding-top:16px;border-top:1px solid #000;font-size:.82rem;color:#fff;background:#000;padding-left:12px;padding-right:12px}
 footer a{margin-right:12px;display:inline-block;color:#fff}
@@ -95,6 +95,13 @@ body.speaking-mode .reveal{margin-top:6px;padding-top:6px;line-height:1.3}
 body.speaking-mode .reveal b{font-size:1rem;line-height:1.3}
 body.speaking-mode .reveal p{margin:2px 0;font-size:.88rem;line-height:1.3}
 body.speaking-mode .count{display:none}
+.guide{margin:18px 0 8px;padding-top:14px;border-top:2px solid #facc15;font-size:1rem;line-height:1.65}
+.guide h2{font-size:1.4rem;line-height:1.25;margin:0 0 10px;color:#000}
+.guide h3{font-size:1.12rem;line-height:1.3;margin:20px 0 6px;color:#000}
+.guide p{margin:0 0 12px;color:#222}
+html.pp-dark .guide h2,html.pp-dark .guide h3{color:#fff}
+html.pp-dark .guide p{color:#e5e5e5}
+html.pp-dark .guide strong{color:#facc15}
 </style></head>
 <body><main>
 <a class="back" href="index.html" id="back-link">&larr; Back to class home</a>
@@ -118,6 +125,51 @@ body.speaking-mode .count{display:none}
 <p class="count" id="card-count"></p>
 <noscript><p>Turn on JavaScript to use the numbers tool.</p></noscript>
 </div>
+
+<article class="guide" id="article-es" lang="en">
+<h2>Spanish numbers: how they work</h2>
+<p>Numbers are some of the most useful words you can learn in Spanish. You need them for prices, dates, ages, phone numbers, addresses, and telling time. The good news is that Spanish numbers follow a clear system. Once you learn a few building blocks and the pattern that connects them, you can say any number up to a million — and beyond — without memorizing each one. This guide explains the system step by step, then shows how numbers work with money, dates, and ages.</p>
+<h3>Zero to fifteen: learn these by heart</h3>
+<p>The first numbers each have their own word, so there is no shortcut: <strong>cero</strong> (0), <strong>uno</strong> (1), <strong>dos</strong> (2), <strong>tres</strong> (3), <strong>cuatro</strong> (4), <strong>cinco</strong> (5), <strong>seis</strong> (6), <strong>siete</strong> (7), <strong>ocho</strong> (8), <strong>nueve</strong> (9), <strong>diez</strong> (10), <strong>once</strong> (11), <strong>doce</strong> (12), <strong>trece</strong> (13), <strong>catorce</strong> (14), and <strong>quince</strong> (15). Notice the accents in <strong>dieciséis</strong> later on; spelling matters when you write numbers out. One special rule starts here: <strong>uno</strong> shortens to <strong>un</strong> before a masculine noun and becomes <strong>una</strong> before a feminine noun, as in <strong>un libro</strong> and <strong>una casa</strong>. When you are just counting, though, say <strong>uno</strong>.</p>
+<h3>Sixteen to twenty-nine: one fused word</h3>
+<p>From sixteen to nineteen, Spanish glues the parts together into a single word: <strong>dieciséis</strong> (16), <strong>diecisiete</strong> (17), <strong>dieciocho</strong> (18), and <strong>diecinueve</strong> (19). You can hear <strong>diez</strong> and the second number inside each word. Twenty is <strong>veinte</strong>, and the twenties fuse the same way: <strong>veintiuno</strong> (21), <strong>veintidós</strong> (22), <strong>veintitrés</strong> (23), <strong>veinticuatro</strong> (24), <strong>veinticinco</strong> (25), <strong>veintiséis</strong> (26), <strong>veintisiete</strong> (27), <strong>veintiocho</strong> (28), and <strong>veintinueve</strong> (29). The <strong>uno</strong> rule still applies: <strong>veintiún libros</strong>, <strong>veintiuna casas</strong>.</p>
+<h3>Thirty-one to ninety-nine: tens plus y</h3>
+<p>The tens are <strong>treinta</strong> (30), <strong>cuarenta</strong> (40), <strong>cincuenta</strong> (50), <strong>sesenta</strong> (60), <strong>setenta</strong> (70), <strong>ochenta</strong> (80), and <strong>noventa</strong> (90). From thirty-one on, Spanish stops fusing and uses three separate words joined by <strong>y</strong> (and): <strong>treinta y uno</strong> (31), <strong>cuarenta y cinco</strong> (45), <strong>sesenta y ocho</strong> (68), <strong>noventa y nueve</strong> (99). Never add the <strong>y</strong> anywhere else — not in the twenties, and not after hundreds or thousands. Writing <strong>treintaicinco</strong> as one word, or saying <strong>ciento y cinco</strong>, is a classic learner mistake.</p>
+<h3>Hundreds: agreement and three irregulars</h3>
+<p>One hundred is <strong>cien</strong> when it stands alone or comes before a noun: <strong>cien personas</strong>. When you keep counting past it, it becomes <strong>ciento</strong>: <strong>ciento uno</strong> (101), <strong>ciento cincuenta</strong> (150). The other hundreds are built from the number plus <strong>cientos</strong>: <strong>doscientos</strong> (200), <strong>trescientos</strong> (300), <strong>cuatrocientos</strong> (400), and <strong>seiscientos</strong> (600). Three are irregular and must be memorized: <strong>quinientos</strong> (500), <strong>setecientos</strong> (700), and <strong>novecientos</strong> (900). Hundreds also agree in gender with the noun they describe: <strong>doscientos libros</strong> but <strong>doscientas personas</strong>, <strong>quinientas casas</strong>. The rest of the number does not change — only the hundreds word and the <strong>uno</strong> family do.</p>
+<h3>Thousands and millions</h3>
+<p>One thousand is simply <strong>mil</strong> — never <strong>un mil</strong>. <strong>Mil</strong> never changes form: <strong>dos mil</strong> (2,000), <strong>diez mil</strong> (10,000), <strong>cien mil</strong> (100,000). To build a bigger number, say the thousands, then the rest, with no <strong>y</strong> in between: <strong>mil novecientos sesenta y nueve</strong> is 1,969. A million works differently because <strong>millón</strong> is a noun: <strong>un millón</strong> (1,000,000), <strong>dos millones</strong> (2,000,000). When a noun follows, add <strong>de</strong>: <strong>un millón de personas</strong>, <strong>tres millones de dólares</strong>. Watch out: in Spanish a <strong>billón</strong> is a trillion in English, so be careful with very large numbers in the news.</p>
+<h3>Money: prices, totals, and change</h3>
+<p>To say a price, give the whole units, then <strong>con</strong> and the cents: <strong>tres euros con cincuenta</strong> is €3.50, and <strong>doce dólares con veinticinco</strong> is $12.25. You will also hear <strong>tres con cincuenta</strong> with the currency understood. The words are <strong>euro/euros</strong> in Spain, <strong>dólar/dólares</strong> for dollars, and <strong>peso/pesos</strong> in Mexico and much of Latin America. For a total, say <strong>En total son veinte euros</strong>. For change, <strong>el cambio</strong> is what you get back: pay with fifty for something that costs thirty-five and your change is <strong>quince euros</strong>. Practicing totals and change is one of the fastest ways to make numbers automatic, because you have to think and speak at the same time.</p>
+<h3>Dates and years</h3>
+<p>Spanish dates use a simple formula: <strong>el</strong> + number + <strong>de</strong> + month. <strong>El cinco de mayo</strong>, <strong>el veinticinco de diciembre</strong>. The only exception is the first of the month, which uses the ordinal <strong>primero</strong>: <strong>el primero de enero</strong>. Months are not capitalized in Spanish: <strong>enero, febrero, marzo, abril, mayo, junio, julio, agosto, septiembre, octubre, noviembre, diciembre</strong>. Years are read as one whole number, not split in two like English: 1969 is <strong>mil novecientos sesenta y nueve</strong>, and 2026 is <strong>dos mil veintiséis</strong>. To say when something happened, use <strong>en</strong>: <strong>Nací en dos mil diez</strong>.</p>
+<h3>Ages: tener, not ser</h3>
+<p>Age in Spanish uses the verb <strong>tener</strong> (to have), not <strong>ser</strong> (to be). You literally say how many years you have: <strong>Tengo quince años</strong> means “I am fifteen years old.” Ask with <strong>¿Cuántos años tienes?</strong> The word <strong>años</strong> is required — <strong>tengo quince</strong> alone sounds unfinished. Remember the accent: <strong>años</strong> with <strong>ñ</strong> means years, while <strong>anos</strong> without it means something you definitely do not want to announce in class.</p>
+<h3>Common mistakes to watch for</h3>
+<p>Several number pairs sound alike and cause mix-ups: <strong>trece</strong> (13) and <strong>treinta</strong> (30), <strong>catorce</strong> (14) and <strong>cuarenta</strong> (40), <strong>quince</strong> (15) and <strong>cincuenta</strong> (50), <strong>dieciséis</strong> (16) and <strong>sesenta</strong> (60), and the famous pair <strong>sesenta</strong> (60) and <strong>setenta</strong> (70). Listen for the stress: the teens stress the end (<strong>tre-CE</strong>), while the tens stress the beginning (<strong>TREIN-ta</strong>). Other frequent errors are saying <strong>un mil</strong> instead of <strong>mil</strong>, adding an extra <strong>y</strong> after hundreds, forgetting <strong>de</strong> after <strong>millones</strong>, and using <strong>ser</strong> for age. This tool deliberately uses these trap pairs as wrong answers so you learn to tell them apart.</p>
+<h3>How to use this tool</h3>
+<p>The tool above has four modes. <strong>Counting</strong> builds the foundation in three levels: 0–20, 21–100, then hundreds and beyond, including the <strong>cien/ciento</strong> and gender-agreement rules. <strong>Money</strong> practices prices, totals, and making change in euros, dollars, and pesos. <strong>Dates &amp; ages</strong> covers birthdays, famous years, and <strong>tener</strong> with ages. <strong>Speaking</strong> shows you a number — from 1–100 up to 1,000–1,000,000 — and you say it out loud; the microphone checks your answer and shows what it heard. In every mode, tap <strong>Hear it</strong> to listen, answer first without the translation, and use <strong>Show translation</strong> only to check yourself. A few minutes a day, out loud, will make Spanish numbers feel automatic surprisingly fast.</p>
+</article>
+<article class="guide" id="article-en" lang="es" style="display:none">
+<h2>Los números en inglés: cómo funcionan</h2>
+<p>Los números son de las palabras más útiles que puedes aprender en inglés. Los necesitas para precios, fechas, edades, números de teléfono, direcciones y la hora. La buena noticia es que el sistema es claro y parecido al español, aunque con algunas diferencias importantes. Cuando aprendas los bloques básicos y el patrón que los une, podrás decir cualquier número hasta un millón sin memorizarlos uno por uno. Esta guía explica el sistema paso a paso y después muestra cómo funcionan los números con el dinero, las fechas y las edades.</p>
+<h3>Del cero al quince: apréndelos de memoria</h3>
+<p>Los primeros números tienen cada uno su propia palabra: <strong>zero</strong> (0), <strong>one</strong> (1), <strong>two</strong> (2), <strong>three</strong> (3), <strong>four</strong> (4), <strong>five</strong> (5), <strong>six</strong> (6), <strong>seven</strong> (7), <strong>eight</strong> (8), <strong>nine</strong> (9), <strong>ten</strong> (10), <strong>eleven</strong> (11), <strong>twelve</strong> (12), <strong>thirteen</strong> (13), <strong>fourteen</strong> (14) y <strong>fifteen</strong> (15). Fíjate en que del trece al diecinueve las palabras terminan en <strong>-teen</strong>: <strong>sixteen</strong> (16), <strong>seventeen</strong> (17), <strong>eighteen</strong> (18) y <strong>nineteen</strong> (19). A diferencia del español, <strong>one</strong> nunca cambia de forma: no existe una versión masculina o femenina, y tampoco se acorta antes de un sustantivo.</p>
+<h3>Las decenas y el guion</h3>
+<p>Las decenas terminan en <strong>-ty</strong>: <strong>twenty</strong> (20), <strong>thirty</strong> (30), <strong>forty</strong> (40), <strong>fifty</strong> (50), <strong>sixty</strong> (60), <strong>seventy</strong> (70), <strong>eighty</strong> (80) y <strong>ninety</strong> (90). Cuidado con <strong>forty</strong>: se escribe sin la <strong>u</strong> de <strong>four</strong>. Para los números entre las decenas, el inglés une las dos partes con un guion, sin una palabra como la <strong>y</strong> del español: <strong>twenty-one</strong> (21), <strong>thirty-five</strong> (35), <strong>sixty-eight</strong> (68), <strong>ninety-nine</strong> (99). Al hablar, simplemente di las dos partes seguidas. Nunca digas <strong>thirty and five</strong>; ese <strong>and</strong> no va ahí.</p>
+<h3>Centenas, miles y millones: nunca cambian</h3>
+<p>Para las centenas, di el número y después <strong>hundred</strong>: <strong>one hundred</strong> (100), <strong>two hundred</strong> (200), <strong>five hundred</strong> (500). También puedes decir <strong>a hundred</strong>. Lo importante es que <strong>hundred</strong> nunca lleva <strong>-s</strong> después de un número: es <strong>three hundred</strong>, no <strong>three hundreds</strong>. Lo mismo pasa con <strong>thousand</strong> (mil) y <strong>million</strong> (millón): <strong>two thousand</strong> (2.000), <strong>ten thousand</strong> (10.000), <strong>two million</strong> (2.000.000). En inglés no hay concordancia de género, así que <strong>two hundred books</strong> y <strong>two hundred people</strong> usan la misma forma. Para números grandes, di los miles y después el resto: <strong>one thousand nine hundred sixty-nine</strong> es 1969. En Estados Unidos normalmente no se dice <strong>and</strong> después de <strong>hundred</strong>, aunque en Inglaterra sí es común: <strong>one hundred and fifty</strong>. Las dos formas se entienden. Y cuidado: en inglés <strong>one billion</strong> es mil millones, no un billón como en español.</p>
+<h3>Dinero: precios, totales y cambio</h3>
+<p>Para decir un precio, di los dólares y después <strong>and</strong> con los centavos: <strong>three dollars and fifty cents</strong> es $3.50, y <strong>twelve dollars and twenty-five cents</strong> es $12.25. En la conversación diaria, la gente suele decir simplemente <strong>three fifty</strong>. Las palabras son <strong>dollar/dollars</strong> para dólares, <strong>cent/cents</strong> para centavos, <strong>euro/euros</strong> para euros y <strong>peso/pesos</strong> para pesos. Para el total, di <strong>The total is twenty dollars</strong>. El cambio es <strong>the change</strong>: si pagas con cincuenta por algo que cuesta treinta y cinco, tu cambio es <strong>fifteen dollars</strong>. Practicar totales y cambio es una de las maneras más rápidas de dominar los números, porque tienes que pensar y hablar al mismo tiempo.</p>
+<h3>Fechas y años</h3>
+<p>Las fechas en inglés usan números ordinales, no cardinales como en español. Se dice <strong>May fifth</strong> (el cinco de mayo) y <strong>December twenty-fifth</strong> (el veinticinco de diciembre). Los ordinales básicos son <strong>first</strong> (1.º), <strong>second</strong> (2.º), <strong>third</strong> (3.º), <strong>fourth</strong> (4.º) y <strong>fifth</strong> (5.º); la mayoría de los demás se forman añadiendo <strong>-th</strong> al número, como <strong>sixth</strong>, <strong>tenth</strong> y <strong>twentieth</strong>. Los meses sí se escriben con mayúscula en inglés: <strong>January, February, March, April, May, June, July, August, September, October, November, December</strong>. Los años se leen en dos partes: 1969 es <strong>nineteen sixty-nine</strong> y 2026 es <strong>twenty twenty-six</strong>. El año 2000 es la excepción: <strong>two thousand</strong>. Para decir cuándo pasó algo, usa <strong>in</strong>: <strong>I was born in twenty ten</strong>.</p>
+<h3>Edades: se usa el verbo to be</h3>
+<p>La edad en inglés usa el verbo <strong>to be</strong> (ser/estar), no <strong>to have</strong> (tener) como en español. Se dice <strong>I am fifteen years old</strong>, literalmente «soy quince años de viejo». La pregunta es <strong>How old are you?</strong> En la conversación puedes acortar la respuesta: <strong>I'm fifteen</strong> se entiende perfectamente. El error típico del hispanohablante es traducir palabra por palabra y decir <strong>I have fifteen years</strong>, que en inglés suena muy extraño. Recuerda: en español <em>tienes</em> años; en inglés <em>eres</em> años de viejo.</p>
+<h3>Errores comunes</h3>
+<p>El par más peligroso es <strong>thirteen</strong> (13) y <strong>thirty</strong> (30), junto con <strong>fourteen/forty</strong>, <strong>fifteen/fifty</strong>, <strong>sixteen/sixty</strong> y <strong>seventeen/seventy</strong>. La clave está en el acento: los números con <strong>-teen</strong> acentúan el final (<strong>thir-TEEN</strong>) y las decenas con <strong>-ty</strong> acentúan el principio (<strong>THIR-ty</strong>). En una tienda, esa diferencia puede cambiar el precio por completo. Otros errores frecuentes son añadir <strong>-s</strong> a <strong>hundred</strong>, <strong>thousand</strong> o <strong>million</strong> después de un número, poner <strong>and</strong> entre la decena y la unidad, escribir <strong>fourty</strong> con <strong>u</strong>, y usar <strong>have</strong> para la edad. Esta herramienta usa estos pares tramposos como respuestas incorrectas para que aprendas a distinguirlos.</p>
+<h3>Cómo usar esta herramienta</h3>
+<p>La herramienta de arriba tiene cuatro modos. <strong>Contar</strong> construye la base en tres niveles: 0–20, 21–100 y después centenas y números más grandes. <strong>Dinero</strong> practica precios, totales y cambio en euros, dólares y pesos. <strong>Fechas y edades</strong> cubre cumpleaños, años famosos y la edad con <strong>to be</strong>. <strong>Hablar</strong> te muestra un número — desde 1–100 hasta 1.000–1.000.000 — y tú lo dices en voz alta; el micrófono revisa tu respuesta y muestra lo que escuchó. En todos los modos, toca <strong>Escúchalo</strong> para oír la pronunciación, responde primero sin la traducción y usa <strong>Ver traducción</strong> solo para comprobar. Unos minutos al día, en voz alta, harán que los números en inglés te salgan automáticamente muy pronto.</p>
+</article>
 
 <footer><a href="index.html">Home</a><a href="play.html">Play</a><a href="practice.html">Practice</a><a href="guides.html">Guides</a><a href="vocabulary.html">Vocabulary</a><a href="about.html">About</a>
 <p>© 2026 Brant Fuller</p>
@@ -434,6 +486,8 @@ function renderChrome(){
     });
     lv.appendChild(b);
   });
+  $("article-es").style.display=state.lang==="es"?"block":"none";
+  $("article-en").style.display=state.lang==="en"?"block":"none";
   $("btn-speak-say").textContent=s.speakSay;
   $("btn-speak-hear").textContent=s.hear;
   $("btn-show-answer").textContent=s.showAnswer;
