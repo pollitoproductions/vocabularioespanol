@@ -240,7 +240,13 @@ body main .tool>.count{grid-column:1;grid-row:8}
 body main .tool>.ctl{grid-column:2;grid-row:5}
 body main .tool>noscript{grid-column:1/-1}
 }
-</style></head>
+</style><style>/* pp-safearea-v1 */
+body main{padding-left:calc(14px + env(safe-area-inset-left,0px));padding-right:calc(14px + env(safe-area-inset-right,0px))}
+@media (orientation:landscape) and (max-height:520px){
+body main{padding-left:calc(16px + env(safe-area-inset-left,0px));padding-right:calc(16px + env(safe-area-inset-right,0px))}
+}
+</style>
+</head>
 <body><main>
 <a class="back" href="/">&larr; Back to Pollito Productions</a><a class="back tools" href="index.html#tools">&larr; Learning Tools</a>
 

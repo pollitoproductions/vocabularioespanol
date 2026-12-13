@@ -222,7 +222,13 @@ body main ul.words{columns:3;column-gap:26px;max-width:none}
 body main ul.words li{padding:3px 0}
 body main .vbtn{min-width:40px;min-height:40px;padding:4px 7px}
 }
-</style></head>
+</style><style>/* pp-safearea-v1 */
+body main{padding-left:calc(14px + env(safe-area-inset-left,0px));padding-right:calc(14px + env(safe-area-inset-right,0px))}
+@media (orientation:landscape) and (max-height:520px){
+body main{padding-left:calc(16px + env(safe-area-inset-left,0px));padding-right:calc(16px + env(safe-area-inset-right,0px))}
+}
+</style>
+</head>
 <body><main>
 <a class="back" href="/">&larr; Back to home</a><a class="back tools" href="index.html#tools">&larr; Learning Tools</a>
 <h1>Vocabulary list</h1>

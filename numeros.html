@@ -148,7 +148,13 @@ body.speaking-mode main .tool>.qbox .ctx{font-size:1.9rem}
 body.speaking-mode main .tool>.ctl{position:sticky;bottom:calc(6px + env(safe-area-inset-bottom,0px))}
 body main .guide{max-width:840px;margin-top:10px;padding-top:10px}
 }
-</style></head>
+</style><style>/* pp-safearea-v1 */
+body main{padding-left:calc(14px + env(safe-area-inset-left,0px));padding-right:calc(14px + env(safe-area-inset-right,0px))}
+@media (orientation:landscape) and (max-height:520px){
+body main{padding-left:calc(16px + env(safe-area-inset-left,0px));padding-right:calc(16px + env(safe-area-inset-right,0px))}
+}
+</style>
+</head>
 <body><main>
 <div class="toprow"><a class="back" href="index.html" id="back-link">&larr; Back to home</a><a class="back tools" id="tools-link" href="index.html#tools">&larr; Learning Tools</a></div>
 <h1 id="title">Numbers / Los números</h1>
