@@ -164,8 +164,9 @@ html.pp-dark footer p{color:#d4d4d4!important}
 <style>
 /* pp-compact-v1: compact layout rollout (layout only) */
 body{line-height:1.55}
-body main{padding:calc(6px + env(safe-area-inset-top,0px)) 14px calc(20px + env(safe-area-inset-bottom,0px))}
+body main{padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(20px + env(safe-area-inset-bottom,0px))}
 body main a.back{padding:5px 11px;vertical-align:middle;line-height:1.25;font-size:.78rem}
+body main a.back.tools{margin-left:6px}
 body main h1{font-size:1.35rem;margin:14px 0 6px;line-height:1.25}
 body main h2{margin:18px 0 6px}
 body main p{margin:0 0 10px}
@@ -196,7 +197,7 @@ html.pp-dark body main .tool .ctl{background:#111}
 body main .tool .ctl button{padding:8px;margin:0;min-height:46px}
 </style></head>
 <body><main>
-<a class="back" href="/">&larr; Back to home</a>
+<a class="back" href="/">&larr; Back to home</a><a class="back tools" id="tools-link" href="index.html#tools">&larr; Learning Tools</a>
 <style>
 .tool{background:#fff;border:1px solid #dddddd;border-radius:18px;padding:18px;box-shadow:0 6px 18px rgba(0,0,0,.10);margin:18px 0 26px}
 .tool h2{font-size:1.3rem;letter-spacing:0;text-transform:none;color:#000000;margin:0 0 8px}
@@ -291,7 +292,7 @@ function next(){pos++;if(pos>=deck.length){shuffleDeck();}show();}
 function setDir(d){
 if(listening){stopSay(false);}
 dir=d;
-$('tool-intro').textContent=dir===0?INTRO0:INTRO1;
+$('tool-intro').textContent=dir===0?INTRO0:INTRO1;var tl=$('tools-link');if(tl)tl.textContent=dir===0?'\u2190 Learning Tools':'\u2190 Herramientas';
 $('btn-next').textContent=dir===0?'Next card':'Siguiente tarjeta';
 $('btn-shuffle').textContent=dir===0?'Shuffle':'Mezclar';
 $('btn-hear').textContent=dir===0?'🔊 Hear it':'🔊 Escuchar';$('btn-say').textContent=dir===0?'🎤 Say it in Spanish':'🎤 Decir en inglés';$('say-privacy').textContent=dir===0?'Voice input is checked by your browser speech service. Nothing is stored.':'Tu voz se envía al servicio de voz de tu navegador para comprobarla; no se guarda.';

@@ -174,8 +174,9 @@ html.pp-dark footer p{color:#d4d4d4!important}
 <style>
 /* pp-compact-v1: compact layout rollout (layout only) */
 body{line-height:1.55}
-body main{padding:calc(6px + env(safe-area-inset-top,0px)) 14px calc(20px + env(safe-area-inset-bottom,0px))}
+body main{padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(20px + env(safe-area-inset-bottom,0px))}
 body main a.back{padding:5px 11px;vertical-align:middle;line-height:1.25;font-size:.78rem}
+body main a.back.tools{margin-left:6px}
 body main h1{font-size:1.35rem;margin:14px 0 6px;line-height:1.25}
 body main h2{margin:18px 0 6px}
 body main p{margin:0 0 10px}
@@ -205,7 +206,7 @@ body main .tool .privacy{font-size:.72rem;line-height:1.3;margin:5px 0 0}
 body main .note{padding:8px 12px;margin:10px 0;font-size:.88rem;line-height:1.45}
 </style></head>
 <body><main>
-<a class="back" href="/">&larr; Back to home</a>
+<a class="back" href="/">&larr; Back to home</a><a class="back tools" id="tools-link" href="index.html#tools">&larr; Learning Tools</a>
 <h1>Common expressions / Idioms (Modismos)</h1>
 <p class="lead">135 everyday Spanish expressions, with a flashcard tool that quizzes you in both directions: Spanish to English, or English to Spanish. Below the tool, a short guide to why idioms matter so much for fluency.</p>
 <h2>The flashcard tool</h2>
@@ -384,7 +385,7 @@ function shuffle(){deck=IDIOMS.slice();for(var i=deck.length-1;i>0;i--){var j=Ma
 function show(){var p=deck[idx];flipped=false;cardMain.textContent=dir===0?p[0]:p[1];cardHint.textContent=dir===1?'Toca para voltear':'Tap to flip';cardCount.textContent=dir===1?'Tarjeta '+(idx+1)+' de '+deck.length:'Card '+(idx+1)+' of '+deck.length;modSayLabel();}
 function flip(){var p=deck[idx];flipped=!flipped;cardMain.textContent=flipped?(dir===0?p[1]:p[0]):(dir===0?p[0]:p[1]);cardHint.textContent=flipped?(dir===1?'Toca para volver':'Tap to flip back'):(dir===1?'Toca para voltear':'Tap to flip');modSayLabel();}
 function next(){stopListen();setFeedback('');idx++;if(idx>=deck.length){shuffle();}show();}
-function modUI(){var es=dir===1;var bf=document.getElementById('btn-flip');if(bf)bf.textContent=es?'Voltear':'Flip';var bn=document.getElementById('btn-next');if(bn)bn.textContent=es?'Siguiente tarjeta':'Next card';var bs=document.getElementById('btn-shuffle');if(bs)bs.textContent=es?'Mezclar':'Shuffle';var pv=document.querySelector('p.privacy');if(pv)pv.textContent=es?'Tu voz se envía al servicio de voz de tu navegador para comprobarla; no se guarda.':"Your voice is sent to your browser's speech service to check it — it isn't stored.";var he=document.getElementById('btn-hear-es');if(he)he.setAttribute('aria-label',es?'Escuchar en español':'Hear in Spanish');var hn=document.getElementById('btn-hear-en');if(hn)hn.setAttribute('aria-label',es?'Escuchar en inglés':'Hear in English');var fc=document.getElementById('fcard');if(fc)fc.setAttribute('aria-label',es?'Tarjeta, toca para voltear':'Flashcard, tap to flip');}
+function modUI(){var es=dir===1;var tl=document.getElementById('tools-link');if(tl)tl.textContent=es?'\u2190 Herramientas':'\u2190 Learning Tools';var bf=document.getElementById('btn-flip');if(bf)bf.textContent=es?'Voltear':'Flip';var bn=document.getElementById('btn-next');if(bn)bn.textContent=es?'Siguiente tarjeta':'Next card';var bs=document.getElementById('btn-shuffle');if(bs)bs.textContent=es?'Mezclar':'Shuffle';var pv=document.querySelector('p.privacy');if(pv)pv.textContent=es?'Tu voz se envía al servicio de voz de tu navegador para comprobarla; no se guarda.':"Your voice is sent to your browser's speech service to check it — it isn't stored.";var he=document.getElementById('btn-hear-es');if(he)he.setAttribute('aria-label',es?'Escuchar en español':'Hear in Spanish');var hn=document.getElementById('btn-hear-en');if(hn)hn.setAttribute('aria-label',es?'Escuchar en inglés':'Hear in English');var fc=document.getElementById('fcard');if(fc)fc.setAttribute('aria-label',es?'Tarjeta, toca para voltear':'Flashcard, tap to flip');}
 function setDir(d){stopListen();setFeedback('');dir=d;document.getElementById('lang-es').className=d===0?'langbtn on':'langbtn';document.getElementById('lang-en').className=d===1?'langbtn on':'langbtn';modUI();show();}
 document.getElementById('btn-flip').addEventListener('click',flip);
 document.getElementById('btn-next').addEventListener('click',next);
