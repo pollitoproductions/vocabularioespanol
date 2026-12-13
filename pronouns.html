@@ -174,9 +174,43 @@ html.pp-dark footer p{color:#d4d4d4!important}
 
 </style>
 <script>try{if(localStorage.getItem('pp-theme')!=='light'){document.documentElement.classList.add('pp-dark');}}catch(e){}</script>
-</head>
+<style>
+/* pp-compact-v1: compact layout rollout (layout only) */
+body{line-height:1.55}
+body main{padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(20px + env(safe-area-inset-bottom,0px))}
+body main a.back{display:inline-flex;align-items:center;min-height:44px;padding:5px 11px;vertical-align:middle;line-height:1.25;font-size:.78rem}
+body main a.back.tools{margin-left:6px}
+body main h1{font-size:1.35rem;margin:14px 0 6px;line-height:1.25}
+body main h2{margin:18px 0 6px}
+body main p{margin:0 0 10px}
+body main footer{margin-top:22px}
+body main .tool{padding:10px 12px;margin:8px 0 12px;border-radius:16px}
+body main .tool h2{font-size:1.05rem;margin:0;line-height:1.25}
+body main .tool h2+p{display:none}
+body main .tool .qbox{padding:12px 10px;min-height:84px;margin-top:8px;border-radius:12px}
+body main .tool .qbox b{font-size:1.35rem;line-height:1.25}
+body main .tool .qbox span{margin-top:2px;font-size:.82rem;line-height:1.3}
+body main .tool .trans{margin:4px 0 0;min-height:0;font-size:.9rem;line-height:1.35}
+body main .tool button.btn{min-height:44px;padding:8px 16px;margin:6px 6px 0 0;line-height:1.25}
+body main .tool button.btn.alt{padding:8px 14px}
+body main .tool .opts{gap:8px;margin:8px 0 2px}
+body main .tool .opts button{min-height:52px;padding:8px 6px;font-size:1.15rem;line-height:1.25;overflow-wrap:break-word}
+body main .tool .feedback{min-height:1.25em;line-height:1.35;margin:3px 0}
+body main .tool .reveal{margin-top:8px;padding-top:8px}
+body main .tool .reveal b{font-size:1.05rem;line-height:1.3}
+body main .tool .reveal p{margin:0 0 6px;line-height:1.45}
+body main .tool .count{margin:4px 0 0;font-size:.8rem;line-height:1.3}
+body main .tool .ctl{gap:8px;margin-top:6px;position:sticky;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:5;background:#fff;padding:4px 0 2px}
+html.pp-dark body main .tool .ctl{background:#111}
+body main .tool .ctl button{min-height:46px;padding:8px;line-height:1.25}
+body main .tool label.chk{display:inline-flex;align-items:center;min-height:44px;margin:2px 0 0}
+body main .tool .catbar{flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:4px 0 6px;padding:2px 0 6px;-webkit-overflow-scrolling:touch}
+body main .tool .catbar button{flex:0 0 auto;min-height:44px;padding:6px 12px;font-size:.85rem;line-height:1.2}
+body main .tool .qctx{margin:4px 0 0;font-size:.85rem;line-height:1.3}
+body main .tool #say-privacy{font-size:.72rem;line-height:1.3}
+</style></head>
 <body><main>
-<a class="back" href="/">&larr; Back to Pollito Productions</a>
+<a class="back" href="/">&larr; Back to Pollito Productions</a><a class="back tools" href="index.html#tools">&larr; Learning Tools</a>
 
 <div class="tool">
 <h2>Pronouns practice</h2>
