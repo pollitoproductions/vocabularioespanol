@@ -817,7 +817,8 @@
       @media (orientation: landscape) and (max-height: 520px) {
         .topbar { padding-top: calc(4px + env(safe-area-inset-top)); padding-bottom: 0; }
         .today { font-size: clamp(.78rem, 1.8vw, 1.05rem); line-height: 1.25; }
-        .view { padding-top: 2px; padding-bottom: 6px; }
+        .view { padding-top: 2px; padding-bottom: 6px; padding-left: calc(24px + env(safe-area-inset-left)); padding-right: calc(24px + env(safe-area-inset-right)); }
+        .topbar { padding-left: calc(20px + env(safe-area-inset-left)); padding-right: calc(20px + env(safe-area-inset-right)); }
         #view-home.active { column-gap: 22px; }
         #view-home .greeter .bubble { margin-top: 0; }
         #view-home .bubble { min-height: 0; padding: 5px 12px; font-size: .94rem; border-radius: 14px; }
