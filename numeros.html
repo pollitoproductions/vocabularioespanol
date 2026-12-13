@@ -154,6 +154,16 @@ body main{padding-left:calc(14px + env(safe-area-inset-left,0px));padding-right:
 body main{padding-left:calc(16px + env(safe-area-inset-left,0px));padding-right:calc(16px + env(safe-area-inset-right,0px))}
 }
 </style>
+<style>/* pp-landscape-fix-v1: control rows fit their column (layout only) */
+@media (orientation:landscape) and (max-height:520px){
+body main .tool .pron-row,body main .tool .ctl,body main .tool .speakctl,body main #cogtool .cog-card-btns{display:flex;flex-wrap:wrap;max-width:100%;box-sizing:border-box}
+body main .tool .pron-row button,body main .tool .ctl button,body main .tool .speakctl button,body main #cogtool .cog-card-btns button{flex:1 1 0;min-width:0;max-width:100%;box-sizing:border-box;padding-left:4px;padding-right:4px;font-size:.85rem;line-height:1.2;white-space:normal;overflow-wrap:break-word}
+body main .tool .pron-row #btn-say{flex:1.7 1 0}
+body main .langswitch{flex-wrap:wrap;white-space:normal;max-width:100%;box-sizing:border-box}
+body main .tool .opts button,body main #app .choices button{min-width:0;box-sizing:border-box;overflow-wrap:break-word}
+body main .tool .catbar{max-width:100%;box-sizing:border-box}
+}
+</style>
 </head>
 <body><main>
 <div class="toprow"><a class="back" href="index.html" id="back-link">&larr; Back to home</a><a class="back tools" id="tools-link" href="index.html#tools">&larr; Learning Tools</a></div>
