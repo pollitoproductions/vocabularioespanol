@@ -171,9 +171,33 @@ html.pp-dark footer p{color:#d4d4d4!important}
 
 </style>
 <script>try{if(localStorage.getItem('pp-theme')!=='light'){document.documentElement.classList.add('pp-dark');}}catch(e){}</script>
-</head>
+<style>
+/* pp-compact-v1: compact layout rollout (layout only) */
+body{line-height:1.55}
+body main{padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(20px + env(safe-area-inset-bottom,0px))}
+body main a.back{display:inline-flex;align-items:center;min-height:44px;padding:5px 11px;vertical-align:middle;line-height:1.25;font-size:.78rem}
+body main a.back.tools{margin-left:6px}
+body main h1{display:inline-block;vertical-align:middle;font-size:1.08rem;margin:0 0 0 8px;line-height:1.2}
+body main h2{margin:18px 0 6px}
+body main p{margin:0 0 10px}
+body main footer{margin-top:22px}
+
+body main h1+p{display:none}
+body main p.letters{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:8px 0 4px;padding:2px 0 6px;-webkit-overflow-scrolling:touch}
+body main .letters a{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;margin:0;padding:4px 8px;font-size:.85rem}
+body main p:has(>#vsearch){position:sticky;top:0;z-index:5;background:#fff;padding:4px 0;margin:0}
+html.pp-dark body main p:has(>#vsearch){background:#000}
+body main #vsearch{min-height:44px;padding:8px 12px}
+body main #vcount{margin:3px 0 0;font-size:.82rem;line-height:1.3}
+body main .vpriv{font-size:.72rem;line-height:1.3;margin:2px 0 2px}
+body main h2[id^="vl-"]{margin:14px 0 4px;scroll-margin-top:60px}
+body main ul.words li{gap:6px;padding:4px 0}
+body main ul.words li .vword{line-height:1.3}
+body main .vbtn{min-width:44px;min-height:44px;padding:6px 8px}
+body main .vsay{font-size:.85rem;line-height:1.3}
+</style></head>
 <body><main>
-<a class="back" href="/">&larr; Back to home</a>
+<a class="back" href="/">&larr; Back to home</a><a class="back tools" href="index.html#tools">&larr; Learning Tools</a>
 <h1>Vocabulary list</h1>
 <p>All 1000 Spanish words in Vocabulario Español, in alphabetical order by the main word (the articles el and la are ignored when sorting), with their English meanings. Each row has 🔊 and 🎤 buttons to hear and say the Spanish word, and 🔊 EN and 🎤 EN buttons to hear and say the English meaning.</p><p class="letters"><a href="#vl-A">A</a><a href="#vl-B">B</a><a href="#vl-C">C</a><a href="#vl-D">D</a><a href="#vl-E">E</a><a href="#vl-F">F</a><a href="#vl-G">G</a><a href="#vl-H">H</a><a href="#vl-I">I</a><a href="#vl-J">J</a><a href="#vl-K">K</a><a href="#vl-L">L</a><a href="#vl-M">M</a><a href="#vl-N">N</a><a href="#vl-O">O</a><a href="#vl-P">P</a><a href="#vl-Q">Q</a><a href="#vl-R">R</a><a href="#vl-S">S</a><a href="#vl-T">T</a><a href="#vl-U">U</a><a href="#vl-V">V</a><a href="#vl-Z">Z</a></p><p><input id="vsearch" type="search" placeholder="Search in Spanish or English…" aria-label="Search the vocabulary list"></p>
 <p id="vcount">Showing 1,000 of 1,000 words</p>

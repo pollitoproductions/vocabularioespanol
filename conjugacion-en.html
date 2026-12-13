@@ -179,9 +179,43 @@ html.pp-dark footer p{color:#d4d4d4!important}
 
 </style>
 <script>try{if(localStorage.getItem('pp-theme')!=='light'){document.documentElement.classList.add('pp-dark');}}catch(e){}</script>
-</head>
+<style>
+/* pp-compact-v1: compact layout rollout (layout only) */
+body{line-height:1.55}
+body main{padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(20px + env(safe-area-inset-bottom,0px))}
+body main a.back{display:inline-flex;align-items:center;min-height:44px;padding:5px 11px;vertical-align:middle;line-height:1.25;font-size:.78rem}
+body main a.back.tools{margin-left:6px}
+body main h1{display:inline-block;vertical-align:middle;font-size:1.08rem;margin:0 0 0 8px;line-height:1.2}
+body main h2{margin:18px 0 6px}
+body main p{margin:0 0 10px}
+body main footer{margin-top:22px}
+
+body main h1+.lead{display:none}
+body main h1+.lead+h2{display:none}
+body main .tool{padding:10px 12px;margin:8px 0 12px;border-radius:16px}
+body main .tool>div:nth-child(1),body main .tool>div:nth-child(2){display:flex;gap:6px;margin-bottom:6px}
+body main .tool .dirbtn{flex:1 1 0;min-width:0;min-height:44px;margin:0;padding:6px 2px;font-size:.82rem;line-height:1.15;text-align:center}
+body main .tool label.chk{display:inline-flex;align-items:center;min-height:44px;margin:0}
+body main .tool .qarea{padding:12px 10px;border-radius:12px}
+body main .tool .qarea b{font-size:1.35rem;line-height:1.25}
+body main .tool .qarea span{margin-top:2px;font-size:.88rem;line-height:1.3}
+body main .tool .qarea .subj{font-size:1.05rem}
+body main .tool .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 2px}
+body main .tool button.opt{width:auto;min-height:52px;margin:0;padding:8px 6px;font-size:1rem;line-height:1.25;text-align:center;overflow-wrap:break-word}
+body main .tool .note{padding:8px 12px;margin:8px 0;font-size:.9rem;line-height:1.4}
+body main .tool .pron-row{gap:8px;margin:6px 0 2px}
+body main .tool .pron-row button{min-height:46px;padding:6px 4px;font-size:.9rem;line-height:1.2;white-space:nowrap}
+body main .tool>p.reveal:not(#q-reveal){font-size:.72rem;line-height:1.3;margin:3px 0}
+body main .tool .feedback{min-height:1.25em;line-height:1.35;margin:3px 0}
+body main .tool #q-reveal{margin:3px 0;line-height:1.4}
+body main .tool .count{margin:2px 0;font-size:.8rem;line-height:1.3}
+body main .tool .ctl{gap:8px;margin-top:6px;position:sticky;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:5;background:#fff;padding:4px 0 2px}
+html.pp-dark body main .tool .ctl{background:#111}
+body main .tool .ctl button{min-height:46px;padding:8px;line-height:1.25}
+body main>.note{padding:8px 12px;margin:10px 0;font-size:.88rem;line-height:1.45}
+</style></head>
 <body><main>
-<a class="back" href="/">&larr; Back to home</a>
+<a class="back" href="/">&larr; Back to home</a><a class="back tools" href="index.html#tools">&larr; Herramientas</a>
 <h1>Formas verbales en inglés</h1>
 <p class="lead">113 verbos comunes en español, en presente, pretérito y futuro. Mira la forma en español y di lo que significa en inglés. Para estudiantes que aprenden inglés.</p>
 <h2>La herramienta de conjugación</h2>
