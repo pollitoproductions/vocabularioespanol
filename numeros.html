@@ -66,6 +66,26 @@ html.pp-dark .reveal b{color:#facc15}
 html.pp-dark .feedback.ok{color:#4ade80}
 html.pp-dark .feedback.bad{color:#fbbf24}
 html.pp-dark ::selection{background:#facc15;color:#000}
+#say-feedback:empty{display:none}
+body.speaking-mode main{padding-top:calc(10px + env(safe-area-inset-top,0px))}
+body.speaking-mode h1{margin:10px 0 2px;font-size:1.5rem}
+body.speaking-mode .lead{display:none}
+body.speaking-mode .langswitch{margin:8px 0}
+body.speaking-mode .tool{padding:12px;margin:10px 0 16px}
+body.speaking-mode .tabs{margin:0 0 8px}
+body.speaking-mode .tab{min-height:44px;padding:8px}
+body.speaking-mode .levels{margin:0 0 8px}
+body.speaking-mode .level{padding:6px}
+body.speaking-mode .qbox{min-height:0;padding:14px 12px}
+body.speaking-mode .qbox .ctx{font-size:2.4rem}
+body.speaking-mode .qbox .sen{font-size:1.1rem;margin-top:4px}
+body.speaking-mode .speakctl{margin:10px 0 2px}
+body.speaking-mode .speakctl button{min-height:52px;padding:10px 8px}
+body.speaking-mode #say-feedback{font-size:1.05rem;margin:8px 0 2px}
+body.speaking-mode #say-privacy{margin:2px 0}
+body.speaking-mode .reveal{margin-top:8px;padding-top:8px}
+body.speaking-mode .count{margin:6px 0 2px}
+body.speaking-mode .ctl{margin-top:8px}
 </style></head>
 <body><main>
 <a class="back" href="index.html" id="back-link">&larr; Back to class home</a>
@@ -81,10 +101,10 @@ html.pp-dark ::selection{background:#facc15;color:#000}
 <div><button class="btn alt" id="btn-trans" type="button">Show translation</button></div>
 <div class="opts" id="opts"></div>
 <div class="speakctl" id="speak-ctl" style="display:none"><button class="btn alt" id="btn-speak-say" type="button">🎤 Say it</button><button class="btn alt" id="btn-speak-hear" type="button">🔊 Hear it</button><button class="btn alt" id="btn-show-answer" type="button">Show answer</button></div>
-<p class="feedback" id="feedback"></p>
-<div class="reveal" id="reveal"><b id="reveal-sen"></b><p id="reveal-note"></p><button class="btn alt" id="btn-hear" type="button" style="display:none">🔊 Hear it</button> <button class="btn alt" id="btn-say" type="button" style="display:none">🎤 Say it in Spanish</button></div>
 <p class="feedback" id="say-feedback"></p>
 <p class="trans" id="say-privacy" style="display:none">Voice input is checked by your browser speech service. Nothing is stored.</p>
+<p class="feedback" id="feedback"></p>
+<div class="reveal" id="reveal"><b id="reveal-sen"></b><p id="reveal-note"></p><button class="btn alt" id="btn-hear" type="button" style="display:none">🔊 Hear it</button> <button class="btn alt" id="btn-say" type="button" style="display:none">🎤 Say it in Spanish</button></div>
 <p class="count" id="card-count"></p>
 <div class="ctl"><button class="btn" id="btn-next" type="button">Next card</button></div>
 <noscript><p>Turn on JavaScript to use the numbers tool.</p></noscript>
@@ -376,6 +396,7 @@ function curSide(){return state.item[state.lang];}
 function otherSide(){return state.item[state.lang==="es"?"en":"es"];}
 function renderChrome(){
   var s=STR[state.lang];
+  document.body.classList.toggle("speaking-mode",state.mode==="speaking");
   $("back-link").textContent=s.back;$("title").textContent=s.title;$("intro").textContent=s.intro;
   $("lang-label").textContent=s.label;$("q-hint").textContent=state.mode==="speaking"?"":s.hint;$("q-hint").style.display=state.mode==="speaking"?"none":"";
   $("btn-trans").textContent=s.trans;$("btn-hear").textContent=s.hear;$("btn-say").textContent=s.say;
