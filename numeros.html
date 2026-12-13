@@ -445,6 +445,61 @@ function speakVariants(item,lang){
   return out.filter(function(x,i){return out.indexOf(x)===i;});
 }
 
+/* Recognizers often return digits or digit+word mixes ("40 y 3" for
+   cuarenta y tres). Parse a heard transcript into a numeric value so
+   any form that adds up to the target counts. Every token must be a
+   number word, digits, or a connector (y/and) — anything else, or a
+   repeated/out-of-order big scale, fails the parse (returns null),
+   so partial or garbled transcripts never false-accept. */
+var HEARD_SMALL={
+  cero:0,uno:1,un:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,
+  diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,
+  dieciocho:18,diecinueve:19,veinte:20,veintiuno:21,veintiun:21,veintiuna:21,veintidos:22,
+  veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,
+  veintinueve:29,treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90,
+  cien:100,ciento:100,doscientos:200,doscientas:200,trescientos:300,trescientas:300,
+  cuatrocientos:400,cuatrocientas:400,quinientos:500,quinientas:500,seiscientos:600,
+  seiscientas:600,setecientos:700,setecientas:700,ochocientos:800,ochocientas:800,
+  novecientos:900,novecientas:900,
+  zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,
+  eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,
+  eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,
+  eighty:80,ninety:90};
+var HEARD_SCALE={hundred:100,mil:1000,thousand:1000,millon:1000000,millones:1000000,million:1000000,millions:1000000};
+function parseHeardNumber(h){
+  var t=String(h||"").toLowerCase();
+  /* thousands separators: 1,000 / 1.000.000 -> 1000 / 1000000 */
+  var prev;
+  do{prev=t;t=t.replace(/(\d)[.,](?=\d{3}(?:\D|$))/g,"$1");}while(t!==prev);
+  t=t.replace(/(\d+)[.,]0+(?=\D|$)/g,"$1"); /* 43.0 -> 43 */
+  t=norm(t).replace(/(\d)([a-z])/g,"$1 $2").replace(/([a-z])(\d)/g,"$1 $2");
+  if(!t)return null;
+  var toks=t.split(" "),total=0,current=0,lastBig=Infinity,saw=false;
+  for(var i=0;i<toks.length;i++){
+    var tok=toks[i];
+    if(tok==="y"||tok==="and")continue;
+    if(/^\d+$/.test(tok)){
+      /* space-grouped thousands: "1 000" / "1 000 000" */
+      while(i+1<toks.length&&toks[i+1]==="000"){tok+="000";i++;}
+      current+=parseInt(tok,10);saw=true;continue;
+    }
+    if(Object.prototype.hasOwnProperty.call(HEARD_SMALL,tok)){
+      current+=HEARD_SMALL[tok];saw=true;continue;
+    }
+    if(Object.prototype.hasOwnProperty.call(HEARD_SCALE,tok)){
+      var sc=HEARD_SCALE[tok];
+      if(sc===100){current=(current||1)*100;}
+      else{
+        if(sc>=lastBig)return null; /* "mil mil", "mil millones" */
+        lastBig=sc;total+=(current||1)*sc;current=0;
+      }
+      saw=true;continue;
+    }
+    return null; /* unknown token: not a clean number */
+  }
+  return saw?total+current:null;
+}
+
 var GENERATORS={counting:function(){return genCounting(state.level);},money:genMoney,dates:genDates};
 
 /* ===== UI ===== */
@@ -614,7 +669,8 @@ function sayIt(){
   fb.textContent=s.listening;fb.className="feedback";
   function matches(h){
     var nh=norm(h).replace(/,/g,"");
-    return accepted.indexOf(nh)>=0||accepted.indexOf(nh.replace(/\s/g,""))>=0;
+    if(accepted.indexOf(nh)>=0||accepted.indexOf(nh.replace(/\s/g,""))>=0)return true;
+    return speaking&&parseHeardNumber(h)===state.speakItem.n;
   }
   function verdict(heard){
     if(settled)return;settled=true;stopSay();
@@ -700,7 +756,7 @@ function init(){
 if(typeof document!=="undefined"&&document.getElementById&&document.getElementById("tabs"))init();
 if(typeof module!=="undefined"&&module.exports){
   module.exports={esNum:esNum,enNum:enNum,esYear:esYear,enYear:enYear,esBeforeNoun:esBeforeNoun,
-    genCounting:genCounting,genMoney:genMoney,genDates:genDates,genSpeaking:genSpeaking,sampleSpeak:sampleSpeak,speakVariants:speakVariants,norm:norm,wordCount:wordCount,state:state};
+    genCounting:genCounting,genMoney:genMoney,genDates:genDates,genSpeaking:genSpeaking,sampleSpeak:sampleSpeak,speakVariants:speakVariants,parseHeardNumber:parseHeardNumber,norm:norm,wordCount:wordCount,state:state};
 }
 </script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "0426ac3e9ee74f9f8fdc3998faa0bd2e"}'></script></body></html>
