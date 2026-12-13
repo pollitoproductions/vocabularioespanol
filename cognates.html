@@ -190,6 +190,43 @@ html.pp-dark body main #cogtool #cogflash>.cog-filters{background:#111}
 body main #cogtool .cog-privacy{font-size:.72rem;line-height:1.3;margin:4px 0 0}
 body main #cogtool input#cogsearch{padding:8px 12px;min-height:44px;margin:4px 0 2px}
 body main #cogtool #cogcount{margin:3px 0 6px;font-size:.85rem}
+</style><style>
+/* pp-landscape-v1: landscape fit (layout only) */
+@media (orientation:landscape) and (max-height:520px){
+body main{max-width:min(1100px,97vw);padding:calc(6px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))}
+body main a.back{display:inline-flex;align-items:center;min-height:40px;padding:4px 11px}
+body main>p,body main>h1,body main>h2,body main>ul,body main>.note,body main>article,body main>footer{max-width:840px}
+body main>h1{margin-top:12px}
+body main .tool{padding:8px 12px;margin:6px 0 8px}
+body main .tool button.btn{min-height:42px;padding:6px 14px;margin:3px 6px 0 0}
+body main .tool .ctl{margin-top:4px;padding:3px 0 1px}
+body main .tool .ctl button{min-height:44px;padding:6px 8px;margin:0}
+body main .tool .feedback{min-height:1.2em;margin:2px 0}
+body main .tool .count{margin:2px 0 0}
+body main .tool .reveal{margin-top:4px;padding-top:5px}
+body main .tool .reveal p{margin:1px 0}
+body main .langswitch{margin:2px 0}
+body main .langbtn{min-height:40px;padding:3px 10px}
+body main .tool label.chk{min-height:40px;margin:0}
+
+body main #cogtool{padding:8px 12px;margin:6px 0 8px;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);column-gap:14px;row-gap:3px;align-items:start}
+body main #cogtool>h2{grid-column:1;grid-row:1;font-size:1rem;margin:0;align-self:center}
+body main #cogtool>#cogviews{grid-column:2;grid-row:1;justify-self:end;margin:0}
+body main #cogtool>#cogfilters{grid-column:1;grid-row:2;margin:0}
+body main #cogtool button.cog-btn{min-height:40px;padding:5px 12px;margin:0 5px 4px 0}
+body main #cogtool>.cog-legend{grid-column:1;grid-row:3;margin:0}
+body main #cogtool>.langswitch{grid-column:2;grid-row:2;justify-self:end;margin:0}
+body main #cogtool>#cogflash{grid-column:2;grid-row:3/span 3}
+body main #cogtool .cog-card{padding:11px 12px;margin:0 0 6px}
+body main #cogtool .cog-prompt,body main #cogtool .cog-target{font-size:1.35rem}
+body main #cogtool .cog-card-btns{margin-top:4px}
+body main #cogtool .cog-card-btns button.cog-hear{min-height:40px;padding:4px 9px}
+body main #cogtool #cogflash>.cog-filters{margin:0}
+body main #cogtool>.cog-privacy{grid-column:1;grid-row:4;margin:0}
+body main #cogtool>#coglistview{grid-column:1/-1;grid-row:6}
+body main #cogtool ul.cog-list{columns:3}
+body main #cogtool input#cogsearch{min-height:40px;padding:6px 12px}
+}
 </style></head>
 <body><main>
 <a class="back" href="/">&larr; Back to home</a><a class="back tools" id="tools-link" href="index.html#tools">&larr; Learning Tools</a>

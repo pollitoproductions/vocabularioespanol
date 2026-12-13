@@ -213,6 +213,45 @@ body main .tool .ctl{gap:8px;margin-top:6px;position:sticky;bottom:calc(6px + en
 html.pp-dark body main .tool .ctl{background:#111}
 body main .tool .ctl button{min-height:46px;padding:8px;line-height:1.25}
 body main>.note{padding:8px 12px;margin:10px 0;font-size:.88rem;line-height:1.45}
+</style><style>
+/* pp-landscape-v1: landscape fit (layout only) */
+@media (orientation:landscape) and (max-height:520px){
+body main{max-width:min(1100px,97vw);padding:calc(6px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))}
+body main a.back{display:inline-flex;align-items:center;min-height:40px;padding:4px 11px}
+body main>p,body main>h1,body main>h2,body main>ul,body main>.note,body main>article,body main>footer{max-width:840px}
+body main>h1{margin-top:12px}
+body main .tool{padding:8px 12px;margin:6px 0 8px}
+body main .tool button.btn{min-height:42px;padding:6px 14px;margin:3px 6px 0 0}
+body main .tool .ctl{margin-top:4px;padding:3px 0 1px}
+body main .tool .ctl button{min-height:44px;padding:6px 8px;margin:0}
+body main .tool .feedback{min-height:1.2em;margin:2px 0}
+body main .tool .count{margin:2px 0 0}
+body main .tool .reveal{margin-top:4px;padding-top:5px}
+body main .tool .reveal p{margin:1px 0}
+body main .langswitch{margin:2px 0}
+body main .langbtn{min-height:40px;padding:3px 10px}
+body main .tool label.chk{min-height:40px;margin:0}
+
+body main>h1{display:inline-block;vertical-align:middle;font-size:1.08rem;margin:0 0 0 8px;line-height:1.2}
+body main .tool{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);column-gap:14px;row-gap:3px;align-items:start}
+body main .tool>div:nth-child(1){grid-column:1;grid-row:1;margin:0}
+body main .tool>div:nth-child(2){grid-column:1;grid-row:2;margin:0}
+body main .tool>div:nth-child(3){grid-column:1;grid-row:3}
+body main .tool .dirbtn{min-height:40px}
+body main .tool>.qarea{grid-column:2;grid-row:1/span 2;padding:9px 12px}
+body main .tool>.qarea b{font-size:1.3rem}
+body main .tool>.opts{grid-column:2;grid-row:3;grid-template-columns:repeat(4,1fr);margin:0}
+body main .tool button.opt{min-height:46px;padding:5px 3px;font-size:.95rem}
+body main .tool>.note{grid-column:1;grid-row:4;margin:0;padding:6px 10px}
+body main .tool>.pron-row{grid-column:2;grid-row:4;margin:0}
+body main .tool>.pron-row button{min-height:42px}
+body main .tool>p.reveal:not(#q-reveal){grid-column:1;grid-row:5;margin:0}
+body main .tool>#feedback{grid-column:2;grid-row:5}
+body main .tool>#q-reveal{grid-column:2;grid-row:6;margin:0}
+body main .tool>.count{grid-column:1;grid-row:6}
+body main .tool>.ctl{grid-column:2;grid-row:7}
+body main .tool>noscript{grid-column:1/-1}
+}
 </style></head>
 <body><main>
 <a class="back" href="/">&larr; Back to home</a><a class="back tools" href="index.html#tools">&larr; Learning Tools</a>

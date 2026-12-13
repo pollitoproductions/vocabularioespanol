@@ -228,6 +228,45 @@ html.pp-dark body main #app>.act{background:#000}
 body main .result{padding:10px 12px;margin:8px 0;line-height:1.45}
 body main .known-row{padding:5px 2px}
 body main .known-row button{min-width:44px;min-height:44px;padding:6px 10px}
+</style><style>
+/* pp-landscape-v1: landscape fit (layout only) */
+@media (orientation:landscape) and (max-height:520px){
+body main{max-width:min(1100px,97vw);padding:calc(6px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))}
+body main a.back{display:inline-flex;align-items:center;min-height:40px;padding:4px 11px}
+body main>p,body main>h1,body main>h2,body main>ul,body main>.note,body main>article,body main>footer{max-width:840px}
+body main>h1{margin-top:12px}
+body main .tool{padding:8px 12px;margin:6px 0 8px}
+body main .tool button.btn{min-height:42px;padding:6px 14px;margin:3px 6px 0 0}
+body main .tool .ctl{margin-top:4px;padding:3px 0 1px}
+body main .tool .ctl button{min-height:44px;padding:6px 8px;margin:0}
+body main .tool .feedback{min-height:1.2em;margin:2px 0}
+body main .tool .count{margin:2px 0 0}
+body main .tool .reveal{margin-top:4px;padding-top:5px}
+body main .tool .reveal p{margin:1px 0}
+body main .langswitch{margin:2px 0}
+body main .langbtn{min-height:40px;padding:3px 10px}
+body main .tool label.chk{min-height:40px;margin:0}
+
+body main>h1{display:inline-block;vertical-align:middle;font-size:1.08rem;margin:0 0 0 8px;line-height:1.2}
+body main .tabs{margin:6px 0 5px}
+body main .tabs button{min-height:40px}
+body main .opt{display:flex;flex-wrap:wrap;gap:2px 18px;padding:2px 10px;margin:0 0 6px}
+body main .opt-row{display:inline-flex}
+body main .opt-row+.opt-row{margin-top:0;padding-top:0;border-top:0}
+body main .opt label{min-height:40px}
+body main .opt select{min-height:40px}
+body main #saynote{margin:0 0 4px}
+body main #app{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);column-gap:14px;row-gap:3px;align-items:start}
+body main #app>.stat,body main #app>.bar,body main #app>.result,body main #app>.known-row{grid-column:1/-1}
+body main #app>.bar{margin:2px 0 4px}
+body main #app>.card{grid-column:1;grid-row:3/span 2;min-height:0;padding:10px 12px}
+body main #app>.card .em{font-size:1.9rem}
+body main #app>.card .big{font-size:1.45rem}
+body main #app>.choices{grid-column:2;grid-row:3;grid-template-columns:1fr 1fr;margin:0}
+body main #app>.choices button{min-height:48px;padding:6px}
+body main #app>.act{grid-column:2;grid-row:4;margin:0}
+body main #app>.act button{min-height:44px;padding:6px 14px}
+}
 </style></head>
 <body><main>
 <a class="back" href="/">&larr; Back to home</a><a class="back tools" href="index.html#tools">&larr; Learning Tools</a>
