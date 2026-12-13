@@ -67,25 +67,32 @@ html.pp-dark .feedback.ok{color:#4ade80}
 html.pp-dark .feedback.bad{color:#fbbf24}
 html.pp-dark ::selection{background:#facc15;color:#000}
 #say-feedback:empty{display:none}
-body.speaking-mode main{padding-top:calc(10px + env(safe-area-inset-top,0px))}
-body.speaking-mode h1{margin:10px 0 2px;font-size:1.5rem}
+body.speaking-mode main{padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+body.speaking-mode a.back{padding:7px 14px}
+body.speaking-mode h1{margin:8px 0 0;font-size:1.4rem}
 body.speaking-mode .lead{display:none}
-body.speaking-mode .langswitch{margin:8px 0}
-body.speaking-mode .tool{padding:12px;margin:10px 0 16px}
-body.speaking-mode .tabs{margin:0 0 8px}
-body.speaking-mode .tab{min-height:44px;padding:8px}
-body.speaking-mode .levels{margin:0 0 8px}
-body.speaking-mode .level{padding:6px}
-body.speaking-mode .qbox{min-height:0;padding:14px 12px}
-body.speaking-mode .qbox .ctx{font-size:2.4rem}
-body.speaking-mode .qbox .sen{font-size:1.1rem;margin-top:4px}
-body.speaking-mode .speakctl{margin:10px 0 2px}
-body.speaking-mode .speakctl button{min-height:52px;padding:10px 8px}
-body.speaking-mode #say-feedback{font-size:1.05rem;margin:8px 0 2px}
-body.speaking-mode #say-privacy{margin:2px 0}
-body.speaking-mode .reveal{margin-top:8px;padding-top:8px}
-body.speaking-mode .count{margin:6px 0 2px}
-body.speaking-mode .ctl{margin-top:8px}
+body.speaking-mode .langswitch{margin:6px 0}
+body.speaking-mode .langbtn{padding:6px 10px}
+body.speaking-mode .tool{padding:10px 12px;margin:8px 0 10px}
+body.speaking-mode .tabs{margin:0 0 6px;gap:6px}
+body.speaking-mode .tab{min-height:40px;padding:6px;font-size:.95rem}
+body.speaking-mode .levels{margin:0 0 6px;gap:6px}
+body.speaking-mode .level{padding:5px 4px;font-size:.92rem}
+body.speaking-mode .qbox{min-height:0;padding:10px 12px}
+body.speaking-mode .qbox .ctx{font-size:2.15rem;line-height:1.15}
+body.speaking-mode .qbox .sen{font-size:1.05rem;margin-top:2px;line-height:1.3}
+body.speaking-mode .speakctl{margin:8px 0 0;gap:8px}
+body.speaking-mode .speakctl button{min-height:48px;padding:8px 6px}
+body.speaking-mode #say-feedback{font-size:1.02rem;line-height:1.35;margin:6px 0 0;min-height:0}
+body.speaking-mode #feedback{display:none}
+body.speaking-mode #say-privacy{margin:2px 0 0;font-size:.74rem;line-height:1.3;min-height:0}
+body.speaking-mode .reveal{margin-top:6px;padding-top:6px;line-height:1.35}
+body.speaking-mode .reveal b{font-size:1rem;line-height:1.3}
+body.speaking-mode .reveal p{margin:2px 0;font-size:.9rem;line-height:1.35}
+body.speaking-mode .count{display:none}
+body.speaking-mode .ctl{position:sticky;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:5;margin-top:8px;padding:6px 0 2px;background:#fff}
+html.pp-dark body.speaking-mode .ctl{background:#111}
+body.speaking-mode .ctl button{min-height:52px;padding:10px 8px;font-size:1.05rem}
 </style></head>
 <body><main>
 <a class="back" href="index.html" id="back-link">&larr; Back to class home</a>
