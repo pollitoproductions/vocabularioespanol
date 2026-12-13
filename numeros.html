@@ -68,7 +68,7 @@ html.pp-dark .feedback.bad{color:#fbbf24}
 html.pp-dark ::selection{background:#facc15;color:#000}
 </style></head>
 <body><main>
-<a class="back" href="index.html" id="back-link">&larr; Back to Pollito Productions</a>
+<a class="back" href="index.html" id="back-link">&larr; Back to class home</a>
 <h1 id="title">Numbers / Los números</h1>
 <p class="lead" id="intro">Counting, money, dates and ages — pick the right number, then hear it and say it. Or just speak numbers up to a million.</p>
 <div class="langswitch"><span class="langswitch-label" id="lang-label">I'm learning:</span><button class="langbtn on" id="lang-es" type="button">🇪🇸 Spanish</button><button class="langbtn" id="lang-en" type="button">🇺🇸 English</button></div>
@@ -365,8 +365,8 @@ var GENERATORS={counting:function(){return genCounting(state.level);},money:genM
 
 /* ===== UI ===== */
 var STR={
- es:{back:"← Back to Pollito Productions",title:"Numbers / Los números",intro:"Counting, money, dates and ages — pick the right number, then hear it and say it. Or just speak numbers up to a million.",label:"I'm learning:",hint:"Pick the right number",trans:"Show translation",hear:"🔊 Hear it",say:"🎤 Say it in Spanish",privacy:"Voice input is checked by your browser speech service. Nothing is stored.",next:"Next card",card:"Card ",correct:"✓ ¡Correcto!",notquite:"Not quite — the answer is ",listening:"🎤 Listening… say it now",heard:"I heard: ",tryagain:" — try again, or tap Hear it.",nospeech:"Speech recognition isn't available in this browser.",tabs:{counting:"Counting",money:"Money",dates:"Dates & ages",speaking:"🎤 Speaking"},levels:["0–20","21–100","100+"],ranges:["1–100","100–1,000","1,000–1,000,000"],speakPrompt:"Say this number in Spanish",speakSay:"🎤 Say it",showAnswer:"Show answer",answerIs:"Answer: "},
- en:{back:"← Volver a Pollito Productions",title:"Los números / Numbers",intro:"Contar, dinero, fechas y edades: elige el número correcto, escúchalo y dilo. O practica diciendo números hasta un millón.",label:"Estoy aprendiendo:",hint:"Elige el número correcto",trans:"Ver traducción",hear:"🔊 Escúchalo",say:"🎤 Dilo en inglés",privacy:"La voz la revisa el servicio de tu navegador. Nada se guarda.",next:"Siguiente tarjeta",card:"Tarjeta ",correct:"✓ Correct!",notquite:"Casi — la respuesta es ",listening:"🎤 Escuchando… dilo ahora",heard:"Escuché: ",tryagain:" — inténtalo otra vez o toca Escúchalo.",nospeech:"El reconocimiento de voz no está disponible en este navegador.",tabs:{counting:"Contar",money:"Dinero",dates:"Fechas y edades",speaking:"🎤 Hablar"},levels:["0–20","21–100","100+"],ranges:["1–100","100–1.000","1.000–1.000.000"],speakPrompt:"Di este número en inglés",speakSay:"🎤 Dilo",showAnswer:"Ver respuesta",answerIs:"Respuesta: "}
+ es:{back:"← Back to Pollito Productions",title:"Numbers / Los números",intro:"Counting, money, dates and ages — pick the right number, then hear it and say it. Or just speak numbers up to a million.",label:"I'm learning:",hint:"Pick the right number",trans:"Show translation",hear:"🔊 Hear it",say:"🎤 Say it in Spanish",privacy:"Voice input is checked by your browser speech service. Nothing is stored.",next:"Next card",card:"Card ",correct:"✓ ¡Correcto!",notquite:"Not quite — the answer is ",listening:"🎤 Listening… say it now",heard:"I heard: ",tryagain:" — try again, or tap Hear it.",nospeech:"Speech recognition isn't available in this browser.",tabs:{counting:"Counting",money:"Money",dates:"Dates & ages",speaking:"🎤 Speaking"},levels:["0–20","21–100","100+"],ranges:["1–100","100–1,000","1,000–1,000,000"],speakPrompt:"Say this number in Spanish",speakSay:"🎤 Say it",showAnswer:"Show answer",answerIs:"Answer: ",iHear:"🎤 I hear: ",didntCatch:"Didn't catch that — tap Say it and try again.",micBlocked:"Microphone is blocked — allow mic access for this site, then tap Say it.",noSpeechHeard:"I didn't hear anything — tap Say it and speak right away.",langUnsupported:"Spanish dictation isn't set up on this device. On iPhone: Settings → General → Keyboard → Dictation Languages → add Spanish.",networkErr:"Speech service couldn't connect — check your connection and try again.",micErr:"Couldn't use the microphone — check it isn't busy in another app."},
+ en:{back:"← Volver a Pollito Productions",title:"Los números / Numbers",intro:"Contar, dinero, fechas y edades: elige el número correcto, escúchalo y dilo. O practica diciendo números hasta un millón.",label:"Estoy aprendiendo:",hint:"Elige el número correcto",trans:"Ver traducción",hear:"🔊 Escúchalo",say:"🎤 Dilo en inglés",privacy:"La voz la revisa el servicio de tu navegador. Nada se guarda.",next:"Siguiente tarjeta",card:"Tarjeta ",correct:"✓ Correct!",notquite:"Casi — la respuesta es ",listening:"🎤 Escuchando… dilo ahora",heard:"Escuché: ",tryagain:" — inténtalo otra vez o toca Escúchalo.",nospeech:"El reconocimiento de voz no está disponible en este navegador.",tabs:{counting:"Contar",money:"Dinero",dates:"Fechas y edades",speaking:"🎤 Hablar"},levels:["0–20","21–100","100+"],ranges:["1–100","100–1.000","1.000–1.000.000"],speakPrompt:"Di este número en inglés",speakSay:"🎤 Dilo",showAnswer:"Ver respuesta",answerIs:"Respuesta: ",iHear:"🎤 Escucho: ",didntCatch:"No lo capté — toca Dilo e inténtalo otra vez.",micBlocked:"El micrófono está bloqueado: permite el acceso al micrófono para este sitio y toca Dilo.",noSpeechHeard:"No escuché nada: toca Dilo y habla enseguida.",langUnsupported:"El dictado en inglés no está activado en este dispositivo. En iPhone: Ajustes → General → Teclado → Idiomas de dictado.",networkErr:"El servicio de voz no pudo conectarse: revisa tu conexión e inténtalo otra vez.",micErr:"No se pudo usar el micrófono: revisa que no esté ocupado en otra app."}
 };
 var state={lang:"es",mode:"counting",level:0,speakRange:0,speakItem:null,card:0,item:null,answered:false,listening:false};
 function $(id){return document.getElementById(id);}
@@ -497,41 +497,84 @@ function norm(s){
     .replace(/[áàä]/g,"a").replace(/[éèë]/g,"e").replace(/[íìï]/g,"i")
     .replace(/[óòö]/g,"o").replace(/[úùü]/g,"u").replace(/\s+/g," ").trim();
 }
-var recog=null;
+var recog=null,sayTimer=null;
 function stopSay(){
   state.listening=false;
+  if(sayTimer){clearTimeout(sayTimer);sayTimer=null;}
   if(recog){try{recog.abort();}catch(e){}recog=null;}
   $("btn-say").classList.remove("listening");
+  $("btn-speak-say").classList.remove("listening");
 }
 function sayIt(){
   var s=STR[state.lang];
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   var fb=$("say-feedback");
   if(!SR){fb.textContent=s.nospeech;fb.className="feedback bad";return;}
-  if(state.listening){stopSay();return;}
-  recog=new SR();
-  recog.lang=state.lang==="es"?"es-MX":"en-US";
-  recog.interimResults=false;recog.maxAlternatives=5;
-  state.listening=true;
-  $("btn-say").classList.add("listening");
-  fb.textContent=s.listening;fb.className="feedback";
+  if(state.listening){stopSay();fb.textContent="";fb.className="feedback";return;}
   var speaking=state.mode==="speaking";
   var targetText=speaking?(state.lang==="es"?state.speakItem.es:state.speakItem.en):curSide().completed;
   var accepted=speaking?speakVariants(state.speakItem,state.lang):[norm(targetText)];
-  recog.onresult=function(ev){
-    var alts=ev.results[0],heard=[];
-    for(var i=0;i<alts.length;i++)heard.push(alts[i].transcript);
-    var exact=heard.some(function(h){
-      var nh=norm(h).replace(/,/g,"");
-      return accepted.indexOf(nh)>=0||accepted.indexOf(nh.replace(/\s/g,""))>=0;
-    });
-    stopSay();
-    if(exact){fb.textContent=s.correct+" “"+targetText+"”";fb.className="feedback ok";if(speaking)showSpeakAnswer();}
+  var settled=false,heardAny=false,lastInterim="";
+  var r=new SR();recog=r;
+  r.lang=state.lang==="es"?"es-MX":"en-US";
+  r.interimResults=true;r.maxAlternatives=5;r.continuous=false;
+  state.listening=true;
+  $("btn-say").classList.add("listening");
+  $("btn-speak-say").classList.add("listening");
+  fb.textContent=s.listening;fb.className="feedback";
+  function matches(h){
+    var nh=norm(h).replace(/,/g,"");
+    return accepted.indexOf(nh)>=0||accepted.indexOf(nh.replace(/\s/g,""))>=0;
+  }
+  function verdict(heard){
+    if(settled)return;settled=true;stopSay();
+    if(heard.some(matches)){fb.textContent=s.correct+" “"+targetText+"”";fb.className="feedback ok";if(speaking)showSpeakAnswer();}
     else{fb.textContent=s.heard+"“"+(heard[0]||"")+"”"+s.tryagain;fb.className="feedback bad";}
+  }
+  function fail(msg){
+    if(settled)return;settled=true;stopSay();
+    fb.textContent=msg;fb.className="feedback bad";
+  }
+  function armTimer(ms,fn){
+    if(sayTimer)clearTimeout(sayTimer);
+    sayTimer=setTimeout(function(){sayTimer=null;if(!settled&&recog===r)fn();},ms);
+  }
+  armTimer(10000,function(){if(!heardAny)fail(s.didntCatch);});
+  r.onresult=function(ev){
+    if(settled||recog!==r)return;
+    for(var k=ev.resultIndex;k<ev.results.length;k++){
+      var res=ev.results[k];
+      if(res.isFinal){
+        var heard=[];
+        for(var i=0;i<res.length;i++)heard.push(res[i].transcript);
+        verdict(heard);return;
+      }
+      var t=res[0]&&res[0].transcript?res[0].transcript:"";
+      if(t){
+        heardAny=true;lastInterim=t;
+        if(matches(t)){verdict([t]);return;}
+        fb.textContent=s.iHear+"“"+t+"”";fb.className="feedback";
+        armTimer(6000,function(){verdict([lastInterim]);});
+      }
+    }
   };
-  recog.onerror=function(){stopSay();fb.textContent=s.tryagain.trim();fb.className="feedback bad";};
-  recog.onend=function(){if(state.listening)stopSay();};
-  try{recog.start();}catch(e){stopSay();}
+  r.onerror=function(ev){
+    if(settled||recog!==r)return;
+    var err=ev&&ev.error?ev.error:"";
+    if(err==="aborted"){settled=true;stopSay();return;}
+    if(err==="not-allowed"||err==="service-not-allowed")fail(s.micBlocked);
+    else if(err==="no-speech")fail(s.noSpeechHeard);
+    else if(err==="language-not-supported")fail(s.langUnsupported);
+    else if(err==="network")fail(s.networkErr);
+    else if(err==="audio-capture")fail(s.micErr);
+    else fail(s.didntCatch);
+  };
+  r.onend=function(){
+    if(settled||recog!==r||!state.listening)return;
+    if(lastInterim)verdict([lastInterim]);
+    else fail(s.didntCatch);
+  };
+  try{r.start();}catch(e){fail(s.didntCatch);}
 }
 function setLang(lang){
   state.lang=lang;state.card=0;
