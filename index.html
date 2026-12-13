@@ -201,11 +201,11 @@
           flex-direction: row;
           flex-wrap: wrap;
           align-items: center;
-          padding-top: calc(14px + env(safe-area-inset-top));
+          padding-top: calc(10px + env(safe-area-inset-top));
         }
         .chat-btn { order: 1; margin-right: 0; }
         .burger { order: 2; margin-left: auto; }
-        .today { order: 3; flex: 1 1 100%; margin-top: 8px; }
+        .today { order: 3; flex: 1 1 100%; margin-top: 6px; }
       }
       .lang-chip {
         font-family: "Baloo 2", sans-serif;
@@ -221,7 +221,7 @@
       }
       button.lang-chip { cursor: pointer; }
       .lang-chip[aria-pressed="true"] { background: var(--sun); border-color: var(--sun); color: #161616; }
-      .lang-row { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+      .lang-row { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
       .lang-row .lang-label { font-weight: 700; color: var(--ink-soft); font-size: .9rem; }
 
       /* ---------- Dropdown menu ---------- */
@@ -310,7 +310,7 @@
          the same reason as the top bar: view content (the back
          button, headings, cards) never slides under a camera
          inlay in landscape. */
-      .view { display: none; flex: 1; flex-direction: column; padding: 4px calc(20px + env(safe-area-inset-right)) 20px calc(20px + env(safe-area-inset-left)); animation: viewIn .3s ease; }
+      .view { display: none; flex: 1; flex-direction: column; padding: 4px calc(20px + env(safe-area-inset-right)) 14px calc(20px + env(safe-area-inset-left)); animation: viewIn .3s ease; }
       .view.active { display: flex; }
       @keyframes viewIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
@@ -343,7 +343,7 @@
         border: 2px solid var(--line);
         border-radius: 18px;
         box-shadow: var(--shadow-sm);
-        padding: 12px 18px;
+        padding: 10px 16px;
         font-family: "Baloo 2", sans-serif;
         font-weight: 700;
         font-size: 1.12rem;
@@ -379,7 +379,7 @@
          the outer stage while the tap bounce (below) lives on the
          inner photo wrap, so the two compose instead of fighting
          over the same transform. */
-      .pollito-stage { margin: 10px auto 0; width: 196px; cursor: pointer; -webkit-tap-highlight-color: transparent; animation: pollitoFloat 3.8s ease-in-out infinite; }
+      .pollito-stage { margin: 8px auto 0; width: 182px; cursor: pointer; -webkit-tap-highlight-color: transparent; animation: pollitoFloat 3.8s ease-in-out infinite; }
       @keyframes pollitoFloat {
         0%, 100% { transform: translateY(0); }
         50% { transform: translateY(-5px); }
@@ -418,12 +418,12 @@
         75% { transform: translateY(-6px); }
         100% { transform: translateY(0); }
       }
-      .greeter .sub { color: var(--ink-soft); font-weight: 700; margin: 10px 0 4px; font-size: clamp(.58rem, 2.8vw, .95rem); white-space: nowrap; }
+      .greeter .sub { color: var(--ink-soft); font-weight: 700; margin: 8px 0 2px; font-size: clamp(.58rem, 2.8vw, .95rem); white-space: nowrap; }
 
       /* ---------- Streak strip ---------- */
       .streaks {
         display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;
-        margin: 16px 0 4px;
+        margin: 12px 0 4px;
       }
       .streak-chip {
         display: inline-flex; align-items: center; gap: 7px;
@@ -445,25 +445,25 @@
       .flame.teal { background: var(--teal-tint); }
       .flame.coral { background: var(--coral-tint); }
       .streak-note { text-align: center; font-size: clamp(.55rem, 2.65vw, .8rem); white-space: nowrap; color: var(--ink-soft); font-weight: 600; margin: 6px 0 0; }
-      .home-note { margin: 20px 6px 0; text-align: center; font-weight: 700; color: var(--ink-soft); font-size: .95rem; line-height: 1.5; }
+      .home-note { margin: 14px 6px 0; text-align: center; font-weight: 700; color: var(--ink-soft); font-size: .95rem; line-height: 1.5; }
       .home-note strong { color: var(--sun); }
       .view-foot { margin: 16px 2px 0; font-size: .9rem; font-weight: 600; color: var(--ink-soft); line-height: 1.5; }
       .view-foot strong { color: var(--ink); }
 
       /* ---------- Three big choices ---------- */
-      .choices { display: flex; flex-direction: column; gap: 14px; margin-top: 20px; }
+      .choices { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
       .choice {
-        display: flex; align-items: center; gap: 16px;
+        display: flex; align-items: center; gap: 14px;
         width: 100%;
         text-align: left;
         background: var(--surface);
         border: 2px solid var(--line);
         border-radius: var(--radius);
-        padding: 18px;
+        padding: 14px;
         cursor: pointer;
         box-shadow: var(--shadow-sm);
         transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
-        min-height: 92px;
+        min-height: 84px;
         font-family: inherit;
         color: var(--ink);
         text-decoration: none;
@@ -484,7 +484,7 @@
          Ship and Slope Español share the top row; Spanish Dash,
          Vocabulario Español, and Backrooms share the bottom row. */
       .choice .tile.games-collage {
-        width: 124px; height: 86px;
+        width: 118px; height: 78px;
         padding: 3px;
         display: grid;
         grid-template-columns: repeat(6, 1fr);
@@ -518,7 +518,7 @@
          (Pollito reading an open book) fills the tile, the same way
          the Chat card's avatar photo fills its tile. */
       .choice .tile.tools-photo {
-        width: 86px; height: 86px;
+        width: 78px; height: 78px;
         padding: 0;
         overflow: hidden;
         border-radius: 16px;
@@ -543,7 +543,7 @@
          as the card's main icon, in place of the old chat-bubble glyph.
          The image is the chatbot's AVATAR_SRC. */
       .choice .tile.chat-avatar {
-        width: 86px; height: 86px;
+        width: 78px; height: 78px;
         padding: 0;
         overflow: hidden;
         border-radius: 16px;
@@ -693,7 +693,7 @@
       .appfoot {
         border-top: 2px solid var(--line);
         background: var(--surface);
-        padding: 10px calc(16px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+        padding: 8px calc(16px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
         display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
         font-size: .88rem; font-weight: 700;
         position: relative; z-index: 30;
@@ -804,6 +804,62 @@
         #view-home .choice .tile { width: 50px; height: 50px; border-radius: 13px; }
         #view-home .choice .tile svg { width: 27px; height: 27px; }
         #view-home .choice .ctitle { font-size: 1.18rem; }
+      }
+
+      /* ---------- Deploy 48: compact landscape ----------
+         A phone turned sideways is only ~360-430px tall; the home
+         screen used to need a scroll to reach every option. This
+         block (short landscape only, so desktop/tablet landscape
+         keeps the roomier layout above) shrinks the greeter, the
+         three doors, the menu, and the list views so the main
+         options fit one landscape phone screen. Tap targets stay
+         at least 44px. Portrait is untouched by this block. */
+      @media (orientation: landscape) and (max-height: 520px) {
+        .topbar { padding-top: calc(4px + env(safe-area-inset-top)); padding-bottom: 0; }
+        .today { font-size: clamp(.78rem, 1.8vw, 1.05rem); line-height: 1.25; }
+        .view { padding-top: 2px; padding-bottom: 6px; }
+        #view-home.active { column-gap: 22px; }
+        #view-home .greeter .bubble { margin-top: 0; }
+        #view-home .bubble { min-height: 0; padding: 5px 12px; font-size: .94rem; border-radius: 14px; }
+        #view-home .bubble .bubble-sub { font-size: .8rem; margin-top: 0; }
+        #view-home .pollito-stage { width: min(98px, 25dvh); margin-top: 6px; }
+        #view-home .greeter .sub { font-size: .8rem; line-height: 1.25; margin: 4px 0 0; }
+        #view-home .greeter .streak-note { font-size: .8rem; line-height: 1.25; margin-top: 2px; }
+        #view-home .greeter .lang-row { margin-top: 6px; gap: 6px; }
+        .lang-chip { min-height: 44px; padding: 5px 12px; font-size: .82rem; }
+        .lang-row .lang-label { font-size: .84rem; }
+        #view-home .choices { gap: 8px; margin-top: 0; }
+        #view-home .choice { min-height: 62px; padding: 8px 12px; gap: 12px; border-radius: 16px; }
+        #view-home .choice .tile { width: 48px; height: 48px; border-radius: 12px; }
+        #view-home .choice .tile svg { width: 26px; height: 26px; }
+        #view-home .choice .tile.games-collage { width: 98px; height: 54px; }
+        #view-home .choice .tile.tools-photo, #view-home .choice .tile.chat-avatar { width: 54px; height: 54px; }
+        #view-home .choice .ctitle { font-size: 1.08rem; }
+        #view-home .choice .cen { font-size: .72rem; }
+        #view-home .choice .cdesc { font-size: .84rem; margin-top: 2px; line-height: 1.3; }
+        .home-side .home-note { margin-top: 8px; font-size: .86rem; line-height: 1.4; }
+        .appfoot { padding-top: 4px; padding-bottom: calc(4px + env(safe-area-inset-bottom)); font-size: .84rem; }
+        .appfoot button, .appfoot a { min-height: 44px; padding: 5px 8px; }
+        /* Menu: more of the short screen, slimmer rows. */
+        .menu { top: calc(56px + env(safe-area-inset-top)); max-height: min(86dvh, 640px); }
+        .menu-group-btn, .menu-link { min-height: 44px; padding: 8px 10px; font-size: .98rem; }
+        .menu-item { min-height: 44px; padding: 7px 10px; font-size: .92rem; }
+        .menu-items { padding-bottom: 4px; }
+        /* List views (games/tools/articles): slimmer rows so more
+           options show before scrolling; two columns when wide. */
+        .back-btn { margin: 2px 0 8px; }
+        .view h2 { font-size: 1.35rem; }
+        .view .lede { margin-bottom: 10px; font-size: .92rem; }
+        .item-list { gap: 8px; }
+        .item-btn { padding: 10px 14px; min-height: 56px; }
+        .game-head { padding: 10px 12px; gap: 12px; }
+        .game-thumb-link { flex-basis: clamp(100px, 30%, 220px); }
+        .item-detail { padding-bottom: 12px; }
+        .view-foot { margin-top: 10px; }
+        .site-cta { margin-top: 12px; font-size: 1.1rem; }
+      }
+      @media (orientation: landscape) and (max-height: 520px) and (min-width: 700px) {
+        .item-list { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
       }
 
       @media (prefers-reduced-motion: reduce) {
