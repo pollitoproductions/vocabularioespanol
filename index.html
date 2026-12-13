@@ -1652,6 +1652,19 @@
         showView((event.state && event.state.view) || 'home');
       });
 
+      /* Deep links: tool pages link back to index.html#tools (and the
+         menu pushes #games / #articles / ...), so honor a known view
+         name in the hash on first load instead of always landing on
+         Home. Unknown hashes are ignored. replaceState tags this
+         entry with its view so Back/popstate stays consistent. */
+      (function () {
+        var initial = (location.hash || '').replace(/^#/, '');
+        if (initial && initial !== 'home' && document.getElementById('view-' + initial)) {
+          showView(initial);
+          try { history.replaceState({ view: initial }, '', '#' + initial); } catch (e) {}
+        }
+      })();
+
       /* ---------- Theme toggle (dark ⇄ light), button in the footer — persisted as pp-theme, shared with tool/article pages.
          The label names the mode you switch TO, matching the chatbot/tool pages:
          dark mode shows "☀️ Light mode", light mode shows "🌙 Dark mode". ---------- */
