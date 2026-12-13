@@ -683,6 +683,9 @@ function parseMoneyHeard(item,h,lang){
   });
   if(!kept.length)return false;
   if(item.c===0&&parseHeardNumber(kept.join(" "))===item.e)return true;
+  /* Concatenated digits: recognizer may hear "once euros con
+     cuarenta" as "1140 euros" — accept exact total cents. */
+  if(item.c>0&&parseHeardNumber(kept.join(" "))===item.e*100+item.c)return true;
   for(var i=1;i<kept.length;i++){
     var left=kept.slice(0,i),right=kept.slice(i);
     var conn=false;
