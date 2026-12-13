@@ -68,33 +68,33 @@ html.pp-dark .feedback.ok{color:#4ade80}
 html.pp-dark .feedback.bad{color:#fbbf24}
 html.pp-dark ::selection{background:#facc15;color:#000}
 #say-feedback:empty{display:none}
-body.speaking-mode main{padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
-body.speaking-mode a.back{padding:6px 12px;font-size:.8rem}
-body.speaking-mode h1{margin:6px 0 0;font-size:1.28rem}
+body.speaking-mode main{padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+body.speaking-mode a.back{padding:5px 11px;font-size:.78rem;vertical-align:middle}
+body.speaking-mode h1{display:inline-block;margin:0 0 0 8px;font-size:1.08rem;line-height:1.2;vertical-align:middle}
 body.speaking-mode .lead{display:none}
-body.speaking-mode .langswitch{margin:4px 0}
-body.speaking-mode .langswitch-label{font-size:.85rem}
-body.speaking-mode .langbtn{min-height:44px;padding:5px 10px;font-size:.86rem}
-body.speaking-mode .tool{padding:10px 12px;margin:8px 0 10px}
-body.speaking-mode .tabs{margin:0 0 6px;gap:6px}
-body.speaking-mode .tab{min-height:44px;padding:5px 2px}
-body.speaking-mode .levels{margin:0 0 6px;gap:6px}
-body.speaking-mode .level{min-height:44px;padding:5px 2px}
-body.speaking-mode .qbox{min-height:0;padding:9px 12px}
-body.speaking-mode .qbox .ctx{font-size:2rem;line-height:1.12}
-body.speaking-mode .qbox .sen{font-size:1.05rem;margin-top:2px;line-height:1.3}
-body.speaking-mode .speakctl{margin:8px 0 0;gap:8px}
-body.speaking-mode .speakctl button{min-height:46px;padding:7px 3px}
-body.speaking-mode #say-feedback{font-size:1.02rem;line-height:1.35;margin:6px 0 0;min-height:0}
+body.speaking-mode .langswitch{margin:3px 0}
+body.speaking-mode .langswitch-label{font-size:.84rem}
+body.speaking-mode .langbtn{min-height:40px;padding:4px 10px;font-size:.85rem}
+body.speaking-mode .tool{padding:8px 10px;margin:6px 0 8px}
+body.speaking-mode .tabs{margin:0 0 5px;gap:5px}
+body.speaking-mode .tab{min-height:40px;padding:4px 2px}
+body.speaking-mode .levels{margin:0 0 5px;gap:5px}
+body.speaking-mode .level{min-height:40px;padding:4px 2px}
+body.speaking-mode .qbox{min-height:0;padding:7px 10px}
+body.speaking-mode .qbox .ctx{font-size:2rem;line-height:1.1}
+body.speaking-mode .qbox .sen{font-size:1rem;margin-top:2px;line-height:1.25}
+body.speaking-mode .speakctl{margin:6px 0 0;gap:6px}
+body.speaking-mode .speakctl button{min-height:44px;padding:6px 3px}
+body.speaking-mode #say-feedback{font-size:1rem;line-height:1.3;margin:5px 0 0;min-height:0}
 body.speaking-mode #feedback{display:none}
-body.speaking-mode #say-privacy{margin:2px 0 0;font-size:.74rem;line-height:1.3;min-height:0}
-body.speaking-mode .reveal{margin-top:6px;padding-top:6px;line-height:1.35}
-body.speaking-mode .reveal b{font-size:1rem;line-height:1.3}
-body.speaking-mode .reveal p{margin:2px 0;font-size:.9rem;line-height:1.35}
-body.speaking-mode .count{display:none}
-body.speaking-mode .ctl{position:sticky;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:5;margin-top:8px;padding:6px 0 2px;background:#fff}
+body.speaking-mode #say-privacy{margin:2px 0 0;font-size:.72rem;line-height:1.25;min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.speaking-mode .ctl{position:sticky;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:5;margin-top:6px;padding:4px 0 2px;background:#fff}
 html.pp-dark body.speaking-mode .ctl{background:#111}
-body.speaking-mode .ctl button{min-height:48px;padding:9px 8px;font-size:1.02rem}
+body.speaking-mode .ctl button{min-height:46px;padding:8px;font-size:1.02rem}
+body.speaking-mode .reveal{margin-top:6px;padding-top:6px;line-height:1.3}
+body.speaking-mode .reveal b{font-size:1rem;line-height:1.3}
+body.speaking-mode .reveal p{margin:2px 0;font-size:.88rem;line-height:1.3}
+body.speaking-mode .count{display:none}
 </style></head>
 <body><main>
 <a class="back" href="index.html" id="back-link">&larr; Back to class home</a>
@@ -111,11 +111,11 @@ body.speaking-mode .ctl button{min-height:48px;padding:9px 8px;font-size:1.02rem
 <div class="opts" id="opts"></div>
 <div class="speakctl" id="speak-ctl" style="display:none"><button class="btn alt" id="btn-speak-say" type="button">🎤 Say it</button><button class="btn alt" id="btn-speak-hear" type="button">🔊 Hear it</button><button class="btn alt" id="btn-show-answer" type="button">Show answer</button></div>
 <p class="feedback" id="say-feedback"></p>
-<p class="trans" id="say-privacy" style="display:none">Voice input is checked by your browser speech service. Nothing is stored.</p>
+<p class="trans" id="say-privacy" style="display:none">Voice is checked by your browser. Nothing is stored.</p>
 <p class="feedback" id="feedback"></p>
+<div class="ctl"><button class="btn" id="btn-next" type="button">Next card</button></div>
 <div class="reveal" id="reveal"><b id="reveal-sen"></b><p id="reveal-note"></p><button class="btn alt" id="btn-hear" type="button" style="display:none">🔊 Hear it</button> <button class="btn alt" id="btn-say" type="button" style="display:none">🎤 Say it in Spanish</button></div>
 <p class="count" id="card-count"></p>
-<div class="ctl"><button class="btn" id="btn-next" type="button">Next card</button></div>
 <noscript><p>Turn on JavaScript to use the numbers tool.</p></noscript>
 </div>
 
@@ -396,8 +396,8 @@ var GENERATORS={counting:function(){return genCounting(state.level);},money:genM
 
 /* ===== UI ===== */
 var STR={
- es:{back:"← Back to Pollito Productions",title:"Numbers / Los números",intro:"Counting, money, dates and ages — pick the right number, then hear it and say it. Or just speak numbers up to a million.",label:"I'm learning:",hint:"Pick the right number",trans:"Show translation",hear:"🔊 Hear it",say:"🎤 Say it in Spanish",privacy:"Voice input is checked by your browser speech service. Nothing is stored.",next:"Next card",card:"Card ",correct:"✓ ¡Correcto!",notquite:"Not quite — the answer is ",listening:"🎤 Listening… say it now",heard:"I heard: ",tryagain:" — try again, or tap Hear it.",nospeech:"Speech recognition isn't available in this browser.",tabs:{counting:"Counting",money:"Money",dates:"Dates & ages",speaking:"🎤 Speaking"},levels:["0–20","21–100","100+"],ranges:["1–100","100–1,000","1,000–1,000,000"],speakPrompt:"Say this number in Spanish",speakSay:"🎤 Say it",showAnswer:"Show answer",answerIs:"Answer: ",iHear:"🎤 I hear: ",didntCatch:"Didn't catch that — tap Say it and try again.",micBlocked:"Microphone is blocked — allow mic access for this site, then tap Say it.",noSpeechHeard:"I didn't hear anything — tap Say it and speak right away.",langUnsupported:"Spanish dictation isn't set up on this device. On iPhone: Settings → General → Keyboard → Dictation Languages → add Spanish.",networkErr:"Speech service couldn't connect — check your connection and try again.",micErr:"Couldn't use the microphone — check it isn't busy in another app."},
- en:{back:"← Volver a Pollito Productions",title:"Los números / Numbers",intro:"Contar, dinero, fechas y edades: elige el número correcto, escúchalo y dilo. O practica diciendo números hasta un millón.",label:"Estoy aprendiendo:",hint:"Elige el número correcto",trans:"Ver traducción",hear:"🔊 Escúchalo",say:"🎤 Dilo en inglés",privacy:"La voz la revisa el servicio de tu navegador. Nada se guarda.",next:"Siguiente tarjeta",card:"Tarjeta ",correct:"✓ Correct!",notquite:"Casi — la respuesta es ",listening:"🎤 Escuchando… dilo ahora",heard:"Escuché: ",tryagain:" — inténtalo otra vez o toca Escúchalo.",nospeech:"El reconocimiento de voz no está disponible en este navegador.",tabs:{counting:"Contar",money:"Dinero",dates:"Fechas y edades",speaking:"🎤 Hablar"},levels:["0–20","21–100","100+"],ranges:["1–100","100–1.000","1.000–1.000.000"],speakPrompt:"Di este número en inglés",speakSay:"🎤 Dilo",showAnswer:"Ver respuesta",answerIs:"Respuesta: ",iHear:"🎤 Escucho: ",didntCatch:"No lo capté — toca Dilo e inténtalo otra vez.",micBlocked:"El micrófono está bloqueado: permite el acceso al micrófono para este sitio y toca Dilo.",noSpeechHeard:"No escuché nada: toca Dilo y habla enseguida.",langUnsupported:"El dictado en inglés no está activado en este dispositivo. En iPhone: Ajustes → General → Teclado → Idiomas de dictado.",networkErr:"El servicio de voz no pudo conectarse: revisa tu conexión e inténtalo otra vez.",micErr:"No se pudo usar el micrófono: revisa que no esté ocupado en otra app."}
+ es:{back:"← Back to Pollito Productions",title:"Numbers / Los números",intro:"Counting, money, dates and ages — pick the right number, then hear it and say it. Or just speak numbers up to a million.",label:"I'm learning:",hint:"Pick the right number",trans:"Show translation",hear:"🔊 Hear it",say:"🎤 Say it in Spanish",privacy:"Voice is checked by your browser. Nothing is stored.",next:"Next card",card:"Card ",correct:"✓ ¡Correcto!",notquite:"Not quite — the answer is ",listening:"🎤 Listening… say it now",heard:"I heard: ",tryagain:" — try again, or tap Hear it.",nospeech:"Speech recognition isn't available in this browser.",tabs:{counting:"Counting",money:"Money",dates:"Dates & ages",speaking:"🎤 Speaking"},levels:["0–20","21–100","100+"],ranges:["1–100","100–1,000","1,000–1,000,000"],speakPrompt:"Say this number in Spanish",speakSay:"🎤 Say it",showAnswer:"Show answer",answerIs:"Answer: ",iHear:"🎤 I hear: ",didntCatch:"Didn't catch that — tap Say it and try again.",micBlocked:"Microphone is blocked — allow mic access for this site, then tap Say it.",noSpeechHeard:"I didn't hear anything — tap Say it and speak right away.",langUnsupported:"Spanish dictation isn't set up on this device. On iPhone: Settings → General → Keyboard → Dictation Languages → add Spanish.",networkErr:"Speech service couldn't connect — check your connection and try again.",micErr:"Couldn't use the microphone — check it isn't busy in another app."},
+ en:{back:"← Volver a Pollito Productions",title:"Los números / Numbers",intro:"Contar, dinero, fechas y edades: elige el número correcto, escúchalo y dilo. O practica diciendo números hasta un millón.",label:"Estoy aprendiendo:",hint:"Elige el número correcto",trans:"Ver traducción",hear:"🔊 Escúchalo",say:"🎤 Dilo en inglés",privacy:"La voz la revisa tu navegador. Nada se guarda.",next:"Siguiente tarjeta",card:"Tarjeta ",correct:"✓ Correct!",notquite:"Casi — la respuesta es ",listening:"🎤 Escuchando… dilo ahora",heard:"Escuché: ",tryagain:" — inténtalo otra vez o toca Escúchalo.",nospeech:"El reconocimiento de voz no está disponible en este navegador.",tabs:{counting:"Contar",money:"Dinero",dates:"Fechas y edades",speaking:"🎤 Hablar"},levels:["0–20","21–100","100+"],ranges:["1–100","100–1.000","1.000–1.000.000"],speakPrompt:"Di este número en inglés",speakSay:"🎤 Dilo",showAnswer:"Ver respuesta",answerIs:"Respuesta: ",iHear:"🎤 Escucho: ",didntCatch:"No lo capté — toca Dilo e inténtalo otra vez.",micBlocked:"El micrófono está bloqueado: permite el acceso al micrófono para este sitio y toca Dilo.",noSpeechHeard:"No escuché nada: toca Dilo y habla enseguida.",langUnsupported:"El dictado en inglés no está activado en este dispositivo. En iPhone: Ajustes → General → Teclado → Idiomas de dictado.",networkErr:"El servicio de voz no pudo conectarse: revisa tu conexión e inténtalo otra vez.",micErr:"No se pudo usar el micrófono: revisa que no esté ocupado en otra app."}
 };
 var state={lang:"es",mode:"counting",level:0,speakRange:0,speakItem:null,card:0,item:null,answered:false,listening:false};
 function $(id){return document.getElementById(id);}
