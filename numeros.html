@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Numbers / Los números – Vocabulario Español</title>
-<meta name="description" content="Practice Spanish numbers: counting, money, dates and ages, and speaking practice from 1 to a million. Pick the right number, hear it, and say it.">
+<meta name="description" content="Practice Spanish numbers: counting, money, dates and ages, telling time, and speaking practice from 1 to a million. Pick the right number, hear it, and say it.">
 <script>try{if(localStorage.getItem("pp-theme")!=="light"){document.documentElement.classList.add("pp-dark");}}catch(e){document.documentElement.classList.add("pp-dark");}</script>
 <style>*,*::before,*::after{box-sizing:border-box}
 body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#fff;color:#111;line-height:1.5}
@@ -16,7 +16,7 @@ h1{display:inline-block;vertical-align:middle;font-size:1.08rem;color:#000;margi
 .langbtn.on{background:#facc15;border-color:#facc15;color:#000;font-weight:700}
 .tool{background:#fff;border:1px solid #ddd;border-radius:16px;padding:8px 10px;box-shadow:0 6px 18px rgba(0,0,0,.10);margin:6px 0 10px}
 .tabs{display:flex;gap:5px;flex-wrap:nowrap;margin:0 0 5px}
-.tab{flex:1 1 0;min-width:0;padding:6px 2px;border:2px solid #000;border-radius:10px;background:#fff;color:#000;cursor:pointer;font:inherit;font-weight:700;font-size:clamp(.74rem,3.4vw,.92rem);line-height:1.15;min-height:44px}
+.tab{flex:1 1 0;min-width:0;padding:6px 1px;border:2px solid #000;border-radius:10px;background:#fff;color:#000;cursor:pointer;font:inherit;font-weight:700;font-size:clamp(.66rem,3vw,.9rem);line-height:1.15;min-height:44px;overflow:hidden}
 .tab.on{background:#facc15}
 .levels{display:flex;gap:5px;flex-wrap:nowrap;margin:0 0 5px}
 .level{flex:1 1 0;min-width:0;padding:6px 2px;border:2px solid #000;border-radius:999px;background:#fff;color:#000;cursor:pointer;font:inherit;font-weight:700;font-size:clamp(.7rem,3.3vw,.9rem);line-height:1.2;min-height:44px;white-space:nowrap}
@@ -190,11 +190,14 @@ body.speaking-mode main .tool>.reveal{grid-column:2;grid-row:6}
 body.speaking-mode.speak-cat-numbers main .tool>.reveal{grid-row:7}
 }
 </style>
+<style>/* pp-time-v1: time choices are full phrases; keep them 2 lines max */
+body.time-mode .opts button{font-size:.95rem;padding:7px 4px;line-height:1.25}
+</style>
 </head>
 <body><main>
 <div class="toprow"><a class="back" href="index.html" id="back-link">&larr; Back to home</a><a class="back tools" id="tools-link" href="index.html#tools">&larr; Learning Tools</a></div>
 <h1 id="title">Numbers / Los números</h1>
-<p class="lead" id="intro">Counting, money, dates and ages — pick the right number, then hear it and say it. Or just speak numbers up to a million.</p>
+<p class="lead" id="intro">Counting, money, dates, ages and time — pick the right number, then hear it and say it. Or just speak numbers up to a million.</p>
 <div class="langswitch"><span class="langswitch-label" id="lang-label">I'm learning:</span><button class="langbtn on" id="lang-es" type="button">🇪🇸 Spanish</button><button class="langbtn" id="lang-en" type="button">🇺🇸 English</button></div>
 
 <div class="tool">
@@ -236,8 +239,10 @@ body.speaking-mode.speak-cat-numbers main .tool>.reveal{grid-row:7}
 <p>Age in Spanish uses the verb <strong>tener</strong> (to have), not <strong>ser</strong> (to be). You literally say how many years you have: <strong>Tengo quince años</strong> means “I am fifteen years old.” Ask with <strong>¿Cuántos años tienes?</strong> The word <strong>años</strong> is required — <strong>tengo quince</strong> alone sounds unfinished. Remember the accent: <strong>años</strong> with <strong>ñ</strong> means years, while <strong>anos</strong> without it means something you definitely do not want to announce in class.</p>
 <h3>Common mistakes to watch for</h3>
 <p>Several number pairs sound alike and cause mix-ups: <strong>trece</strong> (13) and <strong>treinta</strong> (30), <strong>catorce</strong> (14) and <strong>cuarenta</strong> (40), <strong>quince</strong> (15) and <strong>cincuenta</strong> (50), <strong>dieciséis</strong> (16) and <strong>sesenta</strong> (60), and the famous pair <strong>sesenta</strong> (60) and <strong>setenta</strong> (70). Listen for the stress: the teens stress the end (<strong>tre-CE</strong>), while the tens stress the beginning (<strong>TREIN-ta</strong>). Other frequent errors are saying <strong>un mil</strong> instead of <strong>mil</strong>, adding an extra <strong>y</strong> after hundreds, forgetting <strong>de</strong> after <strong>millones</strong>, and using <strong>ser</strong> for age. This tool deliberately uses these trap pairs as wrong answers so you learn to tell them apart.</p>
+<h3>Telling time: es la una, son las dos</h3>
+<p>To ask the time, say <strong>¿Qué hora es?</strong> One o'clock is singular: <strong>Es la una</strong>. Every other hour is plural: <strong>Son las dos</strong>, <strong>Son las tres</strong>. Minutes past the hour join with <strong>y</strong>: <strong>Son las tres y diez</strong> (3:10). A quarter past is <strong>y cuarto</strong> and half past is <strong>y media</strong>: <strong>Son las tres y cuarto</strong> (3:15), <strong>Son las tres y media</strong> (3:30). After the half hour, Spanish counts down to the next hour with <strong>menos</strong>: <strong>Son las cuatro menos cuarto</strong> is 3:45 — literally “four minus a quarter.” Add <strong>de la mañana</strong> for the morning, <strong>de la tarde</strong> for the afternoon and early evening, and <strong>de la noche</strong> for night: <strong>Son las ocho de la noche</strong> (8:00 PM). To say when something happens, use <strong>a</strong>: <strong>La clase es a las ocho</strong>, and ask <strong>¿A qué hora es la clase?</strong></p>
 <h3>How to use this tool</h3>
-<p>The tool above has four modes. <strong>Counting</strong> builds the foundation in three levels: 1–29, 30–100, then hundreds and beyond, including the <strong>cien/ciento</strong> and gender-agreement rules. <strong>Money</strong> practices prices, totals, and making change in euros and dollars. <strong>Dates &amp; ages</strong> covers birthdays, famous years, and <strong>tener</strong> with ages. <strong>Speaking</strong> has three categories: <strong>Numbers</strong> shows you a number — from 1–100 up to 1,000–1,000,000 — and you say it out loud; <strong>Money</strong> shows a price in euros or dollars and you say it, cents and all; <strong>Dates &amp; ages</strong> has you say dates, ages, and years. The microphone checks your answer and shows what it heard. In every mode, tap <strong>Hear it</strong> to listen, answer first without the translation, and use <strong>Show translation</strong> only to check yourself. A few minutes a day, out loud, will make Spanish numbers feel automatic surprisingly fast.</p>
+<p>The tool above has five modes. <strong>Counting</strong> builds the foundation in three levels: 1–29, 30–100, then hundreds and beyond, including the <strong>cien/ciento</strong> and gender-agreement rules. <strong>Money</strong> practices prices, totals, and making change in euros and dollars. <strong>Dates &amp; ages</strong> covers birthdays, famous years, and <strong>tener</strong> with ages. <strong>Time</strong> practices telling time: <strong>es la una</strong>, <strong>son las tres y cuarto</strong>, <strong>menos cuarto</strong>, and <strong>de la mañana, tarde y noche</strong>. <strong>Speaking</strong> has four categories: <strong>Numbers</strong> shows you a number — from 1–100 up to 1,000–1,000,000 — and you say it out loud; <strong>Money</strong> shows a price in euros or dollars and you say it, cents and all; <strong>Dates &amp; ages</strong> has you say dates, ages, and years; <strong>Time</strong> shows a clock time and you say it out loud. The microphone checks your answer and shows what it heard. In every mode, tap <strong>Hear it</strong> to listen, answer first without the translation, and use <strong>Show translation</strong> only to check yourself. A few minutes a day, out loud, will make Spanish numbers feel automatic surprisingly fast.</p>
 </article>
 <article class="guide" id="article-en" lang="es" style="display:none">
 <h2>Los números en inglés: cómo funcionan</h2>
@@ -256,8 +261,10 @@ body.speaking-mode.speak-cat-numbers main .tool>.reveal{grid-row:7}
 <p>La edad en inglés usa el verbo <strong>to be</strong> (ser/estar), no <strong>to have</strong> (tener) como en español. Se dice <strong>I am fifteen years old</strong>, literalmente «soy quince años de viejo». La pregunta es <strong>How old are you?</strong> En la conversación puedes acortar la respuesta: <strong>I'm fifteen</strong> se entiende perfectamente. El error típico del hispanohablante es traducir palabra por palabra y decir <strong>I have fifteen years</strong>, que en inglés suena muy extraño. Recuerda: en español <em>tienes</em> años; en inglés <em>eres</em> años de viejo.</p>
 <h3>Errores comunes</h3>
 <p>El par más peligroso es <strong>thirteen</strong> (13) y <strong>thirty</strong> (30), junto con <strong>fourteen/forty</strong>, <strong>fifteen/fifty</strong>, <strong>sixteen/sixty</strong> y <strong>seventeen/seventy</strong>. La clave está en el acento: los números con <strong>-teen</strong> acentúan el final (<strong>thir-TEEN</strong>) y las decenas con <strong>-ty</strong> acentúan el principio (<strong>THIR-ty</strong>). En una tienda, esa diferencia puede cambiar el precio por completo. Otros errores frecuentes son añadir <strong>-s</strong> a <strong>hundred</strong>, <strong>thousand</strong> o <strong>million</strong> después de un número, poner <strong>and</strong> entre la decena y la unidad, escribir <strong>fourty</strong> con <strong>u</strong>, y usar <strong>have</strong> para la edad. Esta herramienta usa estos pares tramposos como respuestas incorrectas para que aprendas a distinguirlos.</p>
+<h3>La hora en inglés: quarter past, half past, quarter to</h3>
+<p>Para preguntar la hora se dice <strong>What time is it?</strong> La hora en punto lleva <strong>o'clock</strong>: <strong>It's three o'clock</strong>. Los minutos después de la hora se dicen con <strong>past</strong>: <strong>It's ten past three</strong> (3:10). El cuarto es <strong>a quarter past</strong> y la media es <strong>half past</strong>: <strong>It's a quarter past three</strong> (3:15), <strong>It's half past three</strong> (3:30). Después de la media, el inglés cuenta hacia la hora siguiente con <strong>to</strong>: <strong>It's a quarter to four</strong> es 3:45. También puedes decir la hora como dos números: <strong>three forty-five</strong>. Para distinguir la mañana de la tarde se añade <strong>in the morning</strong>, <strong>in the afternoon</strong> o <strong>at night</strong>, o simplemente <strong>AM</strong> y <strong>PM</strong>. Para decir a qué hora pasa algo se usa <strong>at</strong>: <strong>The class is at eight</strong>, y se pregunta <strong>What time is the class?</strong></p>
 <h3>Cómo usar esta herramienta</h3>
-<p>La herramienta de arriba tiene cuatro modos. <strong>Contar</strong> construye la base en tres niveles: 1–29, 30–100 y después centenas y números más grandes. <strong>Dinero</strong> practica precios, totales y cambio en euros y dólares. <strong>Fechas y edades</strong> cubre cumpleaños, años famosos y la edad con <strong>to be</strong>. <strong>Hablar</strong> tiene tres categorías: <strong>Números</strong> te muestra un número — desde 1–100 hasta 1.000–1.000.000 — y tú lo dices en voz alta; <strong>Dinero</strong> te muestra un precio en euros o dólares y tú lo dices, con centavos y todo; <strong>Fechas y edades</strong> te hace decir fechas, edades y años. El micrófono revisa tu respuesta y muestra lo que escuchó. En todos los modos, toca <strong>Escúchalo</strong> para oír la pronunciación, responde primero sin la traducción y usa <strong>Ver traducción</strong> solo para comprobar. Unos minutos al día, en voz alta, harán que los números en inglés te salgan automáticamente muy pronto.</p>
+<p>La herramienta de arriba tiene cinco modos. <strong>Contar</strong> construye la base en tres niveles: 1–29, 30–100 y después centenas y números más grandes. <strong>Dinero</strong> practica precios, totales y cambio en euros y dólares. <strong>Fechas y edades</strong> cubre cumpleaños, años famosos y la edad con <strong>to be</strong>. <strong>La hora</strong> practica decir la hora: <strong>a quarter past</strong>, <strong>half past</strong> y <strong>a quarter to</strong>. <strong>Hablar</strong> tiene cuatro categorías: <strong>Números</strong> te muestra un número — desde 1–100 hasta 1.000–1.000.000 — y tú lo dices en voz alta; <strong>Dinero</strong> te muestra un precio en euros o dólares y tú lo dices, con centavos y todo; <strong>Fechas y edades</strong> te hace decir fechas, edades y años; <strong>La hora</strong> te muestra una hora y tú la dices en voz alta. El micrófono revisa tu respuesta y muestra lo que escuchó. En todos los modos, toca <strong>Escúchalo</strong> para oír la pronunciación, responde primero sin la traducción y usa <strong>Ver traducción</strong> solo para comprobar. Unos minutos al día, en voz alta, harán que los números en inglés te salgan automáticamente muy pronto.</p>
 </article>
 
 <footer><a href="index.html">Home</a><a href="play.html">Play</a><a href="practice.html">Practice</a><a href="guides.html">Guides</a><a href="vocabulary.html">Vocabulary</a><a href="about.html">About</a>
@@ -488,6 +495,246 @@ function genDates(){
 }
 
 
+
+/* ===== Time / La hora =====
+   Clock ctx (emoji + digital AM/PM) settles the answer; choices
+   differ in one dimension (hour, minutes, y/menos, or period).
+   Completed sentences stay <=7 words so Say-it targets hold. */
+var CLOCK_EMOJI={1:"🕐",2:"🕑",3:"🕒",4:"🕓",5:"🕔",6:"🕕",7:"🕖",8:"🕗",9:"🕘",10:"🕙",11:"🕚",12:"🕛"};
+var CLOCK_HALF={1:"🕜",2:"🕝",3:"🕞",4:"🕟",5:"🕠",6:"🕡",7:"🕢",8:"🕣",9:"🕤",10:"🕥",11:"🕦",12:"🕧"};
+function timePeriodEs(h24){return h24>=5&&h24<12?"de la mañana":(h24>=12&&h24<20?"de la tarde":"de la noche");}
+function timePeriodEn(h24){return h24>=5&&h24<12?"in the morning":(h24>=12&&h24<20?"in the afternoon":"at night");}
+function esHourWord(h12){return h12===1?"la una":"las "+esNum(h12,false);}
+function esTimePhrase(h24,m,withPeriod){
+  var h12=h24%12;if(h12===0)h12=12;
+  var phrase;
+  if(m===0)phrase=(h12===1?"Es ":"Son ")+esHourWord(h12);
+  else if(m<=30){
+    var mw=m===15?"cuarto":(m===30?"media":esNum(m,false));
+    phrase=(h12===1?"Es ":"Son ")+esHourWord(h12)+" y "+mw;
+  }else{
+    var nh=h12%12+1;
+    var mm=60-m;
+    var mw2=mm===15?"cuarto":esNum(mm,false);
+    phrase=(nh===1?"Es ":"Son ")+esHourWord(nh)+" menos "+mw2;
+  }
+  if(withPeriod)phrase+=" "+timePeriodEs(h24);
+  return phrase;
+}
+function enTimePhrase(h24,m,withPeriod){
+  var h12=h24%12;if(h12===0)h12=12;
+  var phrase;
+  if(m===0)phrase="It's "+enNum(h12)+" o'clock";
+  else if(m<=30){
+    var mw=m===15?"a quarter":(m===30?"half":enNum(m));
+    phrase="It's "+mw+" past "+enNum(h12);
+  }else{
+    var nh=h12%12+1,mm=60-m;
+    var mw2=mm===15?"a quarter":enNum(mm);
+    phrase="It's "+mw2+" to "+enNum(nh);
+  }
+  if(withPeriod){
+    /* digital style keeps the sentence <=7 words with a period */
+    if(m!==0)phrase="It's "+enNum(h12)+" "+(m<10?"oh "+enNum(m):enNum(m));
+    phrase+=" "+timePeriodEn(h24);
+  }
+  return phrase;
+}
+function timeCtx(h24,m){
+  var h12=h24%12;if(h12===0)h12=12;
+  var emoji=(m>=25&&m<45)?CLOCK_HALF[h12]:CLOCK_EMOJI[h12];
+  return emoji+" "+h12+":"+(m<10?"0":"")+m+" "+(h24<12?"AM":"PM");
+}
+function sampleTime(){
+  var h24=pick([ri(5,11),ri(12,19),ri(20,23),ri(0,4),ri(6,21)]);
+  var m=pick([0,0,15,15,30,30,45,45,5,10,20,25,35,40,50,55]);
+  return {h24:h24,m:m};
+}
+var TIME_EVENTS=[["🎬","🏫","⚽","✈️","🚆","🎂"]];
+function genTime(){
+  var t=sampleTime(),h24=t.h24,m=t.m;
+  var kind=pick(["clock","clock","clock","at","at","period"]);
+  if(kind==="period")m=0;
+  var withPeriod=kind==="period"||(kind==="clock"&&wordCount(esTimePhrase(h24,m,true))<=7&&Math.random()<0.5);
+  var esCorrect=esTimePhrase(h24,m,withPeriod);
+  var enCorrect=enTimePhrase(h24,m,withPeriod);
+  /* distractor: one dimension off */
+  var dh=h24,dm=m,flipPeriod=false;
+  if(kind==="period"){flipPeriod=true;}
+  else{
+    var how=pick(["minute","minute","hour","flip"]);
+    if(how==="minute"){dm=m===15?30:(m===30?15:(m===45?15:(m===0?30:pick([0,15,30,45].filter(function(x){return x!==m;})))));}
+    else if(how==="hour"){dh=(h24+pick([1,11]))%24;}
+    else{ /* y <-> menos mirror: 3:45 vs 3:15 style */
+      if(m===0)dm=30;else if(m===30)dm=15;else dm=60-m;
+    }
+  }
+  var esDist,enDist;
+  if(flipPeriod){
+    var wrong24=h24<12?h24+12:h24-12;
+    esDist=esTimePhrase(h24,m,false)+" "+timePeriodEs(wrong24);
+    enDist=enTimePhrase(h24,m,false)+" "+timePeriodEn(wrong24);
+  }else{
+    esDist=esTimePhrase(dh,dm,withPeriod);
+    enDist=enTimePhrase(dh,dm,withPeriod);
+    if(esDist===esCorrect){dm=m===30?15:30;esDist=esTimePhrase(h24,dm,withPeriod);enDist=enTimePhrase(h24,dm,withPeriod);}
+  }
+  var noteEs="Es la una (singular); son las dos, las tres… Y cuarto = :15, y media = :30, menos cuarto = :45.",
+      noteEn="Es la una es singular; las demás horas son plurales: son las dos. Y cuarto = :15, y media = :30, menos cuarto = :45.";
+  var item;
+  if(kind==="at"){
+    var ev=pick(TIME_EVENTS[0]);
+    var esAt="A "+esCorrect.replace(/^Es /,"").replace(/^Son /,"");
+    var esAtDist="A "+esDist.replace(/^Es /,"").replace(/^Son /,"");
+    var enAt="At "+enCorrect.replace(/^It's /,"");
+    var enAtDist="At "+enDist.replace(/^It's /,"");
+    item=mk(ev+" "+timeCtx(h24,m),
+      side("¿A qué hora es?",esAt,esAtDist,"Es "+esAt.charAt(0).toLowerCase()+esAt.slice(1)+".",
+        "At what time: a la una (singular), a las dos, a las tres…"),
+      side("What time is it at?",enAt,enAtDist,"It is "+enAt.charAt(0).toLowerCase()+enAt.slice(1)+".",
+        "A qué hora: a la una es singular; a las dos, a las tres…"));
+  }else{
+    item=mk(timeCtx(h24,m),
+      side("¿Qué hora es?",esCorrect,esDist,esCorrect+".",noteEs),
+      side("What time is it?",enCorrect,enDist,enCorrect+".",
+        "La hora en punto: o'clock. Y cuarto = a quarter past, y media = half past, menos cuarto = a quarter to."));
+  }
+  item.time={h24:h24,m:m};
+  item.sayEs=timeSayVariants(h24,m,"es",item.es.completed);
+  item.sayEn=timeSayVariants(h24,m,"en",item.en.completed);
+  return item;
+}
+/* Accepted spoken forms for a time, normalized: word forms, digit
+   forms ("son las 3 y 25", "3 25"), y quince/y treinta for
+   cuarto/media, with or without the period phrase. */
+function timeSayVariants(h24,m,lang,completed){
+  var out=[];
+  if(completed)out.push(norm(completed));
+  var h12=h24%12;if(h12===0)h12=12;
+  var nh=h12%12+1;
+  if(lang==="es"){
+    var base=esTimePhrase(h24,m,false),withP=esTimePhrase(h24,m,true);
+    out.push(norm(base),norm(withP));
+    out.push(norm(base.replace(/^(Es|Son) /,"")));
+    out.push(norm("a "+base.replace(/^(Es|Son) /,"")));
+    out.push(norm(base.replace("y cuarto","y quince").replace("y media","y treinta")
+      .replace("menos cuarto","menos quince")));
+    if(m>30)out.push(norm((h12===1?"Es ":"Son ")+esHourWord(h12)+" y "+esNum(m,false)));
+    out.push(norm((h12===1?"es la ":"son las ")+h12+(m?" y "+m:"")));
+    out.push(h12+" "+(m<10?"0":"")+m);
+    out.push(h12+" "+m);
+    if(m===0)out.push(String(h12));
+  }else{
+    var baseEn=enTimePhrase(h24,m,false),withPEn=enTimePhrase(h24,m,true);
+    out.push(norm(baseEn),norm(withPEn));
+    out.push(norm(baseEn.replace(/^It's /,"")));
+    out.push(norm(enNum(h12)+" "+(m===0?"o'clock":enNum(m))));
+    out.push(norm(enNum(h12)+" "+(m<10?"oh "+enNum(m):enNum(m))));
+    out.push(h12+" "+(m<10?"0":"")+m);
+    out.push(h12+" "+m);
+    if(m===0)out.push(String(h12));
+  }
+  return dedupe(out);
+}
+/* Parse a heard time transcript to {h12,m,period} or null. Every
+   token must be accounted for, so garbled or wrong times reject.
+   period: "am"/"pm"/null (omitted period is fine, wrong rejects). */
+function parseHeardTime(h,lang){
+  var t=norm(String(h||"").replace(/:/g," "));
+  if(!t)return null;
+  var period=null;
+  if(lang==="es"){
+    if(/\bde la manana\b|\bde la madrugada\b/.test(t)){period="am";t=t.replace(/\bde la (manana|madrugada)\b/,"");}
+    else if(/\bde la noche\b/.test(t)){period="night";t=t.replace(/\bde la noche\b/,"");}
+    else if(/\bde la tarde\b/.test(t)){period="pm";t=t.replace(/\bde la tarde\b/,"");}
+  }else{
+    if(/\bin the morning\b/.test(t)){period="am";t=t.replace(/\bin the morning\b/,"");}
+    else if(/\bat night\b/.test(t)){period="night";t=t.replace(/\bat night\b/,"");}
+    else if(/\bin the afternoon\b|\bin the evening\b/.test(t)){period="pm";t=t.replace(/\bin the (afternoon|evening)\b/,"");}
+    if(/\ba m\b/.test(t)){period="am";t=t.replace(/\ba m\b/,"");}
+    if(/\bp m\b/.test(t)){period="pm";t=t.replace(/\bp m\b/,"");}
+    if(/\bam\b/.test(t)){period="am";t=t.replace(/\bam\b/,"");}
+    if(/\bpm\b/.test(t)){period="pm";t=t.replace(/\bpm\b/,"");}
+  }
+  t=t.replace(/\s+/g," ").trim();
+  var toks=t.split(" ").filter(function(x){
+    return ["es","son","la","las","a","it","its","is","at","s","o","clock","oclock"].indexOf(x)<0;
+  });
+  if(!toks.length)return null;
+  function numVal(tok){
+    if(/^\d+$/.test(tok))return parseInt(tok,10);
+    if(tok==="cuarto"||tok==="quarter")return 15;
+    if(tok==="media"||tok==="half")return 30;
+    if(tok==="oh")return 0;
+    var v=parseHeardNumber(tok);
+    return v;
+  }
+  /* multi-word numbers ("veinticinco" is one token; "twenty five"
+     is two) — try splits at connector, else greedy pairs. */
+  var connIdx=-1,conn=null;
+  toks.forEach(function(x,i){
+    if(connIdx>=0)return;
+    if(x==="menos"||x==="to"){connIdx=i;conn="minus";}
+    if(x==="y"||x==="past"){connIdx=i;conn="plus";}
+  });
+  var hour,minute;
+  if(connIdx>=0){
+    var left=toks.slice(0,connIdx),right=toks.slice(connIdx+1);
+    if(!left.length||!right.length)return null;
+    if(lang==="en"&&conn==="plus"){ /* quarter past three */
+      minute=numVal(left.join(" "))!==null&&left.length===1?numVal(left[0]):parseHeardNumber(left.join(" "));
+      hour=parseHeardNumber(right.join(" "));
+      if(minute===null||hour===null)return null;
+      return {h12:hour,m:minute,period:period};
+    }
+    if(lang==="en"&&conn==="minus"){ /* quarter to four */
+      var mm=left.length===1?numVal(left[0]):parseHeardNumber(left.join(" "));
+      hour=parseHeardNumber(right.join(" "));
+      if(mm===null||hour===null)return null;
+      return {h12:hour===1?12:hour-1,m:60-mm,period:period};
+    }
+    hour=parseHeardNumber(left.join(" "));
+    minute=right.length===1?numVal(right[0]):parseHeardNumber(right.join(" "));
+    if(hour===null||minute===null)return null;
+    if(conn==="minus")return {h12:hour===1?12:hour-1,m:60-minute,period:period};
+    return {h12:hour,m:minute,period:period};
+  }
+  /* no connector: "tres veinticinco", "3 25", "three twenty five",
+     "tres" (on the hour) */
+  if(toks.length===1){
+    hour=numVal(toks[0]);
+    if(hour===null)return null;
+    return {h12:hour,m:0,period:period};
+  }
+  for(var i=1;i<toks.length;i++){
+    var hh=parseHeardNumber(toks.slice(0,i).join(" "));
+    var rest=toks.slice(i);
+    var mn=rest.length===1?numVal(rest[0])
+      :(rest[0]==="oh"&&rest.length===2?numVal(rest[1]):parseHeardNumber(rest.join(" ")));
+    if(hh!==null&&hh>=1&&hh<=12&&mn!==null&&mn>=0&&mn<60){
+      return {h12:hh,m:mn,period:period};
+    }
+  }
+  return null;
+}
+function timeMatches(h24,m,h,lang){
+  var p=parseHeardTime(h,lang);
+  if(!p)return false;
+  var h12=h24%12;if(h12===0)h12=12;
+  if(p.h12!==h12||p.m!==m)return false;
+  if(p.period==="am"&&h24>=12)return false;
+  if(p.period==="pm"&&h24<12)return false;
+  if(p.period==="night"&&!(h24>=20||h24<5))return false;
+  return true;
+}
+function genSpeakTime(h24,m){
+  if(h24===undefined){var t=sampleTime();h24=t.h24;m=t.m;}
+  return {cat:"time",promptKey:"time",h24:h24,m:m,
+    ctxEs:timeCtx(h24,m),ctxEn:timeCtx(h24,m),
+    es:esTimePhrase(h24,m,wordCount(esTimePhrase(h24,m,true))<=7),
+    en:enTimePhrase(h24,m,true)};
+}
+
 /* ===== Speaking practice =====
    Say the number itself, 1 to a million. The spoken target is the
    bare number, so large numbers naturally run past 7 words — that
@@ -559,6 +806,7 @@ function genSpeakDates(kind,a,b){
 function genSpeakingCat(cat,rangeIdx){
   if(cat==="money")return genSpeakMoney();
   if(cat==="dates")return genSpeakDates();
+  if(cat==="time")return genSpeakTime();
   return genSpeaking(rangeIdx);
 }
 /* Accepted spoken forms, normalized. Recognizers often return
@@ -567,6 +815,7 @@ function speakVariants(item,lang){
   var base=lang==="es"?item.es:item.en;
   if(item.cat==="money")return moneyVariants(item,lang);
   if(item.cat==="dates")return datesVariants(item,lang);
+  if(item.cat==="time")return timeSayVariants(item.h24,item.m,lang,lang==="es"?item.es:item.en);
   var out=[norm(base),String(item.n)];
   if(lang==="es"){
     var v=base;
@@ -705,6 +954,7 @@ function speakMatches(item,h,lang){
   if(accepted.indexOf(nh)>=0||accepted.indexOf(nh.replace(/\s/g,""))>=0)return true;
   if(item.cat==="numbers")return parseHeardNumber(h)===item.n;
   if(item.cat==="money")return parseMoneyHeard(item,h,lang);
+  if(item.cat==="time")return timeMatches(item.h24,item.m,h,lang);
   if(item.cat==="dates"&&item.kind==="age"){
     var toks=nh.split(" ");
     var marker=lang==="es"?toks.some(function(x){return x==="anos";})
@@ -783,12 +1033,12 @@ function parseHeardNumber(h){
   return saw?total+current:null;
 }
 
-var GENERATORS={counting:function(){return genCounting(state.level);},money:genMoney,dates:genDates};
+var GENERATORS={counting:function(){return genCounting(state.level);},money:genMoney,dates:genDates,time:genTime};
 
 /* ===== UI ===== */
 var STR={
- es:{back:"← Back to home",tools:"← Learning Tools",title:"Numbers / Los números",intro:"Counting, money, dates and ages — pick the right number, then hear it and say it. Or just speak numbers up to a million.",label:"I'm learning:",hint:"Pick the right number",trans:"Show translation",hear:"🔊 Hear it",say:"🎤 Say it in Spanish",privacy:"Voice is checked by your browser. Nothing is stored.",next:"Next card",card:"Card ",correct:"✓ ¡Correcto!",notquite:"Not quite — the answer is ",listening:"🎤 Listening… say it now",heard:"I heard: ",tryagain:" — try again, or tap Hear it.",nospeech:"Speech recognition isn't available in this browser.",tabs:{counting:"Counting",money:"Money",dates:"Dates & ages",speaking:"🎤 Speaking"},levels:["1–29","30–100","100+"],ranges:["1–100","100–1,000","1,000–1,000,000"],speakCats:["Numbers","Money","Dates & ages"],prompts:{number:"Say this number in Spanish",money:"Say this price in Spanish",date:"Say this date in Spanish",age:"Say your age in Spanish",year:"Say this year in Spanish"},speakSay:"🎤 Say it",showAnswer:"Show answer",answerIs:"Answer: ",iHear:"🎤 I hear: ",didntCatch:"Didn't catch that — tap Say it and try again.",micBlocked:"Microphone is blocked — allow mic access for this site, then tap Say it.",noSpeechHeard:"I didn't hear anything — tap Say it and speak right away.",langUnsupported:"Spanish dictation isn't set up on this device. On iPhone: Settings → General → Keyboard → Dictation Languages → add Spanish.",networkErr:"Speech service couldn't connect — check your connection and try again.",micErr:"Couldn't use the microphone — check it isn't busy in another app."},
- en:{back:"← Volver al inicio",tools:"← Herramientas",title:"Los números / Numbers",intro:"Contar, dinero, fechas y edades: elige el número correcto, escúchalo y dilo. O practica diciendo números hasta un millón.",label:"Estoy aprendiendo:",hint:"Elige el número correcto",trans:"Ver traducción",hear:"🔊 Escúchalo",say:"🎤 Dilo en inglés",privacy:"La voz la revisa tu navegador. Nada se guarda.",next:"Siguiente tarjeta",card:"Tarjeta ",correct:"✓ Correct!",notquite:"Casi — la respuesta es ",listening:"🎤 Escuchando… dilo ahora",heard:"Escuché: ",tryagain:" — inténtalo otra vez o toca Escúchalo.",nospeech:"El reconocimiento de voz no está disponible en este navegador.",tabs:{counting:"Contar",money:"Dinero",dates:"Fechas y edades",speaking:"🎤 Hablar"},levels:["1–29","30–100","100+"],ranges:["1–100","100–1.000","1.000–1.000.000"],speakCats:["Números","Dinero","Fechas y edades"],prompts:{number:"Di este número en inglés",money:"Di este precio en inglés",date:"Di esta fecha en inglés",age:"Di tu edad en inglés",year:"Di este año en inglés"},speakSay:"🎤 Dilo",showAnswer:"Ver respuesta",answerIs:"Respuesta: ",iHear:"🎤 Escucho: ",didntCatch:"No lo capté — toca Dilo e inténtalo otra vez.",micBlocked:"El micrófono está bloqueado: permite el acceso al micrófono para este sitio y toca Dilo.",noSpeechHeard:"No escuché nada: toca Dilo y habla enseguida.",langUnsupported:"El dictado en inglés no está activado en este dispositivo. En iPhone: Ajustes → General → Teclado → Idiomas de dictado.",networkErr:"El servicio de voz no pudo conectarse: revisa tu conexión e inténtalo otra vez.",micErr:"No se pudo usar el micrófono: revisa que no esté ocupado en otra app."}
+ es:{back:"← Back to home",tools:"← Learning Tools",title:"Numbers / Los números",intro:"Counting, money, dates, ages and time — pick the right number, then hear it and say it. Or just speak numbers up to a million.",label:"I'm learning:",hint:"Pick the right number",hintTime:"Pick the right time",trans:"Show translation",hear:"🔊 Hear it",say:"🎤 Say it in Spanish",privacy:"Voice is checked by your browser. Nothing is stored.",next:"Next card",card:"Card ",correct:"✓ ¡Correcto!",notquite:"Not quite — the answer is ",listening:"🎤 Listening… say it now",heard:"I heard: ",tryagain:" — try again, or tap Hear it.",nospeech:"Speech recognition isn't available in this browser.",tabs:{counting:"Counting",money:"Money",dates:"Dates",time:"Time",speaking:"🎤 Speaking"},levels:["1–29","30–100","100+"],ranges:["1–100","100–1,000","1,000–1,000,000"],speakCats:["Numbers","Money","Dates","Time"],prompts:{number:"Say this number in Spanish",money:"Say this price in Spanish",date:"Say this date in Spanish",age:"Say your age in Spanish",year:"Say this year in Spanish",time:"Say this time in Spanish"},speakSay:"🎤 Say it",showAnswer:"Show answer",answerIs:"Answer: ",iHear:"🎤 I hear: ",didntCatch:"Didn't catch that — tap Say it and try again.",micBlocked:"Microphone is blocked — allow mic access for this site, then tap Say it.",noSpeechHeard:"I didn't hear anything — tap Say it and speak right away.",langUnsupported:"Spanish dictation isn't set up on this device. On iPhone: Settings → General → Keyboard → Dictation Languages → add Spanish.",networkErr:"Speech service couldn't connect — check your connection and try again.",micErr:"Couldn't use the microphone — check it isn't busy in another app."},
+ en:{back:"← Volver al inicio",tools:"← Herramientas",title:"Los números / Numbers",intro:"Contar, dinero, fechas, edades y la hora: elige el número correcto, escúchalo y dilo. O practica diciendo números hasta un millón.",label:"Estoy aprendiendo:",hint:"Elige el número correcto",hintTime:"Elige la hora correcta",trans:"Ver traducción",hear:"🔊 Escúchalo",say:"🎤 Dilo en inglés",privacy:"La voz la revisa tu navegador. Nada se guarda.",next:"Siguiente tarjeta",card:"Tarjeta ",correct:"✓ Correct!",notquite:"Casi — la respuesta es ",listening:"🎤 Escuchando… dilo ahora",heard:"Escuché: ",tryagain:" — inténtalo otra vez o toca Escúchalo.",nospeech:"El reconocimiento de voz no está disponible en este navegador.",tabs:{counting:"Contar",money:"Dinero",dates:"Fechas",time:"La hora",speaking:"🎤 Hablar"},levels:["1–29","30–100","100+"],ranges:["1–100","100–1.000","1.000–1.000.000"],speakCats:["Números","Dinero","Fechas","La hora"],prompts:{number:"Di este número en inglés",money:"Di este precio en inglés",date:"Di esta fecha en inglés",age:"Di tu edad en inglés",year:"Di este año en inglés",time:"Di esta hora en inglés"},speakSay:"🎤 Dilo",showAnswer:"Ver respuesta",answerIs:"Respuesta: ",iHear:"🎤 Escucho: ",didntCatch:"No lo capté — toca Dilo e inténtalo otra vez.",micBlocked:"El micrófono está bloqueado: permite el acceso al micrófono para este sitio y toca Dilo.",noSpeechHeard:"No escuché nada: toca Dilo y habla enseguida.",langUnsupported:"El dictado en inglés no está activado en este dispositivo. En iPhone: Ajustes → General → Teclado → Idiomas de dictado.",networkErr:"El servicio de voz no pudo conectarse: revisa tu conexión e inténtalo otra vez.",micErr:"No se pudo usar el micrófono: revisa que no esté ocupado en otra app."}
 };
 var state={lang:"es",mode:"counting",level:0,speakRange:0,speakCat:"numbers",speakItem:null,card:0,item:null,answered:false,listening:false};
 function $(id){return document.getElementById(id);}
@@ -797,15 +1047,16 @@ function otherSide(){return state.item[state.lang==="es"?"en":"es"];}
 function renderChrome(){
   var s=STR[state.lang];
   document.body.classList.toggle("speaking-mode",state.mode==="speaking");
+  document.body.classList.toggle("time-mode",state.mode==="time");
   document.body.classList.toggle("speak-cat-numbers",state.mode==="speaking"&&state.speakCat==="numbers");
   $("back-link").textContent=s.back;$("tools-link").textContent=s.tools;$("title").textContent=s.title;$("intro").textContent=s.intro;
-  $("lang-label").textContent=s.label;$("q-hint").textContent=state.mode==="speaking"?"":s.hint;$("q-hint").style.display=state.mode==="speaking"?"none":"";
+  $("lang-label").textContent=s.label;$("q-hint").textContent=state.mode==="speaking"?"":(state.mode==="time"?s.hintTime:s.hint);$("q-hint").style.display=state.mode==="speaking"?"none":"";
   $("btn-trans").textContent=s.trans;$("btn-hear").textContent=s.hear;$("btn-say").textContent=s.say;
   $("say-privacy").textContent=s.privacy;$("btn-next").textContent=s.next;
   $("lang-es").className="langbtn"+(state.lang==="es"?" on":"");
   $("lang-en").className="langbtn"+(state.lang==="en"?" on":"");
   var tabs=$("tabs");tabs.innerHTML="";
-  ["counting","money","dates","speaking"].forEach(function(m){
+  ["counting","money","dates","time","speaking"].forEach(function(m){
     var b=document.createElement("button");b.type="button";b.className="tab"+(state.mode===m?" on":"");
     b.textContent=s.tabs[m];
     b.addEventListener("click",function(){state.mode=m;renderChrome();nextCard();});
@@ -814,7 +1065,7 @@ function renderChrome(){
   var sc=$("speakcats");
   sc.style.display=state.mode==="speaking"?"flex":"none";
   sc.innerHTML="";
-  ["numbers","money","dates"].forEach(function(cat,i){
+  ["numbers","money","dates","time"].forEach(function(cat,i){
     var b=document.createElement("button");b.type="button";b.className="level"+(state.speakCat===cat?" on":"");
     b.textContent=s.speakCats[i];
     b.addEventListener("click",function(){state.speakCat=cat;renderChrome();nextCard();});
@@ -931,7 +1182,7 @@ function hearIt(){
 function norm(s){
   return (s||"").toLowerCase().trim().replace(/[.,!?¡¿:;"'()\-]/g," ")
     .replace(/[áàä]/g,"a").replace(/[éèë]/g,"e").replace(/[íìï]/g,"i")
-    .replace(/[óòö]/g,"o").replace(/[úùü]/g,"u").replace(/\s+/g," ").trim();
+    .replace(/[óòö]/g,"o").replace(/[úùü]/g,"u").replace(/ñ/g,"n").replace(/\s+/g," ").trim();
 }
 var recog=null,sayTimer=null;
 function stopSay(){
@@ -951,7 +1202,8 @@ function sayIt(){
   try{ttsBusy=!!(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending));speechSynthesis.cancel();}catch(e){}
   var speaking=state.mode==="speaking";
   var targetText=speaking?(state.lang==="es"?state.speakItem.es:state.speakItem.en):curSide().completed;
-  var accepted=speaking?speakVariants(state.speakItem,state.lang):[norm(targetText)];
+  var accepted=speaking?speakVariants(state.speakItem,state.lang)
+    :(state.item&&state.item.time?(state.lang==="es"?state.item.sayEs:state.item.sayEn):[norm(targetText)]);
   var settled=false,heardAny=false,lastInterim="";
   var r=new SR();recog=r;
   r.lang=state.lang==="es"?"es-MX":"en-US";
@@ -962,6 +1214,7 @@ function sayIt(){
   fb.textContent=s.listening;fb.className="feedback";
   function matches(h){
     if(speaking)return speakMatches(state.speakItem,h,state.lang);
+    if(state.item&&state.item.time)return timeMatches(state.item.time.h24,state.item.time.m,h,state.lang)||accepted.indexOf(norm(h).replace(/,/g,""))>=0;
     var nh=norm(h).replace(/,/g,"");
     return accepted.indexOf(nh)>=0||accepted.indexOf(nh.replace(/\s/g,""))>=0;
   }
@@ -1049,7 +1302,7 @@ function init(){
 if(typeof document!=="undefined"&&document.getElementById&&document.getElementById("tabs"))init();
 if(typeof module!=="undefined"&&module.exports){
   module.exports={esNum:esNum,enNum:enNum,esYear:esYear,enYear:enYear,esBeforeNoun:esBeforeNoun,
-    genCounting:genCounting,genMoney:genMoney,genDates:genDates,genSpeaking:genSpeaking,genSpeakMoney:genSpeakMoney,genSpeakDates:genSpeakDates,genSpeakingCat:genSpeakingCat,sampleSpeak:sampleSpeak,speakVariants:speakVariants,speakMatches:speakMatches,parseHeardNumber:parseHeardNumber,norm:norm,wordCount:wordCount,state:state};
+    genCounting:genCounting,genMoney:genMoney,genDates:genDates,genSpeaking:genSpeaking,genSpeakMoney:genSpeakMoney,genSpeakDates:genSpeakDates,genSpeakingCat:genSpeakingCat,genTime:genTime,genSpeakTime:genSpeakTime,esTimePhrase:esTimePhrase,enTimePhrase:enTimePhrase,parseHeardTime:parseHeardTime,timeMatches:timeMatches,sampleSpeak:sampleSpeak,speakVariants:speakVariants,speakMatches:speakMatches,parseHeardNumber:parseHeardNumber,norm:norm,wordCount:wordCount,state:state};
 }
 </script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "0426ac3e9ee74f9f8fdc3998faa0bd2e"}'></script></body></html>
