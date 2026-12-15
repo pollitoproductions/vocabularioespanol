@@ -7584,6 +7584,8 @@ function openTool(id) {
   wordLine.style.display = 'none'; // guidance never shows under a prompt
   toolPanel.style.display = 'flex';
 }
+/* App interstitial trigger (public/app build): no-op in a normal browser. */
+function pollitoInterstitial(){ try{ if(window.PollitoApp && PollitoApp.showInterstitial) PollitoApp.showInterstitial(); }catch(e){} }
 function closeTool() {
   if (!toolOpen) return;
   toolOpen = false; toolId = null;
@@ -7592,6 +7594,7 @@ function closeTool() {
   try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
   setToolAudio(null);
   toolPanel.style.display = 'none';
+  pollitoInterstitial(); // station session complete (app only)
 }
 document.getElementById('btn-tool-close').addEventListener('pointerdown', function (e) {
   e.preventDefault(); e.target.blur(); closeTool();
