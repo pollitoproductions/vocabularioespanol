@@ -1587,6 +1587,8 @@ function crash(){
   var f=document.getElementById("flash"); f.style.opacity="1";
   setTimeout(function(){ f.style.opacity="0"; },120);
 }
+/* App interstitial trigger (public/app build): no-op in a normal browser. */
+function pollitoInterstitial(){ try{ if(window.PollitoApp && PollitoApp.showInterstitial) PollitoApp.showInterstitial(); }catch(e){} }
 function winLevel(){
   state="win"; sfxWin();
   var wasBeaten=gameBeaten();
@@ -1610,6 +1612,7 @@ function winLevel(){
   document.getElementById("btnNext").style.display=level<10?"":"none";
   document.getElementById("winOv").classList.remove("hidden");
   updateHUD();
+  pollitoInterstitial(); // level complete (app only)
 }
 
 /* ================= update ================= */
