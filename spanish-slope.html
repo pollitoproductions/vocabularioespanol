@@ -859,7 +859,6 @@ var state = "menu";          // menu | playing | paused | revive | over | tile |
 var speakMode = "revive";    // which overlay the Say-it button belongs to ("revive" | "tile")
 var tileTarget = "";         // the Spanish word on the current word-tile pause
 var dist = 0, score = 0, wordsGot = 0;
-var ad2500Shown = false; // app interstitial at 2500 m, once per run
 /* App interstitial trigger (public/app build): no-op in a normal browser. */
 function pollitoInterstitial(){ try{ if(window.PollitoApp && PollitoApp.showInterstitial) PollitoApp.showInterstitial(); }catch(e){} }
 var rampDist = 0;   // distance since the run started or the last revive — drives the speed ramp (round 7)
@@ -2850,6 +2849,7 @@ function continueRun(){
   updateHUD();
   invincibleUntil = nowSec() + 2;   // brief blink on resume, like a respawn
   state = "playing";
+  pollitoInterstitial(); // continue start (app only)
 }
 /* Show or hide the home-menu Continue button (with the saved distance).
    Round 38 (Brant): while a save exists, Start is hidden too — the
@@ -2903,7 +2903,7 @@ function startRun(){
   audioEnsure();
   musicStart();
   clearSave();   // a fresh run replaces any saved run
-  dist = 0; score = 0; wordsGot = 0; rampDist = 0; ad2500Shown = false;
+  dist = 0; score = 0; wordsGot = 0; rampDist = 0;
   reviveNum = 0; freePasses = 0;
   ballX = 0; ballVX = 0; ballZ = 0; invincibleUntil = 0;
   ballHopY = 0; ballHopV = 0; rampLaunched = false; nextHopAt = 0; fallDrop = 0; fallV = 0; fallT = 0; zBefore = 0;
@@ -2944,6 +2944,7 @@ function startRun(){
   updateHUD();
   state = "playing";
   showHopHint();
+  pollitoInterstitial(); // run start (app only)
 }
 var pauseFrom = "playing";   // round 41: which state the pause menu was opened from ("playing" or "preview")
 function pauseGame(){
@@ -3014,7 +3015,6 @@ function gameOver(){
   el("overBest").textContent = "Best distance: " + best + " m";
   overEl.classList.remove("hidden");
   hudEl.classList.remove("on");
-  pollitoInterstitial(); // game-over end, never on revive (app only)
 }
 
 /* ---------- crash / revive ---------- */
@@ -3134,7 +3134,6 @@ function frame(){
     zBefore = ballZ;              // for swept collision checks (fast ball)
     var distBefore = dist;
     dist += v*dt;
-    if(!ad2500Shown && distBefore < 2500 && dist >= 2500){ ad2500Shown = true; pollitoInterstitial(); } // 2500 m (app only)
     rampDist += v*dt;   // ramp distance: reset on revive, drives the speed ramp
     ballZ = -dist;
     frameDZ = ballZ - zBefore;   // round 70: this frame's forward travel (negative) — the rain rides it
