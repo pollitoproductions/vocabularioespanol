@@ -7594,7 +7594,6 @@ function closeTool() {
   try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
   setToolAudio(null);
   toolPanel.style.display = 'none';
-  pollitoInterstitial(); // station session complete (app only)
 }
 document.getElementById('btn-tool-close').addEventListener('pointerdown', function (e) {
   e.preventDefault(); e.target.blur(); closeTool();
@@ -9065,6 +9064,7 @@ function showTitle(journeyEnded) {
 function hideTitle() {
   titleOpen = false;
   titlePanel.style.display = 'none';
+  pollitoInterstitial(); // game start (app only)
   try { updateQuestUI(); } catch (e) {}
 }
 btnTitleResume.addEventListener('pointerdown', function (e) {
