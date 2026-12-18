@@ -1986,6 +1986,22 @@
 #chatWidget #cwText{padding:8px 3px 8px 8px;font-size:.95rem}
 #chatWidget .cwMsgAvatar,#chatWidget .cwMsgAvatar img{width:38px;height:38px}
 }
+#chatWidget .cwFootWrap{flex-shrink:0}
+#chatWidget .cwFootWrap summary{font-size:.72rem;color:#a3a3a3;text-align:center;cursor:pointer;list-style:none;line-height:1.3;padding:1px 0}
+#chatWidget .cwFootWrap summary::-webkit-details-marker{display:none}
+#chatWidget .cwFootWrap summary:hover{color:#eab308}
+#chatWidget .cwFootWrap[open] .cwFoot{margin-top:3px}
+/* Landscape phones: conversation dominates — chat flexes, chrome compacts. */
+@media (orientation:landscape) and (max-height:500px){
+#chatWidget{top:8px;max-height:calc(100vh - 16px);width:min(560px,calc(100vw - 24px))}
+#chatWidget .cwHead{padding:5px 12px}
+#chatWidget .cwBody{padding:6px 10px;gap:5px;flex:1;min-height:0}
+#chatWidget .cwRow button{padding:3px 9px}
+#chatWidget .cwModes button{padding:4px 6px}
+#chatWidget #cwChat{flex:1;min-height:60px;max-height:none}
+#chatWidget .cwAccents button{padding:3px 8px}
+#chatWidget #cwText{padding:5px 4px 5px 10px}
+}
 </style>
 <div id="chatWidget" role="dialog" aria-label="Chat with Pollito">
   <div class="cwHead"><b>🐣 Chat with Pollito</b><button id="cwClose" type="button" aria-label="Close chat">✕</button></div>
@@ -2008,9 +2024,11 @@
       <button class="cwInBoxBtn" id="cwMic" type="button" title="Talk to Pollito" aria-label="Talk to Pollito">🎤</button>
       <button class="cwInBoxBtn" id="cwSend" type="button" title="Send" aria-label="Send">➤</button>
     </div>
+    <details class="cwFootWrap"><summary id="cwFootSummary">🛡️ AI robot, not a person — never share personal info · Safety &amp; privacy ▸</summary>
     <p class="cwFoot"><span id="cwFootTutor">Pollito is an AI tutor — it can make mistakes.</span> <span id="cwFootWrite">Write in Spanish, or in English if you're stuck.</span> <a id="cwFootOpen" href="vocabularioespanol/chatbot.html">Open the full chat page →</a></p>
     <p class="cwFoot" id="cwFootSafe">🛡️ Pollito is a robot, not a real person. Never share personal information. If you feel unsafe, tell a trusted adult right away.</p>
     <p class="cwFoot" id="cwFootPriv">🔒 Messages go to Groq only to reply — never used for training. Messages are not stored, unless flagged for safety. <a href="privacy-policy.html">Privacy Policy</a></p>
+    </details>
   </div>
 </div>
 <script>
@@ -2206,6 +2224,7 @@ function setLearning(l){
   textEl.placeholder = l === "english" ? "Write in English… (o en español si te atoras)" : "Escribe en español… (or in English if you're stuck)";
   document.getElementById("cwFootWrite").textContent = l === "english" ? "Write in English, o en español si te atoras." : "Write in Spanish, or in English if you're stuck.";
   document.getElementById("cwLearnLabel").textContent = l === "english" ? "Estoy aprendiendo:" : "I'm learning:";
+  document.getElementById("cwFootSummary").textContent = l === "english" ? "🛡️ Robot de IA, no una persona — nunca compartas información personal · Seguridad y privacidad ▸" : "🛡️ AI robot, not a person — never share personal info · Safety & privacy ▸";
   document.getElementById("cwFootTutor").textContent = l === "english" ? "Pollito es un tutor de IA — puede cometer errores." : "Pollito is an AI tutor — it can make mistakes.";
   document.getElementById("cwFootOpen").textContent = l === "english" ? "Abrir la página completa del chat →" : "Open the full chat page →";
   document.getElementById("cwFootSafe").textContent = l === "english" ? "🛡️ Pollito es un robot, no una persona real. Nunca compartas información personal. Si te sientes inseguro, díselo a un adulto de confianza de inmediato." : "🛡️ Pollito is a robot, not a real person. Never share personal information. If you feel unsafe, tell a trusted adult right away.";
