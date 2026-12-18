@@ -2183,13 +2183,20 @@ function cwStopListen(){
   textEl.placeholder = learning === "english" ? "Write in English… (o en español si te atoras)" : "Escribe en español… (or in English if you're stuck)";
 }
 if ("speechSynthesis" in window) window.speechSynthesis.onvoiceschanged = function(){};
+function notifyChatBanner(){
+  try {
+    if (window.PollitoApp && typeof PollitoApp.setChatBannerVisible === "function")
+      PollitoApp.setChatBannerVisible(widget.classList.contains("open"));
+  } catch(e){}
+}
 function toggleWidget(){
   widget.classList.toggle("open");
   if (widget.classList.contains("open")) { textEl.focus(); }
+  notifyChatBanner();
 }
 btn.addEventListener("click", toggleWidget);
-closeBtn.addEventListener("click", function(){ widget.classList.remove("open"); });
-document.addEventListener("keydown", function(e){ if (e.key === "Escape") widget.classList.remove("open"); });
+closeBtn.addEventListener("click", function(){ widget.classList.remove("open"); notifyChatBanner(); });
+document.addEventListener("keydown", function(e){ if (e.key === "Escape") { widget.classList.remove("open"); notifyChatBanner(); } });
 function setLearning(l){
   learning = l;
   langEsBtn.classList.toggle("active", l === "spanish");
