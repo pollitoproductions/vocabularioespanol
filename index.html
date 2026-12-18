@@ -888,7 +888,7 @@
       <!-- Top bar -->
       <div class="topbar">
         <button class="chat-btn" id="chatWidgetBtn" type="button" aria-label="Chat">💬</button>
-        <div class="today" id="todayLine"><span class="today-main" id="todayMain"><span class="gl">¡Bienvenido a Pollito Productions!</span> <span class="gl">¡Buenos días! <strong>¿Listo para practicar?</strong></span></span><span class="today-sub" id="todaySub"><span class="gl">Welcome to Pollito Productions!</span> <span class="gl">Good morning! <strong>Ready to practice?</strong></span></span></div>
+        <div class="today" id="todayLine"><span class="today-main" id="todayMain"><span class="gl">¡Buenos días! <strong>¿Listo para practicar?</strong></span></span><span class="today-sub" id="todaySub"><span class="gl">Good morning! <strong>Ready to practice?</strong></span></span></div>
         <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
           <span></span><span></span><span></span>
         </button>
@@ -1793,8 +1793,8 @@
            in .gl spans. In portrait each part sits on its own line
            (four lines total, both languages styled the same); in
            landscape the parts run inline as before. */
-        var esLine = '<span class="gl">¡Bienvenido a Pollito Productions!</span> <span class="gl">' + dpEs + ' <strong>¿Listo para practicar?</strong></span>';
-        var enLine = '<span class="gl">Welcome to Pollito Productions!</span> <span class="gl">' + dpEn + ' <strong>Ready to practice?</strong></span>';
+        var esLine = '<span class="gl">' + dpEs + ' <strong>¿Listo para practicar?</strong></span>';
+        var enLine = '<span class="gl">' + dpEn + ' <strong>Ready to practice?</strong></span>';
         if (learnMode === 'es') {
           todayMain.innerHTML = esLine;
           if (todaySub) todaySub.innerHTML = enLine;
