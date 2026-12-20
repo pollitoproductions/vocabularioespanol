@@ -456,7 +456,22 @@
       .flame.teal { background: var(--teal-tint); }
       .flame.coral { background: var(--coral-tint); }
       .streak-note { text-align: center; font-size: clamp(.55rem, 2.65vw, .8rem); white-space: nowrap; color: var(--ink-soft); font-weight: 600; margin: 6px 0 0; }
-      .home-note { margin: 14px 6px 0; text-align: center; font-weight: 700; color: var(--ink-soft); font-size: .95rem; line-height: 1.5; }
+      .home-note { margin: 10px 6px 0; text-align: center; font-weight: 700; color: var(--ink-soft); font-size: .95rem; line-height: 1.5; }
+      /* Google Play pill: web visitors only. The inline script right
+         after it removes it inside the Android app (window.PollitoApp),
+         where a store link would be pointless. */
+      .play-pill-row { margin: 10px 0 0; text-align: center; }
+      .play-pill {
+        display: inline-flex; align-items: center; gap: 8px;
+        min-height: 44px; padding: 8px 18px; border-radius: 999px;
+        background: #161616; color: #ffffff; border: 2px solid var(--line);
+        font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: .95rem;
+        line-height: 1.15; text-decoration: none; white-space: nowrap;
+        box-shadow: var(--shadow-sm); transition: transform .15s ease;
+      }
+      .play-pill:hover { transform: translateY(-2px); }
+      .play-pill:active { transform: scale(.985); }
+      .play-pill svg { flex: none; }
       .home-note strong { color: var(--sun); }
       .view-foot { margin: 16px 2px 0; font-size: .9rem; font-weight: 600; color: var(--ink-soft); line-height: 1.5; }
       .view-foot strong { color: var(--ink); }
@@ -804,6 +819,7 @@
         #view-home .greeter .bubble { margin-top: auto; }
         #view-home .greeter .lang-row { margin-top: auto; justify-content: center; }
         .home-side .home-note { text-align: left; margin-left: 0; margin-right: 0; }
+        .home-side .play-pill-row { text-align: left; }
       }
       /* Short landscape screens (a phone turned sideways): trim the
          greeter and the cards a bit so more fits before scrolling. */
@@ -849,7 +865,15 @@
         #view-home .choice .ctitle { display: inline; font-size: 1.04rem; line-height: 1.15; }
         #view-home .choice .cen { display: inline; margin-left: 8px; font-size: .7rem; line-height: 1.15; }
         #view-home .choice .cdesc { font-size: .82rem; margin-top: 2px; line-height: 1.22; }
-        .home-side .home-note { margin-top: 6px; font-size: .82rem; line-height: 1.3; }
+        .home-side .home-note { margin-top: 4px; font-size: .82rem; line-height: 1.3; }
+        .play-pill-row { margin-top: 6px; }
+        .play-pill { min-height: 38px; padding: 5px 14px; font-size: .86rem; }
+        /* Reclaim the pill's height from the door tiles so the home
+           screen still fits one short landscape screen. */
+        #view-home .choice { min-height: 56px; }
+        #view-home .choice .tile { width: 40px; height: 40px; }
+        #view-home .choice .tile.games-collage { height: 42px; }
+        #view-home .choice .tile.tools-photo, #view-home .choice .tile.chat-avatar { width: 42px; height: 42px; }
         .appfoot { padding-top: 4px; padding-bottom: calc(4px + env(safe-area-inset-bottom)); font-size: .84rem; }
         .appfoot button, .appfoot a { min-height: 44px; padding: 5px 8px; }
         /* Menu: more of the short screen, slimmer rows. */
@@ -1048,6 +1072,8 @@
           </div>
 
           <p class="home-note" data-h-es="Pick a door — <strong>play</strong>, <strong>practice</strong>, or <strong>chat</strong>. Showing up is the whole trick; Pollito handles the rest." data-h-en="Elige una puerta — <strong>jugar</strong>, <strong>practicar</strong> o <strong>conversar</strong>. Presentarte es todo el truco; Pollito se encarga del resto.">Pick a door — <strong>play</strong>, <strong>practice</strong>, or <strong>chat</strong>. Showing up is the whole trick; Pollito handles the rest.</p>
+          <p class="play-pill-row" id="playPillRow"><a class="play-pill" href="https://play.google.com/store/apps/details?id=com.pollitoproductions.pollito" target="_blank" rel="noopener"><svg width="16" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5v17c0 .8.9 1.3 1.6.9l13-8.5c.6-.4.6-1.4 0-1.8l-13-8.5C5.9 2.2 5 2.7 5 3.5z" fill="#ffc93c"/></svg><span data-one data-mode-es="Get it on Google Play" data-mode-en="Consíguelo en Google Play">Get it on Google Play</span></a></p>
+          <script>if (window.PollitoApp) { var playPillRow = document.getElementById('playPillRow'); if (playPillRow) playPillRow.remove(); }</script>
           </div>
         </section>
 
