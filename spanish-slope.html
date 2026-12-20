@@ -273,6 +273,20 @@
     #menu .homeLink{ text-align:center; }
   }
 </style>
+<!-- Google H5 Games Ads (public/web build only; class build has no ads) -->
+<script async data-ad-frequency-hint="120s" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7858482153655813" crossorigin="anonymous"></script>
+<script>
+window.adsbygoogle = window.adsbygoogle || [];
+var adBreak = adConfig = function(o) { adsbygoogle.push(o); };
+adConfig({ preloadAdBreaks: 'on', sound: 'on' });
+/* Web interstitial: no-op inside the Android app (native AdMob fires there instead, never both). */
+window.pollitoH5Interstitial = function(name, type, beforeAd, afterAd) {
+  try {
+    if (window.PollitoApp) return;
+    adBreak({ type: type || 'start', name: name, beforeAd: beforeAd || function(){}, afterAd: afterAd || function(){}, adBreakDone: function(){} });
+  } catch (e) {}
+};
+</script>
 </head>
 <body>
 <canvas id="game"></canvas>
@@ -860,7 +874,8 @@ var speakMode = "revive";    // which overlay the Say-it button belongs to ("rev
 var tileTarget = "";         // the Spanish word on the current word-tile pause
 var dist = 0, score = 0, wordsGot = 0;
 /* App interstitial trigger (public/app build): no-op in a normal browser. */
-function pollitoInterstitial(){ try{ if(window.PollitoApp && PollitoApp.showInterstitial) PollitoApp.showInterstitial(); }catch(e){} }
+var _h5PrevState = null;
+function pollitoInterstitial(name,type){ try{ if(window.PollitoApp && PollitoApp.showInterstitial) PollitoApp.showInterstitial(); else if(window.pollitoH5Interstitial) pollitoH5Interstitial(name,type,function(){ _h5PrevState = state; if(state === "playing") state = "paused"; },function(){ if(_h5PrevState === "playing" && state === "paused"){ state = "playing"; invincibleUntil = nowSec() + 2; } _h5PrevState = null; }); }catch(e){} }
 var rampDist = 0;   // distance since the run started or the last revive — drives the speed ramp (round 7)
 var MAX_REVIVES = 50;   // round 36 (Brant): a run has 50 quiz revives — the 50 sets are the whole Dash scheme, then it's done; the next crash after that ends the run
 var reviveNum = 0;   // how many quiz revives the player has used this run (drives the quiz set order; saved with the run so Continue doesn't restart it)
@@ -2849,7 +2864,7 @@ function continueRun(){
   updateHUD();
   invincibleUntil = nowSec() + 2;   // brief blink on resume, like a respawn
   state = "playing";
-  pollitoInterstitial(); // continue start (app only)
+  pollitoInterstitial('slope_continue_start','start'); // continue start
 }
 /* Show or hide the home-menu Continue button (with the saved distance).
    Round 38 (Brant): while a save exists, Start is hidden too — the
@@ -2944,7 +2959,7 @@ function startRun(){
   updateHUD();
   state = "playing";
   showHopHint();
-  pollitoInterstitial(); // run start (app only)
+  pollitoInterstitial('slope_run_start','start'); // run start
 }
 var pauseFrom = "playing";   // round 41: which state the pause menu was opened from ("playing" or "preview")
 function pauseGame(){

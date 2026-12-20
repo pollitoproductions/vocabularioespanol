@@ -176,6 +176,20 @@ html,body{margin:0;padding:0;background:#000;font-family:'Segoe UI',system-ui,-a
   .btn{min-width:0;padding:10px 14px;font-size:1rem}
 }
 </style>
+<!-- Google H5 Games Ads (public/web build only; class build has no ads) -->
+<script async data-ad-frequency-hint="120s" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7858482153655813" crossorigin="anonymous"></script>
+<script>
+window.adsbygoogle = window.adsbygoogle || [];
+var adBreak = adConfig = function(o) { adsbygoogle.push(o); };
+adConfig({ preloadAdBreaks: 'on', sound: 'on' });
+/* Web interstitial: no-op inside the Android app (native AdMob fires there instead, never both). */
+window.pollitoH5Interstitial = function(name, type, beforeAd, afterAd) {
+  try {
+    if (window.PollitoApp) return;
+    adBreak({ type: type || 'start', name: name, beforeAd: beforeAd || function(){}, afterAd: afterAd || function(){}, adBreakDone: function(){} });
+  } catch (e) {}
+};
+</script>
 </head>
 <body>
 <div id="wrap">
@@ -1588,7 +1602,7 @@ function crash(){
   setTimeout(function(){ f.style.opacity="0"; },120);
 }
 /* App interstitial trigger (public/app build): no-op in a normal browser. */
-function pollitoInterstitial(){ try{ if(window.PollitoApp && PollitoApp.showInterstitial) PollitoApp.showInterstitial(); }catch(e){} }
+function pollitoInterstitial(name,type){ try{ if(window.PollitoApp && PollitoApp.showInterstitial) PollitoApp.showInterstitial(); else if(window.pollitoH5Interstitial) pollitoH5Interstitial(name,type); }catch(e){} }
 function winLevel(){
   state="win"; sfxWin();
   var wasBeaten=gameBeaten();
@@ -1612,7 +1626,7 @@ function winLevel(){
   document.getElementById("btnNext").style.display=level<10?"":"none";
   document.getElementById("winOv").classList.remove("hidden");
   updateHUD();
-  pollitoInterstitial(); // level complete (app only)
+  pollitoInterstitial('dash_level_complete','next'); // level complete
 }
 
 /* ================= update ================= */

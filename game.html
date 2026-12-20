@@ -354,6 +354,20 @@
 .info-link::after{content:"\203A";float:right}
 .info-link:active,.info-link:hover{background:rgba(50,110,65,0.35)}
 </style>
+<!-- Google H5 Games Ads (public/web build only; class build has no ads) -->
+<script async data-ad-frequency-hint="120s" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7858482153655813" crossorigin="anonymous"></script>
+<script>
+window.adsbygoogle = window.adsbygoogle || [];
+var adBreak = adConfig = function(o) { adsbygoogle.push(o); };
+adConfig({ preloadAdBreaks: 'on', sound: 'on' });
+/* Web interstitial: no-op inside the Android app (native AdMob fires there instead, never both). */
+window.pollitoH5Interstitial = function(name, type, beforeAd, afterAd) {
+  try {
+    if (window.PollitoApp) return;
+    adBreak({ type: type || 'start', name: name, beforeAd: beforeAd || function(){}, afterAd: afterAd || function(){}, adBreakDone: function(){} });
+  } catch (e) {}
+};
+</script>
 </head>
 <body>
 <div id="loading">
@@ -4006,5 +4020,5 @@ continuePlay?.addEventListener('keydown', e=>{
     }
 });
 </script>
-<script>window.addEventListener('load',function(){setTimeout(function(){try{if(window.PollitoApp&&PollitoApp.showInterstitial)PollitoApp.showInterstitial();}catch(e){}},1500);});</script><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "0426ac3e9ee74f9f8fdc3998faa0bd2e"}'></script></body>
+<script>window.addEventListener('load',function(){setTimeout(function(){try{if(window.PollitoApp&&PollitoApp.showInterstitial)PollitoApp.showInterstitial();else if(window.pollitoH5Interstitial)pollitoH5Interstitial('planet_game_open','start');}catch(e){}},1500);});</script><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "0426ac3e9ee74f9f8fdc3998faa0bd2e"}'></script></body>
 </html>
