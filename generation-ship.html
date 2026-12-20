@@ -425,6 +425,20 @@
   }
 }
 </script>
+<!-- Google H5 Games Ads (public/web build only; class build has no ads) -->
+<script async data-ad-frequency-hint="120s" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7858482153655813" crossorigin="anonymous"></script>
+<script>
+window.adsbygoogle = window.adsbygoogle || [];
+var adBreak = adConfig = function(o) { adsbygoogle.push(o); };
+adConfig({ preloadAdBreaks: 'on', sound: 'on' });
+/* Web interstitial: no-op inside the Android app (native AdMob fires there instead, never both). */
+window.pollitoH5Interstitial = function(name, type, beforeAd, afterAd) {
+  try {
+    if (window.PollitoApp) return;
+    adBreak({ type: type || 'start', name: name, beforeAd: beforeAd || function(){}, afterAd: afterAd || function(){}, adBreakDone: function(){} });
+  } catch (e) {}
+};
+</script>
 </head>
 <body>
 <div id="topBoxes">
@@ -7585,7 +7599,7 @@ function openTool(id) {
   toolPanel.style.display = 'flex';
 }
 /* App interstitial trigger (public/app build): no-op in a normal browser. */
-function pollitoInterstitial(){ try{ if(window.PollitoApp && PollitoApp.showInterstitial) PollitoApp.showInterstitial(); }catch(e){} }
+function pollitoInterstitial(name,type){ try{ if(window.PollitoApp && PollitoApp.showInterstitial) PollitoApp.showInterstitial(); else if(window.pollitoH5Interstitial) pollitoH5Interstitial(name,type); }catch(e){} }
 function closeTool() {
   if (!toolOpen) return;
   toolOpen = false; toolId = null;
@@ -9064,7 +9078,7 @@ function showTitle(journeyEnded) {
 function hideTitle() {
   titleOpen = false;
   titlePanel.style.display = 'none';
-  pollitoInterstitial(); // game start (app only)
+  pollitoInterstitial('generation_ship_start','start'); // game start
   try { updateQuestUI(); } catch (e) {}
 }
 btnTitleResume.addEventListener('pointerdown', function (e) {
