@@ -381,6 +381,62 @@ var ws=pollitoReadSave()||[],ks={
   html.pollito-footer-on #root > div {
     height: calc(100dvh - 50px - env(safe-area-inset-bottom)) !important;
   }
+
+  /* Short landscape (phone sideways): the map was a thin strip because
+     header + world pills + level footer + site footer ate the height.
+     Merge the world selector into the header row and compact every
+     strip so the map gets the height back. Portrait untouched. */
+  @media (orientation: landscape) and (max-height: 520px) {
+    html.pollito-footer-on #root > div {
+      height: calc(100dvh - 34px - env(safe-area-inset-bottom)) !important;
+    }
+    #pollitoSiteFooter { padding: 2px 8px !important; font-size: .72rem !important; bottom: calc(3px + env(safe-area-inset-bottom)) !important; }
+    #pollitoSiteFooter #playPillRow { padding: 2px 8px !important; font-size: .72rem !important; }
+    /* Header: one row — title/counters left, world selector right */
+    html.pollito-footer-on #root > div > header {
+      display: flex; align-items: center; gap: 10px;
+      padding-left: max(10px, env(safe-area-inset-left));
+      padding-right: max(10px, env(safe-area-inset-right));
+    }
+    html.pollito-footer-on #root > div > header > div {
+      flex: 0 1 auto; min-width: 0; padding: 3px 0 !important; gap: 8px !important;
+    }
+    html.pollito-footer-on #root > div > header > div > div:first-child > div:first-child { display: none; } /* Mundo x de 8 eyebrow */
+    html.pollito-footer-on #root > div > header h1 { font-size: 23px !important; line-height: 1 !important; white-space: nowrap; }
+    html.pollito-footer-on #root > div > header h1 > span { display: none !important; } /* · The Farm */
+    html.pollito-footer-on #root > div > header > div > div:last-child { padding-bottom: 0 !important; gap: 5px !important; }
+    html.pollito-footer-on #root > div > header > div > div:last-child > span:nth-of-type(2),
+    html.pollito-footer-on #root > div > header > div > div:last-child > span:nth-of-type(3) { display: none !important; } /* egg/corn counters */
+    html.pollito-footer-on #root > div > header > div > div:last-child > span { padding: 1px 8px !important; font-size: 13px !important; }
+    html.pollito-footer-on #root > div > header button[aria-label="Settings and how to play"] { height: 30px !important; width: 30px !important; }
+    /* World selector: compact, same row, no row of its own */
+    html.pollito-footer-on #root > div > header > nav {
+      flex: 1 1 auto; min-width: 0; margin: 0 0 0 auto; padding: 3px 0 !important;
+      gap: 4px !important; justify-content: flex-end;
+    }
+    html.pollito-footer-on #root > div > header > nav > button { padding: 2px !important; gap: 3px !important; }
+    html.pollito-footer-on #root > div > header > nav > button > span:first-child {
+      height: 25px !important; width: 25px !important; font-size: 13px !important;
+    }
+    html.pollito-footer-on #root > div > header > nav > button > span:not(:first-child) { display: none !important; }
+    /* Map: taller, tagline hidden so nodes/text aren't clipped */
+    html.pollito-footer-on #root > div > main { margin-left: 8px !important; margin-right: 8px !important; border-radius: 18px !important; }
+    html.pollito-footer-on #root > div > main > p { display: none !important; }
+    /* Level footer: compact strip, start button preserved */
+    html.pollito-footer-on #root > div > footer { padding-left: 10px !important; padding-right: 10px !important; }
+    html.pollito-footer-on #root > div > footer > div { padding: 6px 0 !important; gap: 12px !important; }
+    html.pollito-footer-on #root > div > footer > div > div:first-child {
+      height: 46px !important; width: 46px !important; border-radius: 14px !important;
+    }
+    html.pollito-footer-on #root > div > footer h2 { font-size: 19px !important; line-height: 1.05 !important; }
+    html.pollito-footer-on #root > div > footer p {
+      font-size: 13px !important; line-height: 1.15 !important;
+      display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    html.pollito-footer-on #root > div > footer button.btn-game {
+      padding: 7px 22px !important; font-size: 19px !important;
+    }
+  }
 </style>
 <div id="pollitoSiteFooter" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(6px + env(safe-area-inset-bottom));z-index:60;display:none;align-items:center;gap:10px;padding:4px 10px;border-radius:999px;background:rgba(20,11,32,.55);color:#fff;font:600 .8rem 'Segoe UI',system-ui,sans-serif;white-space:nowrap">
 <a href="index.html" style="color:#fff;text-decoration:none;font-weight:800">⌂ Home · Inicio</a><span>© 2026 Brant Fuller</span><a id="playPillRow" href="https://play.google.com/store/apps/details?id=com.pollitoproductions.pollito" target="_blank" rel="noopener" aria-label="Get it on Google Play" title="Get it on Google Play" style="display:inline-flex;align-items:center;gap:6px;padding:5px 11px;background:rgba(20,11,32,.72);border:1px solid rgba(255,255,255,.55);border-radius:999px;color:#fff;font:700 .85rem 'Segoe UI',system-ui,sans-serif;line-height:1.2;text-decoration:none;white-space:nowrap"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.2 13.5 12 4 21.8z" fill="#00d2ff"/><path d="M4 2.2 16.6 9.8 13.5 12z" fill="#00f076"/><path d="M13.5 12 16.6 9.8 20 12l-3.4 2.2z" fill="#ffce00"/><path d="M4 21.8 13.5 12l3.1 2.2z" fill="#ff3a44"/></svg><span>Google Play</span></a>
