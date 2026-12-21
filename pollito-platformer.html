@@ -435,7 +435,8 @@ var ws=pollitoReadSave()||[],ks={
     html.pollito-footer-on #root > div > header > div > div:last-child > span:nth-of-type(2),
     html.pollito-footer-on #root > div > header > div > div:last-child > span:nth-of-type(3) { display: none !important; } /* egg/corn counters */
     html.pollito-footer-on #root > div > header > div > div:last-child > span { padding: 1px 8px !important; font-size: 13px !important; }
-    html.pollito-footer-on #root > div > header button[aria-label="Settings and how to play"] { height: 30px !important; width: 30px !important; }
+    html.pollito-footer-on #root > div > header button[aria-label="Settings and how to play"],
+    html.pollito-footer-on #root > div > header #pollitoFreePlayLock { height: 30px !important; width: 30px !important; font-size: 15px !important; }
     /* World selector: compact, same row, no row of its own */
     html.pollito-footer-on #root > div > header > nav {
       flex: 1 1 auto; min-width: 0; margin: 0 0 0 auto; padding: 3px 0 !important;
@@ -479,7 +480,8 @@ var ws=pollitoReadSave()||[],ks={
 
 <script>
 /* Modo libre (free play) rewarded unlock — public/app copy only.
-   Locked button lives in Settings; tap -> native rewarded ad in the
+   Locked button lives in Settings, with a small lock beside the star
+   counter on the map that opens that same message; tap -> native rewarded ad in the
    app (PollitoApp.showRewardedFreePlay, v2.6+) or H5 rewarded on web.
    Unlock lasts 24 hours per-device; expiry relocks. Reload applies
    it to level gating. */
@@ -487,8 +489,20 @@ var ws=pollitoReadSave()||[],ks={
   var KEY='el-mundo-free-play-unlocked-until';
   function expiry(){ try{return parseInt(localStorage.getItem(KEY)||'0',10)||0;}catch(e){return 0;} }
   function unlocked(){ var exp=expiry(); if(exp>Date.now())return true; if(exp){try{localStorage.removeItem(KEY);}catch(e){}} try{localStorage.removeItem('el-mundo-free-play-unlocked');}catch(e){} return false; }
-  var btn=null,msg=null,pending=false;
+  var btn=null,msg=null,lockBtn=null,pending=false;
+  function renderLock(){
+    if(!lockBtn||!lockBtn.isConnected)return;
+    var icon,title;
+    if(unlocked()){ icon='\u{1F513}'; title='Modo libre activado · Free play on for 24 hours'; }
+    else{ icon=pending?'\u{23F3}':'\u{1F512}'; title='Modo libre · Free play: watch a short ad to unlock all 64 levels for 24 hours'; }
+    /* Guard every write: this runs from a MutationObserver, so
+       rewriting the same values would retrigger it forever. */
+    if(lockBtn.textContent!==icon)lockBtn.textContent=icon;
+    if(lockBtn.title!==title)lockBtn.title=title;
+    if(lockBtn.getAttribute('aria-label')!==title)lockBtn.setAttribute('aria-label',title);
+  }
   function render(){
+    renderLock();
     if(!btn)return;
     if(unlocked()){
       btn.disabled=true;
@@ -529,10 +543,34 @@ var ws=pollitoReadSave()||[],ks={
     }catch(e){ fail('error'); }
     setTimeout(function(){ if(pending)fail('timeout'); },90000);
   }
+  function openMessage(){
+    var gear=document.querySelector('#root header button[aria-label="Settings and how to play"]');
+    if(gear)gear.click();
+    setTimeout(function(){
+      inject();
+      if(btn){ try{btn.scrollIntoView({block:'center',behavior:'smooth'});}catch(e){}
+        btn.style.outline='3px solid #E8A33D'; btn.style.outlineOffset='2px';
+        setTimeout(function(){ if(btn){btn.style.outline='';btn.style.outlineOffset='';} },1600);
+      }
+    },80);
+  }
+  function injectLock(){
+    if(lockBtn&&lockBtn.isConnected){renderLock();return;}
+    lockBtn=null;
+    var stars=document.querySelector('#root header span[title="Stars"]');
+    if(!stars||!stars.parentElement)return;
+    lockBtn=document.createElement('button');
+    lockBtn.id='pollitoFreePlayLock'; lockBtn.type='button';
+    lockBtn.style.cssText='height:40px;width:40px;flex:0 0 auto;display:grid;place-items:center;border-radius:999px;border:2px solid #C9A06A;background:#FFF9E8;box-shadow:0 1px 2px rgba(58,38,24,.18);font-size:18px;line-height:1;cursor:pointer;padding:0';
+    lockBtn.addEventListener('click',openMessage);
+    stars.parentElement.insertBefore(lockBtn,stars.nextSibling);
+    renderLock();
+  }
   function inject(){
+    injectLock();
     var dlg=document.querySelector('div[role="dialog"][aria-label="Settings and how to play"]');
     if(!dlg){btn=null;msg=null;return;}
-    if(dlg.querySelector('#pollitoFreePlayBtn'))return;
+    if(dlg.querySelector('#pollitoFreePlayBtn')){btn=dlg.querySelector('#pollitoFreePlayBtn');return;}
     var panel=dlg.firstElementChild; if(!panel)return;
     var wrap=document.createElement('div');
     wrap.style.cssText='margin-top:16px';
