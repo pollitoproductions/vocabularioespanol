@@ -327,9 +327,8 @@ var ws=pollitoReadSave()||[],ks={
         /* Where the button belongs right now:
            - the pause menu is open: inside it, as a full-width labelled
              button under the other menu buttons;
-           - a level is open but not paused: nowhere — nothing should
-             float over the game while you're playing (F still works);
-           - the map: inside the header, right before the settings gear. */
+           - anywhere else (map/main screen or playing): nowhere —
+             pause to reach it (F still works). */
         function place() {
           var headings = document.querySelectorAll("h2");
           var panel = null;
@@ -357,18 +356,9 @@ var ws=pollitoReadSave()||[],ks={
               return;
             }
           }
-          if (document.querySelector('canvas[aria-label*=", level "]')) {
-            if (btn.parentNode) btn.remove(); /* playing: pause to reach it */
-            return;
-          }
-          var settings = document.querySelector('button[aria-label="Settings and how to play"]');
-          if (settings && settings.parentNode) {
-            if (mode !== "map") { mode = "map"; paint(); }
-            if (btn.className !== "btn-cream") btn.className = "btn-cream";
-            if (btn.nextSibling !== settings) settings.parentNode.insertBefore(btn, settings);
-          } else if (btn.parentNode) {
-            btn.remove(); /* the app hasn't painted yet; the observer will call again */
-          }
+          /* Pause menu only: nowhere on the map/main screen and
+             nothing floating over gameplay (F still works). */
+          if (btn.parentNode) btn.remove();
         }
 
         paint();
@@ -383,6 +373,15 @@ var ws=pollitoReadSave()||[],ks={
       })();
     </script>
   
+<style>
+  /* Reserve a strip at the bottom of the map screen for the site
+     footer pill, so it never covers the instructions/start row.
+     The class is toggled by the footer script below, only while
+     the footer is showing (map screen). */
+  html.pollito-footer-on #root > div {
+    height: calc(100dvh - 50px - env(safe-area-inset-bottom)) !important;
+  }
+</style>
 <div id="pollitoSiteFooter" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(6px + env(safe-area-inset-bottom));z-index:60;display:none;align-items:center;gap:10px;padding:4px 10px;border-radius:999px;background:rgba(20,11,32,.55);color:#fff;font:600 .8rem 'Segoe UI',system-ui,sans-serif;white-space:nowrap">
 <a href="index.html" style="color:#fff;text-decoration:none;font-weight:800">⌂ Home · Inicio</a><span>© 2026 Brant Fuller</span><a id="playPillRow" href="https://play.google.com/store/apps/details?id=com.pollitoproductions.pollito" target="_blank" rel="noopener" aria-label="Get it on Google Play" title="Get it on Google Play" style="display:inline-flex;align-items:center;gap:6px;padding:5px 11px;background:rgba(20,11,32,.72);border:1px solid rgba(255,255,255,.55);border-radius:999px;color:#fff;font:700 .85rem 'Segoe UI',system-ui,sans-serif;line-height:1.2;text-decoration:none;white-space:nowrap"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.2 13.5 12 4 21.8z" fill="#00d2ff"/><path d="M4 2.2 16.6 9.8 13.5 12z" fill="#00f076"/><path d="M13.5 12 16.6 9.8 20 12l-3.4 2.2z" fill="#ffce00"/><path d="M4 21.8 13.5 12l3.1 2.2z" fill="#ff3a44"/></svg><span>Google Play</span></a>
 </div>
@@ -390,7 +389,7 @@ var ws=pollitoReadSave()||[],ks={
 (function(){
   var f=document.getElementById('pollitoSiteFooter');
   if(window.PollitoApp){var p=document.getElementById('playPillRow'); if(p)p.remove();}
-  function place(){ f.style.display=document.querySelector('button[aria-label="Settings and how to play"]')?'flex':'none'; }
+  function place(){ var on=!!document.querySelector('button[aria-label="Settings and how to play"]'); f.style.display=on?'flex':'none'; document.documentElement.classList.toggle('pollito-footer-on',on); }
   new MutationObserver(place).observe(document.getElementById('root'),{childList:true,subtree:true}); place();
 })();
 </script>
