@@ -132,6 +132,74 @@ window.pollitoLevelCompleteAd = function() {
   } catch(e) {}
 };
 </script>
+<script>/* pollito-background-audio-guard-v1 */
+(function(){
+  "use strict";
+  if (window.__pollitoBackgroundAudioGuard) return;
+  window.__pollitoBackgroundAudioGuard = true;
+  var contexts = [];
+  var away = false;
+  var resumePending = false;
+  function track(ctx){
+    if (!ctx || contexts.indexOf(ctx) !== -1) return ctx;
+    contexts.push(ctx);
+    var nativeResume = ctx.resume && ctx.resume.bind(ctx);
+    if (nativeResume) {
+      ctx.resume = function(){
+        if (away || document.hidden) { resumePending = true; return Promise.resolve(); }
+        return nativeResume();
+      };
+    }
+    if (away || document.hidden) { resumePending = true; try { ctx.suspend(); } catch(e){} }
+    return ctx;
+  }
+  ["AudioContext","webkitAudioContext"].forEach(function(name){
+    var Native = window[name];
+    if (!Native || Native.__pollitoGuarded) return;
+    function GuardedAudioContext(){
+      var ctx = Reflect.construct(Native, arguments, GuardedAudioContext);
+      return track(ctx);
+    }
+    GuardedAudioContext.prototype = Native.prototype;
+    Object.setPrototypeOf(GuardedAudioContext, Native);
+    GuardedAudioContext.__pollitoGuarded = true;
+    try { window[name] = GuardedAudioContext; } catch(e){}
+  });
+  function pauseGame(){
+    var btn = document.querySelector('button[aria-label="Pause"]');
+    if (btn) { try { btn.click(); } catch(e){} }
+  }
+  function goAway(){
+    if (away) { contexts.forEach(function(ctx){ try{ctx.suspend();}catch(e){} }); return; }
+    away = true;
+    resumePending = contexts.length > 0;
+    pauseGame();
+    contexts.forEach(function(ctx){ try{ctx.suspend();}catch(e){} });
+    document.querySelectorAll("audio,video").forEach(function(el){ try{el.pause();}catch(e){} });
+  }
+  function comeBack(){
+    away = false;
+    if (contexts.length) resumePending = true;
+  }
+  function resumeOnInteraction(){
+    if (away || document.hidden || !resumePending) return;
+    resumePending = false;
+    contexts.forEach(function(ctx){
+      if (ctx.state === "suspended") { try{ctx.resume();}catch(e){} }
+    });
+  }
+  document.addEventListener("visibilitychange", function(){
+    if (document.hidden) goAway(); else comeBack();
+  }, true);
+  window.addEventListener("pagehide", goAway, true);
+  window.addEventListener("blur", goAway, true);
+  window.addEventListener("pageshow", comeBack, true);
+  window.addEventListener("focus", comeBack, true);
+  ["pointerdown","touchstart","keydown"].forEach(function(type){
+    window.addEventListener(type, resumeOnInteraction, true);
+  });
+})();
+</script>
 </head>
   <body>
     <div id="root"></div>
