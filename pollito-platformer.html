@@ -22,6 +22,54 @@
       .pb-safe { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) !important; }
       html, body, #root { height: 100%; margin: 0; }
 
+      /* Fit the game to the screen that's actually visible. The script
+         below measures it into --app-w/--app-h and keeps re-measuring
+         while a rotation settles: on an older phone, going fullscreen
+         and being turned sideways left the layout sized for portrait,
+         so the bottom half of the game (footer, touch controls) sat
+         off the bottom of the landscape screen. Sizing from the
+         measured viewport also replaces 100dvh, which older browsers
+         don't understand at all — there the map's height declaration
+         was simply dropped. */
+      html, body { overflow: hidden; }
+      html, body, #root {
+        width: var(--app-w, 100%);
+        height: var(--app-h, 100%);
+      }
+      .h-dvh { height: 100vh; height: var(--app-h, 100vh); }
+      .max-h-\[92dvh\] {
+        max-height: 92vh;
+        max-height: calc(var(--app-h, 100vh) * 0.92);
+      }
+      /* The level screen and the settings dialog are fixed inset-0,
+         which follows the layout viewport — the very thing that goes
+         stale on the older phone. Pin them to the measured size too;
+         the canvas and touch controls inside then refill on their own. */
+      #root .fixed.inset-0 {
+        width: var(--app-w, 100%);
+        height: var(--app-h, 100%);
+      }
+
+      /* Overlay panels scroll within the measured height instead of
+         centering taller than a short landscape phone and clipping
+         their buttons (pause / level-complete / game-over panels;
+         the settings panel already scrolled). */
+      #root .panel-wood {
+        max-height: calc(var(--app-h, 100vh) - 24px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+      }
+      /* The site footer pill is fixed to the bottom of the layout
+         viewport — the stale one on the older phone — so pin its
+         bottom edge to the measured visible height instead. */
+      #pollitoSiteFooter {
+        bottom: auto !important;
+        top: calc(var(--app-h, 100vh) - 6px);
+        top: calc(var(--app-h, 100vh) - 6px - env(safe-area-inset-bottom, 0px));
+        transform: translate(-50%, -100%) !important;
+      }
+
       /* Fullscreen button. One real button that follows the game around:
          a small round button in the map header beside settings, and a
          full-width labelled button inside the pause menu during a level,
@@ -295,6 +343,53 @@ var ws=pollitoReadSave()||[],ks={
           return !!(document.fullscreenElement || document.webkitFullscreenElement);
         }
 
+        /* Measure the visible screen into --app-w/--app-h (see the CSS
+           above). innerWidth/innerHeight and visualViewport disagree
+           exactly when a rotation is still settling, so take the wider
+           width and the shorter height of the two; and if fullscreen
+           landscape still reports a portrait-shaped viewport — the
+           older phone's stale layout — the dimensions are swapped, so
+           swap them back rather than laying the game out taller than
+           the screen and losing its bottom half. */
+        var landscapeLocked = false;
+        function fit() {
+          var w = window.innerWidth, h = window.innerHeight;
+          var vv = window.visualViewport;
+          if (vv && (!vv.scale || Math.abs(vv.scale - 1) < 0.01)) {
+            if (vv.width > w) w = vv.width;
+            if (vv.height && vv.height < h) h = vv.height;
+          }
+          if (isFullscreen() && w && h) {
+            var type = (screen.orientation && screen.orientation.type) || "";
+            var wantLandscape = landscapeLocked || type.indexOf("landscape") === 0;
+            var wantPortrait = !landscapeLocked && type.indexOf("portrait") === 0;
+            if ((wantLandscape && h > w) || (wantPortrait && w > h)) {
+              var swap = w; w = h; h = swap;
+            }
+          }
+          if (!w || !h) return;
+          var style = document.documentElement.style;
+          style.setProperty("--app-w", Math.round(w) + "px");
+          style.setProperty("--app-h", Math.round(h) + "px");
+        }
+        /* A rotation on a slow phone reports the old size for a while
+           before the new one, and sometimes never fires resize at all,
+           so keep re-measuring until it has certainly settled. */
+        var fitTimers = [];
+        function fitSoon() {
+          fit();
+          fitTimers.forEach(clearTimeout);
+          fitTimers = [60, 180, 400, 800, 1400].map(function (ms) {
+            return setTimeout(fit, ms);
+          });
+        }
+        window.addEventListener("resize", fitSoon);
+        window.addEventListener("orientationchange", fitSoon);
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener("resize", fitSoon);
+        }
+        fit();
+
         var mode = "map"; /* "map": round icon button · "pause": labelled menu button */
         function paint() {
           var on = isFullscreen();
@@ -330,11 +425,31 @@ var ws=pollitoReadSave()||[],ks={
              switched off. Desktops keep whatever window they had. */
           try {
             if (!window.matchMedia("(pointer: coarse)").matches) return;
+            /* A browser too old to know dvh is the one that turned
+               sideways and then lost the bottom half of the game, so
+               don't force the turn there: fullscreen stays in whatever
+               orientation the phone is held, and turning it by hand
+               resizes the ordinary, well-tested way. */
+            if (window.CSS && CSS.supports && !CSS.supports("height: 100dvh")) return;
             var o = screen.orientation;
-            if (o && o.lock) {
-              var p = o.lock("landscape");
-              if (p && p.catch) p.catch(function () {});
-            }
+            if (!o || !o.lock) return;
+            /* Let fullscreen itself settle before turning, so the two
+               resizes don't land on top of each other. */
+            setTimeout(function () {
+              if (!isFullscreen()) return;
+              try {
+                var p = o.lock("landscape");
+                if (p && p.then) {
+                  p.then(function () {
+                    landscapeLocked = true;
+                    fitSoon();
+                  }, function () {
+                    landscapeLocked = false;
+                    fitSoon();
+                  });
+                }
+              } catch (e) { /* not allowed here; fullscreen alone is still fine */ }
+            }, 200);
           } catch (e) { /* not allowed here; fullscreen alone is still fine */ }
         }
 
@@ -408,12 +523,16 @@ var ws=pollitoReadSave()||[],ks={
         function onChange() {
           paint();
           if (!isFullscreen()) {
+            landscapeLocked = false;
             try {
               if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
             } catch (e) { /* nothing was locked */ }
           }
-          /* The canvas sizes itself from its box every frame and the map is
-             100dvh, so both refill the screen on their own. */
+          /* Re-measure now and while the turn settles (fitSoon), so the
+             map, canvas and touch controls refill the screen that's
+             actually showing instead of the one before the turn. */
+          try { window.scrollTo(0, 0); } catch (e) { /* nothing to scroll */ }
+          fitSoon();
           window.dispatchEvent(new Event("resize"));
         }
         document.addEventListener("fullscreenchange", onChange);
@@ -474,7 +593,8 @@ var ws=pollitoReadSave()||[],ks={
      The class is toggled by the footer script below, only while
      the footer is showing (map screen). */
   html.pollito-footer-on #root > div {
-    height: calc(100dvh - 50px - env(safe-area-inset-bottom)) !important;
+    height: calc(var(--app-h, 100vh) - 50px) !important;
+    height: calc(var(--app-h, 100vh) - 50px - env(safe-area-inset-bottom, 0px)) !important;
   }
   @media (max-width: 620px) { #pollitoCopyright { display: none; } #pollitoSiteFooter { gap: 8px !important; font-size: .76rem !important; } }
 
@@ -484,7 +604,8 @@ var ws=pollitoReadSave()||[],ks={
      strip so the map gets the height back. Portrait untouched. */
   @media (orientation: landscape) and (max-height: 520px) {
     html.pollito-footer-on #root > div {
-      height: calc(100dvh - 34px - env(safe-area-inset-bottom)) !important;
+      height: calc(var(--app-h, 100vh) - 34px) !important;
+      height: calc(var(--app-h, 100vh) - 34px - env(safe-area-inset-bottom, 0px)) !important;
     }
     #pollitoSiteFooter { padding: 2px 8px !important; font-size: .72rem !important; bottom: calc(3px + env(safe-area-inset-bottom)) !important; }
     #pollitoSiteFooter #playPillRow { padding: 2px 8px !important; font-size: .72rem !important; }
