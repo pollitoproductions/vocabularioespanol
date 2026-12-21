@@ -180,7 +180,7 @@ window.pollitoLevelCompleteAd = function() {
   } catch(e) {}
 };
 </script>
-<script>/* pollito-background-audio-guard-v1 */
+<script>/* pollito-background-audio-guard-v2 */
 (function(){
   "use strict";
   if (window.__pollitoBackgroundAudioGuard) return;
@@ -197,6 +197,7 @@ window.pollitoLevelCompleteAd = function() {
         if (away || document.hidden) { resumePending = true; return Promise.resolve(); }
         return nativeResume();
       };
+      ctx.__pollitoNativeResume = nativeResume;
     }
     if (away || document.hidden) { resumePending = true; try { ctx.suspend(); } catch(e){} }
     return ctx;
@@ -225,24 +226,39 @@ window.pollitoLevelCompleteAd = function() {
     contexts.forEach(function(ctx){ try{ctx.suspend();}catch(e){} });
     document.querySelectorAll("audio,video").forEach(function(el){ try{el.pause();}catch(e){} });
   }
+  function resumeContexts(){
+    contexts.forEach(function(ctx){
+      if (ctx.state === "suspended") {
+        var r = ctx.__pollitoNativeResume || ctx.resume.bind(ctx);
+        try { var p = r(); if (p && p.catch) p.catch(function(){ resumePending = true; }); } catch(e){ resumePending = true; }
+      }
+    });
+  }
   function comeBack(){
     away = false;
     if (contexts.length) resumePending = true;
   }
   function resumeOnInteraction(){
-    if (away || document.hidden || !resumePending) return;
+    if (document.hidden) return;
+    // A tap/keypress on the visible page proves we are foreground, even
+    // if a fullscreen/rotation blur left `away` stuck with no focus event.
+    away = false;
     resumePending = false;
-    contexts.forEach(function(ctx){
-      if (ctx.state === "suspended") { try{ctx.resume();}catch(e){} }
-    });
+    resumeContexts();
   }
   document.addEventListener("visibilitychange", function(){
     if (document.hidden) goAway(); else comeBack();
   }, true);
   window.addEventListener("pagehide", goAway, true);
-  window.addEventListener("blur", goAway, true);
+  // Capture-phase window blur also sees ELEMENT blur (Start button
+  // blur()/unmount on level start) — that is not leaving the page and
+  // must not suspend music. Only genuine window blur counts.
+  window.addEventListener("blur", function(e){ if (e.target === window) goAway(); }, true);
   window.addEventListener("pageshow", comeBack, true);
-  window.addEventListener("focus", comeBack, true);
+  window.addEventListener("focus", function(e){ if (e.target === window) comeBack(); }, true);
+  document.addEventListener("fullscreenchange", function(){
+    if (!document.hidden) { away = false; resumePending = false; resumeContexts(); }
+  }, true);
   ["pointerdown","touchstart","keydown"].forEach(function(type){
     window.addEventListener(type, resumeOnInteraction, true);
   });
