@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
     <meta name="color-scheme" content="light" />
     <!-- Lets "Add to Home screen" open the game without browser bars on
-         phones whose browser has no fullscreen button support (iPhone). -->
+         phones whose browser has no fullscreen button support. -->
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -96,36 +96,97 @@
       html:fullscreen, html:-webkit-full-screen { background: #17102E; }
       ::backdrop { background: #17102E; }
 
-      #pollito-fs-toast {
+      /* Pseudo-immersive fullscreen, for browsers with no element
+         fullscreen at all (every iPhone browser) or where the native
+         request is refused: the game is pinned to the visual viewport
+         (--app-w/--app-h/--app-x/--app-y, measured by fit() below),
+         the site footer and its reserved strip go away, and the page
+         behind it cannot scroll or bounce. Panels that scroll on
+         their own keep scrolling. */
+      html.pollito-immersive { background: #17102E; overflow: hidden; }
+      html.pollito-immersive body {
         position: fixed;
-        z-index: 60;
-        left: 50%;
-        transform: translateX(-50%);
-        bottom: calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-        width: min(92vw, 420px);
-        padding: 12px 16px;
-        border-radius: 20px;
-        border: 3px solid #C9A06A;
-        background: linear-gradient(#FFF9E8 0%, #FBEAC6 60%, #F5DCAC 100%);
-        box-shadow: 0 14px 40px rgba(50, 28, 8, .4), inset 0 2px rgba(255,255,255,.95);
-        color: #5C3D10;
-        font-family: "Baloo 2", system-ui, sans-serif;
-        font-size: 16px;
-        font-weight: 700;
-        line-height: 1.3;
-        text-align: center;
-        cursor: pointer;
+        left: 0;
+        top: 0;
+        width: var(--app-w, 100%);
+        height: var(--app-h, 100%);
+        overflow: hidden;
+        overscroll-behavior: none;
+        touch-action: none;
+      }
+      html.pollito-immersive #root {
+        position: fixed;
+        left: var(--app-x, 0px);
+        top: var(--app-y, 0px);
+        width: var(--app-w, 100%);
+        height: var(--app-h, 100%);
+        overflow: hidden;
+        overscroll-behavior: none;
+        touch-action: none;
+      }
+      /* Fixed screens inside the game follow the visual viewport too,
+         not the stale layout viewport. */
+      html.pollito-immersive #root .fixed.inset-0 {
+        left: var(--app-x, 0px);
+        top: var(--app-y, 0px);
+      }
+      html.pollito-immersive #pollitoSiteFooter { display: none !important; }
+      /* No footer, so no reserved strip under the map either. */
+      html.pollito-immersive.pollito-footer-on #root > div {
+        height: var(--app-h, 100vh) !important;
+      }
+      /* Scrollable panels (settings, dialogs, world pills) still
+         scroll inside immersive; everything else stays put. */
+      html.pollito-immersive .overflow-y-auto {
+        touch-action: pan-y !important;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+      }
+      html.pollito-immersive .overflow-x-auto {
+        touch-action: pan-x !important;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+      }
+      /* Brief scrollable phase while entering immersive: a spacer
+         makes the page taller than the screen so scrolling down can
+         coax the browser bars away, then the fixed layout above
+         takes over. */
+      #pollito-immersive-spacer { display: none; }
+      html.pollito-immersive.pollito-immersive-prep,
+      html.pollito-immersive.pollito-immersive-prep body {
+        height: auto;
+        overflow-y: auto;
+      }
+      html.pollito-immersive.pollito-immersive-prep body {
+        position: static;
+        width: auto;
+        touch-action: auto;
+      }
+      html.pollito-immersive.pollito-immersive-prep #root { position: static; }
+      html.pollito-immersive.pollito-immersive-prep #pollito-immersive-spacer {
+        display: block;
+        width: 1px;
+        pointer-events: none;
       }
 
-      /* Wherever touch controls can appear (narrow window or coarse
-         pointer), the fullscreen toast must float above them, not over
-         run/seed/jump — in landscape and on portrait tablets too, not
-         just portrait phones (which lift it further, below). */
-      @media (max-width: 900px), (pointer: coarse) {
-        #pollito-fs-toast {
-          bottom: calc(128px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-        }
+      /* Small floating exit, shown only while actually playing in
+         immersive (the map and pause menu keep their own button).
+         Pinned inside the visual viewport, clear of the notch. */
+      #pollito-fs-exit {
+        position: fixed;
+        z-index: 70;
+        left: calc(var(--app-x, 0px) + var(--app-w, 100vw) - 46px - env(safe-area-inset-right, 0px));
+        top: calc(var(--app-y, 0px) + 8px + env(safe-area-inset-top, 0px));
+        display: none;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        padding: 0;
+        border-radius: 999px !important;
+        opacity: .82;
       }
+      #pollito-fs-exit:focus-visible { outline: 3px solid #B02E12; outline-offset: 2px; }
+      #pollito-fs-exit svg { display: block; pointer-events: none; }
 
       /* Portrait touch controls: with the seed-spitting power-up active,
          the seed button used to sit beside jump and the two clusters
@@ -151,11 +212,6 @@
           width: 68px !important;
           height: 68px !important;
           z-index: 21;
-        }
-        /* The fullscreen toast floats bottom-centre; lift it clear of
-           the touch controls so it can never cover or block them. */
-        #pollito-fs-toast {
-          bottom: calc(252px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
         }
       }
       @media (orientation: portrait) and (max-width: 380px) {
@@ -739,7 +795,15 @@ t.textBaseline="alphabetic"}}var C=kt(Ze()),Kp=(t)=>{let e=Math.round(t/1000);re
          the address bar eating the top of the game. The game itself is a
          bundled React app, so this lives outside it: one button that a
          MutationObserver re-homes whenever the screen changes, and no game
-         code, save data or controls are touched. */
+         code, save data or controls are touched.
+
+         Every tap tries true fullscreen first, plainly, straight off the
+         gesture. Where that is missing or refused — every iPhone browser,
+         a blocking host page, an older Android browser — the same tap
+         enters a pseudo-immersive mode instead: the game pinned to the
+         visual viewport, footer hidden, page scroll locked, and a brief
+         scroll first to coax the browser bars away. No lectures either
+         way; the button just does the best the browser allows. */
       (function () {
         var EXPAND =
           '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#6B4A2F" ' +
@@ -755,8 +819,26 @@ t.textBaseline="alphabetic"}}var C=kt(Ze()),Kp=(t)=>{let e=Math.round(t/1000);re
         btn.id = "pollito-fs";
         btn.className = "btn-cream";
 
-        function isFullscreen() {
+        /* Floating exit for gameplay in immersive, where the main
+           button is deliberately nowhere near the touch controls. */
+        var exitBtn = document.createElement("button");
+        exitBtn.type = "button";
+        exitBtn.id = "pollito-fs-exit";
+        exitBtn.className = "btn-cream";
+        exitBtn.innerHTML = SHRINK;
+        exitBtn.setAttribute("aria-label",
+          "Salir de pantalla completa · Exit fullscreen");
+        exitBtn.title = "Salir de pantalla completa · Exit fullscreen (F)";
+        exitBtn.style.display = "none";
+        document.body.appendChild(exitBtn);
+
+        var immersive = false;
+        var nativeGen = 0; /* bumped whenever native fullscreen lands */
+        function isNativeFullscreen() {
           return !!(document.fullscreenElement || document.webkitFullscreenElement);
+        }
+        function isFullscreen() {
+          return immersive || isNativeFullscreen();
         }
 
         /* Measure the visible screen into --app-w/--app-h (see the CSS
@@ -766,16 +848,27 @@ t.textBaseline="alphabetic"}}var C=kt(Ze()),Kp=(t)=>{let e=Math.round(t/1000);re
            landscape still reports a portrait-shaped viewport — the
            older phone's stale layout — the dimensions are swapped, so
            swap them back rather than laying the game out taller than
-           the screen and losing its bottom half. */
+           the screen and losing its bottom half. In immersive the
+           visual viewport IS the screen, offset included, so take it
+           exactly: --app-x/--app-y pin the game to where the visible
+           part of the page actually is as the browser bars come and
+           go. */
         var landscapeLocked = false;
         function fit() {
           var w = window.innerWidth, h = window.innerHeight;
+          var x = 0, y = 0;
           var vv = window.visualViewport;
-          if (vv && (!vv.scale || Math.abs(vv.scale - 1) < 0.01)) {
+          if (immersive && vv && vv.width && vv.height &&
+              (!vv.scale || Math.abs(vv.scale - 1) < 0.01)) {
+            w = vv.width;
+            h = vv.height;
+            x = vv.offsetLeft || 0;
+            y = vv.offsetTop || 0;
+          } else if (vv && (!vv.scale || Math.abs(vv.scale - 1) < 0.01)) {
             if (vv.width > w) w = vv.width;
             if (vv.height && vv.height < h) h = vv.height;
           }
-          if (isFullscreen() && w && h) {
+          if (isNativeFullscreen() && w && h) {
             var type = (screen.orientation && screen.orientation.type) || "";
             var wantLandscape = landscapeLocked || type.indexOf("landscape") === 0;
             var wantPortrait = !landscapeLocked && type.indexOf("portrait") === 0;
@@ -787,6 +880,8 @@ t.textBaseline="alphabetic"}}var C=kt(Ze()),Kp=(t)=>{let e=Math.round(t/1000);re
           var style = document.documentElement.style;
           style.setProperty("--app-w", Math.round(w) + "px");
           style.setProperty("--app-h", Math.round(h) + "px");
+          style.setProperty("--app-x", Math.round(x) + "px");
+          style.setProperty("--app-y", Math.round(y) + "px");
         }
         /* A rotation on a slow phone reports the old size for a while
            before the new one, and sometimes never fires resize at all,
@@ -803,6 +898,9 @@ t.textBaseline="alphabetic"}}var C=kt(Ze()),Kp=(t)=>{let e=Math.round(t/1000);re
         window.addEventListener("orientationchange", fitSoon);
         if (window.visualViewport) {
           window.visualViewport.addEventListener("resize", fitSoon);
+          /* Bars sliding away move the visual viewport without
+             resizing it; follow the offset too. */
+          window.visualViewport.addEventListener("scroll", fitSoon);
         }
         fit();
 
@@ -819,20 +917,16 @@ t.textBaseline="alphabetic"}}var C=kt(Ze()),Kp=(t)=>{let e=Math.round(t/1000);re
           btn.title = label + " (F)";
         }
 
-        var toast = null, toastTimer = null;
-        function showToast(text) {
-          if (!toast) {
-            toast = document.createElement("div");
-            toast.id = "pollito-fs-toast";
-            toast.setAttribute("role", "status");
-            toast.addEventListener("click", function () { toast.remove(); toast = null; });
+        /* The fullscreen turn can blur the focused button and park the
+           AudioContext; on a visible page that is a return to the
+           game, so clear any stuck background hold and revive the
+           music (the game bundle also listens for this — reviving is
+           idempotent and never stacks a second scheduler). */
+        function reviveMusic() {
+          if (!document.hidden &&
+              typeof window.pollitoReleaseBackground === "function") {
+            window.pollitoReleaseBackground(true);
           }
-          toast.textContent = text;
-          document.body.appendChild(toast);
-          clearTimeout(toastTimer);
-          toastTimer = setTimeout(function () {
-            if (toast) { toast.remove(); toast = null; }
-          }, 6000);
         }
 
         function lockLandscape() {
@@ -852,7 +946,7 @@ t.textBaseline="alphabetic"}}var C=kt(Ze()),Kp=(t)=>{let e=Math.round(t/1000);re
             /* Let fullscreen itself settle before turning, so the two
                resizes don't land on top of each other. */
             setTimeout(function () {
-              if (!isFullscreen()) return;
+              if (!isNativeFullscreen()) return;
               try {
                 var p = o.lock("landscape");
                 if (p && p.then) {
@@ -869,65 +963,133 @@ t.textBaseline="alphabetic"}}var C=kt(Ze()),Kp=(t)=>{let e=Math.round(t/1000);re
           } catch (e) { /* not allowed here; fullscreen alone is still fine */ }
         }
 
-        function enter() {
-          var el = document.documentElement;
-          var request = el.requestFullscreen || el.webkitRequestFullscreen;
-          if (!request) return Promise.reject(new Error("unsupported"));
-          /* One plain call, straight off the tap. The old version asked
-             Chrome for { navigationUI: "hide" } first and retried plainly
-             when that was refused — but a refused request spends the tap,
-             so the retry was refused too for not coming from a gesture.
-             That's how Chrome itself ended up showing "use Chrome". */
-          try {
-            return Promise.resolve(request.call(el));
-          } catch (e) {
-            return Promise.reject(e);
+        /* Pseudo-immersive entry. First a brief scrollable phase: a
+           spacer makes the page taller than the screen and scrolling
+           down coaxes the browser bars away; then the fixed layout
+           (html.pollito-immersive in the CSS) pins the game to the
+           visual viewport and locks the page behind it. */
+        var spacer = null;
+        var savedScrollX = 0, savedScrollY = 0;
+        var immersiveGen = 0;
+        function enterImmersive() {
+          if (immersive) return;
+          immersive = true;
+          var gen = ++immersiveGen;
+          savedScrollX = window.scrollX || 0;
+          savedScrollY = window.scrollY || 0;
+          spacer = document.createElement("div");
+          spacer.id = "pollito-immersive-spacer";
+          spacer.style.height =
+            (Math.max(window.innerHeight || 0, 600) + 160) + "px";
+          document.body.appendChild(spacer);
+          var rootEl = document.documentElement;
+          rootEl.classList.add("pollito-immersive");
+          rootEl.classList.add("pollito-immersive-prep");
+          paint();
+          place();
+          fitSoon();
+          function scrollAway() {
+            if (gen !== immersiveGen || !immersive) return;
+            try { window.scrollTo(0, 120); } catch (e) { /* nothing to scroll */ }
+            fitSoon();
           }
+          if (window.requestAnimationFrame) {
+            window.requestAnimationFrame(scrollAway);
+          } else {
+            scrollAway();
+          }
+          setTimeout(scrollAway, 180);
+          setTimeout(function () {
+            if (gen !== immersiveGen || !immersive) return;
+            rootEl.classList.remove("pollito-immersive-prep");
+            reviveMusic();
+            paint();
+            place();
+            fitSoon();
+            window.dispatchEvent(new Event("resize"));
+          }, 400);
         }
 
-        /* Why fullscreen didn't happen, said honestly for the browser
-           you're actually in. Never tells a Chrome user to use Chrome. */
-        function refusalText(err) {
-          var ua = navigator.userAgent || "";
-          var iPhone = /iPhone|iPod/.test(ua);
-          var framed = false;
-          try { framed = window.self !== window.top; } catch (e) { framed = true; }
-          if (iPhone) {
-            return "Apple doesn't let any iPhone browser do true fullscreen " +
-              "— Chrome on iPhone included, since it's Safari underneath. " +
-              "Add the game to your home screen instead: tap Share, then " +
-              "\u201cAdd to Home Screen\u201d, and it opens with no browser bars at all.";
-          }
-          if (framed && document.fullscreenEnabled === false) {
-            return "The page hosting the game is blocking fullscreen, so the " +
-              "button can't get past it from in here. Open the game's link " +
-              "directly in your browser, or add it to your home screen — " +
-              "then it opens with no browser bars at all.";
-          }
-          if (err && err.message === "unsupported") {
-            return "This browser doesn't offer fullscreen for games. Add the " +
-              "game to your home screen and it'll open with no browser bars at all.";
-          }
-          return "The browser refused fullscreen just then. Tap the button " +
-            "once more; if it still won't, add the game to your home screen " +
-            "and it'll open with no browser bars at all.";
+        function exitImmersive() {
+          if (!immersive) return;
+          immersive = false;
+          immersiveGen++;
+          var rootEl = document.documentElement;
+          rootEl.classList.remove("pollito-immersive-prep");
+          rootEl.classList.remove("pollito-immersive");
+          if (spacer) { spacer.remove(); spacer = null; }
+          landscapeLocked = false;
+          try {
+            if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+          } catch (e) { /* nothing was locked */ }
+          try { window.scrollTo(savedScrollX, savedScrollY); } catch (e) { /* nothing to scroll */ }
+          reviveMusic();
+          paint();
+          place();
+          fitSoon();
+          window.dispatchEvent(new Event("resize"));
         }
 
         function toggle() {
-          /* Space is jump. Never leave this button focused, or the next
-             flap on a keyboard would toggle fullscreen instead. */
+          /* Space is jump. Never leave these buttons focused, or the
+             next flap on a keyboard would toggle fullscreen instead. */
           btn.blur();
-          if (isFullscreen()) {
+          exitBtn.blur();
+          if (immersive) {
+            exitImmersive();
+            return;
+          }
+          if (isNativeFullscreen()) {
             var exit = document.exitFullscreen || document.webkitExitFullscreen;
             if (exit) Promise.resolve(exit.call(document)).catch(function () {});
             return;
           }
-          enter().then(lockLandscape).catch(function (err) {
-            showToast(refusalText(err));
-          });
+          /* True fullscreen first, one plain call straight off the
+             tap. Asking Chrome for { navigationUI: "hide" } first and
+             retrying plainly when refused spends the tap, so the
+             retry is refused too for not coming from a gesture.
+             Missing, throwing or refused all land in immersive
+             instead of a message. */
+          var el = document.documentElement;
+          var request = el.requestFullscreen || el.webkitRequestFullscreen;
+          if (!request) {
+            enterImmersive();
+            return;
+          }
+          var result;
+          try {
+            result = request.call(el);
+          } catch (e) {
+            enterImmersive();
+            return;
+          }
+          var genAtTap = nativeGen;
+          if (result && result.then) {
+            result.then(function () { nativeGen++; lockLandscape(); }, function () {
+              if (!isNativeFullscreen()) enterImmersive();
+            });
+            /* A request that neither lands nor refuses shouldn't
+               leave the tap doing nothing. If native fullscreen
+               turns up late anyway, onChange drops immersive. The
+               generation check keeps this from re-entering after a
+               quick native enter-and-exit. */
+            setTimeout(function () {
+              if (nativeGen === genAtTap && !isNativeFullscreen() && !immersive) {
+                enterImmersive();
+              }
+            }, 900);
+          } else {
+            /* Older WebKit returns nothing; give it a moment to
+               land before falling back. */
+            setTimeout(function () {
+              if (isNativeFullscreen()) lockLandscape();
+              else if (nativeGen === genAtTap && !immersive) enterImmersive();
+            }, 350);
+          }
         }
 
         btn.addEventListener("click", toggle);
+        exitBtn.addEventListener("click", toggle);
         window.addEventListener("keydown", function (e) {
           if ((e.key === "f" || e.key === "F") && !e.metaKey && !e.ctrlKey && !e.altKey) {
             var t = e.target;
@@ -937,15 +1099,11 @@ t.textBaseline="alphabetic"}}var C=kt(Ze()),Kp=(t)=>{let e=Math.round(t/1000);re
         });
 
         function onChange() {
-          /* The fullscreen turn can blur the focused button and park the
-             AudioContext; on a visible page that is a return to the
-             game, so clear any stuck background hold and revive the
-             music (the game bundle also listens for this — reviving is
-             idempotent and never stacks a second scheduler). */
-          if (!document.hidden &&
-              typeof window.pollitoReleaseBackground === "function") {
-            window.pollitoReleaseBackground(true);
-          }
+          if (isNativeFullscreen()) nativeGen++;
+          /* Native fullscreen arriving late (after the immersive
+             fallback already started) wins; never run both. */
+          if (isNativeFullscreen() && immersive) exitImmersive();
+          reviveMusic();
           paint();
           if (!isFullscreen()) {
             landscapeLocked = false;
@@ -963,11 +1121,19 @@ t.textBaseline="alphabetic"}}var C=kt(Ze()),Kp=(t)=>{let e=Math.round(t/1000);re
         document.addEventListener("fullscreenchange", onChange);
         document.addEventListener("webkitfullscreenchange", onChange);
 
+        /* The floating exit belongs to gameplay in immersive only;
+           map and pause already carry the main button. */
+        function syncExit(playing) {
+          var want = (immersive && playing) ? "grid" : "none";
+          if (exitBtn.style.display !== want) exitBtn.style.display = want;
+        }
+
         /* Where the button belongs right now:
            - the pause menu is open: inside it, as a full-width labelled
              button under the other menu buttons;
            - a level is open but not paused: nowhere — nothing should
-             float over the game while you're playing (F still works);
+             float over the game while you're playing (F still works,
+             and immersive adds its small floating exit);
            - the map: inside the header, right before the settings gear. */
         function place() {
           var headings = document.querySelectorAll("h2");
@@ -993,11 +1159,13 @@ t.textBaseline="alphabetic"}}var C=kt(Ze()),Kp=(t)=>{let e=Math.round(t/1000);re
                 btn.className = "btn-cream fs-in-pause";
               }
               if (btn.parentNode !== stack) stack.appendChild(btn);
+              syncExit(false);
               return;
             }
           }
           if (document.querySelector('canvas[aria-label*=", level "]')) {
             if (btn.parentNode) btn.remove(); /* playing: pause to reach it */
+            syncExit(true);
             return;
           }
           var settings = document.querySelector('button[aria-label="Settings and how to play"]');
@@ -1008,6 +1176,7 @@ t.textBaseline="alphabetic"}}var C=kt(Ze()),Kp=(t)=>{let e=Math.round(t/1000);re
           } else if (btn.parentNode) {
             btn.remove(); /* the app hasn't painted yet; the observer will call again */
           }
+          syncExit(false);
         }
 
         paint();
