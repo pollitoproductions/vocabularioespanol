@@ -175,7 +175,7 @@
       #pollito-fs-exit {
         position: fixed;
         z-index: 70;
-        left: calc(var(--app-x, 0px) + var(--app-w, 100vw) - 46px - env(safe-area-inset-right, 0px));
+        left: calc(var(--app-x, 0px) + var(--app-w, 100vw) - 106px - env(safe-area-inset-right, 0px));
         top: calc(var(--app-y, 0px) + 8px + env(safe-area-inset-top, 0px));
         display: none;
         place-items: center;
@@ -803,7 +803,9 @@ t.textBaseline="alphabetic"}}var C=kt(Ze()),Kp=(t)=>{let e=Math.round(t/1000);re
          enters a pseudo-immersive mode instead: the game pinned to the
          visual viewport, footer hidden, page scroll locked, and a brief
          scroll first to coax the browser bars away. No lectures either
-         way; the button just does the best the browser allows. */
+         way; the button just does the best the browser allows.
+         Orientation is never locked: fullscreen follows the device,
+         portrait or landscape, and rotating mid-game just resizes. */
       (function () {
         var EXPAND =
           '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#6B4A2F" ' +
@@ -844,16 +846,18 @@ t.textBaseline="alphabetic"}}var C=kt(Ze()),Kp=(t)=>{let e=Math.round(t/1000);re
         /* Measure the visible screen into --app-w/--app-h (see the CSS
            above). innerWidth/innerHeight and visualViewport disagree
            exactly when a rotation is still settling, so take the wider
-           width and the shorter height of the two; and if fullscreen
-           landscape still reports a portrait-shaped viewport — the
-           older phone's stale layout — the dimensions are swapped, so
-           swap them back rather than laying the game out taller than
-           the screen and losing its bottom half. In immersive the
+           width and the shorter height of the two; and if native
+           fullscreen still reports a viewport shaped for the other
+           orientation than the device itself reports — the older
+           phone's stale layout mid-rotation — swap them back rather
+           than laying the game out taller (or wider) than the screen
+           and losing part of it. That only corrects a stale measure;
+           it never forces an orientation, and fitSoon re-measures as
+           the rotation settles. In immersive the
            visual viewport IS the screen, offset included, so take it
            exactly: --app-x/--app-y pin the game to where the visible
            part of the page actually is as the browser bars come and
            go. */
-        var landscapeLocked = false;
         function fit() {
           var w = window.innerWidth, h = window.innerHeight;
           var x = 0, y = 0;
@@ -870,8 +874,8 @@ t.textBaseline="alphabetic"}}var C=kt(Ze()),Kp=(t)=>{let e=Math.round(t/1000);re
           }
           if (isNativeFullscreen() && w && h) {
             var type = (screen.orientation && screen.orientation.type) || "";
-            var wantLandscape = landscapeLocked || type.indexOf("landscape") === 0;
-            var wantPortrait = !landscapeLocked && type.indexOf("portrait") === 0;
+            var wantLandscape = type.indexOf("landscape") === 0;
+            var wantPortrait = type.indexOf("portrait") === 0;
             if ((wantLandscape && h > w) || (wantPortrait && w > h)) {
               var swap = w; w = h; h = swap;
             }
@@ -929,38 +933,16 @@ t.textBaseline="alphabetic"}}var C=kt(Ze()),Kp=(t)=>{let e=Math.round(t/1000);re
           }
         }
 
-        function lockLandscape() {
-          /* Only on touch devices, and only as a favour: a platformer wants
-             the wide view, and this also rescues phones with auto-rotate
-             switched off. Desktops keep whatever window they had. */
+        /* Fullscreen follows the device — portrait or landscape,
+           rotating freely either way — so orientation is never
+           locked here. Unlock anyway on the way in and out, in case
+           an older cached copy of this page locked it. */
+        function unlockOrientation() {
           try {
-            if (!window.matchMedia("(pointer: coarse)").matches) return;
-            /* A browser too old to know dvh is the one that turned
-               sideways and then lost the bottom half of the game, so
-               don't force the turn there: fullscreen stays in whatever
-               orientation the phone is held, and turning it by hand
-               resizes the ordinary, well-tested way. */
-            if (window.CSS && CSS.supports && !CSS.supports("height: 100dvh")) return;
-            var o = screen.orientation;
-            if (!o || !o.lock) return;
-            /* Let fullscreen itself settle before turning, so the two
-               resizes don't land on top of each other. */
-            setTimeout(function () {
-              if (!isNativeFullscreen()) return;
-              try {
-                var p = o.lock("landscape");
-                if (p && p.then) {
-                  p.then(function () {
-                    landscapeLocked = true;
-                    fitSoon();
-                  }, function () {
-                    landscapeLocked = false;
-                    fitSoon();
-                  });
-                }
-              } catch (e) { /* not allowed here; fullscreen alone is still fine */ }
-            }, 200);
-          } catch (e) { /* not allowed here; fullscreen alone is still fine */ }
+            if (screen.orientation && screen.orientation.unlock) {
+              screen.orientation.unlock();
+            }
+          } catch (e) { /* nothing was locked */ }
         }
 
         /* Pseudo-immersive entry. First a brief scrollable phase: a
@@ -974,6 +956,7 @@ t.textBaseline="alphabetic"}}var C=kt(Ze()),Kp=(t)=>{let e=Math.round(t/1000);re
         function enterImmersive() {
           if (immersive) return;
           immersive = true;
+          unlockOrientation();
           var gen = ++immersiveGen;
           savedScrollX = window.scrollX || 0;
           savedScrollY = window.scrollY || 0;
@@ -1018,10 +1001,7 @@ t.textBaseline="alphabetic"}}var C=kt(Ze()),Kp=(t)=>{let e=Math.round(t/1000);re
           rootEl.classList.remove("pollito-immersive-prep");
           rootEl.classList.remove("pollito-immersive");
           if (spacer) { spacer.remove(); spacer = null; }
-          landscapeLocked = false;
-          try {
-            if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
-          } catch (e) { /* nothing was locked */ }
+          unlockOrientation();
           try { window.scrollTo(savedScrollX, savedScrollY); } catch (e) { /* nothing to scroll */ }
           reviveMusic();
           paint();
@@ -1050,6 +1030,7 @@ t.textBaseline="alphabetic"}}var C=kt(Ze()),Kp=(t)=>{let e=Math.round(t/1000);re
              retry is refused too for not coming from a gesture.
              Missing, throwing or refused all land in immersive
              instead of a message. */
+          unlockOrientation();
           var el = document.documentElement;
           var request = el.requestFullscreen || el.webkitRequestFullscreen;
           if (!request) {
@@ -1065,7 +1046,7 @@ t.textBaseline="alphabetic"}}var C=kt(Ze()),Kp=(t)=>{let e=Math.round(t/1000);re
           }
           var genAtTap = nativeGen;
           if (result && result.then) {
-            result.then(function () { nativeGen++; lockLandscape(); }, function () {
+            result.then(function () { nativeGen++; unlockOrientation(); }, function () {
               if (!isNativeFullscreen()) enterImmersive();
             });
             /* A request that neither lands nor refuses shouldn't
@@ -1082,7 +1063,7 @@ t.textBaseline="alphabetic"}}var C=kt(Ze()),Kp=(t)=>{let e=Math.round(t/1000);re
             /* Older WebKit returns nothing; give it a moment to
                land before falling back. */
             setTimeout(function () {
-              if (isNativeFullscreen()) lockLandscape();
+              if (isNativeFullscreen()) { unlockOrientation(); paint(); fitSoon(); }
               else if (nativeGen === genAtTap && !immersive) enterImmersive();
             }, 350);
           }
@@ -1105,12 +1086,7 @@ t.textBaseline="alphabetic"}}var C=kt(Ze()),Kp=(t)=>{let e=Math.round(t/1000);re
           if (isNativeFullscreen() && immersive) exitImmersive();
           reviveMusic();
           paint();
-          if (!isFullscreen()) {
-            landscapeLocked = false;
-            try {
-              if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
-            } catch (e) { /* nothing was locked */ }
-          }
+          unlockOrientation();
           /* Re-measure now and while the turn settles (fitSoon), so the
              map, canvas and touch controls refill the screen that's
              actually showing instead of the one before the turn. */
