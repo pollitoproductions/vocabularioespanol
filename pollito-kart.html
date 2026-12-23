@@ -168,7 +168,43 @@
     #speedo{display:none}
   }
 </style>
-<meta property="og:image" content="https://images.weserv.nl/?url=pollitoproductions.github.io%2Fvocabularioespanol%2Fpollito-kart-og.svg&w=1200&h=630&fit=cover&output=jpg" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta name="twitter:card" content="summary_large_image" /><meta name="twitter:image" content="https://images.weserv.nl/?url=pollitoproductions.github.io%2Fvocabularioespanol%2Fpollito-kart-og.svg&w=1200&h=630&fit=cover&output=jpg" /><meta name="author" content="Brant Fuller" /><meta name="copyright" content="© 2026 Brant Fuller" /></head>
+<meta property="og:image" content="https://images.weserv.nl/?url=pollitoproductions.github.io%2Fvocabularioespanol%2Fpollito-kart-og.svg&w=1200&h=630&fit=cover&output=jpg" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta name="twitter:card" content="summary_large_image" /><meta name="twitter:image" content="https://images.weserv.nl/?url=pollitoproductions.github.io%2Fvocabularioespanol%2Fpollito-kart-og.svg&w=1200&h=630&fit=cover&output=jpg" /><meta name="author" content="Brant Fuller" /><meta name="copyright" content="© 2026 Brant Fuller" />
+<script async data-ad-frequency-hint="120s" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7858482153655813" crossorigin="anonymous"></script>
+<script>
+/* pollito-kart-race-interstitial-v1 */
+window.adsbygoogle = window.adsbygoogle || [];
+var adBreak = adConfig = function(o) { adsbygoogle.push(o); };
+adConfig({ preloadAdBreaks: 'on', sound: 'on' });
+window.pollitoH5Interstitial = function(name, type, beforeAd, afterAd, done) {
+  try {
+    if (window.PollitoApp) { if (done) done(); return; }
+    adBreak({ type: type || 'start', name: name,
+      beforeAd: beforeAd || function(){}, afterAd: afterAd || function(){},
+      adBreakDone: function(){ if (done) done(); } });
+  } catch (e) { if (done) done(); }
+};
+window.__pollitoKartRaceAd = function(done) {
+  var called = false, started = false;
+  function finish(){ if (!called) { called = true; done(); } }
+  try {
+    if (window.PollitoApp) {
+      if (window.PollitoApp.showInterstitial) window.PollitoApp.showInterstitial();
+      /* native ad covers the WebView; rAF/countdown pause behind it */
+      setTimeout(finish, 350);
+      return;
+    }
+    if (window.pollitoH5Interstitial) {
+      window.pollitoH5Interstitial('pollito_kart_race_start', 'start',
+        function(){ started = true; }, finish, finish);
+      setTimeout(function(){ if (!started) finish(); }, 3500);
+      setTimeout(finish, 90000);
+      return;
+    }
+  } catch (e) {}
+  finish();
+};
+</script>
+</head>
 <body class="menu">
 <div id="game"></div>
 <div id="err"></div>
@@ -506,6 +542,57 @@ function buildSamples(def){
     for(var sk=0;sk<N;sk++)samples[sk].bank=(nb[(sk-3+N)%N]+nb[(sk-1+N)%N]*2+nb[sk]*3+nb[(sk+1)%N]*2+nb[(sk+3)%N])/9;
   }
   START_IDX=Math.floor(def.startU*N)%N;
+  /* ---- pollito-kart-autopilot-v2: driving profile ----
+     Precompute, per sample: smoothed curvature, a racing-line lateral
+     offset (outside on entry/exit, inside only at the apex), and a
+     curve-aware target speed with a backward braking pass. The old
+     autopilot aimed ~30+0.5*speed SAMPLES ahead (200-380 units, a chord
+     across every bend), offset toward the INSIDE of each corner, and its
+     corner-speed formula sqrt(2900/curve) never dropped below top speed,
+     so it never braked: it cut inside, left the road, and clipped through
+     terrain/decks everywhere. Sign convention: curve>0 turns toward +lat,
+     so the inside of a corner is +lat when curve>0. */
+  (function(){
+    var dsP=TRACK_LEN/N,si,sk,o,sum,cnt;
+    for(si=0;si<N;si++){samples[si].curveS=samples[si].curve;samples[si].curveW=samples[si].curve;
+      samples[si].lineLat=0;samples[si].vAllow=114;}
+    for(var pass=0;pass<2;pass++){
+      var nb=samples.map(function(s){return s.curveS;});
+      for(sk=0;sk<N;sk++){sum=0;cnt=0;
+        for(o=-4;o<=4;o++){sum+=nb[(sk+o+N)%N];cnt++;}
+        samples[sk].curveS=sum/cnt;}
+      var nw=samples.map(function(s){return s.curveW;});
+      for(sk=0;sk<N;sk++){sum=0;cnt=0;
+        for(o=-14;o<=14;o+=2){sum+=nw[(sk+o+N)%N];cnt++;}
+        samples[sk].curveW=sum/cnt;}
+    }
+    var maxLine=Math.max(5.5,HALF_W-14.5);
+    for(sk=0;sk<N;sk++){
+      var wide=0;cnt=0;
+      for(o=-70;o<=70;o+=7){wide+=samples[(sk+o+N)%N].curveW;cnt++;}
+      wide/=cnt;
+      samples[sk].lineLat=clamp((1.9*samples[sk].curveW-wide)*1500,-maxLine,maxLine);
+    }
+    for(var lp=0;lp<2;lp++){
+      var nl=samples.map(function(s){return s.lineLat;});
+      for(sk=0;sk<N;sk++){sum=0;cnt=0;
+        for(o=-12;o<=12;o+=3){sum+=nl[(sk+o+N)%N];cnt++;}
+        samples[sk].lineLat=clamp(sum/cnt,-maxLine,maxLine);}
+    }
+    var aLat=def.theme.icy?62:(def.gravity?70:84);
+    for(sk=0;sk<N;sk++){
+      var k=Math.max(Math.abs(samples[sk].curveS),Math.abs(samples[sk].curveW)*1.15);
+      samples[sk].vAllow=k<0.0006?118:clamp(Math.sqrt(aLat/k),42,118);
+    }
+    var aBrake=52;
+    for(var bp=0;bp<3;bp++){
+      for(sk=N-1;sk>=0;sk--){
+        var nxt=samples[(sk+1)%N].vAllow;
+        var lim=Math.sqrt(nxt*nxt+2*aBrake*dsP);
+        if(lim<samples[sk].vAllow)samples[sk].vAllow=lim;
+      }
+    }
+  })();
   coarse=[];
   for(var ci=0;ci<N;ci+=4)coarse.push(samples[ci]);
   /* shortcut */
@@ -1423,7 +1510,7 @@ function buildPickups(def,rng){
     crate.position.set(os.pos.x+os.left.x*olat,roadYAt(os,olat)+2.3,os.pos.z+os.left.z*olat);
     crate.rotation.y=rng()*3;crate.castShadow=true;
     worldGroup.add(crate);
-    cubeList.push({mesh:crate,r:4.4});
+    cubeList.push({mesh:crate,r:4.4,prog:progOf(Math.floor(((ou%1)+1)%1*N)%N),lat:olat});
   }
   /* ramps */
   def.ramps.forEach(function(u){
@@ -1501,7 +1588,7 @@ function buildPickups(def,rng){
     var bang=new THREE.Mesh(new THREE.PlaneGeometry(3.4,3.4),
       new THREE.MeshBasicMaterial({map:bangTex,transparent:true,side:THREE.DoubleSide,depthWrite:false}));
     worldGroup.add(bang);
-    hazardList.push({mesh:hz,ring:ring,bang:bang,sample:s,phase:hi*1.7,speed:0.55+hi*0.13,lat:0,r:4.6});
+    hazardList.push({mesh:hz,ring:ring,bang:bang,sample:s,prog:progOf(Math.floor(u*N)%N),phase:hi*1.7,speed:0.55+hi*0.13,lat:0,r:4.6});
   });
 }
 
@@ -2032,6 +2119,11 @@ function setupRace(trackIdx,preview){
   }
 }
 function startRace(trackIdx,auto){
+  if(window.__pollitoKartRaceAd&&!startRace._adGate){
+    startRace._adGate=true;
+    window.__pollitoKartRaceAd(function(){startRace._adGate=false;startRace(trackIdx,auto);});
+    return;
+  }
   audioInit();
   state.autoFinish=false;
   state.auto=!!auto;
@@ -2143,70 +2235,213 @@ function spinRacer(r,dur,msg){
 /* ================= PHYSICS ================= */
 function wrapDelta(d){d=((d%N)+N)%N;return d>N/2?d-N:d;}
 function surfaceInfo(){
-  var p=player,bestI=p.idx,bestD=1e18;
-  for(var o=-75;o<=75;o++){
-    var i=((p.idx+o)%N+N)%N,s=samples[i];
-    var dx=p.pos.x-s.pos.x,dz=p.pos.z-s.pos.z,d=dx*dx+dz*dz;
-    if(d<bestD){bestD=d;bestI=i;}
+  /* Height- and branch-aware nearest road. Continuity first: search a
+     window around the kart's current sample so the figure-8 crossing
+     keeps whichever deck (bridge above / road below) the kart is
+     actually on. Scoring penalises being BELOW a candidate deck far
+     more than being above it, a deck more than 2.2 under the kart is
+     never accepted as ground (no snapping up through the bridge or
+     tunnel roof), and a global re-acquire only happens when the window
+     branch is not drivable and another branch is height-compatible
+     (e.g. landing on the lower road after falling off the bridge). */
+  var p=player,ds=TRACK_LEN/N;
+  function evalSample(i){
+    var s=samples[i];
+    var dx=p.pos.x-s.pos.x,dz=p.pos.z-s.pos.z;
+    var lat=dx*s.left.x+dz*s.left.z;
+    var along=dx*s.tan.x+dz*s.tan.z;
+    var roadY=roadYAt(s,clamp(lat,-HALF_W,HALF_W));
+    var dy=p.pos.y-roadY;
+    return {sample:s,idx:i,lat:lat,roadY:roadY,dy:dy,
+      score:dx*dx+dz*dz+(dy>0?dy*dy*0.22:dy*dy*9),
+      progFloat:progOf(i)+along/ds,surface:"terrain",groundY:0};
   }
-  if(bestD>8100){
-    for(var fi=0;fi<N;fi+=2){
-      var fs=samples[fi],fdx=p.pos.x-fs.pos.x,fdz=p.pos.z-fs.pos.z,fd=fdx*fdx+fdz*fdz;
-      if(fd<bestD){bestD=fd;bestI=fi;}
-    }
+  function roadOK(c){return Math.abs(c.lat)<=HALF_W+1.5&&c.dy>=-2.2;}
+  var best=null,o,cand;
+  for(o=-90;o<=90;o++){
+    cand=evalSample(((p.idx+o)%N+N)%N);
+    if(!best||cand.score<best.score)best=cand;
   }
-  var smp=samples[bestI];
-  var rel=V3(p.pos.x-smp.pos.x,0,p.pos.z-smp.pos.z);
-  var lat=rel.dot(smp.left),along=rel.dot(smp.tan);
-  var ds=TRACK_LEN/N;
-  var info={sample:smp,idx:bestI,lat:lat,progFloat:progOf(bestI)+along/ds,
-    roadY:roadYAt(smp,clamp(lat,-HALF_W,HALF_W)),surface:"terrain",groundY:0};
-  /* shortcut candidate */
+  /* shortcut candidate: height-compatible and progress-continuous */
   if(scSamples.length){
     var sb=null,sd=1e18;
     for(var j=0;j<scSamples.length;j++){
-      var q=scSamples[j],qx=p.pos.x-q.pos.x,qz=p.pos.z-q.pos.z,qd=qx*qx+qz*qz;
+      var q=scSamples[j],qx=p.pos.x-q.pos.x,qz=p.pos.z-q.pos.z;
+      var qdy=p.pos.y-(q.pos.y+0.35);
+      var qd=qx*qx+qz*qz+(qdy>0?qdy*qdy*0.22:qdy*qdy*9);
       if(qd<sd){sd=qd;sb=q;}
     }
-    var srel=V3(p.pos.x-sb.pos.x,0,p.pos.z-sb.pos.z);
-    var slat=srel.dot(sb.left);
-    if(Math.sqrt(sd)<17&&Math.abs(slat)<15&&p.pos.y>sb.pos.y-7){
-      info.surface="shortcut";info.sample=sb;info.lat=slat;
-      info.progFloat=sb.prog+srel.dot(sb.tan)/ds;
-      info.groundY=sb.pos.y+0.35;info.roadY=info.groundY;
-      info.idx=idxOfProg(sb.prog);
-      return info;
+    var sdx=p.pos.x-sb.pos.x,sdz=p.pos.z-sb.pos.z;
+    var slat=sdx*sb.left.x+sdz*sb.left.z;
+    var sProg=sb.prog+(sdx*sb.tan.x+sdz*sb.tan.z)/ds;
+    var sDy=p.pos.y-(sb.pos.y+0.35);
+    if(Math.abs(slat)<=14.5&&sDy>=-2.2&&sDy<=11&&
+       (p.surface==="shortcut"||Math.abs(wrapDelta(sProg-p.progFloat))<240)&&
+       (!roadOK(best)||sd<best.score*0.85)){
+      return {sample:sb,idx:idxOfProg(sb.prog),lat:slat,roadY:sb.pos.y+0.35,
+        dy:sDy,score:sd,progFloat:sProg,surface:"shortcut",groundY:sb.pos.y+0.35};
     }
   }
-  if(Math.abs(lat)<=HALF_W+1.5&&p.pos.y>=info.roadY-7.5){
-    info.surface="road";info.groundY=info.roadY;
-  }else{
-    info.groundY=curDef.skyTrack?-70:terrainHeight(p.pos.x,p.pos.z);
+  if(!roadOK(best)){
+    var gBest=null;
+    for(var fi=0;fi<N;fi+=2){
+      cand=evalSample(fi);
+      if(Math.abs(cand.lat)<=HALF_W&&cand.dy>=-2.2&&cand.dy<=12&&
+         (!gBest||cand.score<gBest.score))gBest=cand;
+    }
+    if(gBest&&(Math.abs(best.lat)>HALF_W+6||best.dy<-2.2||gBest.score<best.score*0.55))
+      best=gBest;
   }
-  return info;
+  if(roadOK(best)){best.surface="road";best.groundY=best.roadY;}
+  else best.groundY=curDef.skyTrack?-70:terrainHeight(p.pos.x,p.pos.z);
+  return best;
 }
 function autopilotInput(){
-  var p=player;
+  /* Centerline/racing-line following: steer to the tangent heading a
+     short distance ahead (lookahead in world units, converted to
+     samples), corrected for cross-track error from the racing line.
+     Speed comes from the precomputed curve-aware profile (vAllow,
+     which already includes the braking pass), so the kart lifts and
+     brakes BEFORE tight corners instead of charging in and cutting
+     across the inside. */
+  var p=player,ds=TRACK_LEN/N;
   var speedF=p.vel.dot(V3(Math.sin(p.heading),0,Math.cos(p.heading)));
-  var look=30+Math.abs(speedF)*0.5;
-  var ahead=sampleAtProg(p.totalProg+look);
-  var latT=clamp(ahead.curve*3000,-12,12);
-  hazardList.forEach(function(h){
-    var d=wrapDelta(progOf(samples.indexOf(h.sample))-p.progFloat);
-    if(d>0&&d<55&&Math.abs(h.lat-latT)<13)latT=h.lat>0?-12:12;
+  var onRoad=p.surface==="road"||p.surface==="shortcut";
+  var maxLat=Math.max(8,HALF_W-9.5);
+  var lookS=clamp((14+Math.abs(speedF)*0.42)/ds,5,26);
+  var ahead=sampleAtProg(p.totalProg+lookS);
+  var latT=clamp(sampleAtProg(p.totalProg+clamp(16/ds,4,10)).lineLat||0,-maxLat,maxLat);
+  /* centre up for ramps and boost pads so jumps/pads are taken cleanly */
+  rampList.forEach(function(r){
+    var d=wrapDelta(r.prog-p.progFloat);
+    if(d>4&&d<44)latT=lerp(latT,0,clamp(1-d/44,0,1)*0.85);
   });
-  var tx=ahead.pos.x+ahead.left.x*latT,tz=ahead.pos.z+ahead.left.z*latT;
-  var want=Math.atan2(tx-p.pos.x,tz-p.pos.z);
-  var diff=((want-p.heading)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;
-  var curveAhead=0;
-  for(var i=10;i<70;i+=10)curveAhead=Math.max(curveAhead,Math.abs(sampleAtProg(p.totalProg+i).curve));
-  var vCurve=clamp(Math.sqrt(2900/Math.max(curveAhead,0.0008)),54,125);
+  padList.forEach(function(pad){
+    var d=wrapDelta(pad.prog-p.progFloat);
+    if(d>4&&d<40)latT=lerp(latT,0,clamp(1-d/40,0,1)*0.7);
+  });
+  /* steer around rolling hazards, gold crates, bananas and rivals */
+  function avoid(dProg,lat,range,clear){
+    if(dProg>2&&dProg<range&&Math.abs(lat-latT)<clear){
+      var side=lat>0?-1:1;
+      var wantLat=clamp(lat+side*(clear+3),-maxLat,maxLat);
+      latT=lerp(latT,wantLat,0.25+0.75*clamp(1-dProg/range,0,1));
+    }
+  }
+  hazardList.forEach(function(h){
+    var hp=(h.prog!=null)?h.prog:progOf(samples.indexOf(h.sample));
+    var hd=wrapDelta(hp-p.progFloat);
+    /* hazards roll side to side: avoid where it will be on arrival */
+    var hLat=h.lat;
+    if(hd>0&&h.speed!=null&&h.phase!=null){
+      var tArr=hd*ds/Math.max(Math.abs(speedF),30);
+      hLat=Math.sin((state.raceTime+tArr)*h.speed+h.phase)*(HALF_W-7.5);
+    }
+    avoid(hd,hLat,52,11.5);
+  });
+  cubeList.forEach(function(c){
+    if(c.prog!=null)avoid(wrapDelta(c.prog-p.progFloat),c.lat,42,10);
+  });
+  if(p._info&&p._info.sample&&p._info.sample.left){
+    var smp=p._info.sample;
+    bananas.forEach(function(b){
+      var dx=b.pos.x-smp.pos.x,dz=b.pos.z-smp.pos.z;
+      if(dx*dx+dz*dz<4900)
+        avoid((dx*smp.tan.x+dz*smp.tan.z)/ds,dx*smp.left.x+dz*smp.left.z,36,9);
+    });
+  }
+  var rivalAhead=null;
+  aiList.forEach(function(ai){
+    var d=ai.totalProg-p.totalProg;
+    if(d>0&&d<40){
+      avoid(d,ai.lat,40,10);
+      if(!rivalAhead||d<rivalAhead.d)rivalAhead={ai:ai,d:d};
+    }
+  });
+  latT=clamp(latT,-maxLat,maxLat);
+  /* Steering: aim at the tangent heading a short distance ahead,
+     corrected for cross-track error from the racing line, with the
+     lookahead's own heading rotation compensated out -- uncompensated,
+     that rotation settles as a steady cross-track error toward the
+     INSIDE of every corner (the original "stays inside" bug). */
+  var aheadHead=Math.atan2(ahead.tan.x,ahead.tan.z);
+  var latErr=(p.lat||0)-latT;
+  var diff,steer;
+  if(onRoad&&Math.abs(p.lat)<=HALF_W+2){
+    var want=aheadHead-(ahead.curveW||0)*lookS*ds*0.35-
+             Math.atan2(latErr,20+Math.abs(speedF)*0.32);
+    diff=((want-p.heading)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;
+    steer=clamp(diff*2.35,-1,1);
+  }else{
+    /* off the road: pure-pursuit a rejoin point on the line ahead */
+    var rejoin=sampleAtProg(p.totalProg+clamp(48/ds,10,30));
+    var rLat=clamp(rejoin.lineLat||0,-6,6);
+    var want2=Math.atan2(rejoin.pos.x+rejoin.left.x*rLat-p.pos.x,
+                         rejoin.pos.z+rejoin.left.z*rLat-p.pos.z);
+    diff=((want2-p.heading)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;
+    steer=clamp(diff*2.35,-1,1);
+  }
+  var curveAhead=0,i;
+  for(i=6;i<=42;i+=6)
+    curveAhead=Math.max(curveAhead,Math.abs(sampleAtProg(p.totalProg+i).curveW||0));
+  var vT=sampleAtProg(p.totalProg+lookS*0.5).vAllow||104;
+  if(!onRoad)vT=Math.min(vT,52);
+  if(curDef.gravity){
+    /* low-gravity ramps: arrive slower so the long floaty jump lands
+       back on the road instead of drifting off its edge */
+    rampList.forEach(function(r){
+      var d=wrapDelta(r.prog-p.progFloat);
+      if(d>0&&d<55)vT=Math.min(vT,curDef.gravity<40?82:76);
+    });
+  }
+  if(rivalAhead&&rivalAhead.d<15&&Math.abs(rivalAhead.ai.lat-p.lat)<8)
+    vT=Math.min(vT,Math.max(40,Math.abs(speedF)-6));
+  var straight=curveAhead<0.0026&&Math.abs(diff)<0.12;
+  var vAheadMin=118;
+  for(i=0;i<=30;i+=6)vAheadMin=Math.min(vAheadMin,sampleAtProg(p.totalProg+i).vAllow||118);
+  var brake=p.grounded&&speedF>vT+7;
+  var gas=p.grounded&&!brake&&speedF<vT-1.5;
+  if(p.grounded&&speedF<8){gas=true;brake=false;}
+  var boost=p.grounded&&onRoad&&straight&&p.boostMeter>24&&
+            speedF>42&&speedF<vT-6&&vAheadMin>speedF+8&&p.boostTimer<=0.2;
+  if(Math.abs(diff)<0.012&&Math.abs(steer)<0.05)steer=0;
+  p._autoSteer=lerp(p._autoSteer||0,steer,0.4);
+  p._auto={diff:diff,curveAhead:curveAhead,vTarget:vT,straight:straight,
+           latT:latT,onRoad:onRoad};
   return {
-    gas:true,brake:speedF>vCurve+16&&Math.abs(diff)>0.12,
-    left:diff>0.045,right:diff<-0.045,
-    boost:Math.abs(diff)<0.1&&curveAhead<0.0022&&p.boostMeter>18,
-    drift:false,steer:clamp(diff*2.4,-1,1)
+    gas:gas,brake:brake,
+    left:p._autoSteer>0.04,right:p._autoSteer<-0.04,
+    boost:boost,drift:false,steer:p._autoSteer,auto:true
   };
+}
+function autopilotItemReady(dt){
+  /* Sensible item use: hold boosts for straights, shells for a rival
+     actually ahead, bananas for a rival actually behind, stars for
+     traffic; nothing while airborne, spinning, or mid-corner. A long
+     hold eventually spends the item on the next straight so the slot
+     keeps cycling. */
+  if(!player||!player.item||state.phase!=="racing"){state._itemWait=0;return false;}
+  state._itemWait=(state._itemWait||0)+dt;
+  var p=player,a=p._auto||{},held=state._itemWait;
+  if(held<1.1||!p.grounded||p.spinTimer>0)return false;
+  var ahead=null,behind=null;
+  aiList.forEach(function(ai){
+    var d=ai.totalProg-p.totalProg;
+    if(d>0&&(!ahead||d<ahead.d))ahead={ai:ai,d:d};
+    if(d<0&&(!behind||d>behind.d))behind={ai:ai,d:d};
+  });
+  var id=p.item.id,speed=Math.abs(p.speedVis);
+  if(id==="turbo"||id==="champinon")
+    return !!(a.straight&&p.boostTimer<=0.2&&speed>34&&
+              (held>2||a.vTarget>speed+16));
+  if(id==="estrella")
+    return !!((ahead&&ahead.d<110)||(behind&&behind.d>-80)||(held>7&&a.straight));
+  if(id==="platano")
+    return !!((behind&&behind.d>-75&&Math.abs(behind.ai.lat-p.lat)<13)||
+              (held>8&&a.straight));
+  if(id==="caparazon")
+    return !!(ahead&&ahead.d<280&&Math.abs(ahead.ai.lat-p.lat)<15);
+  return held>3;
 }
 function updatePlayer(dt){
   var p=player,def=curDef;
@@ -2226,7 +2461,9 @@ function updatePlayer(dt){
     var steerIn=(input.left?1:0)-(input.right?1:0);
     if(input.steer!=null)steerIn=input.steer;
     p.steerVis=lerp(p.steerVis,steerIn,1-Math.exp(-12*dt));
-    var wantDrift=(input.drift||(input.brake&&steerIn!==0))&&speedF>46&&p.grounded;
+    /* autopilot braking must not trigger drift mode (it did: brake+steer
+       while auto-driving meant sliding through every corner) */
+    var wantDrift=(input.drift||(input.brake&&steerIn!==0&&!input.auto))&&speedF>46&&p.grounded;
     if(wantDrift&&!p.drifting)p.driftCharge=0;
     if(!wantDrift&&p.drifting&&p.driftCharge>0.65){
       p.boostTimer=Math.max(p.boostTimer,0.65+p.driftCharge*0.55);
@@ -2268,7 +2505,9 @@ function updatePlayer(dt){
   speedF=p.vel.dot(fwd);
   var latV=p.vel.dot(leftV);
   var grip=p.drifting?2.1:(def.theme.icy?5.2:(def.moon?6:9.5));
-  if(!p.grounded)grip=0.4;
+  /* autopilot gets real air control so jumps land back on the line;
+     manual airborne feel is unchanged */
+  if(!p.grounded)grip=input.auto?2.2:0.4;
   latV*=Math.exp(-grip*dt);
   p.vel.copy(fwd).multiplyScalar(speedF).addScaledVector(leftV,latV);
   p.vel.multiplyScalar(Math.exp(-dt*(p.grounded?(p.surface==="terrain"?0.85:0.3):0.05)));
@@ -2284,10 +2523,18 @@ function updatePlayer(dt){
 
   var gravity=def.gravity||78;
   if(p.grounded){
-    if(info.groundY<p.pos.y-3.2&&Math.abs(speedF)>34){
+    if(info.groundY<p.pos.y-3.2){
+      /* crest, ramp lip, bridge edge: become airborne at any speed
+         instead of snapping down the drop when slow */
       p.grounded=false;
-      p.vy=clamp((p._groundRate||0)*0.5,0,26);
+      p.vy=Math.abs(speedF)>34?clamp((p._groundRate||0)*0.45,0,24):0;
       p.airTime=0;
+    }else if(info.groundY>p.pos.y+1.7){
+      /* steep rise or a deck edge met from below/side: climb gradually
+         and scrub speed, never pop up through the surface */
+      p.pos.y+=0.9;
+      p.vel.multiplyScalar(Math.exp(-1.8*dt));
+      p._groundRate=lerp(p._groundRate||0,(info.groundY-p.pos.y)/Math.max(dt,0.001),0.2);
     }else{
       p._groundRate=lerp(p._groundRate||0,(info.groundY-p.pos.y)/Math.max(dt,0.001),0.35);
       p.pos.y=info.groundY;p.vy=0;
@@ -2297,7 +2544,11 @@ function updatePlayer(dt){
     p.airTime+=dt;
     p.vy-=gravity*dt;
     p.pos.y+=p.vy*dt;
-    if(p.vy<=0&&p.pos.y<=info.groundY+0.15&&prevY>=info.groundY-6){
+    /* land only when falling onto the surface from above (the old
+       prevY>=groundY-6 test popped the kart up through decks it had
+       fallen beside or under) */
+    var landTol=info.surface==="terrain"?2.3:1.35;
+    if(p.vy<=0&&p.pos.y<=info.groundY+0.15&&prevY>=info.groundY-landTol){
       p.pos.y=info.groundY;p.grounded=true;
       p.squash=1;
       if(p.airTime>0.55){
@@ -2309,6 +2560,11 @@ function updatePlayer(dt){
         burst(p.pos,18,0xffffff,10,7,0.6);
       }else if(p.airTime>0.22)SFX.land();
       p.airTime=0;p.vy=0;
+    }else if(p.vy<=0&&info.surface==="terrain"&&
+             p.pos.y<info.groundY&&info.groundY-p.pos.y<4&&prevY<info.groundY){
+      /* terrain rose into the kart while airborne: settle onto it
+         rather than sinking through the hillside */
+      p.pos.y=info.groundY;p.grounded=true;p.vy=0;p.airTime=0;
     }
   }
   if(def.skyTrack&&p.pos.y<info.roadY-52){
@@ -2518,11 +2774,9 @@ function updateAI(dt){
   aiList.forEach(function(ai){
     ai.invuln=Math.max(0,ai.invuln-dt);
     ai.boostTimer=Math.max(0,ai.boostTimer-dt);
-    var curveAhead=0;
-    for(var i=8;i<76;i+=8)curveAhead=Math.max(curveAhead,Math.abs(sampleAtProg(ai.totalProg+i).curve));
-    var vCurve=clamp(Math.sqrt(3050/Math.max(curveAhead,0.0008)),56,128);
+    var vCurve=sampleAtProg(ai.totalProg+8).vAllow||112;
     var rubber=1+clamp((player.totalProg-ai.totalProg)*0.000045,-0.045,0.075);
-    var target=Math.min(112*ai.skill*rubber,vCurve*ai.skill);
+    var target=Math.min(112*ai.skill*rubber,vCurve*1.05*ai.skill*rubber);
     if(ai.boostTimer>0)target+=36;
     if(ai.spinTimer>0){ai.spinTimer-=dt;target=6;}
     if(state.phase==="countdown")target=0;
@@ -2534,7 +2788,8 @@ function updateAI(dt){
     ai.prog=ai.totalProg;
     /* racing line + wander */
     var aheadS=sampleAtProg(ai.totalProg+42);
-    ai.latTarget=clamp(aheadS.curve*2900,-12,12)+Math.sin(state.raceTime*0.35+ai.phase)*4.5;
+    ai.latTarget=clamp((aheadS.lineLat||0)+Math.sin(state.raceTime*0.35+ai.phase)*3.2,
+                       -(HALF_W-8),HALF_W-8);
     cubeList.forEach(function(c){});
     ai.lat=lerp(ai.lat,ai.latTarget,1-Math.exp(-1.5*dt));
     ai.steerVis=clamp((ai.latTarget-ai.lat)*0.09,-1,1);
@@ -3216,10 +3471,7 @@ function step(dt){
   }else if(state.phase==="racing"||state.phase==="finished"){
     state.raceTime+=dt;
     updatePlayer(dt);updateAI(dt);
-    if(state.auto&&player.item){
-      state._itemWait=(state._itemWait||0)+dt;
-      if(state._itemWait>1.3){state._itemWait=0;useItem();}
-    }
+    if(state.auto&&autopilotItemReady(dt))useItem();
   }
   animateWorld(dt);
   updateParticles(dt);
@@ -3282,6 +3534,7 @@ html.immersive,html:fullscreen{--pk-footer-reserve:calc(12px + env(safe-area-ins
 #pk-site-nav.pk-nav-show{display:flex;pointer-events:auto}
 #pk-site-nav a{color:#fff;text-decoration:none;white-space:nowrap;flex:0 0 auto}
 #pk-site-nav .pk-copy{color:#ccc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+#pk-play-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.55);border-radius:999px;color:#fff;font-weight:800;line-height:1.2;text-decoration:none;white-space:nowrap;flex:0 0 auto}
 @media (min-width:700px){#pk-site-nav{font-size:12.5px;gap:14px;padding:5px 16px}}
 html.immersive #pk-site-nav,html:fullscreen #pk-site-nav,body.pk-immersive #pk-site-nav,body:fullscreen #pk-site-nav,:fullscreen #pk-site-nav{display:none!important;pointer-events:none!important}
 /* Reserve the footer strip (plus punch-hole / safe-area padding) around every
@@ -3376,17 +3629,24 @@ html.immersive #pk-site-nav,html:fullscreen #pk-site-nav,body.pk-immersive #pk-s
 #menu .bigbtn,#menu .ghostbtn{min-height:32px}
 }
 </style>
-<nav id="pk-site-nav" aria-hidden="true"><a href="https://pollitoproductions.github.io/vocabularioespanol/">⌂ Home · Inicio</a><a href="https://pollitoproductions.github.io/vocabularioespanol/#games">🎮 Games · Juegos</a><span class="pk-copy">© 2026 Brant Fuller</span></nav>
+<nav id="pk-site-nav" aria-hidden="true"><a href="https://pollitoproductions.github.io/vocabularioespanol/">⌂ Home · Inicio</a><a href="https://pollitoproductions.github.io/vocabularioespanol/#games">🎮 Games · Juegos</a><span class="pk-copy">© 2026 Brant Fuller</span><a id="pk-play-pill" href="https://play.google.com/store/apps/details?id=com.pollitoproductions.pollito" target="_blank" rel="noopener" aria-label="Get it on Google Play" title="Get it on Google Play"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.2 13.5 12 4 21.8z" fill="#00d2ff"/><path d="M4 2.2 16.6 9.8 13.5 12z" fill="#00f076"/><path d="M13.5 12 16.6 9.8 20 12l-3.4 2.2z" fill="#ffce00"/><path d="M4 21.8 13.5 12l3.1 2.2z" fill="#ff3a44"/></svg><span>Google Play</span></a></nav>
 <script>/* pollito-kart-nav-overlay-only-v3 menu-layout */
 (function(){
   var nav=document.getElementById('pk-site-nav');
   if(!nav)return;
+  var pp=document.getElementById('pk-play-pill');
+  if(window.PollitoApp&&pp)pp.remove();
   var ids=['menu','pause-menu','finish-menu'];
   function sync(){
     var show=ids.some(function(id){
       var el=document.getElementById(id);
       return !!el&&!el.classList.contains('hidden')&&window.getComputedStyle(el).display!=='none';
     });
+    if(pp&&pp.isConnected){
+      var menu=document.getElementById('menu');
+      var home=!!menu&&!menu.classList.contains('hidden')&&window.getComputedStyle(menu).display!=='none';
+      pp.style.display=home?'inline-flex':'none';
+    }
     nav.classList.toggle('pk-nav-show',show);
     nav.setAttribute('aria-hidden',show?'false':'true');
     try{nav.inert=!show;}catch(e){}
