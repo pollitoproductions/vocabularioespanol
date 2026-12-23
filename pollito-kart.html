@@ -171,7 +171,7 @@
 <meta property="og:image" content="https://images.weserv.nl/?url=pollitoproductions.github.io%2Fvocabularioespanol%2Fpollito-kart-og.svg&w=1200&h=630&fit=cover&output=jpg" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta name="twitter:card" content="summary_large_image" /><meta name="twitter:image" content="https://images.weserv.nl/?url=pollitoproductions.github.io%2Fvocabularioespanol%2Fpollito-kart-og.svg&w=1200&h=630&fit=cover&output=jpg" /><meta name="author" content="Brant Fuller" /><meta name="copyright" content="© 2026 Brant Fuller" />
 <script async data-ad-frequency-hint="120s" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7858482153655813" crossorigin="anonymous"></script>
 <script>
-/* pollito-kart-race-interstitial-v1 */
+/* pollito-kart-race-interstitial-v2 */
 window.adsbygoogle = window.adsbygoogle || [];
 var adBreak = adConfig = function(o) { adsbygoogle.push(o); };
 adConfig({ preloadAdBreaks: 'on', sound: 'on' });
@@ -184,20 +184,59 @@ window.pollitoH5Interstitial = function(name, type, beforeAd, afterAd, done) {
   } catch (e) { if (done) done(); }
 };
 window.__pollitoKartRaceAd = function(done) {
-  var called = false, started = false;
-  function finish(){ if (!called) { called = true; done(); } }
+  var called = false, adSeen = false, overlay = null, poll = null;
+  function finish(){
+    if (called) return; called = true;
+    document.removeEventListener('visibilitychange', onVis);
+    window.removeEventListener('blur', onBlur);
+    window.removeEventListener('focus', onFocus);
+    window.removeEventListener('pagehide', onBlur);
+    if (poll) clearInterval(poll);
+    if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
+    done();
+  }
+  function onVis(){
+    if (document.visibilityState === 'hidden') adSeen = true;
+    else if (adSeen) setTimeout(finish, 400);
+  }
+  function onBlur(){ adSeen = true; }
+  function onFocus(){ if (adSeen) setTimeout(finish, 400); }
+  try {
+    overlay = document.createElement('div');
+    overlay.id = 'pk-ad-gate';
+    overlay.textContent = '🏁 Preparando la carrera…';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(8,20,32,.92);color:#fff;font:800 22px system-ui,sans-serif;text-align:center;padding:24px';
+    document.body.appendChild(overlay);
+  } catch (e) {}
   try {
     if (window.PollitoApp) {
-      if (window.PollitoApp.showInterstitial) window.PollitoApp.showInterstitial();
-      /* native ad covers the WebView; rAF/countdown pause behind it */
-      setTimeout(finish, 350);
+      if (!window.PollitoApp.showInterstitial) { finish(); return; }
+      document.addEventListener('visibilitychange', onVis);
+      window.addEventListener('blur', onBlur);
+      window.addEventListener('focus', onFocus);
+      window.addEventListener('pagehide', onBlur);
+      window.PollitoApp.showInterstitial();
+      /* Native bridge queues a pending show for 10s if not loaded.
+         Hold the countdown until the ad appears+returns, or that
+         window expires with no ad -- never proceed into the race
+         while a show is still pending. */
+      var t0 = Date.now();
+      poll = setInterval(function(){
+        var el = Date.now() - t0;
+        if (adSeen && el > 1500 && document.visibilityState === 'visible' &&
+            (typeof document.hasFocus !== 'function' || document.hasFocus())) finish();
+        else if (!adSeen && el > 10500) finish();
+        else if (el > 120000) finish();
+      }, 400);
       return;
     }
     if (window.pollitoH5Interstitial) {
+      /* Wait for adBreakDone (fires on no-fill/frequency-suppressed
+         too). Never abandon a queued break: Google may show it later,
+         mid-race. Long watchdog only for a dead/blocked script. */
       window.pollitoH5Interstitial('pollito_kart_race_start', 'start',
-        function(){ started = true; }, finish, finish);
-      setTimeout(function(){ if (!started) finish(); }, 3500);
-      setTimeout(finish, 90000);
+        function(){ adSeen = true; }, finish, finish);
+      setTimeout(finish, 30000);
       return;
     }
   } catch (e) {}
@@ -2119,9 +2158,10 @@ function setupRace(trackIdx,preview){
   }
 }
 function startRace(trackIdx,auto){
-  if(window.__pollitoKartRaceAd&&!startRace._adGate){
+  if(window.__pollitoKartRaceAd&&!startRace._adDone){
+    if(startRace._adGate)return; /* ad pending: ignore reentry, never start under it */
     startRace._adGate=true;
-    window.__pollitoKartRaceAd(function(){startRace._adGate=false;startRace(trackIdx,auto);});
+    window.__pollitoKartRaceAd(function(){startRace._adGate=false;startRace._adDone=true;startRace(trackIdx,auto);startRace._adDone=false;});
     return;
   }
   audioInit();
