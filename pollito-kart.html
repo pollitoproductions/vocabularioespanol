@@ -99,6 +99,7 @@
   .pod .block{border-radius:10px 10px 0 0;color:#07332b;display:flex;align-items:center;justify-content:center;font-size:26px;width:92px;margin-top:4px}
   #standings{text-align:left;margin:12px auto 4px;max-width:350px;font-size:16px;font-weight:700;line-height:1.85}
   #standings .me{color:#ffd23f}
+  #standings .gap{opacity:.72;font-size:13px;font-weight:700} /* pollito-kart-results-times-v1 */
   #words-learned{font-size:14px;line-height:1.7;color:#eafff8}
   #words-learned b{color:#ffd23f}
   .startbar{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:nowrap;position:sticky;bottom:-16px;margin:10px -22px -16px;padding:10px 22px 14px;background:rgba(6,36,32,.97);border-top:2px solid rgba(0,255,204,.4);border-radius:0 0 21px 21px;z-index:2}
@@ -3061,6 +3062,30 @@ function finishRace(){
   saveRecords();
   setTimeout(showFinish,1600);
 }
+/* pollito-kart-results-times-v1: actual finish time if finished, else
+   simulate the AI forward with updateAI's own speed model so the
+   results screen always shows a time (marked ~) instead of blank. */
+function effectiveFinish(r){
+  if(r.finished)return{t:r.finishTime,proj:false};
+  var ds=TRACK_LEN/N,prog=r.totalProg,speed=Math.max(0,r.speed||0);
+  var spin=r.spinTimer||0,boost=r.boostTimer||0,skill=r.skill||1;
+  var pProg=Math.min(player?player.totalProg:3*N,3*N);
+  var t=state.raceTime,dt=0.1,guard=0;
+  while(prog<3*N&&guard++<20000){
+    var curveAhead=0;
+    for(var i=8;i<76;i+=8)curveAhead=Math.max(curveAhead,Math.abs(sampleAtProg(prog+i).curve));
+    var vCurve=clamp(Math.sqrt(2600/Math.max(curveAhead,0.0008)),58,130);
+    var rubber=1+clamp((pProg-prog)*0.000045,-0.045,0.05);
+    var target=Math.min(106*skill*rubber,vCurve*skill);
+    if(boost>0)target+=24;
+    if(spin>0)target=6;
+    var accel=speed<target?30:64;
+    speed+=clamp(target-speed,-accel*dt,accel*dt);
+    prog+=speed*dt/ds;t+=dt;
+    spin=Math.max(0,spin-dt);boost=Math.max(0,boost-dt);
+  }
+  return{t:t,proj:true};
+}
 function showFinish(){
   if(state.phase==="menu")return;
   state.phase="finished";state.finishShown=true;
@@ -3084,7 +3109,9 @@ function showFinish(){
     return;
   }
   $("btn-again").textContent="↻ Race again";
-  var rows=standings();
+  var eff={};
+  var rows=standings().map(function(r){var e=effectiveFinish(r);eff[r.char.id]=e;return r;})
+    .sort(function(a,b){return eff[a.char.id].t-eff[b.char.id].t;});
   var pos=rows.indexOf(player)+1;
   if(pos===1){state.trophies[curDef.id]=(state.trophies[curDef.id]||0)+1;saveRecords();}
   $("finish-title").innerHTML=pos===1?"🏆 <span class='y'>¡GANASTE!</span>":
@@ -3098,8 +3125,11 @@ function showFinish(){
       "<div class='block' style='height:"+heights[i]+"px;background:"+
       (i===1?"#ffd23f":i===0?"#d7dee8":"#e8a06a")+"'>"+labels[i]+"</div></div>";
   }).join("");
+  var winT=eff[rows[0].char.id].t;
   $("standings").innerHTML=rows.map(function(r,i){
-    var t=r.finished?fmtTime(r.finishTime):"";
+    var e=eff[r.char.id];
+    var t=(e.proj?"~":"")+fmtTime(e.t)+
+      (i>0?" <span class='gap'>(+"+(e.t-winT).toFixed(2)+")</span>":"");
     return "<div class='"+(r===player?"me":"")+"'>"+(i+1)+". "+r.char.face+" "+r.char.name+
       (r===player?" (tú)":"")+" <span style='float:right'>"+t+"</span></div>";
   }).join("");
