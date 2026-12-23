@@ -36,8 +36,9 @@
   #stats .row b{color:#7dffdf}
   #minimap-wrap{top:calc(12px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));width:118px;height:118px;border-radius:50%;background:rgba(0,26,22,.45);border:2px solid rgba(0,255,204,.65);box-shadow:0 12px 18px rgba(0,0,0,.35),0 0 22px rgba(0,255,204,.35);transform:perspective(340px) rotateX(32deg);overflow:hidden}
   #minimap{width:100%;height:100%}
-  #topbtns{top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto}
-  .iconbtn{width:42px;height:42px;border-radius:12px;border:2px solid rgba(255,255,255,.65);background:rgba(8,38,34,.62);color:#fff;font-size:18px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;font-family:inherit}
+  /* pollito-kart-topbtns-left-stack-v1: labeled pills, left column below stats */
+  #topbtns{top:calc(118px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px));transform:none;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:auto}
+  .iconbtn{width:auto;height:36px;min-height:36px;border-radius:999px;border:2px solid rgba(255,255,255,.65);background:rgba(8,38,34,.62);color:#fff;font-size:13.5px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:flex-start;gap:6px;padding:0 13px 0 11px;font-family:inherit;white-space:nowrap;line-height:1;backdrop-filter:blur(4px)}
   .iconbtn.on{background:#00c896;color:#04231c;border-color:#b6ffe9}
   #banner{top:21%;left:0;width:100%;text-align:center;font-size:clamp(34px,8vw,72px);font-weight:900;letter-spacing:1px;text-shadow:0 4px 0 rgba(0,0,0,.35),0 0 26px rgba(255,210,63,.55);opacity:0;transition:opacity .18s}
   #banner small{display:block;font-size:clamp(15px,3vw,24px);color:#b6ffe9;letter-spacing:2px}
@@ -108,9 +109,9 @@
   @media (max-width:640px){
     #stats{min-width:132px;padding:6px 10px}#stats .big{font-size:20px}#stats .row{font-size:11.5px}
     #minimap-wrap{width:88px;height:88px;right:10px}
-    #topbtns{top:auto;bottom:calc(238px + env(safe-area-inset-bottom,0px) + var(--bottom-padding,0px))}
+    #topbtns{top:calc(104px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px));bottom:auto;transform:none}
     #immersive-exit{top:calc(10px + env(safe-area-inset-top,0px))}
-    .iconbtn{width:38px;height:38px;font-size:16px}
+    .iconbtn{height:34px;min-height:34px;font-size:13px;padding:0 12px 0 10px}
     #touch-left{gap:12px;left:calc(12px + env(safe-area-inset-left,0px))}
     #touch-right{gap:10px;right:calc(12px + env(safe-area-inset-right,0px))}
     #btn-gas{width:82px;height:82px;font-size:18px}#btn-brake{width:62px;height:62px}
@@ -154,6 +155,9 @@
   }
   @media (max-height:480px){
     #minimap-wrap{width:76px;height:76px}#stats .big{font-size:18px}
+    #stats{padding:6px 11px 7px;min-width:158px}#stats .row{font-size:12px;margin-top:3px;line-height:1.15}
+    #topbtns{top:calc(88px + env(safe-area-inset-top,0px));gap:5px}
+    .iconbtn{height:32px;min-height:32px;font-size:12.5px;padding:0 11px 0 9px}
     #touch-left{gap:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px) + var(--bottom-padding,0px))}
     #touch-right{gap:10px;bottom:calc(12px + env(safe-area-inset-bottom,0px) + var(--bottom-padding,0px))}
     #btn-gas{width:76px;height:76px;font-size:17px}#btn-brake{width:58px;height:58px;font-size:13px}
@@ -178,11 +182,11 @@
 <div class="hud" id="minimap-wrap"><canvas id="minimap" width="160" height="160"></canvas></div>
 
 <div class="hud" id="topbtns">
-  <button class="iconbtn" id="btn-pause" title="Pause (P)" aria-label="Pause">⏸</button>
-  <button class="iconbtn" id="btn-auto" title="Auto-drive" aria-label="Auto-drive">🤖</button>
-  <button class="iconbtn" id="btn-cam" title="Camera (C)" aria-label="Camera">🎥</button>
-  <button class="iconbtn" id="btn-sound" title="Sound (M)" aria-label="Sound">🔊</button>
-  <button class="iconbtn" id="btn-respawn" title="Back on track (R)" aria-label="Back on track">↩</button>
+  <button class="iconbtn" id="btn-pause" title="Pausa · Pause (P)" aria-label="Pausa · Pause">⏸ Pausa</button>
+  <button class="iconbtn" id="btn-auto" title="Piloto automático · Auto-drive" aria-label="Piloto automático · Auto-drive">🤖 Auto</button>
+  <button class="iconbtn" id="btn-cam" title="Cámara · Camera (C)" aria-label="Cámara · Camera">🎥 Cámara</button>
+  <button class="iconbtn" id="btn-sound" title="Sonido · Sound (M)" aria-label="Sonido · Sound">🔊 Sonido</button>
+  <button class="iconbtn" id="btn-respawn" title="Volver a la pista · Back on track (R)" aria-label="Volver a la pista · Back on track">↩ Volver</button>
 </div>
 
 <!-- Only visible while the immersive fallback is active (e.g. iPhone) -->
@@ -3013,7 +3017,7 @@ document.addEventListener("fullscreenchange",onFullChange);
 document.addEventListener("webkitfullscreenchange",onFullChange);
 function toggleSound(){
   AU.muted=!AU.muted;
-  $("btn-sound").textContent=AU.muted?"🔇":"🔊";
+  $("btn-sound").textContent=AU.muted?"🔇 Sonido":"🔊 Sonido";
   if(AU.master)AU.master.gain.value=AU.muted?0:0.9;
   toast(AU.muted?"🔇 Silencio":"🔊 Sonido",1100);
 }
