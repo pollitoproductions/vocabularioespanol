@@ -175,6 +175,65 @@
 @media (max-height:500px) and (min-width:540px){.trackbtn canvas{width:34px;height:29px}}
 @media (max-height:500px) and (min-height:401px) and (min-width:540px){.trackbtn canvas{width:40px;height:34px}}
 @media (max-height:350px) and (min-width:540px){.trackbtn canvas{width:28px;height:24px}}
+
+/* pollito-kart-controls-handling-v1 */
+#topbtns .iconbtn{display:none!important}
+#topbtns #btn-pause{display:flex!important}
+.pk-opts{margin-top:12px;border-top:2px solid rgba(255,255,255,.22);padding-top:10px}
+.pk-opts h3{margin:0 0 8px;font-size:12.5px;letter-spacing:1.4px;color:#ffd23f}
+.pk-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.pk-row button{flex:1 1 150px;min-height:44px;border-radius:14px;border:2.5px solid rgba(255,255,255,.45);background:rgba(255,255,255,.09);color:#fff;font-family:inherit;font-weight:900;font-size:14px;cursor:pointer;padding:8px 10px;line-height:1.2}
+.pk-row button.pk-sel{background:#00c896;color:#04231c;border-color:#b6ffe9}
+.pk-row button.pk-on{background:rgba(0,200,150,.55);border-color:#7dffdf}
+#pk-ctl-hint{margin:8px auto 10px;font-size:12.5px;line-height:1.45;color:#d8fff4;max-width:480px}
+.pk-grid button{flex:1 1 30%}
+.pause-card{max-height:calc(100dvh - 24px);overflow-y:auto}
+/* floating joystick */
+#pk-joy-zone{position:fixed;z-index:6;left:0;bottom:0;width:46vw;height:58vh;display:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+body.pk-joy:not(.menu) #pk-joy-zone{display:block}
+#pk-joy-base{position:absolute;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;border:2.5px solid rgba(255,255,255,.55);background:rgba(8,38,34,.34);backdrop-filter:blur(2px);left:92px;top:calc(100% - 104px);opacity:.75;pointer-events:none}
+#pk-joy-base:before{content:"▲ ¡VAMOS!";position:absolute;top:7px;left:0;width:100%;text-align:center;font-size:9.5px;font-weight:900;letter-spacing:.6px;color:rgba(255,255,255,.85)}
+#pk-joy-base:after{content:"▼ FRENO";position:absolute;bottom:7px;left:0;width:100%;text-align:center;font-size:9.5px;font-weight:900;letter-spacing:.6px;color:rgba(255,255,255,.85)}
+#pk-joy-knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;border:2.5px solid rgba(255,255,255,.9);background:rgba(0,200,150,.72);box-shadow:0 6px 16px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font-size:22px}
+#pk-joy-hint{position:absolute;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(178px + env(safe-area-inset-bottom,0px));background:rgba(8,38,34,.72);border:1.5px solid rgba(255,255,255,.5);color:#fff;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800;pointer-events:none;white-space:nowrap}
+body.pk-joy-used #pk-joy-hint{display:none}
+/* joystick mode: right thumb only Boost/Drift (+ item slot above) */
+body.pk-joy #touch-left{display:none!important}
+body.pk-joy #btn-gas,body.pk-joy #btn-brake{display:none!important}
+body.pk-joy #touch-right{grid-template-areas:"drift boost";bottom:calc(30px + env(safe-area-inset-bottom,0px) + var(--bottom-padding,0px));right:calc(18px + env(safe-area-inset-right,0px));gap:14px}
+body.pk-joy #btn-boost{width:92px;height:92px;font-size:16px;border-radius:50%}
+body.pk-joy #btn-drift{display:flex;width:76px;height:76px;font-size:14px;border-radius:50%}
+/* button mode: bigger, raised off the bottom edge */
+body.pk-buttons #touch-left{bottom:calc(28px + env(safe-area-inset-bottom,0px) + var(--bottom-padding,0px));left:calc(16px + env(safe-area-inset-left,0px));gap:16px}
+body.pk-buttons #touch-right{bottom:calc(28px + env(safe-area-inset-bottom,0px) + var(--bottom-padding,0px));right:calc(16px + env(safe-area-inset-right,0px))}
+body.pk-buttons .steer{width:92px;height:92px}
+body.pk-buttons #btn-gas{width:104px;height:104px}
+@media (max-width:640px){
+  body.pk-buttons .steer{width:80px;height:80px}
+  body.pk-buttons #btn-gas{width:92px;height:92px}
+  body.pk-buttons #btn-brake{width:68px;height:68px}
+  body.pk-buttons #btn-boost{width:68px;height:68px}
+  body.pk-joy #btn-boost{width:84px;height:84px}
+  body.pk-joy #btn-drift{width:68px;height:68px}
+  #pk-joy-base{width:112px;height:112px;margin:-56px 0 0 -56px;left:82px;top:calc(100% - 96px)}
+  #pk-joy-hint{bottom:calc(162px + env(safe-area-inset-bottom,0px))}
+  .pk-row button{flex-basis:132px;min-height:42px;font-size:13px}
+  .pk-grid button{flex-basis:44%}
+}
+@media (max-height:500px){
+  #pk-joy-zone{width:42vw;height:66vh}
+  #pk-joy-base{width:104px;height:104px;margin:-52px 0 0 -52px;left:80px;top:calc(100% - 82px)}
+  #pk-joy-knob{width:48px;height:48px;margin:-24px 0 0 -24px}
+  #pk-joy-hint{display:none}
+  body.pk-joy #btn-boost{width:76px;height:76px}
+  body.pk-joy #btn-drift{width:62px;height:62px}
+  body.pk-buttons .steer{width:72px;height:72px}
+  body.pk-buttons #btn-gas{width:84px;height:84px}
+  .pk-opts{margin-top:8px;padding-top:7px}
+  .pk-row button{min-height:36px;font-size:12.5px;padding:5px 8px}
+  #pk-ctl-hint{margin:5px auto 7px;font-size:11.5px}
+  .pause-actions{margin-top:8px;gap:7px}
+}
 </style>
 <meta property="og:image" content="https://images.weserv.nl/?url=pollitoproductions.github.io%2Fvocabularioespanol%2Fpollito-kart-og.svg&w=1200&h=630&fit=cover&output=jpg" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta name="twitter:card" content="summary_large_image" /><meta name="twitter:image" content="https://images.weserv.nl/?url=pollitoproductions.github.io%2Fvocabularioespanol%2Fpollito-kart-og.svg&w=1200&h=630&fit=cover&output=jpg" /><meta name="author" content="Brant Fuller" /><meta name="copyright" content="© 2026 Brant Fuller" />
 <script async data-ad-frequency-hint="120s" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7858482153655813" crossorigin="anonymous"></script>
@@ -299,6 +358,11 @@ window.__pollitoKartRaceAd = function(done) {
   <button class="tbtn" id="btn-gas" aria-label="Gas">GAS<small>¡VAMOS!</small></button>
 </div>
 
+
+<div id="pk-joy-zone" aria-label="Floating joystick: drag to steer, up for gas, down for brake">
+  <div id="pk-joy-hint">🕹️ Toca y arrastra · Touch &amp; drag</div>
+  <div id="pk-joy-base"><div id="pk-joy-knob">🕹️</div></div>
+</div>
 <div class="overlay" id="menu">
   <div class="card">
     <h1>POLLITO <span class="y">KART</span></h1>
@@ -327,6 +391,21 @@ window.__pollitoKartRaceAd = function(done) {
       <button class="ghostbtn" id="btn-full-pause" aria-pressed="false">⛶ Pantalla completa · Fullscreen</button>
       <button class="ghostbtn" id="btn-restart2">↻ Restart</button>
       <button class="ghostbtn" id="btn-quit">🏠 Menu</button>
+    </div>
+    <div class="pk-opts" id="pk-opts">
+      <h3>CONTROLES · CONTROLS</h3>
+      <div class="pk-row" role="group" aria-label="Control scheme">
+        <button type="button" id="pk-ctl-joy" aria-pressed="true">🕹️ Joystick flotante</button>
+        <button type="button" id="pk-ctl-buttons" aria-pressed="false">🔘 Botones · Buttons</button>
+      </div>
+      <p id="pk-ctl-hint"></p>
+      <div class="pk-row pk-grid">
+        <button type="button" id="pk-opt-auto" aria-pressed="false">🤖 Auto</button>
+        <button type="button" id="pk-opt-cam">🎥 Cámara</button>
+        <button type="button" id="pk-opt-sound">🔊 Sonido</button>
+        <button type="button" id="pk-opt-volver">↩ Volver a la pista</button>
+        <button type="button" id="pk-opt-assist" aria-pressed="true">🧲 Ayuda en curvas</button>
+      </div>
     </div>
   </div>
 </div>
@@ -2508,6 +2587,7 @@ function updatePlayer(dt){
   }else if(state.phase==="racing"||state.phase==="countdown"){
     var steerIn=(input.left?1:0)-(input.right?1:0);
     if(input.steer!=null)steerIn=input.steer;
+    if(!input.auto){p._steerSm=lerp(p._steerSm||0,steerIn,1-Math.exp(-9*dt));steerIn=p._steerSm;}
     p.steerVis=lerp(p.steerVis,steerIn,1-Math.exp(-12*dt));
     /* autopilot braking must not trigger drift mode (it did: brake+steer
        while auto-driving meant sliding through every corner) */
@@ -2519,7 +2599,7 @@ function updatePlayer(dt){
     }
     p.drifting=wantDrift;
     if(p.drifting)p.driftCharge=Math.min(1.6,p.driftCharge+dt);
-    var turnRate=1.8*clamp(Math.abs(speedF)/52,0,1)*(1-clamp(Math.abs(speedF),0,150)/420);
+    var turnRate=2.05*clamp(Math.abs(speedF)/48,0,1)*(1-clamp(Math.abs(speedF),0,150)/300);
     if(p.drifting)turnRate*=1.62;
     if(speedF<-1)steerIn*=-1;
     if(p.grounded||Math.abs(speedF)>10)p.heading+=steerIn*turnRate*dt;
@@ -2527,17 +2607,22 @@ function updatePlayer(dt){
     leftV=V3(fwd.z,0,-fwd.x);
     speedF=p.vel.dot(fwd);
     var offroad=p.surface==="terrain";
-    var maxF=(offroad?56:114)+(p.boostTimer>0?38:0)+(p.starTimer>0?17:0);
+    var maxF=(offroad?44:(input.auto?110:98))+(p.boostTimer>0?30:0)+(p.starTimer>0?14:0);
     if(state.phase==="racing"){
-      if(input.gas&&speedF<maxF)p.vel.addScaledVector(fwd,(p.boostTimer>0?88:64)*dt);
+      if(input.gas&&speedF<maxF)p.vel.addScaledVector(fwd,(p.boostTimer>0?72:52)*(input.throttle!=null?0.45+0.55*Math.abs(input.throttle):1)*dt);
+      if(offroad&&speedF>46)p.vel.addScaledVector(fwd,-58*dt);
+      if(!input.auto&&window.__pkCurveAssist!==false&&p.grounded&&!offroad&&speedF>40){
+        var vSafe=sampleAtProg(p.totalProg+clamp(speedF*0.32,14,34)).vAllow||98;
+        if(speedF>vSafe+13)p.vel.addScaledVector(fwd,-(speedF>vSafe+27?62:38)*dt);
+      }
       if(input.brake&&!p.drifting){
-        if(speedF>2)p.vel.addScaledVector(fwd,-98*dt);
+        if(speedF>2)p.vel.addScaledVector(fwd,-115*dt);
         else if(speedF>-27)p.vel.addScaledVector(fwd,-40*dt);
       }
       if(input.boost&&p.boostMeter>0&&speedF>18){
         boosting=true;
         p.boostMeter=Math.max(0,p.boostMeter-33*dt);
-        if(speedF<maxF+26)p.vel.addScaledVector(fwd,74*dt);
+        if(speedF<maxF+22)p.vel.addScaledVector(fwd,66*dt);
       }
     }
     /* slope gravity */
@@ -2552,13 +2637,13 @@ function updatePlayer(dt){
   /* grip: kill lateral velocity */
   speedF=p.vel.dot(fwd);
   var latV=p.vel.dot(leftV);
-  var grip=p.drifting?2.1:(def.theme.icy?5.2:(def.moon?6:9.5));
+  var grip=p.drifting?2.6:(def.theme.icy?7.5:(def.moon?8.5:13));
   /* autopilot gets real air control so jumps land back on the line;
      manual airborne feel is unchanged */
   if(!p.grounded)grip=input.auto?2.2:0.4;
   latV*=Math.exp(-grip*dt);
   p.vel.copy(fwd).multiplyScalar(speedF).addScaledVector(leftV,latV);
-  p.vel.multiplyScalar(Math.exp(-dt*(p.grounded?(p.surface==="terrain"?0.85:0.3):0.05)));
+  p.vel.multiplyScalar(Math.exp(-dt*(p.grounded?(p.surface==="terrain"?1.5:0.38):0.05)));
   if(Math.abs(speedF)<0.4&&!input.gas)p.vel.multiplyScalar(Math.exp(-3*dt));
 
   var prevY=p.pos.y,prevProg=p.totalProg;
@@ -2824,7 +2909,7 @@ function updateAI(dt){
     ai.boostTimer=Math.max(0,ai.boostTimer-dt);
     var vCurve=sampleAtProg(ai.totalProg+8).vAllow||112;
     var rubber=1+clamp((player.totalProg-ai.totalProg)*0.000045,-0.045,0.075);
-    var target=Math.min(112*ai.skill*rubber,vCurve*1.05*ai.skill*rubber);
+    var target=Math.min(98*ai.skill*rubber,vCurve*0.98*ai.skill*rubber);
     if(ai.boostTimer>0)target+=36;
     if(ai.spinTimer>0){ai.spinTimer-=dt;target=6;}
     if(state.phase==="countdown")target=0;
@@ -3674,6 +3759,119 @@ setTimeout(function(){
     camPos.set(player.pos.x+30,player.pos.y+14,player.pos.z+30);
   }
 },40);
+
+/* pollito-kart-controls-handling-v1: pause options + floating joystick.
+   Race HUD keeps only Pausa; Auto/Camara/Sonido/Volver live in pause. */
+(function(){
+  var scheme="joy", assist=true;
+  try{
+    scheme=window.localStorage.getItem("pollito-kart-controls")||"joy";
+    assist=window.localStorage.getItem("pollito-kart-curve-assist")!=="off";
+  }catch(e){}
+  if(scheme!=="buttons")scheme="joy";
+  window.__pkCurveAssist=assist;
+  var zone=$("pk-joy-zone"),base=$("pk-joy-base"),knob=$("pk-joy-knob");
+  function resetKeys(){
+    keys.steer=0;keys.throttle=0;keys.gas=false;keys.brake=false;
+    if(knob)knob.style.transform="";
+  }
+  function syncOpts(){
+    var bj=$("pk-ctl-joy"),bb=$("pk-ctl-buttons"),ba=$("pk-opt-assist"),
+        au=$("pk-opt-auto"),so=$("pk-opt-sound"),hint=$("pk-ctl-hint");
+    if(bj){bj.classList.toggle("pk-sel",scheme==="joy");bj.setAttribute("aria-pressed",scheme==="joy");}
+    if(bb){bb.classList.toggle("pk-sel",scheme==="buttons");bb.setAttribute("aria-pressed",scheme==="buttons");}
+    if(ba){ba.classList.toggle("pk-on",assist);ba.setAttribute("aria-pressed",assist);
+      ba.textContent=assist?"🧲 Ayuda en curvas: SÍ":"🧲 Ayuda en curvas: NO";}
+    if(au){au.classList.toggle("pk-on",!!state.auto);au.setAttribute("aria-pressed",!!state.auto);
+      au.textContent=state.auto?"🤖 Auto: SÍ":"🤖 Auto: NO";}
+    if(so)so.textContent=AU.muted?"🔇 Sonido: NO":"🔊 Sonido: SÍ";
+    if(hint)hint.textContent=scheme==="joy"
+      ?"🕹️ Pulgar izquierdo donde quieras: ◀ ▶ girar · ▲ acelerar · ▼ frenar. Derecha: Boost, Drift y objeto."
+      :"🔘 Izquierda: ◀ ▶ girar. Derecha: GAS, FRENO, BOOST y DRIFT.";
+  }
+  function applyScheme(save){
+    document.body.classList.toggle("pk-joy",scheme==="joy");
+    document.body.classList.toggle("pk-buttons",scheme==="buttons");
+    if(save){try{window.localStorage.setItem("pollito-kart-controls",scheme);}catch(e){}}
+    resetKeys();syncOpts();
+  }
+  function setScheme(s){scheme=(s==="buttons")?"buttons":"joy";applyScheme(true);
+    toast(scheme==="joy"?"🕹️ Joystick flotante":"🔘 Botones · Buttons",1400);}
+  var bj=$("pk-ctl-joy"),bb=$("pk-ctl-buttons");
+  if(bj)bj.addEventListener("click",function(){audioInit();setScheme("joy");});
+  if(bb)bb.addEventListener("click",function(){audioInit();setScheme("buttons");});
+  var ba=$("pk-opt-assist");
+  if(ba)ba.addEventListener("click",function(){
+    assist=!assist;window.__pkCurveAssist=assist;
+    try{window.localStorage.setItem("pollito-kart-curve-assist",assist?"on":"off");}catch(e){}
+    syncOpts();toast(assist?"🧲 Ayuda en curvas: SÍ":"🧲 Ayuda en curvas: NO",1400);
+  });
+  var au=$("pk-opt-auto");
+  if(au)au.addEventListener("click",function(){audioInit();$("btn-auto").click();syncOpts();});
+  var cm=$("pk-opt-cam");
+  if(cm)cm.addEventListener("click",function(){audioInit();cycleCam();});
+  var so=$("pk-opt-sound");
+  if(so)so.addEventListener("click",function(){audioInit();toggleSound();syncOpts();});
+  var vo=$("pk-opt-volver");
+  if(vo)vo.addEventListener("click",function(){
+    audioInit();
+    if(state.phase==="paused")resumeGame();
+    if(state.phase==="racing")respawnPlayer("↩ De vuelta a la pista");
+  });
+  var pm=$("pause-menu");
+  if(pm&&window.MutationObserver)
+    new MutationObserver(function(){if(!pm.classList.contains("hidden"))syncOpts();})
+      .observe(pm,{attributes:true,attributeFilter:["class"]});
+  /* floating joystick: dynamic origin, analog steer + throttle */
+  var joyId=null,ox=0,oy=0;
+  function joyMove(e){
+    var dx=e.clientX-ox,dy=e.clientY-oy,R=52;
+    var d=Math.hypot(dx,dy);
+    if(d>R){dx*=R/d;dy*=R/d;}
+    if(knob)knob.style.transform="translate("+dx+"px,"+dy+"px)";
+    var sx=dx/R,sy=dy/R;
+    if(Math.abs(sx)<0.09)sx=0;
+    keys.steer=-Math.sign(sx)*Math.pow(Math.abs(sx),1.12);
+    keys.throttle=clamp(-sy,-1,1);
+    keys.gas=sy<-0.24;
+    keys.brake=sy>0.3;
+  }
+  function joyEnd(e){
+    if(joyId===null||(e&&e.pointerId!==joyId))return;
+    joyId=null;resetKeys();
+    if(base){base.style.left="";base.style.top="";base.style.opacity=".75";}
+  }
+  if(zone){
+    zone.addEventListener("pointerdown",function(e){
+      if(scheme!=="joy"||state.phase==="menu"||state.phase==="paused")return;
+      e.preventDefault();audioInit();
+      joyId=e.pointerId;ox=e.clientX;oy=e.clientY;
+      document.body.classList.add("pk-joy-used");
+      if(base){
+        var r=zone.getBoundingClientRect();
+        base.style.left=(ox-r.left)+"px";base.style.top=(oy-r.top)+"px";
+        base.style.opacity="1";
+      }
+      try{zone.setPointerCapture(e.pointerId);}catch(err){}
+      joyMove(e);
+    });
+    zone.addEventListener("pointermove",function(e){
+      if(e.pointerId===joyId){e.preventDefault();joyMove(e);}
+    });
+    zone.addEventListener("pointerup",joyEnd);
+    zone.addEventListener("pointercancel",joyEnd);
+    zone.addEventListener("lostpointercapture",joyEnd);
+    zone.addEventListener("contextmenu",function(e){e.preventDefault();});
+  }
+  document.addEventListener("visibilitychange",function(){if(document.hidden)joyEnd();});
+  window.addEventListener("blur",function(){joyEnd();});
+  applyScheme(false);
+  window.__pkControls={
+    get scheme(){return scheme;},
+    get assist(){return assist;},
+    setScheme:setScheme,syncOpts:syncOpts
+  };
+})();
 window.POLLITO={
   state:state,
   get player(){return player;},
