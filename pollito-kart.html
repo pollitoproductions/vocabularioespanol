@@ -2718,7 +2718,7 @@ function updatePlayer(dt){
     p.vel.multiplyScalar(Math.exp(-2.6*dt));
   }else if(state.phase==="racing"||state.phase==="countdown"){
     var steerIn=(input.left?1:0)-(input.right?1:0);
-    if(input.steer!=null)steerIn=input.steer;
+    if(input.steer)steerIn=input.steer;
     if(!input.auto){p._steerSm=lerp(p._steerSm||0,steerIn,1-Math.exp(-9*dt));steerIn=p._steerSm;}
     p.steerVis=lerp(p.steerVis,steerIn,1-Math.exp(-12*dt));
     /* autopilot braking must not trigger drift mode (it did: brake+steer
@@ -2741,7 +2741,7 @@ function updatePlayer(dt){
     var offroad=p.surface==="terrain";
     var maxF=(offroad?52:(input.auto?118:106))+(p.boostTimer>0?30:0)+(p.starTimer>0?14:0);
     if(state.phase==="racing"){
-      if(input.gas&&speedF<maxF)p.vel.addScaledVector(fwd,(p.boostTimer>0?80:55)*(input.throttle!=null?0.45+0.55*Math.abs(input.throttle):1)*dt);
+      if(input.gas&&speedF<maxF)p.vel.addScaledVector(fwd,(p.boostTimer>0?80:55)*(input.throttle?0.45+0.55*Math.abs(input.throttle):1)*dt);
       if(offroad&&speedF>54)p.vel.addScaledVector(fwd,-58*dt);
       if(!input.auto&&window.__pkCurveAssist!==false&&p.grounded&&!offroad&&speedF>40){
         var vSafe=sampleAtProg(p.totalProg+clamp(speedF*0.32,14,34)).vAllow||98;
@@ -3937,7 +3937,7 @@ setTimeout(function(){
   window.__pkCurveAssist=assist;
   var zone=$("pk-joy-zone"),base=$("pk-joy-base"),knob=$("pk-joy-knob");
   function resetKeys(){
-    keys.steer=0;keys.throttle=0;keys.gas=false;keys.brake=false;
+    keys.steer=null;keys.throttle=null;keys.gas=false;keys.brake=false; /* pollito-kart-steer-buttons-v1: analog absent, not 0 -- 0 overrode buttons */
     if(knob)knob.style.transform="";
   }
   function syncOpts(){
