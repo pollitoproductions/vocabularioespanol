@@ -3268,9 +3268,38 @@ window.POLLITO={
 };
 </script>
 
-<style>#pk-site-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(6px + env(safe-area-inset-bottom));z-index:60;display:flex;gap:14px;background:rgba(20,16,40,.82);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 16px;font:600 13px system-ui,sans-serif}#pk-site-nav a{color:#fff;text-decoration:none}body.pk-immersive #pk-site-nav,body:fullscreen #pk-site-nav{display:none}</style>
-<nav id="pk-site-nav"><a href="https://pollitoproductions.github.io/vocabularioespanol/">⌂ Home · Inicio</a><a href="https://pollitoproductions.github.io/vocabularioespanol/#games">🎮 Games · Juegos</a><span style="color:#ccc">© 2026 Brant Fuller</span></nav>
-<!-- pollito-kart-site-v1 no-ads -->
+<style>#pk-site-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(6px + env(safe-area-inset-bottom));z-index:60;display:none;pointer-events:none;gap:14px;background:rgba(20,16,40,.82);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 16px;font:600 13px system-ui,sans-serif}#pk-site-nav.pk-nav-show{display:flex;pointer-events:auto}#pk-site-nav a{color:#fff;text-decoration:none}html.immersive #pk-site-nav,html:fullscreen #pk-site-nav,body.pk-immersive #pk-site-nav,body:fullscreen #pk-site-nav,:fullscreen #pk-site-nav{display:none!important;pointer-events:none!important}</style>
+<nav id="pk-site-nav" aria-hidden="true"><a href="https://pollitoproductions.github.io/vocabularioespanol/">⌂ Home · Inicio</a><a href="https://pollitoproductions.github.io/vocabularioespanol/#games">🎮 Games · Juegos</a><span style="color:#ccc">© 2026 Brant Fuller</span></nav>
+<script>/* pollito-kart-nav-overlay-only-v2 */
+(function(){
+  var nav=document.getElementById('pk-site-nav');
+  if(!nav)return;
+  var ids=['menu','pause-menu','finish-menu'];
+  function sync(){
+    var show=ids.some(function(id){
+      var el=document.getElementById(id);
+      return !!el&&!el.classList.contains('hidden')&&window.getComputedStyle(el).display!=='none';
+    });
+    nav.classList.toggle('pk-nav-show',show);
+    nav.setAttribute('aria-hidden',show?'false':'true');
+    try{nav.inert=!show;}catch(e){}
+  }
+  sync();
+  if(window.MutationObserver){
+    var mo=new MutationObserver(sync);
+    ids.forEach(function(id){
+      var el=document.getElementById(id);
+      if(el)mo.observe(el,{attributes:true,attributeFilter:['class','style']});
+    });
+    mo.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+    if(document.body)mo.observe(document.body,{attributes:true,attributeFilter:['class']});
+  }
+  document.addEventListener('fullscreenchange',sync);
+  document.addEventListener('webkitfullscreenchange',sync);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync);
+})();
+</script>
+<!-- pollito-kart-site-v2 nav-overlay-only no-ads -->
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0426ac3e9ee74f9f8fdc3998faa0bd2e"}'></script><!-- End Cloudflare Web Analytics --></body>
 </html>
 
