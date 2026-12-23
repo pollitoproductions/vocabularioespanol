@@ -234,6 +234,72 @@ body.pk-buttons #btn-gas{width:104px;height:104px}
   #pk-ctl-hint{margin:5px auto 7px;font-size:11.5px}
   .pause-actions{margin-top:8px;gap:7px}
 }
+
+/* pollito-kart-item-button-v1: item button lives in the right cluster,
+   directly above Boost, in both control schemes; empty = dimmed dot. */
+#touch-right{grid-template-areas:"item item" "drift boost" "brake gas"}
+#itemslot{grid-area:item;justify-self:end;position:relative;right:auto;top:auto;width:74px;height:74px;border-radius:22px;touch-action:none}
+#itemslot .ico{font-size:34px;line-height:1}
+#itemslot .lbl{font-size:9px;letter-spacing:.4px;white-space:nowrap;max-width:100%}
+#itemslot:not(.ready){border-color:rgba(255,255,255,.45);background:rgba(8,38,34,.42)}
+#itemslot:disabled{opacity:.42;cursor:default;box-shadow:none}
+body.pk-joy #touch-right{grid-template-areas:"item item" "drift boost"}
+body.pk-joy #itemslot{width:76px;height:76px}
+body.pk-buttons #touch-right{grid-template-areas:"item item" "drift boost" "brake gas"}
+body.pk-buttons #itemslot{width:72px;height:72px}
+/* pause item guide */
+.pk-guide{margin-top:10px;border-top:2px solid rgba(255,255,255,.22);padding-top:8px;text-align:left}
+.pk-guide h3{margin:0 0 6px;font-size:12.5px;letter-spacing:1.4px;color:#ffd23f;text-align:center}
+.pk-guide h3 span{letter-spacing:0;color:#d8fff4;font-size:11px;font-weight:800}
+.pk-guide ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.pk-guide li{font-size:12px;line-height:1.35;color:#eafff8;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:4px 8px}
+.pk-guide b{color:#fff;white-space:nowrap}
+@media (max-width:640px){
+  #itemslot{width:68px;height:68px}
+  #itemslot .ico{font-size:30px}
+  #itemslot .lbl{font-size:8.5px}
+  body.pk-joy #itemslot{width:72px;height:72px}
+  body.pk-buttons #itemslot{width:68px;height:68px}
+  /* compact pause: everything incl. the guide on one portrait screen */
+  .pause-card{padding:10px 12px 12px}
+  .pause-card h1{font-size:27px!important}
+  .pause-card .pause-desc{display:none}
+  .pause-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+  .pause-actions .bigbtn,.pause-actions .ghostbtn{min-height:40px;padding:8px 6px;font-size:13px;white-space:normal;line-height:1.15}
+  .pk-opts{margin-top:8px;padding-top:7px}
+  .pk-opts h3{margin-bottom:5px;font-size:11.5px}
+  .pk-row{gap:6px}
+  .pk-row button{min-height:38px;font-size:12.5px;padding:5px 7px}
+  #pk-ctl-hint{font-size:11px;margin:5px auto 6px;line-height:1.35}
+  .pk-guide{margin-top:8px;padding-top:7px}
+  .pk-guide ul{gap:3px}
+  .pk-guide li{font-size:11.5px;padding:3px 7px}
+}
+@media (max-height:500px){
+  #itemslot{width:60px;height:60px}
+  #itemslot .ico{font-size:26px}
+  #itemslot .lbl{font-size:8px}
+  body.pk-joy #itemslot{width:62px;height:62px}
+  body.pk-buttons #itemslot{width:60px;height:60px}
+}
+@media (max-height:500px) and (min-width:540px){
+  /* compact two-column pause: controls left, item guide right */
+  .pause-card{max-width:min(940px,calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));display:grid;grid-template-columns:minmax(300px,1.05fr) minmax(280px,.95fr);grid-template-areas:"title guide" "actions guide" "opts guide";column-gap:14px;align-content:start;padding:8px 14px 10px;text-align:left}
+  .pause-card>*{min-width:0}
+  .pause-card>h1{grid-area:title;font-size:23px!important;text-align:center}
+  .pause-card>.pause-desc{display:none}
+  .pause-actions{grid-area:actions;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+  .pause-actions .bigbtn,.pause-actions .ghostbtn{min-height:34px;padding:6px;font-size:12.5px;line-height:1.15;white-space:normal}
+  .pk-opts{grid-area:opts;margin-top:7px;padding-top:6px}
+  .pk-opts h3{margin-bottom:4px;font-size:11px;text-align:center}
+  .pk-row{gap:5px}
+  .pk-row button{min-height:32px;font-size:12px;padding:4px 6px;flex-basis:120px}
+  #pk-ctl-hint{font-size:10.5px;line-height:1.3;margin:4px auto 5px;text-align:center}
+  .pk-guide{grid-area:guide;margin-top:0;border-top:none;border-left:2px solid rgba(255,255,255,.22);padding:0 0 0 14px;align-self:start}
+  .pk-guide h3{font-size:11.5px;margin-bottom:5px}
+  .pk-guide ul{gap:3px}
+  .pk-guide li{font-size:11.5px;line-height:1.3;padding:3px 7px}
+}
 </style>
 <meta property="og:image" content="https://images.weserv.nl/?url=pollitoproductions.github.io%2Fvocabularioespanol%2Fpollito-kart-og.svg&w=1200&h=630&fit=cover&output=jpg" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta name="twitter:card" content="summary_large_image" /><meta name="twitter:image" content="https://images.weserv.nl/?url=pollitoproductions.github.io%2Fvocabularioespanol%2Fpollito-kart-og.svg&w=1200&h=630&fit=cover&output=jpg" /><meta name="author" content="Brant Fuller" /><meta name="copyright" content="© 2026 Brant Fuller" />
 <script async data-ad-frequency-hint="120s" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7858482153655813" crossorigin="anonymous"></script>
@@ -337,10 +403,6 @@ window.__pollitoKartRaceAd = function(done) {
 <div class="hud" id="banner"></div>
 <div class="hud" id="toast"></div>
 
-<button class="hud" id="itemslot" aria-label="Use item">
-  <span class="ico" id="item-ico">🎁</span><span class="lbl" id="item-lbl">OBJETO</span>
-</button>
-
 <div class="hud" id="speedo">
   <canvas id="gauge" width="300" height="172"></canvas>
   <div id="boostbar"><div id="boostfill"></div></div>
@@ -352,6 +414,9 @@ window.__pollitoKartRaceAd = function(done) {
   <button class="tbtn steer" id="btn-right" aria-label="Steer right">▶<small>DERECHA</small></button>
 </div>
 <div class="touch" id="touch-right">
+  <button class="tbtn" id="itemslot" type="button" disabled aria-label="Objeto · Use item — sin objeto · no item" title="Objeto · Use item">
+    <span class="ico" id="item-ico">·</span><span class="lbl" id="item-lbl">OBJETO</span>
+  </button>
   <button class="tbtn" id="btn-drift" aria-label="Drift">DRIFT<small>DERAPE</small></button>
   <button class="tbtn" id="btn-boost" aria-label="Boost">BOOST<small>IMPULSO</small></button>
   <button class="tbtn" id="btn-brake" aria-label="Brake">BRAKE<small>FRENO</small></button>
@@ -406,6 +471,16 @@ window.__pollitoKartRaceAd = function(done) {
         <button type="button" id="pk-opt-volver">↩ Volver a la pista</button>
         <button type="button" id="pk-opt-assist" aria-pressed="true">🧲 Ayuda en curvas</button>
       </div>
+    </div>
+    <div class="pk-guide" id="pk-item-guide">
+      <h3>OBJETOS · ITEMS <span>— toca el objeto o pulsa E · tap the item or press E</span></h3>
+      <ul>
+        <li><b>🌽 Maíz Turbo</b> — impulso corto · a short boost</li>
+        <li><b>🍌 Plátano</b> — déjalo detrás de ti; quien lo pise, gira · drop it behind you; whoever hits it spins</li>
+        <li><b>🐢 Caparazón</b> — persigue al rival de delante y lo hace girar; si no hay rival delante, turbo · homes in on the rival ahead and spins them; no rival ahead = turbo</li>
+        <li><b>⭐ Estrella</b> — 6 segundos invencible y más rápido; los rivales que tocas giran · 6 seconds invincible and faster; rivals you touch spin</li>
+        <li><b>🍄 Champiñón</b> — impulso largo y barra de impulso llena · a long boost and a full boost bar</li>
+      </ul>
     </div>
   </div>
 </div>
@@ -2301,16 +2376,20 @@ function giveItem(){
   player.item=ITEMS.filter(function(i){return i.id===id;})[0];
   updateItemSlot();
   SFX.item();
-  toast("🎁 ¡"+player.item.name+"! "+(state.auto?"":"(E o toca el objeto)"),2000);
+  toast(player.item.ico+" ¡"+player.item.name+"! "+(state.auto?"":"(E o toca el objeto)"),2000);
 }
 function updateItemSlot(){
   var ico=$("item-ico"),lbl=$("item-lbl"),slot=$("itemslot");
   if(player&&player.item){
     ico.textContent=player.item.ico;lbl.textContent=player.item.name.toUpperCase();
-    slot.classList.add("ready");
+    slot.classList.add("ready");slot.disabled=false;
+    slot.setAttribute("aria-label","Usar "+player.item.name+" · Use item");
+    slot.title="Usar "+player.item.name+" · Use item (E)";
   }else{
-    ico.textContent="🎁";lbl.textContent="OBJETO";
-    slot.classList.remove("ready");
+    ico.textContent="·";lbl.textContent="OBJETO";
+    slot.classList.remove("ready");slot.disabled=true;
+    slot.setAttribute("aria-label","Objeto · Use item — sin objeto · no item");
+    slot.title="Objeto · Use item";
   }
 }
 function dropBanana(pos,heading,owner){
@@ -3448,7 +3527,17 @@ $("btn-auto").addEventListener("click",function(){
   $("btn-auto").classList.toggle("on",state.auto);
   toast(state.auto?"🤖 Auto-drive ON · ¡Piloto automático!":"🎮 Tú conduces · You drive",1600);
 });
-$("itemslot").addEventListener("click",function(){audioInit();useItem();});
+(function(){
+  var slot=$("itemslot"),lastTap=0;
+  function tapItem(e){
+    if(e&&e.type==="pointerdown"){e.preventDefault();lastTap=Date.now();}
+    else if(Date.now()-lastTap<600)return;
+    audioInit();useItem();
+  }
+  slot.addEventListener("pointerdown",tapItem);
+  slot.addEventListener("click",tapItem);
+  slot.addEventListener("contextmenu",function(e){e.preventDefault();});
+})();
 /* Returning from lock/app-switch never restarts audio by itself: the next
    tap or key press does, through audioInit(). */
 window.addEventListener("pointerdown",function(){audioInit();},true);
@@ -3791,8 +3880,8 @@ setTimeout(function(){
       au.textContent=state.auto?"🤖 Auto: SÍ":"🤖 Auto: NO";}
     if(so)so.textContent=AU.muted?"🔇 Sonido: NO":"🔊 Sonido: SÍ";
     if(hint)hint.textContent=scheme==="joy"
-      ?"🕹️ Pulgar izquierdo donde quieras: ◀ ▶ girar · ▲ acelerar · ▼ frenar. Derecha: Boost, Drift y objeto."
-      :"🔘 Izquierda: ◀ ▶ girar. Derecha: GAS, FRENO, BOOST y DRIFT.";
+      ?"🕹️ Pulgar izquierdo donde quieras: ◀ ▶ girar · ▲ acelerar · ▼ frenar. Derecha: Boost, Drift y objeto (toca su emoji)."
+      :"🔘 Izquierda: ◀ ▶ girar. Derecha: GAS, FRENO, BOOST, DRIFT y objeto (toca su emoji).";
   }
   function applyScheme(save){
     document.body.classList.toggle("pk-joy",scheme==="joy");
