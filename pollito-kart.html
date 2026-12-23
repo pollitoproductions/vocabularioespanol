@@ -302,6 +302,58 @@ body.pk-buttons #itemslot{width:72px;height:72px}
   .pk-guide ul{gap:3px}
   .pk-guide li{font-size:11.5px;line-height:1.3;padding:3px 7px}
 }
+
+  /* pollito-kart-pause-camera-v1: pause is a translucent sheet, not a wall.
+     Portrait: anchored bottom, track clear across the top. Landscape:
+     anchored right, track clear on the left. Camera cycles preview live
+     behind it (updateCamera runs while paused). */
+  #pause-menu{background:radial-gradient(ellipse at 50% 30%,rgba(0,0,0,0) 30%,rgba(4,30,28,.34) 100%);align-items:flex-end}
+  #pause-menu .pause-card{background:rgba(7,42,38,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);max-width:560px;padding:10px 14px 12px;border-radius:20px;max-height:84dvh}
+  #pause-menu .pause-card h1{font-size:24px}
+  #pause-menu .pause-desc{display:none}
+  #pause-menu .pause-actions{margin-top:7px;gap:7px}
+  #pause-menu .pause-actions .bigbtn{padding:9px 20px;font-size:16px;min-height:42px}
+  #pause-menu .pause-actions .ghostbtn{padding:9px 16px;font-size:14px;min-height:42px}
+  #pause-menu .pause-opts{gap:7px;margin-top:8px}
+  #pause-menu .optbtn{min-height:42px;font-size:13.5px;padding:6px 9px}
+  #pause-menu #opt-cam{grid-column:1/-1;font-size:14.5px}
+  #pause-menu #opt-cam .cam-hint{opacity:.75;font-size:11.5px;font-weight:800}
+  #pause-menu .pause-settings{margin-top:8px;gap:7px 16px}
+  #pause-menu .seg button{min-height:34px;padding:5px 11px;font-size:12.5px}
+  #pause-menu .item-guide{margin-top:8px;padding:6px 10px 7px;background:rgba(0,0,0,.22)}
+  #pause-menu .item-guide h3{font-size:10.5px;margin-bottom:4px}
+  #pause-menu .item-guide li{font-size:10.5px;line-height:1.24}
+  /* Joystick anywhere: full-screen zone UNDER buttons/HUD/overlays
+     (z 3 < touch 6 < overlay 10), so touches on Boost/Drift/item/Pausa
+     hit those buttons and never spawn the stick; everywhere else does.
+     Pointer capture keeps a joystick drag from triggering buttons it
+     crosses, and each pointer is tracked by id independently. */
+  #joy-zone,#pk-joy-zone{inset:0;width:auto;height:auto;z-index:3}
+  /* Site-variant pause rows (pk- classes) */
+  #pause-menu .pk-opts{margin-top:7px;padding-top:6px}
+  #pause-menu .pk-opts h3{margin-bottom:4px;font-size:11px}
+  #pause-menu .pk-row{gap:6px}
+  #pause-menu .pk-row button{min-height:38px;font-size:12.5px;padding:5px 7px}
+  #pause-menu #pk-opt-cam{flex:1 1 100%;order:-1;font-size:13.5px}
+  #pause-menu #pk-ctl-hint{font-size:10.5px;margin:4px auto 5px;line-height:1.3}
+  #pause-menu .pk-guide{margin-top:7px;padding-top:6px}
+  #pause-menu .pk-guide li{font-size:10.5px;line-height:1.24;padding:3px 7px}
+  @media (orientation:landscape) and (max-height:560px){
+    #pause-menu{align-items:center;justify-content:flex-end}
+    #pause-menu .pk-row button{min-height:34px}
+    #pause-menu .pk-guide li{font-size:10px}
+    #pause-menu .pause-card{max-width:min(680px,76vw);max-height:94dvh;padding:8px 12px 10px}
+    #pause-menu .pause-card h1{font-size:21px!important}
+    #pause-menu .pause-actions{margin-top:5px}
+    #pause-menu .pause-actions .bigbtn,#pause-menu .pause-actions .ghostbtn{min-height:38px;padding:7px 16px}
+    #pause-menu .pause-opts{margin-top:6px;gap:6px}
+    #pause-menu .optbtn{min-height:38px;font-size:12.5px}
+    #pause-menu #opt-cam{font-size:13.5px}
+    #pause-menu .pause-settings{margin-top:6px}
+    #pause-menu .seg button{min-height:32px}
+    #pause-menu .item-guide{margin-top:6px}
+    #pause-menu .item-guide li{font-size:9.5px;line-height:1.18}
+  }
 </style>
 
 <script async data-ad-frequency-hint="120s" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7858482153655813" crossorigin="anonymous"></script>
@@ -468,7 +520,7 @@ window.__pollitoKartRaceAd = function(done) {
       <p id="pk-ctl-hint"></p>
       <div class="pk-row pk-grid">
         <button type="button" id="pk-opt-auto" aria-pressed="false">🤖 Auto</button>
-        <button type="button" id="pk-opt-cam">🎥 Cámara</button>
+        <button type="button" id="pk-opt-cam" aria-label="Cámara · Camera: 3ª persona cerca · 3rd person close">🎥 Cámara · Camera: 3ª persona cerca · 3rd person close ›</button>
         <button type="button" id="pk-opt-sound">🔊 Sonido</button>
         <button type="button" id="pk-opt-volver">↩ Volver a la pista</button>
         <button type="button" id="pk-opt-assist" aria-pressed="true">🧲 Ayuda en curvas</button>
@@ -2238,7 +2290,7 @@ function saveRecords(){
 }
 var savedRecords=loadRecords();
 var state={
-  phase:"menu",trackIdx:0,charIdx:0,auto:false,camMode:0,
+  phase:"menu",trackIdx:0,charIdx:0,auto:false,camMode:(function(){try{var c=parseInt(window.localStorage.getItem("pollito-kart-cam"),10);return (c===0||c===1||c===2)?c:0;}catch(e){return 0;}})(),
   raceTime:0,countT:0,lapStart:0,lapTimes:[],bestLap:null,
   sessionBest:savedRecords.best,trophies:savedRecords.trophies,
   mode:"race",ttBest:savedRecords.tt||{},ttNewRecord:false,
@@ -3541,7 +3593,9 @@ window.addEventListener("keyup",function(e){
 });
 function cycleCam(){
   state.camMode=(state.camMode+1)%3;
-  toast(["🎥 Cámara: chase","🎥 Cámara: lejos (far)","🎥 Cámara: piloto (hood)"][state.camMode],1300);
+  try{window.localStorage.setItem("pollito-kart-cam",String(state.camMode));}catch(e){}
+  if(window.__pkControls)window.__pkControls.syncOpts();
+  toast("🎥 Cámara · Camera: "+["3\u00aa persona cerca \u00b7 3rd person close","3\u00aa persona lejos \u00b7 3rd person far","1\u00aa persona (piloto) \u00b7 1st person (hood)"][state.camMode],1600);
 }
 /* ================= FULLSCREEN (pause menu only, F key may stay) =================
    Android / desktop / iPad: true native fullscreen first. iPhone, or a
@@ -4046,8 +4100,12 @@ setTimeout(function(){
       au.disabled=state.mode==="tt";
       au.textContent=state.mode==="tt"?"🤖 Auto: —":state.auto?"🤖 Auto: SÍ":"🤖 Auto: NO";}
     if(so)so.textContent=AU.muted?"🔇 Sonido: NO":"🔊 Sonido: SÍ";
+    var cmBtn=$("pk-opt-cam");
+    if(cmBtn){var camName=["3\u00aa persona cerca \u00b7 3rd person close","3\u00aa persona lejos \u00b7 3rd person far","1\u00aa persona (piloto) \u00b7 1st person (hood)"][state.camMode];
+      cmBtn.textContent="🎥 Cámara · Camera: "+camName+" ›";
+      cmBtn.setAttribute("aria-label","Cámara · Camera: "+camName);}
     if(hint)hint.textContent=scheme==="joy"
-      ?"🕹️ Pulgar izquierdo donde quieras: ◀ ▶ girar · ▲ acelerar · ▼ frenar. Derecha: Boost, Drift y objeto (toca su emoji)."
+      ?"🕹️ Toca donde quieras (menos los botones): ◀ ▶ girar · ▲ acelerar · ▼ frenar. Boost, Drift y objeto se tocan con el otro pulgar."
       :"🔘 Izquierda: ◀ ▶ girar. Derecha: GAS, FRENO, BOOST, DRIFT y objeto (toca su emoji).";
   }
   function applyScheme(save){
@@ -4105,8 +4163,11 @@ setTimeout(function(){
   if(zone){
     zone.addEventListener("pointerdown",function(e){
       if(scheme!=="joy"||state.phase==="menu"||state.phase==="paused")return;
+      if(joyId!==null)return; /* second thumb = buttons, never a new origin */
       e.preventDefault();audioInit();
-      joyId=e.pointerId;ox=e.clientX;oy=e.clientY;
+      joyId=e.pointerId;
+      ox=clamp(e.clientX,70,Math.max(70,innerWidth-70));
+      oy=clamp(e.clientY,70,Math.max(70,innerHeight-70));
       document.body.classList.add("pk-joy-used");
       if(base){
         var r=zone.getBoundingClientRect();
