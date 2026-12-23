@@ -1694,25 +1694,15 @@ function buildPickups(def,rng){
       boxList.push({mesh:box,active:true,timer:0,baseY:box.position.y});
     });
   });
-  /* golden crate obstacles (from the original track) */
-  var crateTex=canvasTex(128,128,function(g,w,h){
-    g.fillStyle="#e8a812";g.fillRect(0,0,w,h);
-    g.strokeStyle="#8a5f00";g.lineWidth=9;g.strokeRect(7,7,w-14,h-14);
-    g.fillStyle="#fff3b0";g.textAlign="center";g.textBaseline="middle";
-    g.font="900 72px 'Trebuchet MS',sans-serif";g.fillText("★",64,68);
-  });
-  for(var oi=0;oi<13;oi++){
-    var ou=(oi+0.33)/13+ (rng()-0.5)*0.02;
-    var os=samples[Math.floor(((ou%1)+1)%1*N)%N];
-    var olat=(rng()-0.5)*(TRACK_W-17);
-    if(Math.abs(olat)<6)olat+=10;
-    var crate=new THREE.Mesh(new THREE.BoxGeometry(4.6,4.6,4.6),
-      new THREE.MeshStandardMaterial({map:crateTex,roughness:0.55,metalness:0.25}));
-    crate.position.set(os.pos.x+os.left.x*olat,roadYAt(os,olat)+2.3,os.pos.z+os.left.z*olat);
-    crate.rotation.y=rng()*3;crate.castShadow=true;
-    worldGroup.add(crate);
-    cubeList.push({mesh:crate,r:4.4,prog:progOf(Math.floor(((ou%1)+1)%1*N)%N),lat:olat});
-  }
+  /* pollito-kart-launch-clear-v1: no solid crates on the track.
+     The old 13 golden crates per track guaranteed one near the start
+     line (La Granja: on the grid; elsewhere ~2s into the launch, in
+     the grid lanes), and Brant's call is the track is not wide enough
+     to need solid obstacles on the racing surface at all. Item boxes
+     stay collectible-only; rolling hazards stay. cubeList remains
+     empty, so collision/autopilot avoidance loops are no-ops. The
+     39 rng draws preserve downstream seeded scenery placement. */
+  for(var oi=0;oi<39;oi++)rng();
   /* ramps */
   def.ramps.forEach(function(u){
     var s=samples[Math.floor(u*N)%N];
