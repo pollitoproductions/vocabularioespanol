@@ -3226,13 +3226,18 @@ function updateCamera(dt){
     camera.position.copy(camPos);
     camera.lookAt(p.pos.x,p.pos.y+4,p.pos.z);
     camHeading=p.heading;
-  }else if(state.camMode===2){
+  }else if(state.camMode===2&&!(p.spinTimer>0)){
     var fwd=V3(Math.sin(p.heading),0,Math.cos(p.heading));
     camera.position.set(p.pos.x+fwd.x*1.2,p.pos.y+5.1,p.pos.z+fwd.z*1.2);
     camera.lookAt(p.pos.x+fwd.x*60,p.pos.y+3.4,p.pos.z+fwd.z*60);
     camPos.copy(camera.position);
   }else{
-    camHeading=angLerp(camHeading,p.heading,1-Math.exp(-(p.drifting?3.2:4.6)*dt));
+    /* camera yaw is independent of kart spin: while spinning it holds
+       the track direction so you watch the kart spin, never the world */
+    var trackHead=Math.atan2(sampleAtProg(p.totalProg).tan.x,sampleAtProg(p.totalProg).tan.z);
+    var headDev=Math.abs(((p.heading-trackHead)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI);
+    var camTarget=(p.spinTimer>0||headDev>0.9)?trackHead:p.heading;
+    camHeading=angLerp(camHeading,camTarget,1-Math.exp(-(p.spinTimer>0?1.6:(p.drifting?3.2:4.6))*dt));
     var dist2=(state.camMode===1?36:22)+Math.abs(p.speedVis)*0.045;
     var height=state.camMode===1?16:10;
     var desired=V3(p.pos.x-Math.sin(camHeading)*dist2,
@@ -3244,7 +3249,7 @@ function updateCamera(dt){
     }
     camPos.lerp(desired,1-Math.exp(-6.5*dt));
     camera.position.set(camPos.x+shX,camPos.y+shY,camPos.z);
-    var lookF=V3(Math.sin(p.heading),0,Math.cos(p.heading));
+    var lookF=V3(Math.sin(camHeading),0,Math.cos(camHeading));
     camera.lookAt(p.pos.x+lookF.x*13,p.pos.y+3.6,p.pos.z+lookF.z*13);
   }
   var targetFov=68+(player.boosting&&state.phase==="racing"?(REDUCED?3:9):0)+clamp(Math.abs(player.speedVis)-90,0,60)*0.05;
