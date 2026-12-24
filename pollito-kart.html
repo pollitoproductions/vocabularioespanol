@@ -392,6 +392,35 @@ body.pk-buttons #itemslot{width:72px;height:72px}
     #menu .startbar #btn-start{font-size:15px;padding:7px 10px}
     #menu .startbar #btn-tt{font-size:13px;padding:7px 10px}
   }
+
+  /* pollito-kart-hud-ramps-v1: stats pill can never run under the
+     minimap (bilingual strings, narrow portrait); speedo clears the
+     button cluster; centre pills sit below stats/minimap/pause */
+  #stats{box-sizing:border-box;max-width:calc(100vw - 168px)}
+  #stats .big,#stats .row{overflow-wrap:break-word}
+  @media (max-width:640px){
+    #stats{min-width:0;max-width:calc(100vw - 122px);padding:6px 9px 7px}
+    #stats .big{font-size:17px;line-height:1.12}
+    #stats .row{font-size:11px;line-height:1.3;margin-top:3px}
+    #minimap-wrap{width:84px;height:84px;right:calc(10px + env(safe-area-inset-right,0px))}
+    #topbtns{top:calc(126px + env(safe-area-inset-top,0px))}
+    #speedo{width:104px;bottom:calc(190px + env(safe-area-inset-bottom,0px) + var(--bottom-padding,0px))}
+    #speedo canvas{width:104px;height:60px}#boostbar{width:104px}
+    #boostlabel{font-size:9.5px;letter-spacing:1.2px}
+    #wrongway{top:calc(170px + env(safe-area-inset-top,0px));font-size:16px;padding:6px 14px;max-width:92vw}
+    #toast{top:calc(218px + env(safe-area-inset-top,0px));font-size:13.5px;max-width:92vw}
+  }
+  @media (max-width:380px){
+    #stats{max-width:calc(100vw - 114px)}
+    #stats .big{font-size:16px}#stats .row{font-size:10.5px}
+    #minimap-wrap{width:78px;height:78px}
+    #topbtns{top:calc(120px + env(safe-area-inset-top,0px))}
+  }
+  @media (max-height:480px) and (min-width:540px){
+    #stats{min-width:0;max-width:calc(100vw - 112px)}
+    #minimap-wrap{width:72px;height:72px;right:calc(10px + env(safe-area-inset-right,0px))}
+    #topbtns{top:calc(96px + env(safe-area-inset-top,0px))}
+  }
 </style>
 
 <script async data-ad-frequency-hint="120s" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7858482153655813" crossorigin="anonymous"></script>
@@ -1865,12 +1894,18 @@ function buildPickups(def,rng){
       for(var i=0;i<3;i++){g.beginPath();g.moveTo(14,96-i*34);g.lineTo(64,58-i*34);g.lineTo(114,96-i*34);g.lineTo(114,112-i*34);g.lineTo(64,76-i*34);g.lineTo(14,112-i*34);g.fill();}
     });
     var ramp=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:rampTex,roughness:0.6}));
-    ramp.position.copy(s.pos);ramp.position.y+=0.3;
+    /* pollito-kart-hud-ramps-v1: base flush with road surface --
+       pitch with road slope, roll with banking, embedded 0.05 under
+       road centre (pos.y+0.48) so the approach edge has no lip */
+    ramp.position.copy(s.pos);ramp.position.y+=0.43;
     ramp.rotation.order="YXZ";
     ramp.rotation.y=Math.atan2(s.tan.x,s.tan.z);
+    ramp.rotation.x=-Math.asin(clamp(s.tan.y,-1,1));
+    ramp.rotation.z=-(s.bank||0);
     ramp.castShadow=true;
     worldGroup.add(ramp);
-    rampList.push({prog:progOf(Math.floor(u*N)%N),lat:0,mesh:ramp});
+    /* launch trigger at the visual lip (+9 units), not ramp centre */
+    rampList.push({prog:progOf(Math.floor(u*N)%N)+9/(TRACK_LEN/N),lat:0,mesh:ramp});
   });
   /* boost pads */
   var padTex=canvasTex(160,110,function(g,w,h){
@@ -3052,7 +3087,7 @@ function checkPickups(prevProg,dt){
     }
   });
   rampList.forEach(function(r){
-    if(crossed(prevProg,p.totalProg,r.prog)&&Math.abs(p.lat)<19&&p.grounded&&Math.abs(p.speedVis)>32){
+    if(crossed(prevProg,p.totalProg,r.prog)&&Math.abs(p.lat)<16.5 /* pollito-kart-hud-ramps-v1: gate = mesh half-width */&&p.grounded&&Math.abs(p.speedVis)>32){
       var gf=curDef.gravity?Math.sqrt(curDef.gravity/78):1;
       p.vy=(15+Math.abs(p.speedVis)*0.23)*gf;
       p.grounded=false;p.airTime=0;
