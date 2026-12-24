@@ -14,6 +14,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b3b3a;font-family:Nu
 button{font-family:inherit;cursor:pointer;border:none;min-height:40px}
 #wrap{position:fixed;inset:0;overflow:hidden;background:#79c7e3}
 canvas.game{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* El Silencio stole the color: world + battle scene render grayscale
+   until the current pueblo's medalla is won. UI/questions never filter. */
+#world,#battleCanvas{transition:filter 1.4s ease}
+#heroLayer{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:10;pointer-events:none}
+#battleFx{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:2;pointer-events:none}
+@media (prefers-reduced-motion:reduce){#world,#battleCanvas{transition:none}}
 .hidden{display:none!important}
 /* ---------- HUD ---------- */
 #hud{position:absolute;top:0;left:0;right:0;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;z-index:20}
@@ -245,6 +251,7 @@ window.__pollitoAtrapalosStartAd = function(done) {
 <body>
 <div id="wrap">
   <canvas id="world" class="game"></canvas>
+  <canvas id="heroLayer"></canvas>
 
   <div id="hud" class="hidden">
     <div id="hudLeft">
@@ -274,6 +281,7 @@ window.__pollitoAtrapalosStartAd = function(done) {
   <div id="battle" class="hidden">
     <div id="battleScene">
       <canvas id="battleCanvas"></canvas>
+      <canvas id="battleFx"></canvas>
       <div class="bcard" id="enemyCard"></div>
       <div class="bcard" id="playerCard"></div>
     </div>
@@ -947,16 +955,39 @@ S=freshState();
 
 /* ---------------- Audio (original synth) ---------------- */
 let AC=null,masterGain=null,musicTimer=null,musicMode="title",noteI=0,nextNoteT=0;
+/* Music chain only: musicGain -> lowpass -> master. In a pueblo whose
+   medalla isn't won, El Silencio muffles the music (filter partly closed,
+   a little quieter, no sparkle layer); winning opens it back up.
+   SFX bypass the filter and stay clear. */
+let musicGain=null,musicFilter=null,musicMuffled=null;
 function audioInit(){if(AC){if(AC.state!=="running")AC.resume().catch(()=>{});return}
   try{AC=new (window.AudioContext||window.webkitAudioContext)();
   masterGain=AC.createGain();masterGain.gain.value=S.muted?0:0.55;masterGain.connect(AC.destination);
+  musicFilter=AC.createBiquadFilter();musicFilter.type="lowpass";musicFilter.Q.value=0.5;
+  musicGain=AC.createGain();
+  musicGain.connect(musicFilter);musicFilter.connect(masterGain);
+  musicMuffled=null;updateMusicTone(true);
   nextNoteT=AC.currentTime+0.1;musicTimer=setInterval(musicTick,90);}catch(e){}}
-function tone(f,t0,dur,type,vol,slideTo){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();
+function updateMusicTone(instant){
+  if(!AC||!musicFilter)return;
+  const muffled=(typeof isWorldGray==="function")&&isWorldGray();
+  if(muffled===musicMuffled&&!instant)return;
+  musicMuffled=muffled;
+  const t=AC.currentTime,freq=muffled?1100:16000,vol=muffled?0.75:1;
+  if(instant){musicFilter.frequency.value=freq;musicGain.gain.value=vol;return;}
+  musicFilter.frequency.cancelScheduledValues(t);
+  musicFilter.frequency.setValueAtTime(Math.max(60,musicFilter.frequency.value),t);
+  musicFilter.frequency.exponentialRampToValueAtTime(freq,t+(muffled?0.9:1.9));
+  musicGain.gain.cancelScheduledValues(t);
+  musicGain.gain.setValueAtTime(musicGain.gain.value,t);
+  musicGain.gain.linearRampToValueAtTime(vol,t+(muffled?0.9:1.9));
+}
+function tone(f,t0,dur,type,vol,slideTo,dest){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();
   o.type=type||"triangle";o.frequency.setValueAtTime(f,t0);
   if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t0+dur);
   g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol||0.16,t0+0.015);
   g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
-  o.connect(g);g.connect(masterGain);o.start(t0);o.stop(t0+dur+0.05);}
+  o.connect(g);g.connect(dest||masterGain);o.start(t0);o.stop(t0+dur+0.05);}
 function sfx(name){if(!AC||S.muted)return;const t=AC.currentTime;
   if(name==="blip")tone(880,t,0.09,"sine",0.12);
   else if(name==="good"){tone(660,t,0.12,"sine",0.16);tone(880,t+0.09,0.14,"sine",0.16);tone(1320,t+0.18,0.2,"sine",0.14)}
@@ -975,13 +1006,15 @@ const SCALES={title:{bpm:112,root:261.63,mel:[0,4,7,12,7,4,2,4,0,4,7,9,7,4,2,0],
  battle:{bpm:152,root:220,mel:[0,0,3,5,7,5,3,0,0,0,3,5,10,7,5,3],bass:[0,0,8,10]},
  sad:{bpm:84,root:246.94,mel:[0,-1,3,0,-4,-1,0,3],bass:[0,-4,-2,0]}};
 function musicTick(){if(!AC||S.muted||document.hidden)return;
+  updateMusicTone();
   const sc=SCALES[musicMode]||SCALES.world;const spb=60/sc.bpm/2;
   while(nextNoteT<AC.currentTime+0.28){
     const i=noteI%sc.mel.length;
     const f=sc.root*Math.pow(2,sc.mel[i]/12);
-    tone(f,nextNoteT,spb*1.7,"triangle",0.085);
-    if(i%4===0)tone(sc.root/2*Math.pow(2,sc.bass[(noteI>>2)%sc.bass.length]/12),nextNoteT,spb*3.6,"sine",0.11);
-    if(i%2===1)tone(f*2,nextNoteT,spb*0.7,"sine",0.02);
+    tone(f,nextNoteT,spb*1.7,"triangle",0.085,null,musicGain);
+    if(i%4===0)tone(sc.root/2*Math.pow(2,sc.bass[(noteI>>2)%sc.bass.length]/12),nextNoteT,spb*3.6,"sine",0.11,null,musicGain);
+    /* sparkle layer only where the words (and music) are restored */
+    if(i%2===1&&!musicMuffled)tone(f*2,nextNoteT,spb*0.7,"sine",0.02,null,musicGain);
     noteI++;nextNoteT+=spb;}}
 document.addEventListener("visibilitychange",()=>{if(!AC)return;
   if(document.hidden)AC.suspend().catch(()=>{});
@@ -2079,12 +2112,164 @@ function npcVisible(n){
 
 /* ---------------- World rendering ---------------- */
 const worldC=$("world"),wctx=worldC.getContext("2d");
+const heroC=$("heroLayer"),hctx=heroC.getContext("2d");
 let VW=0,VH=0,DPR=1,mode="title",gameT=0;
+/* ---- Stolen color & music ----
+   A pueblo/route whose medalla isn't won yet renders black-and-white
+   (El Silencio took the color with the words) and its music is muffled.
+   Derived purely from S.medallas, so existing saves just work: pueblos
+   already won are in color. The hero + lead criatura are redrawn in
+   color on #heroLayer so they pop against the gray world. UI, panels,
+   dialogue and every question/choice stay full color always. */
+let lastGray=null,grayOverlayUntil=0,colorHoldTown=null,confetti=[];
+function currentRegionId(){
+  if(mode==="battle"&&typeof B!=="undefined"&&B)return B.town||B.biome;
+  return nearestTown(S.px,S.py).id;
+}
+function isWorldGray(){
+  if(mode==="title")return false;
+  const id=currentRegionId();
+  if(colorHoldTown===id)return true;   /* hold gray until the victory moment */
+  return !S.medallas.includes(id);
+}
+function updateColorState(){
+  const gray=isWorldGray();
+  if(gray!==lastGray){
+    lastGray=gray;
+    const f=gray?"grayscale(1) contrast(1.03)":"grayscale(0) contrast(1)";
+    worldC.style.filter=f;
+    $("battleCanvas").style.filter=f;
+    if(!gray)grayOverlayUntil=performance.now()+1700;
+  }
+  updateMusicTone();
+}
+function celebrateColorReturn(){
+  /* saturation sweep (longer transition) + confetti over the hero layer */
+  worldC.style.transitionDuration="2.4s";
+  setTimeout(()=>{worldC.style.transitionDuration="";},2600);
+  const reduced=window.matchMedia&&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduced)return;
+  const cols=["#ff5d8f","#ffd94d","#2ec4b6","#57c4d6","#c77dff","#ff9e5e","#57cc5e"];
+  for(let i=0;i<90;i++)confetti.push({
+    x:S.px+rnd(-3.4,3.4),y:S.py-rnd(2.2,4.6),
+    vx:rnd(-0.7,0.7),vy:rnd(0.7,1.7),r:rnd(3,6.5),
+    rot:rnd(0,6.28),vr:rnd(-4,4),col:choice(cols),t0:gameT,life:rnd(1.8,2.8)});
+}
+/* ---- Mist gates: soft difficulty gating ----
+   El Silencio's mist blocks pueblos more than one step beyond your
+   medalla count, so the ring is guided Granja→Desierto→Selva→Nieve→
+   Playa→Volcán, while one pueblo ahead stays reachable (spicy, scaled).
+   Backtracking and fast-travel to visited pueblos are always open, and
+   a save already beyond a gate is never trapped (see updatePlayer).
+   After the finale every blockage is gone. */
+const GATES=[[0,1],[1,2],[2,3],[3,4],[4,5],[0,5]].map(pair=>{
+  const a=TOWNS[pair[0]],b=TOWNS[pair[1]];
+  const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy);
+  return{id:b.id,destIdx:pair[1],dest:b,x:(a.x+b.x)/2,y:(a.y+b.y)/2,
+    ux:dx/L,uy:dy/L,px:-dy/L,py:dx/L};
+});
+let mistPuffs=[],lastMistMsg=0;const gateDissolve={};
+function allowedTownIdx(){return S.flags.completed?5:Math.min(5,S.medallas.length+1)}
+function gateActive(gt){return gt.destIdx>allowedTownIdx()}
+function regionBlocked(x,y){
+  if(S.flags.completed)return false;
+  return TOWNS.indexOf(nearestTown(x,y))>allowedTownIdx();
+}
+function nextMedallaTown(){return TOWNS.find(t=>!S.medallas.includes(t.id))||TOWNS[0]}
+function mistBump(){
+  walkTarget=null;
+  for(let i=0;i<7;i++)mistPuffs.push({x:S.px+rnd(-0.9,0.9),y:S.py+rnd(-0.7,0.5),
+    vx:rnd(-0.4,0.4),vy:rnd(-0.55,-0.15),t0:gameT,life:rnd(0.8,1.4)});
+  const now=performance.now();
+  if(now-lastMistMsg<3800)return;lastMistMsg=now;
+  const req=nextMedallaTown();
+  sfx("blip");
+  toast("🌫️ La niebla de El Silencio es demasiado espesa…",
+    "Too thick! Win the "+req.medalla+" ("+req.name+") first.");
+}
+function drawGate(ctx,gt,tp,camX,camY){
+  const sx=gt.x*tp-camX,sy=gt.y*tp-camY;
+  /* dissolve once, the first time you reach a gate your medalla opened */
+  let progress=gateActive(gt)?0:1;
+  if(!gateActive(gt)&&gt.destIdx>=2){
+    if(!S.flags.gatesDissolved)S.flags.gatesDissolved={};
+    if(!S.flags.gatesDissolved[gt.id]&&!gateDissolve[gt.id]&&
+       Math.hypot(S.px-gt.x,S.py-gt.y)<14){
+      gateDissolve[gt.id]=gameT;S.flags.gatesDissolved[gt.id]=1;save();
+      sfx("heal");
+      toast("🌫️✨ ¡La niebla se disipó!","The mist cleared — road to "+gt.dest.name+" open!");
+    }
+    if(gateDissolve[gt.id]!==undefined){
+      progress=(gameT-gateDissolve[gt.id])/2.2;
+      if(progress>=1){delete gateDissolve[gt.id];progress=1;}
+    }else progress=1;
+  }
+  if(gateActive(gt)||progress<1){
+    const fade=1-progress;
+    /* themed debris at the base of the wall */
+    const debris={selva:"#2f5e35",nieve:"#d8ecf7",playa:"#c9b8a0",
+      volcan:"#4a3542",desierto:"#c98a5e",granja:"#8a7a6a"}[gt.dest.biome];
+    for(let i=-8.2;i<=8.2;i+=1.35){
+      const bx=sx+gt.px*i*tp,by=sy+gt.py*i*tp+tp*0.34;
+      const rr2=tp*Math.max(0.2,0.52-Math.abs(i)*0.03)*(1+progress*0.25);
+      ctx.fillStyle=debris;ell(ctx,bx,by,rr2,rr2*0.62);ctx.fill();
+      if(gt.dest.biome==="volcan"){ctx.strokeStyle="rgba(242,96,12,"+(0.8*fade)+")";
+        ctx.lineWidth=2.4;ctx.beginPath();
+        ctx.moveTo(bx-rr2*0.5,by);ctx.lineTo(bx,by-rr2*0.3);ctx.lineTo(bx+rr2*0.5,by);ctx.stroke();}
+      if(gt.dest.biome==="selva"){ctx.strokeStyle="rgba(29,80,40,"+(0.85*fade)+")";
+        ctx.lineWidth=3;ctx.beginPath();
+        ctx.arc(bx,by-rr2*0.4,rr2*0.75,Math.PI*1.05,Math.PI*1.95);ctx.stroke();}
+    }
+    /* swirling mist wall */
+    for(let row=-1;row<=1;row++)for(let i=-8.7;i<=8.7;i+=1.45){
+      const swirl=Math.sin(gameT*1.25+i*1.65+row*2.1)*tp*0.16;
+      const bx=sx+(gt.px*i+gt.ux*row*0.95)*tp+swirl;
+      const by=sy+(gt.py*i+gt.uy*row*0.95)*tp-tp*(0.55+row*0.28)
+        +Math.cos(gameT*1.05+i*1.3)*tp*0.1-progress*tp*1.5;
+      const rad=tp*Math.max(0.42,0.95-Math.abs(i)*0.05)*(1+progress*0.85);
+      const a=0.5*fade*(1-Math.abs(i)/11.5)*(row===0?1:0.72);
+      ctx.fillStyle="rgba(196,212,221,"+a+")";
+      ell(ctx,bx,by,rad,rad*0.66);ctx.fill();
+      ctx.fillStyle="rgba(118,138,154,"+(a*0.55)+")";
+      ell(ctx,bx-rad*0.18,by+rad*0.16,rad*0.62,rad*0.4);ctx.fill();
+    }
+    /* spiral wisps */
+    ctx.strokeStyle="rgba(235,242,246,"+(0.65*fade)+")";ctx.lineWidth=3;ctx.lineCap="round";
+    for(let k=-3;k<=3;k++){
+      const bx=sx+gt.px*k*2.5*tp,by=sy+gt.py*k*2.5*tp-tp*0.95-progress*tp*1.6;
+      const a0=gameT*1.7+k*1.9;
+      ctx.beginPath();ctx.arc(bx,by,tp*0.42,a0,a0+Math.PI*1.35);ctx.stroke();
+      ctx.beginPath();ctx.arc(bx,by,tp*0.24,a0+2,a0+2+Math.PI*1.2);ctx.stroke();
+    }
+  }
+  /* signpost beside the road */
+  if(gt.destIdx>=2){
+    const gx=sx+gt.px*3.6*tp,gy=sy+gt.py*3.6*tp;
+    ctx.fillStyle="rgba(20,50,40,.25)";ell(ctx,gx,gy+tp*0.34,tp*0.3,tp*0.1);ctx.fill();
+    ctx.fillStyle="#7a4a26";rr(ctx,gx-tp*0.06,gy-tp*0.28,tp*0.12,tp*0.62,tp*0.04);ctx.fill();
+    ctx.fillStyle="#a9744f";rr(ctx,gx-tp*0.52,gy-tp*0.92,tp*1.04,tp*0.66,tp*0.12);ctx.fill();
+    ctx.strokeStyle="#6f4525";ctx.lineWidth=2.6;ctx.stroke();
+    ctx.font=(tp*0.44)+"px serif";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText(gateActive(gt)?"🌫️":"★",gx,gy-tp*0.58);
+    ctx.textBaseline="alphabetic";
+  }
+}
+/* Wild/trainer levels blend toward your team so one pueblo ahead is
+   spicy, not impossible. Guardian teams stay fixed challenges. */
+function teamAvgLv(){const t=S.team.filter(m=>m.hp>0);
+  const list=t.length?t:S.team;
+  return list.reduce((a,m)=>a+m.lv,0)/Math.max(1,list.length);}
+function scaledLv(base){
+  const avg=teamAvgLv();
+  return clamp(Math.round(base*0.68+avg*0.32)+irnd(-1,2),2,Math.max(3,Math.round(avg)+6));
+}
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);
   VW=window.innerWidth;VH=window.innerHeight;
-  [worldC,$("battleCanvas")].forEach(c=>{c.width=VW*DPR;c.height=VH*DPR});
-  const bs=$("battleScene");const bc=$("battleCanvas");
-  bc.width=bs.clientWidth*DPR;bc.height=bs.clientHeight*DPR;}
+  [worldC,heroC,$("battleCanvas")].forEach(c=>{c.width=VW*DPR;c.height=VH*DPR});
+  const bs=$("battleScene");const bc=$("battleCanvas"),fx=$("battleFx");
+  bc.width=bs.clientWidth*DPR;bc.height=bs.clientHeight*DPR;
+  fx.width=bs.clientWidth*DPR;fx.height=bs.clientHeight*DPR;}
 window.addEventListener("resize",resize);
 function tilePx(){return VW<VH?clamp(VW/12.5,34,72):clamp(VH/12,34,64)}
 function drawDeco(ctx,kind,x,y,tp,t){
@@ -2310,45 +2495,77 @@ function drawWorld(){
     }});});
   /* follower = first healthy team member */
   const lead=S.team.find(m=>m.hp>0)||S.team[0];
+  let followerPos=null;
   if(lead){const back={up:[0,1.05],down:[0,-1.05],left:[1.05,0],right:[-1.05,0]}[S.dir]||[0,1.05];
     const f=followerTrail.length>14?followerTrail[Math.min(16,followerTrail.length-1)]
       :{x:S.px+back[0],y:S.py+back[1]};
+    followerPos=f;
     ents.push({y:f.y+0.3,fn:()=>drawCreature(ctx,lead.sp,f.x*tp-camX,f.y*tp-camY,tp*0.92,
       {t:gameT,flip:S.dir==="left"})});}
-  if(walkTarget&&mode==="world"){
-    const wx=walkTarget.x*tp-camX,wy=walkTarget.y*tp-camY;
-    ctx.strokeStyle="#ffd94d";ctx.lineWidth=3.5;
-    ell(ctx,wx,wy,tp*0.3+Math.sin(gameT*6)*3,tp*0.16+Math.sin(gameT*6)*1.6);ctx.stroke();
-    ctx.fillStyle="#ffd94d";ell(ctx,wx,wy,4,4);ctx.fill();}
+  /* mist-wall gates on routes to pueblos too far ahead */
+  GATES.forEach(gt=>{
+    if(gt.x<x0-9||gt.x>x1+9||gt.y<y0-9||gt.y>y1+9)return;
+    ents.push({y:gt.y+2.4,fn:()=>drawGate(ctx,gt,tp,camX,camY)});});
   ents.push({y:S.py+0.4,fn:()=>drawPerson(ctx,S.px*tp-camX,S.py*tp-camY,tp,
     {skin:"#f2c49b",outfit:"#0e7c86",hat:"cap",capColor:"#ffb703",dir:S.dir,
      walking:playerMoving,backpack:S.dir==="up",pants:"#33526b"},gameT)});
   ents.sort((a,b)=>a.y-b.y).forEach(e=>e.fn());
-  /* objective arrow */
-  const obj=currentObjective();
-  if(obj&&obj.x!==undefined&&mode==="world"){
-    const sx=obj.x*tp-camX,sy=obj.y*tp-camY;
-    ctx.save();
-    if(sx>-40&&sx<VW+40&&sy>-40&&sy<VH+40){
-      const bounce=Math.sin(gameT*4)*7;
-      ctx.fillStyle="#ffd94d";ctx.strokeStyle="#14524e";ctx.lineWidth=3;
-      ctx.beginPath();ctx.moveTo(sx,sy-tp*1.5+bounce);ctx.lineTo(sx-tp*0.3,sy-tp*2.05+bounce);
-      ctx.lineTo(sx+tp*0.3,sy-tp*2.05+bounce);ctx.closePath();ctx.fill();ctx.stroke();
-    }else{
-      const ang=Math.atan2(sy-VH/2,sx-VW/2);
-      const ex=clamp(sx,54,VW-54),ey=clamp(sy,110,VH-120);
-      ctx.translate(ex,ey);ctx.rotate(ang);
-      ctx.fillStyle="#ffd94d";ctx.strokeStyle="#14524e";ctx.lineWidth=3;
-      ctx.beginPath();ctx.moveTo(20,0);ctx.lineTo(-12,-13);ctx.lineTo(-6,0);ctx.lineTo(-12,13);
-      ctx.closePath();ctx.fill();ctx.stroke();
-    }
-    ctx.restore();}
   /* vignette */
   const vg=ctx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*0.55,VW/2,VH/2,Math.max(VW,VH)*0.78);
   vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(10,40,40,.20)");
   ctx.fillStyle=vg;ctx.fillRect(0,0,VW,VH);
   if(encounterFlash>0){ctx.fillStyle="rgba(255,255,255,"+encounterFlash+")";
     ctx.fillRect(0,0,VW,VH);}
+  /* ---- hero layer: always full color over the (maybe gray) world ---- */
+  const octx=hctx;octx.setTransform(DPR,0,0,DPR,0,0);
+  octx.clearRect(0,0,VW,VH);
+  if(walkTarget&&mode==="world"){
+    const wx=walkTarget.x*tp-camX,wy=walkTarget.y*tp-camY;
+    octx.strokeStyle="#ffd94d";octx.lineWidth=3.5;
+    ell(octx,wx,wy,tp*0.3+Math.sin(gameT*6)*3,tp*0.16+Math.sin(gameT*6)*1.6);octx.stroke();
+    octx.fillStyle="#ffd94d";ell(octx,wx,wy,4,4);octx.fill();}
+  /* hero + lead criatura keep their color: hope against El Silencio */
+  if(lastGray||performance.now()<grayOverlayUntil){
+    if(lead&&followerPos)drawCreature(octx,lead.sp,followerPos.x*tp-camX,
+      followerPos.y*tp-camY,tp*0.92,{t:gameT,flip:S.dir==="left"});
+    drawPerson(octx,S.px*tp-camX,S.py*tp-camY,tp,
+      {skin:"#f2c49b",outfit:"#0e7c86",hat:"cap",capColor:"#ffb703",dir:S.dir,
+       walking:playerMoving,backpack:S.dir==="up",pants:"#33526b"},gameT);}
+  /* objective arrow (guidance stays in color) */
+  const obj=currentObjective();
+  if(obj&&obj.x!==undefined&&mode==="world"){
+    const sx=obj.x*tp-camX,sy=obj.y*tp-camY;
+    octx.save();
+    if(sx>-40&&sx<VW+40&&sy>-40&&sy<VH+40){
+      const bounce=Math.sin(gameT*4)*7;
+      octx.fillStyle="#ffd94d";octx.strokeStyle="#14524e";octx.lineWidth=3;
+      octx.beginPath();octx.moveTo(sx,sy-tp*1.5+bounce);octx.lineTo(sx-tp*0.3,sy-tp*2.05+bounce);
+      octx.lineTo(sx+tp*0.3,sy-tp*2.05+bounce);octx.closePath();octx.fill();octx.stroke();
+    }else{
+      const ang=Math.atan2(sy-VH/2,sx-VW/2);
+      const ex=clamp(sx,54,VW-54),ey=clamp(sy,110,VH-120);
+      octx.translate(ex,ey);octx.rotate(ang);
+      octx.fillStyle="#ffd94d";octx.strokeStyle="#14524e";octx.lineWidth=3;
+      octx.beginPath();octx.moveTo(20,0);octx.lineTo(-12,-13);octx.lineTo(-6,0);octx.lineTo(-12,13);
+      octx.closePath();octx.fill();octx.stroke();
+    }
+    octx.restore();}
+  /* color-return confetti */
+  if(confetti.length){
+    confetti=confetti.filter(c=>gameT-c.t0<c.life);
+    confetti.forEach(c=>{const age=gameT-c.t0;
+      const cx=(c.x+c.vx*age)*tp-camX,cy=(c.y+c.vy*age+age*age*0.55)*tp-camY;
+      octx.save();octx.translate(cx,cy);octx.rotate(c.rot+c.vr*age);
+      octx.globalAlpha=clamp(1-age/c.life,0,1);octx.fillStyle=c.col;
+      octx.fillRect(-c.r,-c.r*0.45,c.r*2,c.r*0.9);octx.restore();});
+    octx.globalAlpha=1;}
+  /* mist puffs where the player bumped the frontier */
+  if(mistPuffs.length){
+    mistPuffs=mistPuffs.filter(c=>gameT-c.t0<c.life);
+    mistPuffs.forEach(c=>{const age=gameT-c.t0,k=age/c.life;
+      octx.fillStyle="rgba(205,218,226,"+(0.55*(1-k))+")";
+      ell(octx,(c.x+c.vx*age)*tp-camX,(c.y+c.vy*age)*tp-camY,
+        tp*(0.3+k*0.55),tp*(0.2+k*0.36));octx.fill();});}
 }
 
 /* ---------------- Objective & HUD ---------------- */
@@ -2508,6 +2725,7 @@ function showMap(){
    +'<canvas id="mapCanvas" width="990" height="705" role="img" '
    +'aria-label="Mapa ilustrado de los seis pueblos: La Granja, Pueblo Desierto, Pueblo Selva, Pueblo Nieve, Pueblo Playa y Pueblo Volcán"></canvas></div>'
    +'<div class="mapSide"><div class="mapLegend">★ Medalla ganada · ☆ por ganar · 🔒 sin visitar<br>'
+   +'🌈 Color = palabras salvadas · gris = El Silencio las robó<br>'
    +'Toca un pueblo visitado en el mapa para viajar. <span style="opacity:.8">Tap a visited town to fast-travel.</span></div>'
    +'<div class="mapTravel">';
   TOWNS.forEach(t=>{const ok=S.visited.includes(t.id),won=S.medallas.includes(t.id);
@@ -2841,6 +3059,41 @@ function showMap(){
   g.font="700 13px Fredoka,sans-serif";g.textAlign="center";g.fillStyle="#14524e";
   g.fillText("N",48,404);
 
+  /* ---------- stolen color: grayscale everywhere except won pueblos ----
+     One pixel pass over the painted base: color blooms in a feathered
+     ellipse around each pueblo whose medalla is won; the rest of the
+     island stays black-and-white. Labels, badges and the player pin
+     are drawn later in color (UI). */
+  (function grayscaleStolenRegions(){
+    const REGIONS={granja:[350,362,160,88],desierto:[132,330,128,94],
+      selva:[116,170,110,110],nieve:[250,94,150,74],
+      playa:[472,104,142,84],volcan:[566,258,106,114]};
+    const won=TOWNS.filter(t=>isWon(t.id)).map(t=>REGIONS[t.id]);
+    const img=g.getImageData(0,0,base.width,base.height),d=img.data;
+    for(let py=0;py<base.height;py++){
+      const ly=py/SC;
+      for(let px=0;px<base.width;px++){
+        const lx=px/SC;let influence=0;
+        for(let i=0;i<won.length;i++){
+          const r=won[i];
+          const dd=Math.sqrt(((lx-r[0])/r[2])**2+((ly-r[1])/r[3])**2);
+          const f=clamp((1.1-dd)/0.42,0,1);
+          const smooth=f*f*(3-2*f);
+          if(smooth>influence)influence=smooth;
+          if(influence>=1)break;
+        }
+        const amt=1-influence;
+        if(amt<=0.01)continue;
+        const o=(py*base.width+px)*4;
+        const lum=0.299*d[o]+0.587*d[o+1]+0.114*d[o+2];
+        d[o]+= (lum-d[o])*amt;
+        d[o+1]+=(lum-d[o+1])*amt;
+        d[o+2]+=(lum-d[o+2])*amt;
+      }
+    }
+    g.putImageData(img,0,0);
+  })();
+
   /* ---------- labels + medalla badges (drawn over animation) ---------- */
   const LABEL_OFF={granja:[0,58],desierto:[16,60],selva:[14,60],
     nieve:[0,-52],playa:[0,-60],volcan:[0,60]};
@@ -2899,7 +3152,7 @@ function showMap(){
     const rip2=(t*13+9)%22;
     ctx.strokeStyle="rgba(255,255,255,"+(0.65-rip2/38)+")";ctx.lineWidth=2.4;
     ctx.beginPath();ctx.ellipse(428,168,14+rip2,(14+rip2)*0.4,0,0,Math.PI*2);ctx.stroke();
-    drawCreature(ctx,"capibara",428,156,46,{t:t,phase:2});
+    if(isWon("playa"))drawCreature(ctx,"capibara",428,156,46,{t:t,phase:2});
     /* snowfall over Pueblo Nieve */
     ctx.fillStyle="rgba(255,255,255,.92)";
     for(let i=0;i<42;i++){const sx=128+prand(1500+i*2)*252;
@@ -2909,39 +3162,41 @@ function showMap(){
     for(let i=0;i<6;i++){const cy2=(t*0.13+i/6)%1;
       const px2=588+cy2*40+Math.sin(t*0.9+i*2)*5,py2=136-cy2*76,r=8+cy2*21;
       E(ctx,px2,py2,r,r*0.72,"rgba(235,238,240,"+(0.42*(1-cy2))+")");}
-    E(ctx,588,141,15,6,"rgba(255,183,3,"+(0.3+0.25*Math.sin(t*3.2))+")");
-    E(ctx,614,295,13,5,"rgba(255,217,77,"+(0.3+0.25*Math.sin(t*2.6+2))+")");
+    const lavaGlow=isWon("volcan")?"255,183,3":"190,190,190";
+    E(ctx,588,141,15,6,"rgba("+lavaGlow+","+(0.3+0.25*Math.sin(t*3.2))+")");
+    E(ctx,614,295,13,5,"rgba("+lavaGlow+","+(0.3+0.25*Math.sin(t*2.6+2))+")");
     /* águila circling the crater */
     const aa=t*0.45;
-    drawCreature(ctx,"aguila",588+Math.cos(aa)*60,148+Math.sin(aa)*30,44,
+    if(isWon("volcan"))drawCreature(ctx,"aguila",588+Math.cos(aa)*60,148+Math.sin(aa)*30,44,
       {t:t,flip:Math.sin(aa)>0,phase:1});
     /* windmill blades */
     const hx=pos.granja[0]+66,hy=pos.granja[1]-50;
     for(let i=0;i<4;i++){const a=t*0.9+i*Math.PI/2;
       LN(ctx,hx,hy,hx+Math.cos(a)*30,hy+Math.sin(a)*30,4.6,"#fff7e8");
-      E(ctx,hx+Math.cos(a)*27,hy+Math.sin(a)*27,7,4.4,"#e76f51",a);}
+      E(ctx,hx+Math.cos(a)*27,hy+Math.sin(a)*27,7,4.4,isWon("granja")?"#e76f51":"#9a9a9a",a);}
     E(ctx,hx,hy,5,5,"#7a4a26");
     /* sailboat bobbing by the dock */
     ctx.save();ctx.translate(586,98+Math.sin(t*1.7)*2.4);
     ctx.rotate(Math.sin(t*1.7)*0.06);
-    TRI(ctx,-17,6,17,6,11,16,"#8a5a2b");TRI(ctx,-17,6,-11,16,11,16,"#a9744f");
-    LN(ctx,0,6,0,-26,3.4,"#6f4525");
-    TRI(ctx,2,-25,2,3,17,3,"#ffffff");TRI(ctx,-2,-20,-2,3,-14,3,"#ffc2d1");
+    const boat=isWon("playa");
+    TRI(ctx,-17,6,17,6,11,16,boat?"#8a5a2b":"#6e6e6e");TRI(ctx,-17,6,-11,16,11,16,boat?"#a9744f":"#8a8a8a");
+    LN(ctx,0,6,0,-26,3.4,boat?"#6f4525":"#5a5a5a");
+    TRI(ctx,2,-25,2,3,17,3,"#ffffff");TRI(ctx,-2,-20,-2,3,-14,3,boat?"#ffc2d1":"#cfcfcf");
     ctx.restore();
     /* whale spout */
     for(let i=0;i<5;i++){const cy3=(t*0.7+i/5)%1;
       E(ctx,584+(i-2)*3*cy3,386-cy3*22,2.4,3.4,
         "rgba(255,255,255,"+(0.75*(1-cy3))+")");}
     /* butterflies + abeja on her rounds */
-    butterfly(152+Math.sin(t*0.7)*44,148+Math.cos(t*1.05)*26,t,["#b565d8","#ff8fab"]);
-    butterfly(300+Math.cos(t*0.55)*58,332+Math.sin(t*0.9)*17,t+2,["#57c4d6","#ffd94d"]);
+    if(isWon("selva"))butterfly(152+Math.sin(t*0.7)*44,148+Math.cos(t*1.05)*26,t,["#b565d8","#ff8fab"]);
+    if(isWon("granja"))butterfly(300+Math.cos(t*0.55)*58,332+Math.sin(t*0.9)*17,t+2,["#57c4d6","#ffd94d"]);
     const ba=t*1.35;
-    drawCreature(ctx,"abeja",368+Math.cos(ba)*50,348+Math.sin(ba)*19,32,
+    if(isWon("granja"))drawCreature(ctx,"abeja",368+Math.cos(ba)*50,348+Math.sin(ba)*19,32,
       {t:t,flip:Math.sin(ba)>0,phase:4});
     /* zorro de nieve dreaming */
     const zz=(t*0.45)%1;
     ctx.font="700 "+(13+zz*7)+"px Fredoka,sans-serif";ctx.textAlign="center";
-    ctx.fillStyle="rgba(42,122,158,"+(0.9-zz*0.8)+")";
+    ctx.fillStyle=(isWon("nieve")?"rgba(42,122,158,":"rgba(110,110,110,")+(0.9-zz*0.8)+")";
     ctx.fillText("z",332+zz*8,112-zz*26);
     /* drifting clouds */
     [[0.10,30,1,11],[0.45,52,0.75,8],[0.72,24,0.9,13],[0.28,66,0.6,7]].forEach(cl=>{
@@ -3003,10 +3258,11 @@ function showHelp(fromTitle){
    +"🌽 Para <b>atrapar</b>, responde la pregunta y lanza una bola de maíz. Debilita primero a la criatura.<br>"
    +"✚ Cura a tu equipo gratis en el <b>Centro</b> de cada pueblo.<br>"
    +"★ Gana las <b>6 medallas</b> de los guardianes. Cada medalla devuelve palabras robadas por <b>El Silencio</b>.<br>"
+   +"🌈 Sin medalla, un pueblo está en <b>blanco y negro</b> y su música suena apagada. Gana la medalla y el <b>color y la música</b> vuelven. 🌫️ La niebla de El Silencio cierra los caminos a pueblos demasiado lejanos: sigue el orden del círculo.<br>"
    +"🏡 Al final… <b>vuelve a casa</b>. El círculo se cierra.<br><br>"
    +'<span style="color:#5b7a76">Move with the joystick or arrows. Tall grass hides wild criaturas. '
    +"Your battle moves are Spanish words — answer right for a super attack! Answer to throw a maíz ball and catch. "
-   +"Heal free at each Centro. Win 6 medals to restore the words El Silencio stole… then come home.</span></div>"
+   +"Heal free at each Centro. Win 6 medals to restore the words El Silencio stole. A town without its medal is black-and-white with muffled music — win it and color and music return. The Silence's mist blocks roads to towns too far ahead, so follow the circle… then come home.</span></div>"
    +'<button class="bigbtn" onclick="'+(fromTitle?"closePanelToTitle()":"closePanel()")+'">¡Entendido! · Got it!</button>');
 }
 function closePanelToTitle(){$("overlay").classList.add("hidden");inputBlocked=false;}
@@ -3123,6 +3379,24 @@ function interact(){
     const dx=b.x+b.w/2,dy=b.y+b.h+0.2;
     if(Math.hypot(dx-S.px,dy-S.py)<1.15&&bd>0.95){enterBuilding(b);return;}}
   if(best){talkTo(best);return;}
+  /* mist-gate signpost */
+  for(const gt of GATES){
+    if(gt.destIdx<2)continue;
+    const gx=gt.x+gt.px*3.6,gy=gt.y+gt.py*3.6;
+    if(Math.hypot(gx-S.px,gy-S.py)<2.3||Math.hypot(gt.x-S.px,gt.y-S.py)<2.6){
+      if(gateActive(gt)){
+        const req=nextMedallaTown();
+        dialogue([{name:"🌫️ La niebla de El Silencio",
+          es:"La niebla es demasiado espesa… El camino a "+gt.dest.name+
+             " está cerrado. Gana la "+req.medalla+" de "+req.name+" primero.",
+          en:"The mist is too thick… The road to "+gt.dest.en+
+             " is closed. Win the "+req.medalla+" ("+req.en+") first."}]);
+      }else{
+        dialogue([{name:"🪧 Camino a "+gt.dest.name,
+          es:"La niebla se disipó. ¡El camino está abierto! ¡Buen viaje!",
+          en:"The mist has cleared. The road is open! Safe travels!"}]);
+      }
+      return;}}
   for(const b of buildings){
     const dx=b.x+b.w/2,dy=b.y+b.h+0.2;
     if(Math.hypot(dx-S.px,dy-S.py)<1.9){enterBuilding(b);return;}}
@@ -3168,7 +3442,8 @@ function talkTo(n){
       es:"«¡Buena lucha! Tus palabras son fuertes.»",en:"Good battle! Your words are strong."}]);return;}
     dialogue([{name:n.name,es:"«¡Hola! Soy "+n.name+". ¿Luchamos? ¡Mis criaturas saben muchas palabras!»",
       en:"Hi! I'm "+n.name+". Battle? My criaturas know lots of words!"}],
-      ()=>startBattle({kind:"trainer",name:n.name,team:n.team.map(t=>newMon(t[0],t[1])),
+      ()=>startBattle({kind:"trainer",name:n.name,
+        team:n.team.map(t=>newMon(t[0],scaledLv(t[1]))),
         npcId:n.id,biome:nearestTown(S.px,S.py).biome}));
     return;}
   const lines=NPC_LINES[n.town][n.slot];
@@ -3275,8 +3550,14 @@ function updatePlayer(dt){
   const speed=(keys["shift"]?7.4:5.3)*dt;
   const nx=S.px+vx*speed,ny=S.py+vy*speed;
   const npcBlock=(x,y)=>npcs.some(n=>npcVisible(n)&&Math.hypot(n.x-x,n.y-y)<0.62);
-  if(canStand(nx,S.py)&&!npcBlock(nx,S.py))S.px=nx;
-  if(canStand(S.px,ny)&&!npcBlock(S.px,ny))S.py=ny;
+  /* mist frontier: blocks advancing too far ahead, never traps a save
+     already beyond it (free movement until back in allowed land) */
+  const curBeyond=regionBlocked(S.px,S.py);
+  const mistBlock=(x,y)=>!curBeyond&&regionBlocked(x,y);
+  if(canStand(nx,S.py)&&!npcBlock(nx,S.py)){
+    if(mistBlock(nx,S.py))mistBump();else S.px=nx;}
+  if(canStand(S.px,ny)&&!npcBlock(S.px,ny)){
+    if(mistBlock(S.px,ny))mistBump();else S.py=ny;}
   S.px=clamp(S.px,1.2,MW-1.2);S.py=clamp(S.py,1.2,MH-1.2);
   followerTrail.unshift({x:S.px,y:S.py});
   if(followerTrail.length>40)followerTrail.pop();
@@ -3305,7 +3586,7 @@ function onEnterTile(){
     encounterCooldown=8;
     const town=nearestTown(S.px,S.py);
     const spId=choice(town.enc);
-    const lv=Math.max(2,town.lv+irnd(-2,3));
+    const lv=scaledLv(town.lv);
     startWildBattle(spId,lv,town.biome);
   }
 }
@@ -3622,7 +3903,9 @@ async function winBattle(){
   else if(B.kind==="guardian"){
     const town=townById(B.town);reward=80+town.lv*3;S.semillas+=reward;
     const first=!S.medallas.includes(town.id);
-    if(first)S.medallas.push(town.id);
+    if(first){S.medallas.push(town.id);
+      /* keep the world gray until the victory dialogue, then bloom */
+      colorHoldTown=town.id;}
     if(town.id==="granja")S.flags.rivalDone=true;
     after=()=>guardianVictory(town,first);
   }
@@ -3702,17 +3985,24 @@ function endBattle(){
 function guardianVictory(town,first){
   if(!first){dialogue([{name:town.guardian,es:"«¡Otra gran lucha! Tus palabras brillan.»",
     en:"Another great battle! Your words shine."}]);return;}
+  /* the color-and-music-return moment: release the hold, sweep + confetti,
+     and the music filter blooms open via updateColorState/musicTick */
+  colorHoldTown=null;celebrateColorReturn();updateColorState();
   sfx("medal");
   const restored={granja:"los colores",desierto:"la comida",selva:"los animales",
     nieve:"el clima",playa:"el cuerpo",volcan:"las acciones"}[town.id];
   const lines=[
     {name:"★ "+town.medalla,es:"¡Ganaste la "+town.medalla+"! ("+S.medallas.length+" de 6)",
      en:"You won the medal! ("+S.medallas.length+" of 6)"},
-    {name:town.guardian,es:"«¡Las palabras de "+restored+" volvieron al pueblo! Escucha… la gente habla otra vez.»",
-     en:"The words came back to town! Listen… people are speaking again."}];
+    {name:town.guardian,es:"«¡Las palabras de "+restored+" volvieron al pueblo! ¡Y mira: el color y la música también! Escucha… la gente habla otra vez.»",
+     en:"The words came back to town! And look: color and music are back too! Listen… people are speaking again."}];
   if(town.id==="granja")lines.push({name:"Roco",
     es:"«¡Guau! Eres fuerte. Yo voy por el otro camino… ¡nos vemos en la meta, amigo!»",
     en:"Wow! You're strong. I'll take the other road… see you at the finish, friend!"});
+  const newlyOpen=TOWNS[S.medallas.length+1];
+  if(newlyOpen&&S.medallas.length<6)lines.push({name:"🌫️ La niebla",
+    es:"La niebla de El Silencio se disipó en el camino a "+newlyOpen.name+".",
+    en:"The Silence's mist cleared on the road to "+newlyOpen.en+"."});
   if(S.medallas.length>=6)lines.push({name:"📣 Una voz lejana",
     es:"«¡Seis medallas! Pero en La Granja… algo callado te espera. Vuelve a casa.»",
     en:"Six medals! But at the farm… something silent waits. Come home."});
@@ -3723,6 +4013,7 @@ function guardianVictory(town,first){
 function drawBattle(){
   if(!B)return;
   const c=$("battleCanvas"),ctx=c.getContext("2d");
+  const fx=$("battleFx"),fctx=fx.getContext("2d");
   const W=c.clientWidth,H=c.clientHeight;
   if(!W||!H)return;
   ctx.setTransform(DPR,0,0,DPR,0,0);
@@ -3760,12 +4051,15 @@ function drawBattle(){
       {t:gameT,flip:true,phase:2});
     ctx.restore();
   }
+  /* player creature, ball, particles & floaters live on the unfiltered
+     overlay: your side keeps its color, damage feedback stays readable */
+  fctx.setTransform(DPR,0,0,DPR,0,0);fctx.clearRect(0,0,W,H);
   /* player creature (back-ish, bigger) */
-  ctx.save();
-  if(B.pFlash)ctx.filter="brightness(2.2)";
-  if(B.pDrop)ctx.globalAlpha=0.35;
-  drawCreature(ctx,activeMon().sp,W*0.30+B.pOff,H*0.68+(B.pDrop?30:0),pSize,{t:gameT});
-  ctx.restore();
+  fctx.save();
+  if(B.pFlash)fctx.filter="brightness(2.2)";
+  if(B.pDrop)fctx.globalAlpha=0.35;
+  drawCreature(fctx,activeMon().sp,W*0.30+B.pOff,H*0.68+(B.pDrop?30:0),pSize,{t:gameT});
+  fctx.restore();
   /* maíz ball */
   if(B.ball){
     const bl=B.ball;bl.t+=1/60;
@@ -3774,32 +4068,32 @@ function drawBattle(){
       bx=lerp(W*0.36,W*0.72,t);by=lerp(H*0.6,H*0.38,t)-Math.sin(t*Math.PI)*H*0.24;}
     else{bx=W*0.72;by=H*0.47;
       if(bl.phase==="wobble")bx+=Math.sin(gameT*14)*5;}
-    ctx.save();ctx.translate(bx,by);ctx.rotate(bl.t*7);
+    fctx.save();fctx.translate(bx,by);fctx.rotate(bl.t*7);
     const r=clamp(Math.min(W,H)*0.045,16,30);
-    ctx.fillStyle=grad(ctx,0,0,r,"#ffe98a","#f5a623");
-    ell(ctx,0,0,r,r);ctx.fill();
-    ctx.strokeStyle="#b07a1e";ctx.lineWidth=2.4;
-    for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(i*r*0.36,-r*0.92);
-      ctx.quadraticCurveTo(i*r*0.5,0,i*r*0.36,r*0.92);ctx.stroke();}
-    ctx.fillStyle="#3fae4a";
-    ctx.beginPath();ctx.moveTo(0,-r);ctx.quadraticCurveTo(r*0.7,-r*1.5,r*0.25,-r*0.7);
-    ctx.quadraticCurveTo(0,-r*0.85,-r*0.3,-r*0.7);
-    ctx.quadraticCurveTo(-r*0.6,-r*1.4,0,-r);ctx.fill();
-    ctx.restore();
-    if(bl.phase==="caught"){ctx.fillStyle="#ffd94d";ctx.font="700 30px Fredoka";
-      ctx.textAlign="center";ctx.fillText("★",bx,by-r-14+Math.sin(gameT*6)*4);}
+    fctx.fillStyle=grad(fctx,0,0,r,"#ffe98a","#f5a623");
+    ell(fctx,0,0,r,r);fctx.fill();
+    fctx.strokeStyle="#b07a1e";fctx.lineWidth=2.4;
+    for(let i=-2;i<=2;i++){fctx.beginPath();fctx.moveTo(i*r*0.36,-r*0.92);
+      fctx.quadraticCurveTo(i*r*0.5,0,i*r*0.36,r*0.92);fctx.stroke();}
+    fctx.fillStyle="#3fae4a";
+    fctx.beginPath();fctx.moveTo(0,-r);fctx.quadraticCurveTo(r*0.7,-r*1.5,r*0.25,-r*0.7);
+    fctx.quadraticCurveTo(0,-r*0.85,-r*0.3,-r*0.7);
+    fctx.quadraticCurveTo(-r*0.6,-r*1.4,0,-r);fctx.fill();
+    fctx.restore();
+    if(bl.phase==="caught"){fctx.fillStyle="#ffd94d";fctx.font="700 30px Fredoka";
+      fctx.textAlign="center";fctx.fillText("★",bx,by-r-14+Math.sin(gameT*6)*4);}
   }
   /* particles & floaters */
   B.particles=B.particles.filter(p=>p.t<p.life);
   B.particles.forEach(p=>{p.t+=1/60;p.x+=p.vx/60;p.y+=p.vy/60;p.vy+=420/60;
-    ctx.globalAlpha=1-p.t/p.life;ctx.fillStyle=p.color;
-    ell(ctx,p.x,p.y,p.r,p.r);ctx.fill();ctx.globalAlpha=1;});
+    fctx.globalAlpha=1-p.t/p.life;fctx.fillStyle=p.color;
+    ell(fctx,p.x,p.y,p.r,p.r);fctx.fill();fctx.globalAlpha=1;});
   B.floaters=B.floaters.filter(f=>f.t<1.05);
   B.floaters.forEach(f=>{f.t+=1/60;
-    ctx.font="700 "+clamp(Math.min(W,H)*0.07,22,38)+"px Fredoka,sans-serif";
-    ctx.textAlign="center";ctx.globalAlpha=1-f.t/1.05;
-    ctx.lineWidth=5;ctx.strokeStyle="#fff";ctx.strokeText(f.text,f.x,f.y-f.t*56);
-    ctx.fillStyle=f.color;ctx.fillText(f.text,f.x,f.y-f.t*56);ctx.globalAlpha=1;});
+    fctx.font="700 "+clamp(Math.min(W,H)*0.07,22,38)+"px Fredoka,sans-serif";
+    fctx.textAlign="center";fctx.globalAlpha=1-f.t/1.05;
+    fctx.lineWidth=5;fctx.strokeStyle="#fff";fctx.strokeText(f.text,f.x,f.y-f.t*56);
+    fctx.fillStyle=f.color;fctx.fillText(f.text,f.x,f.y-f.t*56);fctx.globalAlpha=1;});
 }
 
 /* ---------------- Story: intro, Silencio, ending ---------------- */
@@ -3807,8 +4101,8 @@ function introDialogue(){
   dialogue([
    {name:"Profesora Loti 🩷",es:"«¡Hola, hola! Soy la Profesora Loti. ¡Bienvenido/a a La Granja de Pollito!»",
     en:"Hello, hello! I'm Professor Loti. Welcome to Pollito Farm!"},
-   {name:"Profesora Loti 🩷",es:"«Algo terrible pasa: El Silencio está robando las palabras del mundo. Los pueblos olvidan cómo hablar…»",
-    en:"Something terrible is happening: The Silence is stealing the world's words. Towns are forgetting how to speak…"},
+   {name:"Profesora Loti 🩷",es:"«Algo terrible pasa: El Silencio está robando las palabras del mundo. Los pueblos olvidan cómo hablar… y sin palabras, el color y la música se apagan. Mira: ¡todo está en blanco y negro!»",
+    en:"Something terrible is happening: The Silence is stealing the world's words. Towns are forgetting how to speak… and without words, color and music fade. Look: everything is black-and-white!"},
    {name:"Profesora Loti 🩷",es:"«Pero tú tienes un don: aprendes palabras y las palabras te hacen fuerte. Este es Pollito, tu primera criatura.»",
     en:"But you have a gift: you learn words, and words make you strong. This is Pollito, your first criatura."},
    {name:"🐣 Pollito",es:"«¡Pío, pío!» Pollito salta de alegría. Quiere viajar contigo.",
@@ -3925,6 +4219,7 @@ let lastT=performance.now();
 function loop(now){
   requestAnimationFrame(loop);
   const dt=clamp((now-lastT)/1000,0,0.05);lastT=now;gameT+=dt;
+  updateColorState();
   if(mode==="title")drawTitle();
   else if(mode==="battle")drawBattle();
   else{updatePlayer(dt);drawWorld();}
@@ -3954,6 +4249,8 @@ function init(){
   /* hooks for audit / debugging */
   window.__atrapalos={get S(){return S},SP,TOWNS,startBattle,startWildBattle,
     showTeam,showDex,showMap,interact,
+    colorState:()=>({gray:lastGray,hold:colorHoldTown,muffled:musicMuffled,
+      allowed:allowedTownIdx(),region:currentRegionId()}),
     warp:id=>{const t=townById(id);S.px=t.x+0.5;S.py=t.y+2.5;followerTrail=[];camX=0;camY=0;updateHUD();}};
 }
 init();
