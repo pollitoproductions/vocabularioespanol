@@ -274,11 +274,21 @@
   }
 </style>
 <!-- Google H5 Games Ads (public/web build only; class build has no ads) -->
-<script async data-ad-frequency-hint="120s" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7858482153655813" crossorigin="anonymous"></script>
 <script>
+/* pollito-adsense-app-guard-v1: in the Android app (PollitoApp bridge) native AdMob serves ads,
+   so adsbygoogle.js is not loaded and H5 breaks are not preloaded in-app.
+   On the web the same script loads async with the same preload config. */
 window.adsbygoogle = window.adsbygoogle || [];
 var adBreak = adConfig = function(o) { adsbygoogle.push(o); };
-adConfig({ preloadAdBreaks: 'on', sound: 'on' });
+if (!window.PollitoApp) {
+  var pollitoH5Script = document.createElement('script');
+  pollitoH5Script.async = true;
+  pollitoH5Script.setAttribute('data-ad-frequency-hint', '120s');
+  pollitoH5Script.crossOrigin = 'anonymous';
+  pollitoH5Script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7858482153655813';
+  document.head.appendChild(pollitoH5Script);
+  adConfig({ preloadAdBreaks: 'on', sound: 'on' });
+}
 /* Web interstitial: no-op inside the Android app (native AdMob fires there instead, never both). */
 window.pollitoH5Interstitial = function(name, type, beforeAd, afterAd) {
   try {
