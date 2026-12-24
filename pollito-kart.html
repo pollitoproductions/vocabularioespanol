@@ -2307,7 +2307,7 @@ function buildKart(ch,isPlayer){
 }
 
 /* ================= AUDIO (synthesized) ================= */
-var AU={ctx:null,muted:false,musicTimer:null,step:0,musicWanted:false,musicDef:null,hiddenSuspended:false};
+var AU={ctx:null,muted:false,musicTimer:null,step:0,musicWanted:false,musicDef:null,hiddenSuspended:false,watchdog:null,lastStepAt:0,lastResumeTry:0}; /* pollito-kart-audio-reliability-v1 */
 function silenceEngine(){
   if(!AU.ctx)return;
   try{
@@ -2315,6 +2315,8 @@ function silenceEngine(){
     if(AU.skidGain)AU.skidGain.gain.setTargetAtTime(0,AU.ctx.currentTime,0.03);
   }catch(e){}
 }
+try{AU.muted=window.localStorage.getItem("pollito-kart-sound")==="off";}catch(e){}
+if(AU.master)AU.master.gain.value=AU.muted?0:0.9;
 /* Lock / app-switch / tab hidden: stop the music timer and suspend the one
    audio context so engine and music go silent. Nothing restarts on return
    by itself — audioInit() below only runs from a tap or key press. */
@@ -2326,20 +2328,65 @@ function audioSuspendForHidden(){
     try{var p=AU.ctx.suspend();if(p&&p.catch)p.catch(function(){});}catch(e){}
   }
 }
+/* Resume from ANY non-running state ("suspended" on Android/Chrome,
+   "interrupted" on iOS). Throttled; the watchdog and the next gesture
+   keep retrying until the context is actually running. */
+function audioResume(){
+  if(!AU.ctx||document.hidden||AU.ctx.state==="running")return;
+  var now=Date.now();
+  if(now-AU.lastResumeTry<150)return;
+  AU.lastResumeTry=now;
+  try{
+    var p=AU.ctx.resume();
+    if(p&&p.then)p.then(function(){AU.hiddenSuspended=false;ensureMusic();},function(){});
+  }catch(e){}
+}
+/* Start the one music scheduler if a race wants music and none is
+   running. musicStart() clears any existing timer first, so this can
+   never double the music. */
+function ensureMusic(){
+  if(!AU.musicWanted||AU.musicTimer||document.hidden)return;
+  if(typeof state==="undefined"||state.phase==="paused"||state.phase==="menu")return;
+  musicStart(AU.musicDef||curDef);
+}
+/* Watchdog: while a race is live and the page is visible, unstick a
+   suspended/interrupted context, restart a missing or dead music
+   scheduler, and keep master gain honest vs the mute toggle. */
+function audioWatchdogStart(){
+  if(AU.watchdog)return;
+  AU.watchdog=setInterval(function(){
+    if(document.hidden)return;
+    if(!AU.ctx){if(AU.musicWanted)audioInit();return;}
+    if(AU.master){
+      var want=AU.muted?0:0.9;
+      if(Math.abs(AU.master.gain.value-want)>0.01)AU.master.gain.value=want;
+    }
+    if(typeof state==="undefined")return;
+    var live=state.phase==="racing"||state.phase==="countdown"||state.phase==="finished";
+    if(!live)return;
+    if(AU.ctx.state!=="running"){audioResume();return;}
+    AU.hiddenSuspended=false;
+    if(AU.musicWanted&&!AU.musicTimer)ensureMusic();
+    else if(AU.musicWanted&&AU.musicTimer&&AU.lastStepAt&&Date.now()-AU.lastStepAt>4000)
+      musicStart(AU.musicDef||curDef); /* scheduler died -- restart it */
+  },900);
+}
 function audioInit(){
   if(document.hidden)return;
+  audioWatchdogStart();
   if(AU.ctx){
-    if(AU.ctx.state==="suspended"){
-      try{var p=AU.ctx.resume();if(p&&p.catch)p.catch(function(){});}catch(e){}
-    }
-    if(AU.hiddenSuspended){
+    if(AU.ctx.state!=="running"){
+      /* Silent-buffer unlock blip inside the gesture (iOS), then resume. */
+      try{
+        var b=AU.ctx.createBuffer(1,1,AU.ctx.sampleRate);
+        var src=AU.ctx.createBufferSource();src.buffer=b;
+        src.connect(AU.ctx.destination);src.start(0);
+      }catch(e){}
+      audioResume();
+    }else{
       AU.hiddenSuspended=false;
-      /* Back from lock/app-switch and the player just tapped or pressed a
-         key: bring the music back only if a race is actually live. If the
-         game auto-paused, Resume restarts it instead. */
-      if(AU.musicWanted&&!AU.musicTimer&&state.phase!=="paused"&&state.phase!=="menu")
-        musicStart(AU.musicDef||curDef);
     }
+    ensureMusic();
     return;
   }
   try{
@@ -2364,10 +2411,16 @@ function audioInit(){
     AU.skidGain=ctx.createGain();AU.skidGain.gain.value=0;
     skid.connect(skidF);skidF.connect(AU.skidGain);AU.skidGain.connect(AU.master);
     skid.start();
+    ctx.onstatechange=function(){
+      if(ctx.state==="running"){AU.hiddenSuspended=false;ensureMusic();}
+    };
+    audioResume();
+    ensureMusic();
   }catch(e){/* audio unavailable */}
 }
 function tone(freq,dur,type,vol,when,slideTo){
-  if(!AU.ctx||AU.ctx.state!=="running"||document.hidden)return;
+  if(!AU.ctx||document.hidden)return;
+  if(AU.ctx.state!=="running"){audioResume();return;}
   var ctx=AU.ctx,t=ctx.currentTime+(when||0);
   var o=ctx.createOscillator(),g=ctx.createGain();
   o.type=type||"sine";o.frequency.setValueAtTime(freq,t);
@@ -2379,7 +2432,8 @@ function tone(freq,dur,type,vol,when,slideTo){
   o.start(t);o.stop(t+dur+0.05);
 }
 function noiseHit(dur,vol,freq){
-  if(!AU.ctx||AU.ctx.state!=="running"||document.hidden)return;
+  if(!AU.ctx||document.hidden)return;
+  if(AU.ctx.state!=="running"){audioResume();return;}
   var ctx=AU.ctx,src=ctx.createBufferSource();src.buffer=AU.noiseBuf;
   var f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.value=freq||700;
   var g=ctx.createGain();g.gain.setValueAtTime(vol,ctx.currentTime);
@@ -2410,8 +2464,11 @@ function musicStart(def){
   AU.step=0;
   var m=AU.musicDef.music;
   var pattern=[0,2,4,2,5,4,2,1,0,2,4,6,5,4,2,1,0,2,4,2,5,4,7,6,5,4,2,1,2,0,-1,-1];
+  AU.lastStepAt=Date.now();
   AU.musicTimer=setInterval(function(){
-    if(AU.muted||state.phase==="paused"||document.hidden||!AU.ctx||AU.ctx.state!=="running")return;
+    AU.lastStepAt=Date.now();
+    if(AU.muted||state.phase==="paused"||document.hidden||!AU.ctx)return;
+    if(AU.ctx.state!=="running"){audioResume();return;}
     var s=AU.step++;
     var idx=pattern[s%pattern.length];
     if(idx>=0){
@@ -3920,8 +3977,10 @@ document.addEventListener("fullscreenchange",onFullChange);
 document.addEventListener("webkitfullscreenchange",onFullChange);
 function toggleSound(){
   AU.muted=!AU.muted;
+  try{window.localStorage.setItem("pollito-kart-sound",AU.muted?"off":"on");}catch(e){}
   $("btn-sound").textContent=AU.muted?"🔇 Sonido · Sound":"🔊 Sonido · Sound";
   if(AU.master)AU.master.gain.value=AU.muted?0:0.9;
+  if(!AU.muted){audioResume();ensureMusic();}
   toast(AU.muted?"🔇 Silencio · Muted":"🔊 Sonido · Sound",1100);
 }
 function pauseGame(){
@@ -3939,7 +3998,7 @@ function resumeGame(){
   audioInit();
   state.phase=state._phaseBeforePause||"racing";
   $("pause-menu").classList.add("hidden");
-  if(!AU.musicTimer)musicStart(curDef);
+  audioResume();ensureMusic();
 }
 function togglePause(){
   if(state.phase==="paused")resumeGame();else pauseGame();
@@ -3974,12 +4033,20 @@ $("btn-auto").addEventListener("click",function(){
    tap or key press does, through audioInit(). */
 window.addEventListener("pointerdown",function(){audioInit();},true);
 window.addEventListener("click",function(){audioInit();},true);
+window.addEventListener("touchstart",function(){audioInit();},{capture:true,passive:true});
+window.addEventListener("touchend",function(){audioInit();},{capture:true,passive:true});
+/* Return paths (ad finished, app switch back, fullscreen settled):
+   try to revive audio immediately; if the browser still wants a
+   gesture, the next tap/key and the watchdog finish the job. */
+window.addEventListener("focus",function(){audioResume();ensureMusic();});
+window.addEventListener("pageshow",function(){audioResume();ensureMusic();});
 document.addEventListener("visibilitychange",function(){
   if(document.hidden){
     audioSuspendForHidden();
     if(state.phase==="racing"||state.phase==="countdown")pauseGame();
   }else{
     refitSoon();
+    audioResume();ensureMusic();
   }
 });
 window.addEventListener("pagehide",function(){audioSuspendForHidden();});
