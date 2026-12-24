@@ -521,7 +521,7 @@ body.pk-buttons #itemslot{width:72px;height:72px}
 
 <script async data-ad-frequency-hint="120s" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7858482153655813" crossorigin="anonymous"></script>
 <script>
-/* pollito-kart-race-interstitial-v2 */
+/* pollito-kart-race-interstitial-v3 preparando native=4500 h5=8000 */
 window.adsbygoogle = window.adsbygoogle || [];
 var adBreak = adConfig = function(o) { adsbygoogle.push(o); };
 adConfig({ preloadAdBreaks: 'on', sound: 'on' });
@@ -535,6 +535,13 @@ window.pollitoH5Interstitial = function(name, type, beforeAd, afterAd, done) {
 };
 window.__pollitoKartRaceAd = function(done) {
   var called = false, adSeen = false, overlay = null, poll = null;
+  /* Preparando hold (Dec 24, 2026): a loaded native ad shows at once;
+     no ad seen by 4.5s almost always means the ~3-minute frequency cap
+     or no-fill silently no-showed (web cannot tell them apart), so
+     release instead of holding ~10.5s. H5 adBreakDone fires on no-fill
+     too; the 8s watchdog is only for a dead/blocked script and never
+     releases while an H5 ad is actually showing. */
+  var NATIVE_NO_AD_MS = 4500, H5_WATCHDOG_MS = 8000;
   function finish(){
     if (called) return; called = true;
     document.removeEventListener('visibilitychange', onVis);
@@ -566,27 +573,33 @@ window.__pollitoKartRaceAd = function(done) {
       window.addEventListener('focus', onFocus);
       window.addEventListener('pagehide', onBlur);
       window.PollitoApp.showInterstitial();
-      /* Native bridge queues a pending show for 10s if not loaded.
-         Hold the countdown until the ad appears+returns, or that
-         window expires with no ad -- never proceed into the race
-         while a show is still pending. */
+      /* Native bridge queues a pending show for 10s if not loaded,
+         but a loaded ad shows instantly; no ad by 4.5s is cap/no-fill
+         (see NATIVE_NO_AD_MS above), so release the countdown. */
       var t0 = Date.now();
       poll = setInterval(function(){
         var el = Date.now() - t0;
         if (adSeen && el > 1500 && document.visibilityState === 'visible' &&
             (typeof document.hasFocus !== 'function' || document.hasFocus())) finish();
-        else if (!adSeen && el > 10500) finish();
+        else if (!adSeen && el > NATIVE_NO_AD_MS) finish();
         else if (el > 120000) finish();
       }, 400);
       return;
     }
     if (window.pollitoH5Interstitial) {
       /* Wait for adBreakDone (fires on no-fill/frequency-suppressed
-         too). Never abandon a queued break: Google may show it later,
-         mid-race. Long watchdog only for a dead/blocked script. */
+         too); 8s watchdog only for a dead/blocked script. */
       window.pollitoH5Interstitial('pollito_kart_race_start', 'start',
         function(){ adSeen = true; }, finish, finish);
-      setTimeout(finish, 30000);
+      var h5Waited = 0;
+      (function h5Watchdog(){
+        setTimeout(function(){
+          h5Waited += H5_WATCHDOG_MS;
+          if (called) return;
+          if (!adSeen || h5Waited > 120000) finish();
+          else h5Watchdog(); /* ad showing: keep holding, never start under it */
+        }, H5_WATCHDOG_MS);
+      })();
       return;
     }
   } catch (e) {}
