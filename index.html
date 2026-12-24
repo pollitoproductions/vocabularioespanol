@@ -2038,6 +2038,10 @@
 #chatWidget .cwAccents button{padding:3px 8px}
 #chatWidget #cwText{padding:5px 4px 5px 10px}
 }
+/* chat-banner-keyboard-v1: input stays visible above the keyboard */
+#chatWidget .cwInput{position:sticky;bottom:0;z-index:2}
+#chatWidget.cwKeyboard #cwChat{min-height:90px;max-height:24dvh}
+#chatWidget.cwKeyboard .cwBody{gap:6px}
 </style>
 <div id="chatWidget" role="dialog" aria-label="Chat with Pollito">
   <div class="cwHead"><b>🐣 Chat with Pollito</b><button id="cwClose" type="button" aria-label="Close chat">✕</button></div>
@@ -2237,11 +2241,70 @@ function cwStopListen(){
   textEl.placeholder = learning === "english" ? "Write in English… (o en español si te atoras)" : "Escribe en español… (or in English if you're stuck)";
 }
 if ("speechSynthesis" in window) window.speechSynthesis.onvoiceschanged = function(){};
+/* chat-banner-keyboard-v1: the native banner is fixed at the bottom
+   of the app layout, so the keyboard covers it while typing. Hide it
+   while the keyboard is open; restore it when the keyboard closes
+   and the chat is still open. Also fit the panel to the visual
+   viewport so the input row stays above the keyboard. */
+var cwKeyboardOpen = false;
+var cwBaseViewportH = Math.max(window.innerHeight || 0,
+  (window.visualViewport && window.visualViewport.height) || 0);
 function notifyChatBanner(){
   try {
     if (window.PollitoApp && typeof PollitoApp.setChatBannerVisible === "function")
-      PollitoApp.setChatBannerVisible(widget.classList.contains("open"));
+      PollitoApp.setChatBannerVisible(
+        widget.classList.contains("open") && !cwKeyboardOpen);
   } catch(e){}
+}
+function cwFitWidget(){
+  try {
+    var vv = window.visualViewport;
+    if (!vv) { widget.style.maxHeight = ""; return; }
+    var top = widget.getBoundingClientRect().top;
+    var avail = (vv.offsetTop + vv.height) - top - 8;
+    if (avail > 180) widget.style.maxHeight = Math.floor(avail) + "px";
+  } catch(e){}
+}
+function cwSetKeyboard(open){
+  if (cwKeyboardOpen !== open) {
+    cwKeyboardOpen = open;
+    widget.classList.toggle("cwKeyboard", open);
+    notifyChatBanner();
+  }
+  cwFitWidget();
+  if (open) {
+    try { textEl.scrollIntoView({block: "nearest"}); } catch(e){}
+  }
+}
+function cwKeyboardLikely(){
+  return !!(window.matchMedia &&
+    window.matchMedia("(pointer: coarse)").matches) ||
+    ("ontouchstart" in window);
+}
+textEl.addEventListener("focus", function(){
+  if (cwKeyboardLikely()) cwSetKeyboard(true);
+});
+textEl.addEventListener("blur", function(){
+  setTimeout(function(){
+    if (document.activeElement !== textEl) cwSetKeyboard(false);
+  }, 250);
+});
+if (window.visualViewport) {
+  var cwViewportChanged = function(){
+    var h = window.visualViewport.height;
+    if (!cwKeyboardOpen && document.activeElement !== textEl)
+      cwBaseViewportH = Math.max(cwBaseViewportH, h, window.innerHeight || 0);
+    var shrunk = cwBaseViewportH - h > 120;
+    if (widget.classList.contains("open") &&
+        document.activeElement === textEl && shrunk)
+      cwSetKeyboard(true);
+    else if (!shrunk && document.activeElement !== textEl)
+      cwSetKeyboard(false);
+    else
+      cwFitWidget();
+  };
+  window.visualViewport.addEventListener("resize", cwViewportChanged);
+  window.visualViewport.addEventListener("scroll", cwViewportChanged);
 }
 function toggleWidget(){
   widget.classList.toggle("open");
@@ -2249,8 +2312,8 @@ function toggleWidget(){
   notifyChatBanner();
 }
 btn.addEventListener("click", toggleWidget);
-closeBtn.addEventListener("click", function(){ widget.classList.remove("open"); notifyChatBanner(); });
-document.addEventListener("keydown", function(e){ if (e.key === "Escape") { widget.classList.remove("open"); notifyChatBanner(); } });
+closeBtn.addEventListener("click", function(){ widget.classList.remove("open"); cwSetKeyboard(false); notifyChatBanner(); });
+document.addEventListener("keydown", function(e){ if (e.key === "Escape") { widget.classList.remove("open"); cwSetKeyboard(false); notifyChatBanner(); } });
 function setLearning(l){
   learning = l;
   langEsBtn.classList.toggle("active", l === "spanish");
