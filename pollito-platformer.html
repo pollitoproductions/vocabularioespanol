@@ -245,11 +245,19 @@ if (!window.PollitoApp) {
   document.head.appendChild(pollitoH5Script);
   adConfig({ preloadAdBreaks: 'on', sound: 'on' });
 }
-window.pollitoH5Interstitial = function(name, type, beforeAd, afterAd) {
+window.pollitoH5Interstitial = function(name, type, beforeAd, afterAd, done) {
+  /* ad-fix-2-5: done(viewed) reports whether an ad actually showed
+     (beforeAd fired) once adBreakDone resolves the break -- no-fill and
+     frequency-suppressed breaks resolve with viewed=false. */
+  var viewed = false, settled = false;
+  function finish() { if (settled) return; settled = true; if (done) done(viewed); }
   try {
-    if (window.PollitoApp) return;
-    adBreak({ type: type || 'start', name: name, beforeAd: beforeAd || function(){}, afterAd: afterAd || function(){}, adBreakDone: function(){} });
-  } catch (e) {}
+    if (window.PollitoApp) { finish(); return; }
+    adBreak({ type: type || 'start', name: name,
+      beforeAd: function() { viewed = true; if (beforeAd) beforeAd(); },
+      afterAd: function() { if (afterAd) afterAd(); },
+      adBreakDone: function() { finish(); } });
+  } catch (e) { finish(); }
 };
 /* Interstitial every 4 completed levels (twice per 8-level world):
    native AdMob in the app, H5 on the web, never both. */
@@ -281,16 +289,61 @@ window.pollitoH5RewardedFreePlay = function(onReward, onFail) {
   } catch (e) { fail('error'); }
 };
 window.pollitoLevelCompleteAd = function() {
+  /* ad-fix-5 (Dec 24, 2026): a no-fill/capped attempt must not consume
+     the every-4-levels slot -- roll the counter back one (only if it is
+     still exactly n, so a completion during the attempt is never
+     clobbered) and the next completion retries. AdMob's console cap
+     (likely 1 per 3 minutes) makes capped native triggers no-show by
+     design; they should not also burn the slot. */
   try {
     var k='el-mundo-de-pollito-levels-completed', n=0;
     try { n=parseInt(localStorage.getItem(k)||'0',10)||0; } catch(e) {}
     n++;
     try { localStorage.setItem(k,String(n)); } catch(e) {}
     if (n % 4 !== 0) return;
+    function rollBack(){
+      try {
+        var cur=parseInt(localStorage.getItem(k)||'0',10)||0;
+        if (cur === n) localStorage.setItem(k,String(n-1));
+      } catch(e) {}
+    }
     setTimeout(function(){
       try {
-        if (window.PollitoApp && window.PollitoApp.showInterstitial) window.PollitoApp.showInterstitial();
-        else if (window.pollitoH5Interstitial) window.pollitoH5Interstitial('el_mundo_pollito_every_4_levels','next');
+        if (window.PollitoApp) {
+          if (!window.PollitoApp.showInterstitial) return;   // old app: slot stays consumed, no retry loop
+          /* Native has no callback to JS. Bounded heuristic: the bridge
+             queues a pending show for 10s, so watch blur/hidden for 11s.
+             Seen = slot consumed. Unseen by 11s = that call can no
+             longer show (pending expired / capped / no-fill), so roll
+             back. A false blur (notification shade) consumes the slot,
+             exactly today's behaviour; a missed detection costs one
+             extra silent capped attempt next level. */
+          var seen=false;
+          function onVis(){ if (document.visibilityState==='hidden') seen=true; }
+          function onBlur(){ seen=true; }
+          document.addEventListener('visibilitychange',onVis);
+          window.addEventListener('blur',onBlur);
+          window.PollitoApp.showInterstitial();
+          setTimeout(function(){
+            document.removeEventListener('visibilitychange',onVis);
+            window.removeEventListener('blur',onBlur);
+            if (!seen) rollBack();
+          }, 11000);
+        }
+        else if (window.pollitoH5Interstitial) {
+          var viewed=false, settled=false;
+          function settle(v){
+            if (settled) return; settled=true;
+            if (!v && !viewed) rollBack();
+          }
+          /* Blocked/dead H5 script never resolves: 10s watchdog rolls
+             back; a break queued past that is frequency-suppressed on
+             the retry, so the cost is one silent attempt. */
+          setTimeout(function(){ settle(viewed); }, 10000);
+          window.pollitoH5Interstitial('el_mundo_pollito_every_4_levels','next',
+            function(){ viewed=true; }, null,
+            function(v){ settle(v); });
+        }
       } catch(e) {}
     }, 700);
   } catch(e) {}
