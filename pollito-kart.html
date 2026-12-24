@@ -1063,17 +1063,34 @@ function terrainHeight(x,z){
     h*=clamp(1.25-rd/2500,0,1);
     h-=6*clamp((rd-1900)/900,0,1);
   }
-  /* never poke through any nearby road (bridge-safe: cap by lowest nearby) */
+  /* pollito-kart-grass-spill-v1: never poke through any nearby road.
+     Bank-aware: cap 2.7 below the actual banked road surface at this
+     lateral offset (the old centreline cap let grass spill ~8 units
+     over the low edge of banked curves), flat shoulder to 15 past the
+     edge, then rising. Bridge-safe: lowest nearby cap wins. */
   var cap=Infinity;
   for(i=0;i<coarse.length;i++){
     dx=x-coarse[i].pos.x;dz=z-coarse[i].pos.z;
     var dd2=dx*dx+dz*dz;
-    if(dd2>12100)continue;
-    var dd=Math.sqrt(dd2);
-    if(dd<110){
-      var c=coarse[i].pos.y-3+Math.max(0,dd-(HALF_W+4))*0.6;
-      if(c<cap)cap=c;
-    }
+    if(dd2>15625)continue;
+    var lat=dx*coarse[i].left.x+dz*coarse[i].left.z;
+    var along=dx*coarse[i].tan.x+dz*coarse[i].tan.z;
+    if(Math.abs(along)>64)continue;
+    var edge=Math.abs(lat)-HALF_W;
+    var roadY=coarse[i].pos.y-Math.sin(coarse[i].bank||0)*clamp(lat,-HALF_W,HALF_W)+0.32;
+    var c=roadY-2.7+(edge>15?(edge-15)*0.30:0);
+    if(c<cap)cap=c;
+  }
+  /* atajo dirt corridor gets the same treatment (half-width 21) */
+  for(i=0;i<scSamples.length;i+=2){
+    dx=x-scSamples[i].pos.x;dz=z-scSamples[i].pos.z;
+    if(dx*dx+dz*dz>10000)continue;
+    var slat=dx*scSamples[i].left.x+dz*scSamples[i].left.z;
+    var salong=dx*scSamples[i].tan.x+dz*scSamples[i].tan.z;
+    if(Math.abs(salong)>40)continue;
+    var sedge=Math.abs(slat)-21;
+    var sc2=scSamples[i].pos.y+0.3-2.7+(sedge>13?(sedge-13)*0.30:0);
+    if(sc2<cap)cap=sc2;
   }
   if(cap<Infinity&&h>cap)h=cap;
   return h;
@@ -1275,7 +1292,9 @@ function buildWorld(def){
     }
     instanced(new THREE.SphereGeometry(1,12,9),mat(0xffffff,1),puffM,puffC,false);
   }else{
-    var tg=new THREE.PlaneGeometry(7200,5600,150,116);
+    /* pollito-kart-grass-spill-v1: 33-unit vertex spacing so terrain
+       triangles cannot bridge the road corridor */
+    var tg=new THREE.PlaneGeometry(7200,5600,216,168);
     tg.rotateX(-Math.PI/2);
     var tp=tg.attributes.position,colors=[];
     var cLow=new THREE.Color(th.groundLow),cHigh=new THREE.Color(th.groundHigh),tmpC=new THREE.Color();
@@ -1306,8 +1325,35 @@ function buildWorld(def){
   road.receiveShadow=true;worldGroup.add(road);
   var skirtMat=mat(def.skyTrack?0xffd9ec:0x4a4238,0.95,0,{side:THREE.DoubleSide,
     emissive:def.skyTrack?0xff6fae:0x000000,emissiveIntensity:def.skyTrack?0.35:0});
-  worldGroup.add(new THREE.Mesh(skirtGeometry(1,3.4),skirtMat));
-  worldGroup.add(new THREE.Mesh(skirtGeometry(-1,3.4),skirtMat));
+  worldGroup.add(new THREE.Mesh(skirtGeometry(1,4.6),skirtMat));
+  worldGroup.add(new THREE.Mesh(skirtGeometry(-1,4.6),skirtMat));
+  /* pollito-kart-grass-spill-v1: ground-coloured shoulder aprons --
+     grass meets the road edge cleanly, no spill onto the surface */
+  if(!def.skyTrack){
+    var apronCol=new THREE.Color(th.groundLow).lerp(new THREE.Color(th.groundHigh),0.35);
+    var apronMat=new THREE.MeshStandardMaterial({color:apronCol,roughness:1,side:THREE.DoubleSide});
+    [1,-1].forEach(function(side){
+      var offs=[HALF_W-0.6,HALF_W+6,HALF_W+13,HALF_W+24];
+      var drops=[-0.04,-1.2,-2.1,-3.5];
+      var pos=[],idx=[],row=0;
+      for(var i=0;i<=N;i+=2){
+        var s=samples[i%N];
+        for(var j=0;j<offs.length;j++){
+          var w=side*offs[j];
+          pos.push(s.pos.x+s.left.x*w,
+                   s.pos.y-Math.sin(s.bank)*w+0.32+drops[j],
+                   s.pos.z+s.left.z*w);
+        }
+        if(i<N){var a=row*4;for(var q=0;q<3;q++)idx.push(a+q,a+q+4,a+q+1,a+q+1,a+q+4,a+q+5);}
+        row++;
+      }
+      var geo=new THREE.BufferGeometry();
+      geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
+      geo.setIndex(idx);geo.computeVertexNormals();
+      var apron=new THREE.Mesh(geo,apronMat);
+      apron.receiveShadow=true;worldGroup.add(apron);
+    });
+  }
   /* shortcut dirt */
   if(scCurve){
     var dTex=canvasTex(128,128,function(g,w,h){
@@ -2862,6 +2908,12 @@ function surfaceInfo(){
        for the coarse terrain mesh's interpolation, floored at the water
        surface so beach/lake excursions skim instead of submerging. */
     best.groundY=terrainHeight(p.pos.x,p.pos.z)+1.15;
+    /* pollito-kart-grass-spill-v1: ride the shoulder apron just outside the edge */
+    if(!curDef.skyTrack&&Math.abs(best.lat)>HALF_W&&Math.abs(best.lat)<=HALF_W+24&&p.pos.y>best.roadY-12){
+      var edgeY=roadYAt(best.sample,(best.lat>0?1:-1)*HALF_W);
+      var shoulderY=edgeY-Math.min(3.5,(Math.abs(best.lat)-HALF_W)*0.15);
+      if(best.groundY<shoulderY+0.1)best.groundY=shoulderY+0.1;
+    }
     var wy=curDef.frozenLake?2.6:(curDef.theme.island?0.2:(curDef.theme.water?1.4:-999));
     if(best.groundY<wy+0.45)best.groundY=wy+0.45;
   }
@@ -3869,10 +3921,13 @@ function cycleCam(){
 }
 /* ================= FULLSCREEN (pause menu only, F key may stay) =================
    Android / desktop / iPad: true native fullscreen first. iPhone, or a
-   missing/refused Fullscreen API: silent immersive fallback that fills the
-   visual viewport and hides page chrome/footer. No orientation lock and no
-   message about it either way — portrait and landscape both work, and
-   rotating refits canvas, HUD, controls and minimap. */
+   missing/refused Fullscreen API: immersive fallback that fills the
+   visual viewport and hides page chrome/footer.
+   pollito-kart-fullscreen-landscape-v1: native fullscreen on a touch
+   device tries screen.orientation.lock("landscape") once fullscreen
+   lands (Android Chrome); exiting unlocks. No lock outside fullscreen,
+   none on desktop. iPhone/WebView fallback cannot lock -- portrait
+   immersive gets a bilingual rotate hint; rotating refits everything. */
 var immersive=false,savedScrollY=0,fullPending=false,lastFullChange=0;
 function nativeFullEl(){return document.fullscreenElement||document.webkitFullscreenElement||null;}
 function isFull(){return !!nativeFullEl()||immersive;}
@@ -3908,9 +3963,21 @@ function syncFullBtn(){
   b.textContent=on?"⛶ Salir · Exit fullscreen":"⛶ Pantalla completa · Fullscreen";
   b.setAttribute("aria-pressed",on?"true":"false");
 }
+function tryLandscapeLock(){
+  if(!window.matchMedia||!window.matchMedia("(pointer:coarse)").matches)return;
+  try{
+    var so=window.screen&&screen.orientation;
+    if(so&&so.lock){var p=so.lock("landscape");if(p&&p.catch)p.catch(function(){});}
+  }catch(e){}
+}
+function unlockOrientation(){
+  try{if(window.screen&&screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();}catch(e){}
+}
 function enterImmersive(){
   if(immersive)return;
   immersive=true;
+  if(window.innerHeight>window.innerWidth)
+    setTimeout(function(){if(immersive)toast("↻ Gira tu teléfono · Rotate your phone for landscape",2600);},350);
   savedScrollY=window.scrollY||0;
   document.documentElement.classList.add("immersive");
   try{window.scrollTo(0,0);}catch(e){}
@@ -3936,7 +4003,7 @@ function enterFull(){
   try{
     var p=req.call(el);
     if(p&&p.then){
-      p.then(function(){fullPending=false;syncFullBtn();refitSoon();},
+      p.then(function(){fullPending=false;tryLandscapeLock();syncFullBtn();refitSoon();},
              function(){fullPending=false;if(!nativeFullEl())enterImmersive();});
     }else{
       /* No promise back (Safari): give native a moment, then fall back. */
@@ -3950,6 +4017,7 @@ function enterFull(){
 }
 function exitFull(){
   lastFullChange=Date.now();
+  unlockOrientation();
   if(immersive){exitImmersive();return;}
   try{
     if(document.exitFullscreen){
@@ -3963,6 +4031,7 @@ function exitFull(){
 function toggleFull(){if(isFull())exitFull();else enterFull();}
 function onFullChange(){
   lastFullChange=Date.now();
+  if(nativeFullEl())tryLandscapeLock();else unlockOrientation();
   if(nativeFullEl()&&immersive){
     /* Native arrived after the fallback started — native wins. */
     immersive=false;
