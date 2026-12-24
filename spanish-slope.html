@@ -290,11 +290,19 @@ if (!window.PollitoApp) {
   adConfig({ preloadAdBreaks: 'on', sound: 'on' });
 }
 /* Web interstitial: no-op inside the Android app (native AdMob fires there instead, never both). */
-window.pollitoH5Interstitial = function(name, type, beforeAd, afterAd) {
+window.pollitoH5Interstitial = function(name, type, beforeAd, afterAd, done) {
+  /* ad-fix-2-5: done(viewed) reports whether an ad actually showed
+     (beforeAd fired) once adBreakDone resolves the break -- no-fill and
+     frequency-suppressed breaks resolve with viewed=false. */
+  var viewed = false, settled = false;
+  function finish() { if (settled) return; settled = true; if (done) done(viewed); }
   try {
-    if (window.PollitoApp) return;
-    adBreak({ type: type || 'start', name: name, beforeAd: beforeAd || function(){}, afterAd: afterAd || function(){}, adBreakDone: function(){} });
-  } catch (e) {}
+    if (window.PollitoApp) { finish(); return; }
+    adBreak({ type: type || 'start', name: name,
+      beforeAd: function() { viewed = true; if (beforeAd) beforeAd(); },
+      afterAd: function() { if (afterAd) afterAd(); },
+      adBreakDone: function() { finish(); } });
+  } catch (e) { finish(); }
 };
 </script>
 <!-- home-icon-v1-slope-espa-ol --><meta name="theme-color" content="#160a2e"><meta name="apple-mobile-web-app-title" content="Slope Español"><link rel="apple-touch-icon" sizes="180x180" href="https://images.weserv.nl/?url=pollitoproductions.github.io%2Fvocabularioespanol%2Fspanish-slope-icon.svg&w=180&h=180&fit=cover&output=png"><link rel="icon" type="image/svg+xml" href="spanish-slope-icon.svg"></head>
@@ -886,8 +894,113 @@ var speakMode = "revive";    // which overlay the Say-it button belongs to ("rev
 var tileTarget = "";         // the Spanish word on the current word-tile pause
 var dist = 0, score = 0, wordsGot = 0;
 /* App interstitial trigger (public/app build): no-op in a normal browser. */
-var _h5PrevState = null;
-function pollitoInterstitial(name,type){ try{ if(window.PollitoApp && PollitoApp.showInterstitial) PollitoApp.showInterstitial(); else if(window.pollitoH5Interstitial) pollitoH5Interstitial(name,type,function(){ _h5PrevState = state; if(state === "playing") state = "paused"; },function(){ if(_h5PrevState === "playing" && state === "paused"){ state = "playing"; invincibleUntil = nowSec() + 2; } _h5PrevState = null; }); }catch(e){} }
+/* slope-ad-gate-v1 (Dec 24, 2026, ad fix 2): hold the run start until the
+   interstitial resolves -- the ball must not already be rolling when a
+   late native ad pops. No-load release is fast (~5s native / ~8s H5) so a
+   capped trigger (AdMob frequency cap, likely 1 per 3 minutes) or a
+   no-fill never stalls play; an unviewed start ad is owed ONE attempt at
+   the first death screen (pollitoOwedAdAtDeath). If an ad IS showing, the
+   hold lasts until it returns (30s safety, postponed while hidden).
+   Native-or-H5, never both; exactly once per start (generation guard). */
+var _adGateHold = false, _adOwed = false, _adGateGen = 0;
+function pollitoOwedAdAtDeath(){
+  if(!_adOwed) return;
+  _adOwed = false;   // clear before firing: exactly one owed attempt
+  setTimeout(function(){
+    try{
+      if(window.PollitoApp && PollitoApp.showInterstitial) PollitoApp.showInterstitial();
+      else if(!window.PollitoApp && window.pollitoH5Interstitial) pollitoH5Interstitial('slope_owed_at_death','next',null,null,function(){});
+    }catch(e){}
+  }, 700);   // death screen shows first, ad follows
+}
+function pollitoInterstitial(name,type){
+  var gen = ++_adGateGen, released = false, seen = false, latePause = false, t0 = Date.now();
+  var watchdog = null, safety = null, cleanup = null;
+  _adOwed = false;
+  function removeNativeListeners(){
+    document.removeEventListener('visibilitychange', onVis);
+    window.removeEventListener('blur', onBlur);
+    window.removeEventListener('focus', onFocus);
+  }
+  function release(viewed){
+    if(gen !== _adGateGen) return;
+    if(viewed) _adOwed = false;
+    if(released) return;
+    released = true; _adGateHold = false;
+    /* Drop native listeners unless a late pending show (<=10s bridge
+       window) may still pop and clear the debt; cleanup timer drops
+       them at 12s. Stale listeners must never touch a later run. */
+    if(seen || Date.now() - t0 >= 12000) removeNativeListeners();
+    if(watchdog) clearTimeout(watchdog);
+    if(safety) clearTimeout(safety);
+    /* Only undo OUR hold: if the pause menu is up, the player paused. */
+    if(state === "paused" && pauseEl.classList.contains("hidden")){
+      state = "playing";
+      invincibleUntil = nowSec() + 2;   // blink on release, like a respawn
+      if(name === 'slope_run_start') showHopHint();   // restart its fade timer
+    }
+  }
+  function armSafety(){
+    /* Ad showing but its return was never detected: release anyway.
+       While the page is hidden the ball cannot roll (rAF halted), so
+       postpone instead of releasing into the ad. */
+    safety = setTimeout(function(){
+      if(released) return;
+      if(document.visibilityState === 'hidden'){ armSafety(); return; }
+      release(seen);
+    }, 30000);
+  }
+  function onVis(){
+    if(gen !== _adGateGen) return;
+    if(document.visibilityState === 'hidden'){ seen = true; _adOwed = false; }
+    else if(seen && !released) setTimeout(function(){ release(true); }, 400);
+  }
+  function onBlur(){ if(gen !== _adGateGen) return; seen = true; _adOwed = false; }
+  function onFocus(){ if(seen && !released) setTimeout(function(){ release(true); }, 400); }
+  try{
+    if(window.PollitoApp){
+      if(!PollitoApp.showInterstitial) return;   // old app: play now, no debt
+      _adGateHold = true; state = "paused";
+      document.addEventListener('visibilitychange', onVis);
+      window.addEventListener('blur', onBlur);
+      window.addEventListener('focus', onFocus);
+      PollitoApp.showInterstitial();
+      /* Capped/no-fill native triggers no-show silently: release at 5s.
+         The bridge queues a pending show for 10s, so a load landing at
+         5-10s can still pop -- autoPause catches that (pause menu), and
+         the listeners stay armed to 12s to clear the owed debt. */
+      watchdog = setTimeout(function(){ if(!seen){ _adOwed = true; release(false); } }, 5000);
+      armSafety();
+      cleanup = setTimeout(function(){ if(released) removeNativeListeners(); }, 12000);
+      return;
+    }
+    if(window.pollitoH5Interstitial){
+      _adGateHold = true; state = "paused";
+      watchdog = setTimeout(function(){ if(!seen){ _adOwed = true; release(false); } }, 8000);
+      armSafety();
+      pollitoH5Interstitial(name, type,
+        function(){   // beforeAd: an ad is really showing
+          if(gen !== _adGateGen) return;
+          seen = true; _adOwed = false;
+          if(released && state === "playing"){ state = "paused"; latePause = true; }
+        },
+        function(){   // afterAd
+          if(gen !== _adGateGen) return;
+          if(latePause && state === "paused" && pauseEl.classList.contains("hidden")){
+            state = "playing"; invincibleUntil = nowSec() + 2;
+          }
+          latePause = false;
+        },
+        function(viewed){   // adBreakDone: fill viewed / no-fill not
+          if(viewed){ seen = true; _adOwed = false; }
+          else if(!seen) _adOwed = true;
+          release(viewed);
+        });
+      return;
+    }
+  }catch(e){ release(seen); }
+  /* No ad system at all: play now (state already "playing"), no debt. */
+}
 var rampDist = 0;   // distance since the run started or the last revive — drives the speed ramp (round 7)
 var MAX_REVIVES = 50;   // round 36 (Brant): a run has 50 quiz revives — the 50 sets are the whole Dash scheme, then it's done; the next crash after that ends the run
 var reviveNum = 0;   // how many quiz revives the player has used this run (drives the quiz set order; saved with the run so Continue doesn't restart it)
@@ -2993,6 +3106,7 @@ function resumeGame(){
   state = pauseFrom || "playing";   // round 41: back to the preview (tap to keep rolling), not straight to playing
 }
 function togglePause(){
+  if(_adGateHold) return;   // slope-ad-gate-v1: no manual resume during the ad hold
   /* Round 42: the button/key handler itself must route the preview
      state to pauseGame — round 41 fixed pauseGame but left this gate
      on "playing" only, so the button still did nothing in preview. */
@@ -3042,6 +3156,7 @@ function gameOver(){
   el("overBest").textContent = "Best distance: " + best + " m";
   overEl.classList.remove("hidden");
   hudEl.classList.remove("on");
+  pollitoOwedAdAtDeath();   // slope-ad-gate-v1: owed start ad at the death screen
 }
 
 /* ---------- crash / revive ---------- */
@@ -3636,6 +3751,7 @@ function startRevive(cause){
   hudEl.classList.remove("on");
   sfxDing();
   showReviveQ();
+  pollitoOwedAdAtDeath();   // slope-ad-gate-v1: owed start ad, over the quiz screen (ball stopped)
 }
 function showReviveQ(){
   var w = reviveWordsArr[rqIdx];
