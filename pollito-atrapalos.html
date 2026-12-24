@@ -132,7 +132,7 @@ canvas.game{position:absolute;inset:0;width:100%;height:100%;display:block}
 
 <script async data-ad-frequency-hint="120s" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7858482153655813" crossorigin="anonymous"></script>
 <script>
-/* pollito-atrapalos-start-interstitial-v1 */
+/* pollito-atrapalos-start-interstitial-v2 preparando native=4500 h5=8000 */
 window.adsbygoogle = window.adsbygoogle || [];
 var adBreak = adConfig = function(o) { adsbygoogle.push(o); };
 adConfig({ preloadAdBreaks: 'on', sound: 'on' });
@@ -146,6 +146,13 @@ window.pollitoH5Interstitial = function(name, type, beforeAd, afterAd, done) {
 };
 window.__pollitoAtrapalosStartAd = function(done) {
   var called = false, adSeen = false, overlay = null, poll = null;
+  /* Preparando hold (Dec 24, 2026): a loaded native ad shows at once;
+     no ad seen by 4.5s almost always means the ~3-minute frequency cap
+     or no-fill silently no-showed (web cannot tell them apart), so
+     release instead of holding ~10.5s. H5 adBreakDone fires on no-fill
+     too; the 8s watchdog is only for a dead/blocked script and never
+     releases while an H5 ad is actually showing. */
+  var NATIVE_NO_AD_MS = 4500, H5_WATCHDOG_MS = 8000;
   function finish(){
     if (called) return; called = true;
     document.removeEventListener('visibilitychange', onVis);
@@ -182,7 +189,7 @@ window.__pollitoAtrapalosStartAd = function(done) {
         var el = Date.now() - t0;
         if (adSeen && el > 1500 && document.visibilityState === 'visible' &&
             (typeof document.hasFocus !== 'function' || document.hasFocus())) finish();
-        else if (!adSeen && el > 10500) finish();
+        else if (!adSeen && el > NATIVE_NO_AD_MS) finish();
         else if (el > 120000) finish();
       }, 400);
       return;
@@ -190,7 +197,15 @@ window.__pollitoAtrapalosStartAd = function(done) {
     if (window.pollitoH5Interstitial) {
       window.pollitoH5Interstitial('pollito_atrapalos_game_start', 'start',
         function(){ adSeen = true; }, finish, finish);
-      setTimeout(finish, 30000);
+      var h5Waited = 0;
+      (function h5Watchdog(){
+        setTimeout(function(){
+          h5Waited += H5_WATCHDOG_MS;
+          if (called) return;
+          if (!adSeen || h5Waited > 120000) finish();
+          else h5Watchdog(); /* ad showing: keep holding, never start under it */
+        }, H5_WATCHDOG_MS);
+      })();
       return;
     }
   } catch (e) {}
