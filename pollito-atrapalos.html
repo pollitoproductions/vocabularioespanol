@@ -32,8 +32,16 @@ canvas.game{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hbtn{background:rgba(255,250,235,.95);border:3px solid #14524e;border-radius:14px;padding:5px 10px;font-family:Fredoka;font-weight:600;font-size:13px;color:#14524e;box-shadow:0 3px 0 rgba(20,82,78,.45);min-width:44px}
 .hbtn:active{transform:translateY(2px);box-shadow:none}
 #medalRow{margin-top:5px;font-size:15px;letter-spacing:2px;text-shadow:0 1px 2px rgba(0,0,0,.4)}
-/* joystick + interact */
-#joy{position:absolute;left:16px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:118px;height:118px;border-radius:50%;background:rgba(255,250,235,.22);border:3px solid rgba(255,250,235,.65);z-index:20;touch-action:none}
+/* floating joystick + interact: the stick is visual only (pointer-events
+   none) and appears wherever the thumb lands on the world; drag to move,
+   release to stop. A quick tap instead walks to a person/sign/door. */
+#world{touch-action:none}
+#wrap{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+#joy{position:absolute;left:0;top:0;width:118px;height:118px;border-radius:50%;background:rgba(255,250,235,.22);border:3px solid rgba(255,250,235,.65);z-index:30;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.82);transition:opacity .14s ease,transform .14s ease}
+#joy.active{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#controlHint{position:absolute;left:14px;bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));max-width:min(320px,calc(100vw - 136px));background:rgba(11,59,58,.88);color:#fff7df;border:2.5px solid rgba(255,247,223,.55);border-radius:16px;padding:8px 13px;font-family:Fredoka;font-weight:600;font-size:14.5px;line-height:1.35;z-index:19;pointer-events:none;opacity:0;transform:translateY(8px);transition:opacity .3s ease,transform .3s ease;box-shadow:0 5px 16px rgba(0,0,0,.3)}
+#controlHint.show{opacity:1;transform:translateY(0)}
+#controlHint small{display:block;font-family:Nunito;font-weight:800;font-size:11.5px;opacity:.82}
 #joyKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffd94d 55%,#f5a623);border:3px solid #14524e;transform:translate(-50%,-50%);box-shadow:0 4px 8px rgba(0,0,0,.3)}
 #btnInteract{position:absolute;right:16px;bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:20;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe98a,#ffb703 60%,#fb8500);border:4px solid #14524e;color:#5b3400;font-family:Fredoka;font-weight:700;font-size:15px;box-shadow:0 5px 0 rgba(20,82,78,.55);line-height:1.1;padding:6px}
 #btnInteract:active{transform:translateY(3px);box-shadow:none}
@@ -48,7 +56,7 @@ canvas.game{position:absolute;inset:0;width:100%;height:100%;display:block}
 #dlgEn{font-size:13.5px;font-weight:700;color:#5b7a76;margin-top:3px;line-height:1.35}
 #dlgNext{float:right;background:#ffb703;border:3px solid #14524e;border-radius:999px;padding:4px 18px;font-family:Fredoka;font-weight:700;font-size:15px;color:#5b3400;box-shadow:0 3px 0 rgba(20,82,78,.5)}
 /* ---------- panels / overlays ---------- */
-.overlay{position:absolute;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(8,42,41,.55);backdrop-filter:blur(2px)}
+.overlay{position:absolute;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(8,42,41,.55);backdrop-filter:blur(2px)}
 .panel{background:#fffaf0;border:4px solid #14524e;border-radius:24px;width:min(680px,96vw);max-height:calc(100dvh - 24px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));overflow-y:auto;padding:16px 18px;box-shadow:0 14px 40px rgba(0,0,0,.45)}
 .panel h2{font-family:Fredoka;font-size:26px;margin:0 0 2px;color:#14524e}
 .panel h2 .en{font-size:15px;color:#e76f51}
@@ -121,7 +129,8 @@ canvas.game{position:absolute;inset:0;width:100%;height:100%;display:block}
   #battle{flex-direction:row}
   #battleScene{flex:1.25}
   #battlePanel{flex:1;border-top:none;border-left:4px solid #14524e;overflow-y:auto}
-  #joy{width:96px;height:96px;left:10px;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #joy{width:96px;height:96px}
+  #controlHint{font-size:13px;padding:6px 11px;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   #btnInteract{width:76px;height:76px;right:10px;bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   #objective{font-size:12px;padding:5px 9px}
   #titleCanvas{width:min(300px,44vw)}
@@ -267,6 +276,7 @@ window.__pollitoAtrapalosStartAd = function(done) {
     </div>
   </div>
   <div id="joy" class="hidden"><div id="joyKnob"></div></div>
+  <div id="controlHint">🕹️ Arrastra para moverte · Toca a alguien para hablar<small>Drag to move · Tap someone to talk</small></div>
   <button id="btnInteract" class="hidden">¡Hablar!<small>Talk · E</small></button>
   <div id="toast"></div>
 
@@ -2178,7 +2188,7 @@ function regionBlocked(x,y){
 }
 function nextMedallaTown(){return TOWNS.find(t=>!S.medallas.includes(t.id))||TOWNS[0]}
 function mistBump(){
-  walkTarget=null;
+  walkPlan=null;
   for(let i=0;i<7;i++)mistPuffs.push({x:S.px+rnd(-0.9,0.9),y:S.py+rnd(-0.7,0.5),
     vx:rnd(-0.4,0.4),vy:rnd(-0.55,-0.15),t0:gameT,life:rnd(0.8,1.4)});
   const now=performance.now();
@@ -2502,6 +2512,15 @@ function drawWorld(){
     followerPos=f;
     ents.push({y:f.y+0.3,fn:()=>drawCreature(ctx,lead.sp,f.x*tp-camX,f.y*tp-camY,tp*0.92,
       {t:gameT,flip:S.dir==="left"})});}
+  /* town signpost at the plaza (tap it and Pollito walks over to read) */
+  TOWNS.forEach(t=>{if(t.x<x0-2||t.x>x1+2||t.y<y0-2||t.y>y1+2)return;
+    ents.push({y:t.y+0.9,fn:()=>{const gx=(t.x+0.5)*tp-camX,gy=(t.y+0.5)*tp-camY;
+      ctx.fillStyle="rgba(20,50,40,.25)";ell(ctx,gx,gy+tp*0.34,tp*0.28,tp*0.1);ctx.fill();
+      ctx.fillStyle="#7a4a26";rr(ctx,gx-tp*0.06,gy-tp*0.3,tp*0.12,tp*0.64,tp*0.04);ctx.fill();
+      ctx.fillStyle="#a9744f";rr(ctx,gx-tp*0.5,gy-tp*0.94,tp*1.0,tp*0.64,tp*0.12);ctx.fill();
+      ctx.strokeStyle="#6f4525";ctx.lineWidth=2.6;ctx.stroke();
+      ctx.font=(tp*0.42)+"px serif";ctx.textAlign="center";ctx.textBaseline="middle";
+      ctx.fillText("🪧",gx,gy-tp*0.6);ctx.textBaseline="alphabetic";}});});
   /* mist-wall gates on routes to pueblos too far ahead */
   GATES.forEach(gt=>{
     if(gt.x<x0-9||gt.x>x1+9||gt.y<y0-9||gt.y>y1+9)return;
@@ -2519,11 +2538,13 @@ function drawWorld(){
   /* ---- hero layer: always full color over the (maybe gray) world ---- */
   const octx=hctx;octx.setTransform(DPR,0,0,DPR,0,0);
   octx.clearRect(0,0,VW,VH);
-  if(walkTarget&&mode==="world"){
-    const wx=walkTarget.x*tp-camX,wy=walkTarget.y*tp-camY;
+  if(walkPlan&&mode==="world"&&walkPlan.face){
+    const wx=walkPlan.face.x*tp-camX,wy=walkPlan.face.y*tp-camY;
+    const pulse=Math.sin(gameT*6)*3;
     octx.strokeStyle="#ffd94d";octx.lineWidth=3.5;
-    ell(octx,wx,wy,tp*0.3+Math.sin(gameT*6)*3,tp*0.16+Math.sin(gameT*6)*1.6);octx.stroke();
-    octx.fillStyle="#ffd94d";ell(octx,wx,wy,4,4);octx.fill();}
+    ell(octx,wx,wy+tp*0.34,tp*0.46+pulse,tp*0.2+pulse*0.5);octx.stroke();
+    if(walkPlan.kind==="npc"){octx.font=(tp*0.52)+"px serif";octx.textAlign="center";
+      octx.fillText("💬",wx+tp*0.52,wy-tp*1.28+Math.sin(gameT*4)*3);}}
   /* hero + lead criatura keep their color: hope against El Silencio */
   if(lastGray||performance.now()<grayOverlayUntil){
     if(lead&&followerPos)drawCreature(octx,lead.sp,followerPos.x*tp-camX,
@@ -2598,7 +2619,7 @@ function toast(es,en){const el=$("toast");
 
 /* ---------------- Dialogue ---------------- */
 let dlgQueue=[],dlgCb=null,inputBlocked=false;
-function dialogue(lines,cb){dlgQueue=lines.slice();dlgCb=cb||null;inputBlocked=true;
+function dialogue(lines,cb){cancelControls();hideControlHint();dlgQueue=lines.slice();dlgCb=cb||null;inputBlocked=true;
   $("dialog").classList.remove("hidden");showDlgLine();}
 function showDlgLine(){const l=dlgQueue[0];if(!l){endDialogue();return}
   $("dlgName").textContent=l.name||"";
@@ -2611,7 +2632,7 @@ $("dlgNext").addEventListener("click",()=>{audioInit();dlgQueue.shift();
   if(dlgQueue.length)showDlgLine();else endDialogue();});
 
 /* ---------------- Panels ---------------- */
-function openPanel(html){inputBlocked=true;$("panelBox").innerHTML=html;
+function openPanel(html){cancelControls();inputBlocked=true;$("panelBox").innerHTML=html;
   $("overlay").classList.remove("hidden");$("panelBox").scrollTop=0;}
 function closePanel(){$("overlay").classList.add("hidden");inputBlocked=false;updateHUD();}
 function typeBadge(t){return '<span class="type" style="background:'+TYPES[t].c+'">'+t+"</span>"}
@@ -3233,7 +3254,7 @@ function showMap(){
   /* ---------- fast travel: buttons + tapping the map ---------- */
   function travelTo(t){
     S.px=t.x+0.5;S.py=t.y+2.5;S.dir="down";followerTrail=[];camX=0;camY=0;
-    closePanel();save();sfx("good");
+    cancelControls();closePanel();save();sfx("good");
     toast("🏡 "+t.name,t.en+" — ¡bienvenido!");updateHUD();}
   $("panelBox").querySelectorAll("[data-travel]").forEach(b=>b.onclick=()=>{
     travelTo(townById(b.dataset.travel));});
@@ -3251,7 +3272,8 @@ function showHelp(fromTitle){
   openPanel('<button class="closeX" onclick="'+(fromTitle?"closePanelToTitle()":"closePanel()")+'">✕</button>'
    +'<h2>¿Cómo se juega? <span class="en">· How to play</span></h2>'
    +'<div style="font-weight:800;line-height:1.65;font-size:15.5px">'
-   +"🕹️ <b>Muévete</b> con el joystick o las flechas / WASD. Toca <b>¡Hablar!</b> (o E) para hablar y entrar.<br>"
+   +"🕹️ <b>Arrastra</b> en la pantalla para moverte (joystick flotante: aparece bajo tu dedo) o usa las flechas / WASD. Suelta y Pollito se para.<br>"
+   +"💬 <b>Toca a una persona</b>, un letrero o una puerta y Pollito caminará hasta ahí para hablar o entrar. Tocar el suelo no hace nada. De cerca, también puedes tocar <b>¡Hablar!</b> (o E).<br>"
    +"🌿 En la <b>hierba alta</b> viven criaturas salvajes. ¡Camina por ella!<br>"
    +"⚔️ En batalla, tus ataques son <b>palabras en español</b>. Responde bien y el ataque es ¡súper fuerte!<br>"
    +"⭐ Ataque débil (★) = pregunta fácil, con <b>cognados</b>. Ataque fuerte (★★★★) = pregunta difícil. ¡Tú eliges el riesgo!<br>"
@@ -3260,7 +3282,7 @@ function showHelp(fromTitle){
    +"★ Gana las <b>6 medallas</b> de los guardianes. Cada medalla devuelve palabras robadas por <b>El Silencio</b>.<br>"
    +"🌈 Sin medalla, un pueblo está en <b>blanco y negro</b> y su música suena apagada. Gana la medalla y el <b>color y la música</b> vuelven. 🌫️ La niebla de El Silencio cierra los caminos a pueblos demasiado lejanos: sigue el orden del círculo.<br>"
    +"🏡 Al final… <b>vuelve a casa</b>. El círculo se cierra.<br><br>"
-   +'<span style="color:#5b7a76">Move with the joystick or arrows. Tall grass hides wild criaturas. '
+   +'<span style="color:#5b7a76">Drag anywhere to move (the floating joystick appears under your thumb), or use arrows/WASD. Tap a person, sign, or door and Pollito walks over to talk or enter — tapping empty ground does nothing. Tall grass hides wild criaturas. '
    +"Your battle moves are Spanish words — answer right for a super attack! Answer to throw a maíz ball and catch. "
    +"Heal free at each Centro. Win 6 medals to restore the words El Silencio stole. A town without its medal is black-and-white with muffled music — win it and color and music return. The Silence's mist blocks roads to towns too far ahead, so follow the circle… then come home.</span></div>"
    +'<button class="bigbtn" onclick="'+(fromTitle?"closePanelToTitle()":"closePanel()")+'">¡Entendido! · Got it!</button>');
@@ -3384,28 +3406,32 @@ function interact(){
     if(gt.destIdx<2)continue;
     const gx=gt.x+gt.px*3.6,gy=gt.y+gt.py*3.6;
     if(Math.hypot(gx-S.px,gy-S.py)<2.3||Math.hypot(gt.x-S.px,gt.y-S.py)<2.6){
-      if(gateActive(gt)){
-        const req=nextMedallaTown();
-        dialogue([{name:"🌫️ La niebla de El Silencio",
-          es:"La niebla es demasiado espesa… El camino a "+gt.dest.name+
-             " está cerrado. Gana la "+req.medalla+" de "+req.name+" primero.",
-          en:"The mist is too thick… The road to "+gt.dest.en+
-             " is closed. Win the "+req.medalla+" ("+req.en+") first."}]);
-      }else{
-        dialogue([{name:"🪧 Camino a "+gt.dest.name,
-          es:"La niebla se disipó. ¡El camino está abierto! ¡Buen viaje!",
-          en:"The mist has cleared. The road is open! Safe travels!"}]);
-      }
-      return;}}
+      gateTalk(gt);return;}}
   for(const b of buildings){
     const dx=b.x+b.w/2,dy=b.y+b.h+0.2;
     if(Math.hypot(dx-S.px,dy-S.py)<1.9){enterBuilding(b);return;}}
   /* town sign at plaza */
   const t=nearestTown(S.px,S.py);
-  if(Math.hypot(t.x+0.5-S.px,t.y+0.5-S.py)<2.2){
-    dialogue([{name:"🪧 "+t.name,es:"«"+t.sign+"»",en:t.en+" — guardian: "+t.guardian
-      +(townRestored(t.id)?" · ★ "+t.medalla+" ganada":" · Medalla: "+t.medalla)}]);return;}
+  if(Math.hypot(t.x+0.5-S.px,t.y+0.5-S.py)<2.2){townSignTalk(t);return;}
   toast("🌿 Hierba alta = criaturas salvajes","Tall grass = wild criaturas. ¡Atrápalos!");
+}
+function gateTalk(gt){
+  if(gateActive(gt)){
+    const req=nextMedallaTown();
+    dialogue([{name:"🌫️ La niebla de El Silencio",
+      es:"La niebla es demasiado espesa… El camino a "+gt.dest.name+
+         " está cerrado. Gana la "+req.medalla+" de "+req.name+" primero.",
+      en:"The mist is too thick… The road to "+gt.dest.en+
+         " is closed. Win the "+req.medalla+" ("+req.en+") first."}]);
+  }else{
+    dialogue([{name:"🪧 Camino a "+gt.dest.name,
+      es:"La niebla se disipó. ¡El camino está abierto! ¡Buen viaje!",
+      en:"The mist has cleared. The road is open! Safe travels!"}]);
+  }
+}
+function townSignTalk(t){
+  dialogue([{name:"🪧 "+t.name,es:"«"+t.sign+"»",en:t.en+" — guardian: "+t.guardian
+    +(townRestored(t.id)?" · ★ "+t.medalla+" ganada":" · Medalla: "+t.medalla)}]);
 }
 function enterBuilding(b){
   const town=townById(b.town);
@@ -3491,43 +3517,312 @@ function guardianTalk(n){
     biome:town.biome,team:town.team.map(t=>newMon(t[0],t[1]))}));
 }
 
-/* ---------------- Movement & input ---------------- */
+/* ---------------- Movement & input ----------------
+   Floating joystick (the Kart-proven pattern): thumb down anywhere on
+   the world and drag — the stick appears under your thumb, release
+   stops. A quick tap is NOT movement: tap a person, sign, door, or
+   item and Pollito pathfinds over, faces them, and talks/enters.
+   Tap empty ground and nothing happens. Dragging the joystick (or
+   WASD/arrows) cancels a walk-to-talk instantly; dialogue, panels,
+   battles, encounters, and the mist frontier interrupt it cleanly. */
 const keys={};let joyVec={x:0,y:0},playerMoving=false,encounterCooldown=6,encounterFlash=0;
-let lastTileKey="",tapVec={x:0,y:0},tapUntil=0,walkTarget=null;
+let lastTileKey="",tapVec={x:0,y:0},tapUntil=0,walkPlan=null,worldPointer=null;
+let hintTimer=null;
+function hideControlHint(){const h=$("controlHint");if(h)h.classList.remove("show");
+  if(hintTimer){clearTimeout(hintTimer);hintTimer=null}}
+function showControlHint(){const h=$("controlHint");if(!h)return;
+  h.classList.add("show");clearTimeout(hintTimer);
+  hintTimer=setTimeout(hideControlHint,12000);}
+function cancelFloatingJoy(){worldPointer=null;joyVec={x:0,y:0};
+  $("joy").classList.remove("active");
+  $("joyKnob").style.transform="translate(-50%,-50%)";}
+function cancelControls(){walkPlan=null;cancelFloatingJoy();}
+function faceToward(x,y){const dx=x-S.px,dy=y-S.py;
+  S.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?"left":"right"):(dy<0?"up":"down");}
 window.addEventListener("keydown",e=>{
   if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();
   keys[e.key.toLowerCase()]=true;
   const dirs={arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0],arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1]};
   const d=dirs[e.key.toLowerCase()];
-  if(d&&mode==="world"&&!inputBlocked){tapVec={x:d[0],y:d[1]};tapUntil=performance.now()+190;walkTarget=null;}
+  if(d&&mode==="world"&&!inputBlocked){tapVec={x:d[0],y:d[1]};tapUntil=performance.now()+190;walkPlan=null;}
   if((e.key==="e"||e.key==="E"||e.key===" ")&&mode==="world"&&!inputBlocked)interact();
   if(e.key==="Escape"&&mode==="world"&&!inputBlocked)showPause();
 });
 window.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false});
-(function setupJoy(){
-  const joy=$("joy"),knob=$("joyKnob");let active=null;
-  function setKnob(dx,dy){knob.style.transform="translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px))"}
-  joy.addEventListener("pointerdown",e=>{active=e.pointerId;joy.setPointerCapture(active);audioInit();move(e)});
-  joy.addEventListener("pointermove",e=>{if(e.pointerId===active)move(e)});
-  function end(e){if(e.pointerId!==active)return;active=null;joyVec={x:0,y:0};setKnob(0,0)}
-  joy.addEventListener("pointerup",end);joy.addEventListener("pointercancel",end);
-  function move(e){const r=joy.getBoundingClientRect();
-    let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
-    const d=Math.hypot(dx,dy),max=r.width/2-8;
-    if(d>max){dx*=max/d;dy*=max/d}
-    setKnob(dx,dy);
-    const dead=8;
-    joyVec=Math.hypot(dx,dy)<dead?{x:0,y:0}:{x:dx/max,y:dy/max};}
-})();
 $("btnInteract").addEventListener("click",()=>{audioInit();interact()});
-/* tap-to-walk: tap the world and walk there (joystick still works) */
+
+/* ----- pathfinding for walk-to-talk (Dijkstra over the tile grid) ----- */
+function passableAt(x,y,ignoreNpc,npcR){
+  if(x<0.55||y<0.55||x>MW-0.55||y>MH-0.55)return false;
+  if(!canStand(x,y))return false;
+  const r=npcR||0.62;
+  for(const n of npcs)if(n!==ignoreNpc&&npcVisible(n)&&
+    Math.hypot(n.x-x,n.y-y)<r)return false;
+  if(!regionBlocked(S.px,S.py)&&regionBlocked(x,y))return false;
+  return true;
+}
+function segmentClear(x0,y0,x1,y1,ignoreNpc){
+  const d=Math.hypot(x1-x0,y1-y0),steps=Math.max(1,Math.ceil(d/0.11));
+  for(let i=0;i<=steps;i++){const t=i/steps;
+    if(!passableAt(lerp(x0,x1,t),lerp(y0,y1,t),ignoreNpc,0.56))return false;}
+  return true;
+}
+let staticGrid=null;
+function getStaticGrid(){ /* terrain/buildings/town regions never change */
+  if(staticGrid)return staticGrid;
+  const solid=new Uint8Array(MW*MH),townIdx=new Int8Array(MW*MH);
+  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){
+    solid[y*MW+x]=canStand(x+0.5,y+0.5)?1:0;
+    townIdx[y*MW+x]=TOWNS.indexOf(nearestTown(x+0.5,y+0.5));}
+  staticGrid={solid:solid,townIdx:townIdx};return staticGrid;
+}
+function computeDistField(ignoreNpc,maxDist){
+  const dist=new Float64Array(MW*MH).fill(Infinity); /* Float64: Float32 rounding makes nd<dist true forever on diagonal costs */
+  const came=new Int32Array(MW*MH).fill(-1);
+  const pass=new Uint8Array(MW*MH);
+  const grid=getStaticGrid(),curBeyond=regionBlocked(S.px,S.py),allowed=allowedTownIdx();
+  for(let i=0;i<MW*MH;i++)
+    pass[i]=grid.solid[i]&&(curBeyond||grid.townIdx[i]<=allowed)?1:0;
+  for(const n of npcs){ /* people are solid circles, except the one tapped */
+    if(n===ignoreNpc||!npcVisible(n))continue;
+    for(let ty=Math.floor(n.y-1);ty<=Math.ceil(n.y+1);ty++)
+      for(let tx=Math.floor(n.x-1);tx<=Math.ceil(n.x+1);tx++){
+        if(tx<0||ty<0||tx>=MW||ty>=MH)continue;
+        if(Math.hypot(tx+0.5-n.x,ty+0.5-n.y)<0.62)pass[ty*MW+tx]=0;}}
+  const sx=clamp(Math.floor(S.px),0,MW-1),sy=clamp(Math.floor(S.py),0,MH-1);
+  const start=sy*MW+sx;pass[start]=1;dist[start]=0;
+  const hd=[0],hi=[start];
+  const push=(d,i)=>{hd.push(d);hi.push(i);let c=hd.length-1;
+    while(c>0){const par=(c-1)>>1;if(hd[par]<=hd[c])break;
+      [hd[par],hd[c]]=[hd[c],hd[par]];[hi[par],hi[c]]=[hi[c],hi[par]];c=par;}};
+  const pop=()=>{const topD=hd[0],topI=hi[0],ld=hd.pop(),li=hi.pop();
+    if(hd.length){hd[0]=ld;hi[0]=li;let c=0;
+      for(;;){let m=c;const l=c*2+1,r=l+1;
+        if(l<hd.length&&hd[l]<hd[m])m=l;
+        if(r<hd.length&&hd[r]<hd[m])m=r;
+        if(m===c)break;
+        [hd[m],hd[c]]=[hd[c],hd[m]];[hi[m],hi[c]]=[hi[c],hi[m]];c=m;}}
+    return[topD,topI];};
+  while(hd.length){
+    const[d,idx]=pop();if(d>dist[idx])continue;
+    if(maxDist&&d>maxDist)break; /* tapped targets are on-screen: search nearby first */
+    const x=idx%MW,y=(idx/MW)|0;
+    for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){
+      if(!ox&&!oy)continue;
+      const nx=x+ox,ny=y+oy;
+      if(nx<0||ny<0||nx>=MW||ny>=MH)continue;
+      const nidx=ny*MW+nx;if(!pass[nidx])continue;
+      if(ox&&oy&&(!pass[y*MW+nx]||!pass[ny*MW+x]))continue; /* no corner cutting */
+      const nd=d+(ox&&oy?1.4142:1);
+      if(nd<dist[nidx]){dist[nidx]=nd;came[nidx]=idx;push(nd,nidx);}
+    }
+  }
+  return{dist,came};
+}
+function smoothPath(field,tx,ty,exactGoal,ignoreNpc){
+  const centers=[];let idx=ty*MW+tx;
+  while(idx!==-1){centers.push({x:(idx%MW)+0.5,y:((idx/MW)|0)+0.5});idx=field.came[idx];}
+  centers.reverse();
+  const pts=[{x:S.px,y:S.py}].concat(centers);
+  if(exactGoal&&Math.hypot(exactGoal.x-pts[pts.length-1].x,
+      exactGoal.y-pts[pts.length-1].y)>0.05)pts.push({x:exactGoal.x,y:exactGoal.y});
+  const out=[];let i=0;
+  while(i<pts.length-1){
+    let j=pts.length-1;
+    while(j>i+1&&!segmentClear(pts[i].x,pts[i].y,pts[j].x,pts[j].y,ignoreNpc))j--;
+    out.push(pts[j]);i=j;
+  }
+  return out.length?out:[{x:S.px,y:S.py}];
+}
+function pathLength(pts){let L=0,px=S.px,py=S.py;
+  for(const q of pts){L+=Math.hypot(q.x-px,q.y-py);px=q.x;py=q.y;}return L;}
+function ringPoints(cx,cy,r,count,phase){
+  const out=[];
+  for(let i=0;i<count;i++){const a=(phase||0)+i/count*Math.PI*2;
+    out.push({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r});}
+  return out;
+}
+function unreachableToast(face){
+  if(face&&regionBlocked(face.x,face.y)&&!regionBlocked(S.px,S.py)){
+    const req=nextMedallaTown();
+    toast("🌫️ La niebla de El Silencio es demasiado espesa…",
+      "Too thick! Win the "+req.medalla+" ("+req.name+") first.");
+  }else toast("🚧 No puedo llegar ahí…","I can't reach there — walk a little closer!");
+}
+function describeCandidate(c){
+  if(c.kind==="npc"){const n=c.n;
+    return{kind:"npc",label:n.name,face:{x:n.x,y:n.y},faceRange:1.32,ignoreNpc:n,
+      goals:ringPoints(n.x,n.y,1.02,8,Math.PI/2).concat(ringPoints(n.x,n.y,1.34,8,Math.PI/8)),
+      action:()=>talkTo(n)};}
+  if(c.kind==="building"){const b=c.b,door={x:b.x+b.w/2,y:b.y+b.h+0.5};
+    return{kind:"building",label:b.label||"casa",face:door,faceRange:0.55,ignoreNpc:null,
+      goals:[door,{x:door.x-0.85,y:door.y+0.15},{x:door.x+0.85,y:door.y+0.15},
+             {x:door.x,y:door.y+0.85}],
+      action:()=>enterBuilding(b)};}
+  if(c.kind==="gate"){const gt=c.gt;
+    const sign={x:gt.x+gt.px*3.6,y:gt.y+gt.py*3.6};
+    return{kind:"gate",label:"letrero",face:sign,faceRange:1.45,ignoreNpc:null,
+      goals:ringPoints(sign.x,sign.y,0.95,8,0),action:()=>gateTalk(gt)};}
+  if(c.kind==="town"){const t=c.t,sign={x:t.x+0.5,y:t.y+0.5};
+    return{kind:"town",label:t.name,face:sign,faceRange:1.4,ignoreNpc:null,
+      goals:ringPoints(sign.x,sign.y,0.92,8,0),action:()=>townSignTalk(t)};}
+  const it=c.it;
+  return{kind:"item",label:"objeto",face:{x:it.x,y:it.y},faceRange:0.9,ignoreNpc:null,
+    goals:[{x:it.x,y:it.y}].concat(ringPoints(it.x,it.y,0.6,6,0)),
+    action:()=>collectItems()};
+}
+function buildWalkPlan(c){
+  const d=describeCandidate(c);
+  const base={kind:d.kind,label:d.label,face:d.face,faceRange:d.faceRange,
+    action:d.action,retry:()=>buildWalkPlan(c),replans:0,i:0,
+    checkT:performance.now(),checkX:S.px,checkY:S.py};
+  if(Math.hypot(d.face.x-S.px,d.face.y-S.py)<=d.faceRange)
+    return Object.assign(base,{points:[{x:S.px,y:S.py}],
+      deadline:performance.now()+3000});
+  const evalGoals=field=>{
+    let best=null;
+    for(const g of d.goals){
+      if(!passableAt(g.x,g.y,d.ignoreNpc))continue;
+      const tx=clamp(Math.floor(g.x),0,MW-1),ty=clamp(Math.floor(g.y),0,MH-1);
+      const fd=field.dist[ty*MW+tx];if(!isFinite(fd))continue;
+      const cost=fd+Math.hypot(g.x-(tx+0.5),g.y-(ty+0.5));
+      if(!best||cost<best.cost)best={g:g,tx:tx,ty:ty,cost:cost};
+    }
+    return best;};
+  let field=computeDistField(d.ignoreNpc,42);
+  let best=evalGoals(field);
+  if(!best){field=computeDistField(d.ignoreNpc,0);best=evalGoals(field);}
+  if(best){
+    const pts=smoothPath(field,best.tx,best.ty,best.g,d.ignoreNpc);
+    return Object.assign(base,{points:pts,
+      deadline:performance.now()+clamp(pathLength(pts)/3.6+5,6,26)*1000});
+  }
+  /* unreachable: walk as close as the world allows, then say so */
+  let fb=null;
+  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){
+    const idx=y*MW+x,fd=field.dist[idx];if(!isFinite(fd))continue;
+    const faceD=Math.hypot(x+0.5-d.face.x,y+0.5-d.face.y);
+    const score=faceD+fd*0.015;
+    if(!fb||score<fb.score)fb={tx:x,ty:y,faceD:faceD,score:score,fd:fd};
+  }
+  if(fb&&fb.faceD<=d.faceRange+0.35){
+    const pts=smoothPath(field,fb.tx,fb.ty,{x:fb.tx+0.5,y:fb.ty+0.5},d.ignoreNpc);
+    return Object.assign(base,{points:pts,
+      deadline:performance.now()+clamp(pathLength(pts)/3.6+5,6,26)*1000});
+  }
+  if(fb&&fb.fd>0.8&&fb.faceD<Math.hypot(d.face.x-S.px,d.face.y-S.py)-1.0){
+    const pts=smoothPath(field,fb.tx,fb.ty,{x:fb.tx+0.5,y:fb.ty+0.5},d.ignoreNpc);
+    return Object.assign(base,{points:pts,faceRange:0,
+      action:()=>unreachableToast(d.face),
+      deadline:performance.now()+clamp(pathLength(pts)/3.6+5,6,26)*1000});
+  }
+  return null;
+}
+function startWalkTo(c){
+  const plan=buildWalkPlan(c);
+  if(!plan){unreachableToast(describeCandidate(c).face);return;}
+  walkPlan=plan;hideControlHint();sfx("blip");
+}
+function arriveWalkPlan(){
+  const plan=walkPlan;walkPlan=null;playerMoving=false;
+  if(plan.face)faceToward(plan.face.x,plan.face.y);
+  if(mode==="world"&&!inputBlocked&&plan.action)plan.action();
+}
+function failWalkPlan(){
+  const plan=walkPlan;if(!plan)return;
+  if(plan.face&&plan.faceRange>0&&
+     Math.hypot(plan.face.x-S.px,plan.face.y-S.py)<=plan.faceRange+0.55){
+    arriveWalkPlan();return;}
+  walkPlan=null;unreachableToast(plan.face);
+}
+function replanWalkPlan(){
+  const plan=walkPlan;if(!plan)return;
+  if(plan.replans>=2){failWalkPlan();return;}
+  const next=plan.retry?plan.retry():null;
+  if(next&&next.points.length){next.replans=plan.replans+1;walkPlan=next;}
+  else failWalkPlan();
+}
+/* generous tap targets: people first, then signs/items, then buildings */
+function tapInteractable(clientX,clientY){
+  const tp=tilePx(),wx=(clientX+camX)/tp,wy=(clientY+camY)/tp;
+  let best=null;
+  const consider=(cand,score)=>{if(!best||score<best.score)best={cand:cand,score:score};};
+  for(const n of npcs){
+    if(!npcVisible(n))continue;
+    const dx=(wx-n.x)*tp,dy=(wy-(n.y-0.42))*tp;
+    const score=(dx/(tp*0.92))**2+(dy/(tp*1.14))**2;
+    if(score<=1||Math.hypot(dx,dy)<=46)consider({kind:"npc",n:n},score*0.72);
+  }
+  for(const gt of GATES){
+    if(gt.destIdx<2)continue;
+    const gx=gt.x+gt.px*3.6,gy=gt.y+gt.py*3.6;
+    const dx=(wx-gx)*tp,dy=(wy-(gy-0.42))*tp;
+    const score=(dx/(tp*0.82))**2+(dy/(tp*1.02))**2;
+    if(score<=1||Math.hypot(dx,dy)<=42)consider({kind:"gate",gt:gt},score);
+  }
+  for(const t of TOWNS){
+    const dx=(wx-(t.x+0.5))*tp,dy=(wy-(t.y+0.12))*tp;
+    const score=(dx/(tp*0.82))**2+(dy/(tp*1.02))**2;
+    if(score<=1||Math.hypot(dx,dy)<=42)consider({kind:"town",t:t},score);
+  }
+  for(const it of items){
+    if(S.items[it.id])continue;
+    const dx=(wx-it.x)*tp,dy=(wy-(it.y-0.08))*tp;
+    const score=(dx/Math.max(38,tp*0.78))**2+(dy/Math.max(38,tp*0.78))**2;
+    if(score<=1)consider({kind:"item",it:it},score);
+  }
+  for(const b of buildings){
+    if(wx>=b.x-0.25&&wx<=b.x+b.w+0.25&&wy>=b.y-0.78&&wy<=b.y+b.h+0.35)
+      consider({kind:"building",b:b},wy>b.y+b.h-0.4?1.25:1.8);
+  }
+  return best?best.cand:null;
+}
+
+/* ----- floating joystick: drag anywhere; quick tap = talk ----- */
+function updateJoyVec(cx,cy){
+  const p=worldPointer;if(!p||!p.joy)return;
+  const max=Math.max(30,(($("joy").offsetWidth||118)/2)-10);
+  let dx=cx-p.baseX,dy=cy-p.baseY;const d=Math.hypot(dx,dy);
+  if(d>max){dx*=max/d;dy*=max/d;}
+  $("joyKnob").style.transform="translate(calc(-50% + "+
+    (dx+p.baseX-p.dispX)+"px),calc(-50% + "+(dy+p.baseY-p.dispY)+"px))";
+  joyVec=d<10?{x:0,y:0}:{x:dx/max,y:dy/max};
+}
 worldC.addEventListener("pointerdown",e=>{
-  if(mode!=="world"||inputBlocked)return;
+  if(mode!=="world"||inputBlocked||worldPointer)return;
   audioInit();
-  const tp=tilePx();
-  walkTarget={x:(e.clientX+camX)/tp,y:(e.clientY+camY)/tp,
-    until:performance.now()+6000};
+  worldPointer={id:e.pointerId,x0:e.clientX,y0:e.clientY,
+    t0:performance.now(),joy:false,
+    baseX:e.clientX,baseY:e.clientY,dispX:e.clientX,dispY:e.clientY};
+  try{worldC.setPointerCapture(e.pointerId);}catch(err){}
 });
+worldC.addEventListener("pointermove",e=>{
+  const p=worldPointer;if(!p||e.pointerId!==p.id)return;
+  if(mode!=="world"||inputBlocked){cancelFloatingJoy();return;}
+  if(!p.joy&&Math.hypot(e.clientX-p.x0,e.clientY-p.y0)>=13){
+    p.joy=true;walkPlan=null;hideControlHint(); /* joystick cancels walk-to-talk */
+    p.dispX=clamp(p.baseX,34,Math.max(34,VW-34));
+    p.dispY=clamp(p.baseY,34,Math.max(34,VH-34));
+    const joy=$("joy");
+    joy.style.left=p.dispX+"px";joy.style.top=p.dispY+"px";
+    joy.classList.add("active");
+  }
+  if(p.joy)updateJoyVec(e.clientX,e.clientY);
+});
+function endWorldPointer(e,cancelled){
+  const p=worldPointer;if(!p||e.pointerId!==p.id)return;
+  const wasJoy=p.joy,dt=performance.now()-p.t0;
+  const moved=Math.hypot(e.clientX-p.x0,e.clientY-p.y0);
+  cancelFloatingJoy();
+  if(!cancelled&&!wasJoy&&dt<650&&moved<16&&mode==="world"&&!inputBlocked){
+    const hit=tapInteractable(e.clientX,e.clientY);
+    if(hit)startWalkTo(hit);
+    /* tap on empty ground: deliberately nothing */
+  }
+}
+worldC.addEventListener("pointerup",e=>endWorldPointer(e,false));
+worldC.addEventListener("pointercancel",e=>endWorldPointer(e,true));
+
 function updatePlayer(dt){
   if(mode!=="world"||inputBlocked){playerMoving=false;return;}
   let vx=joyVec.x,vy=joyVec.y;
@@ -3536,11 +3831,27 @@ function updatePlayer(dt){
   if(keys["arrowup"]||keys["w"])vy-=1;
   if(keys["arrowdown"]||keys["s"])vy+=1;
   if(vx===0&&vy===0&&performance.now()<tapUntil){vx=tapVec.x;vy=tapVec.y;}
-  if(vx===0&&vy===0&&walkTarget){
-    const dx=walkTarget.x-S.px,dy=walkTarget.y-S.py,d=Math.hypot(dx,dy);
-    if(d<0.35||performance.now()>walkTarget.until)walkTarget=null;
-    else{vx=dx/d;vy=dy/d;}}
-  if(joyVec.x||joyVec.y)walkTarget=null;
+  if(Math.hypot(vx,vy)>0.05)walkPlan=null; /* manual input wins instantly */
+  else if(walkPlan&&!worldPointer){
+    const plan=walkPlan;
+    const faceD=plan.face?Math.hypot(plan.face.x-S.px,plan.face.y-S.py):1e9;
+    const goal=plan.points[plan.points.length-1];
+    const goalD=Math.hypot(goal.x-S.px,goal.y-S.py);
+    if((plan.faceRange>0&&faceD<=plan.faceRange)||goalD<0.3)arriveWalkPlan();
+    else if(performance.now()>plan.deadline)failWalkPlan();
+    else{
+      while(plan.i<plan.points.length-1&&
+        Math.hypot(plan.points[plan.i].x-S.px,plan.points[plan.i].y-S.py)<0.24)plan.i++;
+      const wp=plan.points[plan.i],dx=wp.x-S.px,dy=wp.y-S.py,d=Math.hypot(dx,dy);
+      if(d>0.03){vx=dx/d;vy=dy/d;}
+      const now=performance.now();
+      if(now-plan.checkT>950){
+        const moved=Math.hypot(S.px-plan.checkX,S.py-plan.checkY);
+        plan.checkT=now;plan.checkX=S.px;plan.checkY=S.py;
+        if(moved<0.06)replanWalkPlan();
+      }
+    }
+  }
   const len=Math.hypot(vx,vy);
   playerMoving=len>0.12;
   if(!playerMoving)return;
@@ -3564,16 +3875,18 @@ function updatePlayer(dt){
   const tk=Math.floor(S.px)+","+Math.floor(S.py);
   if(tk!==lastTileKey){lastTileKey=tk;onEnterTile();}
 }
-function onEnterTile(){
-  const tx=Math.floor(S.px),ty=Math.floor(S.py);
-  if(encounterCooldown>0)encounterCooldown--;
-  /* items */
+function collectItems(){
   items.forEach(it=>{if(!S.items[it.id]&&Math.hypot(it.x-S.px,it.y-S.py)<0.8){
     S.items[it.id]=1;
     if(it.kind==="potion"){S.potions+=1;toast("🧃 ¡Un jugo de mango!","Found a mango juice! (heals)")}
     else if(it.kind==="balls"){S.balls+=it.amount;toast("🌽 ¡"+it.amount+" bolas de maíz!","Found "+it.amount+" maíz balls!")}
     else{S.semillas+=it.amount;toast("✨ ¡"+it.amount+" semillas!","Found "+it.amount+" seeds!")}
     sfx("good");save();}});
+}
+function onEnterTile(){
+  const tx=Math.floor(S.px),ty=Math.floor(S.py);
+  if(encounterCooldown>0)encounterCooldown--;
+  collectItems();
   /* town discovery */
   const t=nearestTown(S.px,S.py);
   if(Math.hypot(t.x-S.px,t.y-S.py)<9&&!S.visited.includes(t.id)){
@@ -3602,11 +3915,13 @@ function activeMon(){return S.team[B.activeIdx]}
    wild criatura's level (catchTier). */
 async function startWildBattle(spId,lv,biome){
   if(mode!=="world")return;
+  cancelControls();
   mode="transition";encounterFlash=1;sfx("encounter");
   await sleep(480);encounterFlash=0;
   startBattle({kind:"wild",name:"",team:[newMon(spId,lv)],biome});
 }
 function startBattle(cfg){
+  cancelControls();hideControlHint();
   mode="battle";musicMode="battle";noteI=0;if(AC)nextNoteT=AC.currentTime+0.05;
   let ai=S.team.findIndex(m=>m.hp>0);if(ai<0)ai=0;
   B={kind:cfg.kind,name:cfg.name||"",team:cfg.team,enemyIdx:0,enemy:cfg.team[0],
@@ -4113,7 +4428,7 @@ function introDialogue(){
     en:"Travel the six towns in a circle, win the 6 medals… and in the end, come home. Everything comes home."},
    {name:"Profesora Loti 🩷",es:"«Primero, tu rival Roco te espera en la plaza. ¡A luchar, campeón/a de las palabras!»",
     en:"First, your rival Roco waits in the plaza. Go battle, word champion!"}
-  ],()=>{S.flags.introDone=true;save();updateHUD();
+  ],()=>{S.flags.introDone=true;save();updateHUD();showControlHint();
     toast("🎯 Habla con Roco ★","Talk to Roco in the plaza");});
 }
 function silencioDialogue(){
@@ -4212,7 +4527,7 @@ function startAdventure(fresh){
   if(fresh||!S.flags.introDone){
     S.px=TOWNS[0].x-2.5;S.py=TOWNS[0].y+1.6;S.dir="up";followerTrail=[];
     setTimeout(introDialogue,450);
-  }
+  }else showControlHint();
   save();
 }
 let lastT=performance.now();
@@ -4225,7 +4540,7 @@ function loop(now){
   else{updatePlayer(dt);drawWorld();}
 }
 function init(){
-  genWorld();resize();
+  genWorld();getStaticGrid();resize();
   const saved=loadSave();
   const hasSave=saved&&saved.flags&&saved.flags.introDone;
   if(hasSave){S=saved;
@@ -4248,10 +4563,16 @@ function init(){
   requestAnimationFrame(loop);
   /* hooks for audit / debugging */
   window.__atrapalos={get S(){return S},SP,TOWNS,startBattle,startWildBattle,
-    showTeam,showDex,showMap,interact,
+    showTeam,showDex,showMap,interact,closePanel,
     colorState:()=>({gray:lastGray,hold:colorHoldTown,muffled:musicMuffled,
       allowed:allowedTownIdx(),region:currentRegionId()}),
-    warp:id=>{const t=townById(id);S.px=t.x+0.5;S.py=t.y+2.5;followerTrail=[];camX=0;camY=0;updateHUD();}};
+    warp:id=>{const t=townById(id);S.px=t.x+0.5;S.py=t.y+2.5;followerTrail=[];camX=0;camY=0;updateHUD();},
+    npcs,buildings,items,
+    view:()=>({camX:camX,camY:camY,tp:tilePx(),VW:VW,VH:VH,mode:mode,inputBlocked:inputBlocked}),
+    controls:()=>({walk:walkPlan?{kind:walkPlan.kind,label:walkPlan.label,
+        points:walkPlan.points.length}:null,
+      joy:{x:joyVec.x,y:joyVec.y},joyActive:!!(worldPointer&&worldPointer.joy),
+      pointerDown:!!worldPointer})};
 }
 init();
 </script>
