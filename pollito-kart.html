@@ -421,6 +421,102 @@ body.pk-buttons #itemslot{width:72px;height:72px}
     #minimap-wrap{width:72px;height:72px;right:calc(10px + env(safe-area-inset-right,0px))}
     #topbtns{top:calc(96px + env(safe-area-inset-top,0px))}
   }
+
+  /* pollito-kart-landscape-scroll-v1: short-landscape screens fit one
+     screen, or scroll cleanly; bars/footers never cover content */
+  @media (orientation:landscape) and (max-height:560px) and (min-width:540px){
+    #menu .card.card,#pause-menu .card.card,#finish-menu .card.card{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;scroll-padding-bottom:10px;max-height:calc(100dvh - var(--pk-footer-reserve,10px) - 12px)}
+    /* ---- menu: compact rows, columns scroll internally, start bar
+       always visible below them ---- */
+    #menu .card.card{padding:5px 12px 0;row-gap:2px;align-content:start}
+    #menu .card.card:not(.menu-card){grid-template-rows:auto auto minmax(0,1fr) auto}
+    #menu .card.card.menu-card{grid-template-rows:auto minmax(0,1fr) auto}
+    #menu .card.card h1{font-size:20px;line-height:1.05}
+    #menu .card.card .sub{font-size:11.5px;margin:0}
+    #menu .card.card h3{font-size:10px;letter-spacing:1px;margin:0;line-height:1.2}
+    #menu .menu-racers,#menu .menu-tracks{min-height:0}
+    #menu .menu-tracks{display:flex;flex-direction:column}
+    #menu #chargrid,#menu #trackgrid{min-height:0;max-height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;scroll-padding-bottom:6px;align-content:start;scrollbar-width:thin}
+    #menu #chargrid{gap:4px}
+    #menu .charbtn{min-height:32px;padding:2px;font-size:11px;line-height:1.15}
+    #menu .charbtn .face{font-size:15px;margin-right:3px}
+    #menu .charbtn small{font-size:8.5px;line-height:1.1}
+    #menu #trackgrid{gap:4px}
+    #menu .cuphead{font-size:10px;line-height:1.2;margin:0}
+    #menu .trackbtn{min-height:38px;padding:2px 5px;gap:5px;border-radius:11px}
+    #menu .trackbtn canvas{width:28px;height:24px;border-radius:7px}
+    #menu .trackbtn .tname{font-size:11px;line-height:1.1}
+    #menu .trackbtn .tes{font-size:9.5px;line-height:1.1}
+    #menu .card.card .startbar{padding:4px 10px 6px;gap:8px}
+    #menu .card.card .startbar #btn-start{font-size:14px;padding:6px 14px;min-height:34px}
+    #menu .card.card .startbar #btn-tt{font-size:12.5px;padding:6px 12px;min-height:34px}
+    #menu #homebar{font-size:11px;padding:3px 10px}
+    /* ---- pause sheet + item guide: compact, flexible columns ---- */
+    #pause-menu .card.card{padding:7px 12px 9px;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
+    #pause-menu .card.card h1{font-size:20px!important;line-height:1.05}
+    #pause-menu .pause-actions{gap:5px;margin-top:5px}
+    #pause-menu .pause-actions .bigbtn,#pause-menu .pause-actions .ghostbtn{min-height:32px;padding:5px 10px;font-size:12.5px;line-height:1.15}
+    #pause-menu .pk-opts{margin-top:6px;padding-top:5px}
+    #pause-menu .pk-opts h3{font-size:10.5px;margin-bottom:3px}
+    #pause-menu .pk-row{gap:5px}
+    #pause-menu .pk-row button{min-height:30px;font-size:11.5px;padding:4px 6px;line-height:1.15}
+    #pause-menu #pk-ctl-hint{font-size:9.5px;line-height:1.22;margin:3px auto 4px}
+    #pause-menu .pk-guide{margin-top:6px;padding-top:5px}
+    #pause-menu .pk-guide h3{font-size:10.5px;margin-bottom:4px}
+    #pause-menu .pk-guide ul{gap:3px}
+    #pause-menu .pk-guide li{font-size:10px;line-height:1.22;padding:2px 6px}
+    #pause-menu .pause-opts{gap:5px;margin-top:6px}
+    #pause-menu .optbtn{min-height:34px;font-size:12px;padding:5px 8px;line-height:1.15}
+    #pause-menu .pause-settings{margin-top:6px;gap:5px 12px}
+    #pause-menu .seg button{min-height:30px;padding:4px 9px;font-size:11.5px}
+    #pause-menu .item-guide{margin-top:6px;padding:5px 8px 6px}
+    #pause-menu .item-guide h3{font-size:10px;margin-bottom:3px}
+    #pause-menu .item-guide li{font-size:9.5px;line-height:1.18}
+    /* ---- finish / time-trial finish: compact grid, buttons one row ---- */
+    #finish-menu .card.card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);grid-template-areas:"title title title" "sub sub sub" "podium standings standings" "words standings standings" "stats stats stats" "next again menu";column-gap:12px;row-gap:3px;align-items:start;padding:7px 14px 9px;max-width:min(860px,calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)))}
+    #finish-menu .card.card>*{min-width:0}
+    #finish-menu .card.card>:nth-child(1){grid-area:title;font-size:24px!important;line-height:1.05}
+    #finish-menu .card.card>:nth-child(2){grid-area:sub;font-size:13px;margin:0;line-height:1.2}
+    #finish-menu .card.card>:nth-child(3){grid-area:podium}
+    #finish-menu .card.card>:nth-child(4){grid-area:standings}
+    #finish-menu .card.card>:nth-child(5){grid-area:words}
+    #finish-menu .card.card>:nth-child(6){grid-area:stats}
+    #finish-menu .card.card>:nth-child(7){grid-area:next}
+    #finish-menu .card.card>:nth-child(8){grid-area:again}
+    #finish-menu .card.card>:nth-child(9){grid-area:menu}
+    #finish-menu #podium{margin:0;gap:6px}
+    #finish-menu .pod{font-size:12px;line-height:1.15}
+    #finish-menu .pod .face{font-size:24px;line-height:1.1}
+    #finish-menu .pod .block{width:62px;font-size:17px;margin-top:2px}
+    #finish-menu .pod:nth-child(1) .block{height:32px!important}
+    #finish-menu .pod:nth-child(2) .block{height:44px!important}
+    #finish-menu .pod:nth-child(3) .block{height:24px!important}
+    #finish-menu #standings{margin:0;max-width:none;font-size:13px;line-height:1.45}
+    #finish-menu #words-learned{font-size:11.5px;line-height:1.35}
+    #finish-menu #finish-stats{margin:0;font-size:12px;line-height:1.3}
+    #finish-menu .card.card .bigbtn,#finish-menu .card.card .ghostbtn{width:100%;min-height:36px;padding:7px 8px;margin:0;font-size:13px;line-height:1.15}
+  }
+  /* Taller landscape phones get a little breathing room back. */
+  @media (orientation:landscape) and (min-height:401px) and (max-height:560px) and (min-width:540px){
+    #menu .card.card h1{font-size:24px}
+    #menu .charbtn{min-height:36px}
+    #menu .trackbtn{min-height:42px}
+    #menu .trackbtn canvas{width:32px;height:27px}
+    #menu .card.card .startbar #btn-start,#menu .card.card .startbar #btn-tt{min-height:38px}
+    #finish-menu .card.card>:nth-child(1){font-size:28px!important}
+    #finish-menu #standings{font-size:14px;line-height:1.55}
+  }
+  /* Very short landscape: tighter still; scroll safety covers the rest. */
+  @media (orientation:landscape) and (max-height:350px) and (min-width:540px){
+    #menu .card.card h1{font-size:18px}
+    #menu .charbtn{min-height:29px}
+    #menu .trackbtn{min-height:34px}
+    #menu .trackbtn canvas{width:24px;height:20px}
+    #menu .card.card .startbar #btn-start,#menu .card.card .startbar #btn-tt{min-height:30px}
+    #pause-menu .pause-actions .bigbtn,#pause-menu .pause-actions .ghostbtn{min-height:30px}
+    #pause-menu .pk-row button{min-height:29px}
+    #finish-menu .card.card .bigbtn,#finish-menu .card.card .ghostbtn{min-height:32px}
+  }
 </style>
 
 <script async data-ad-frequency-hint="120s" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7858482153655813" crossorigin="anonymous"></script>
