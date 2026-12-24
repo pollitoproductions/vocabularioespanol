@@ -354,6 +354,19 @@ body.pk-buttons #itemslot{width:72px;height:72px}
     #pause-menu .item-guide{margin-top:6px}
     #pause-menu .item-guide li{font-size:9.5px;line-height:1.18}
   }
+
+  /* pollito-kart-bilingual-v1: longer bilingual labels, same one screen */
+  #menu .ghostbtn{white-space:normal;line-height:1.15}
+  @media (max-width:700px){#menu .ghostbtn{font-size:12px;padding:8px 10px}
+    #menu .bigbtn{font-size:15px;padding:10px 12px}}
+  .tbtn.steer small{font-size:8.5px;letter-spacing:.4px}
+  #item-lbl{font-size:9px;letter-spacing:.3px}
+  #stats .big{white-space:nowrap}
+  @media (max-width:700px){#stats .big{font-size:19px}#stats .row{font-size:12.5px}}
+  #pause-menu .optbtn{line-height:1.2}
+  @media (max-width:700px){#pause-menu .pause-actions .bigbtn{font-size:13.5px;padding:9px 12px}#pause-menu .pause-actions .ghostbtn{font-size:12px;padding:9px 10px}}
+  #finish-menu .bigbtn{white-space:normal;line-height:1.15}
+  .trackbtn .tes{white-space:normal}
 </style>
 
 <script async data-ad-frequency-hint="120s" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7858482153655813" crossorigin="anonymous"></script>
@@ -391,7 +404,7 @@ window.__pollitoKartRaceAd = function(done) {
   try {
     overlay = document.createElement('div');
     overlay.id = 'pk-ad-gate';
-    overlay.textContent = '🏁 Preparando la carrera…';
+    overlay.textContent = '🏁 Preparando la carrera… · Preparing the race…';
     overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(8,20,32,.92);color:#fff;font:800 22px system-ui,sans-serif;text-align:center;padding:24px';
     document.body.appendChild(overlay);
   } catch (e) {}
@@ -436,23 +449,23 @@ window.__pollitoKartRaceAd = function(done) {
 <div id="err"></div>
 
 <div class="hud" id="stats">
-  <div class="big"><span class="pos" id="hud-pos">6th</span> · Lap <span id="hud-lap">1</span>/3</div>
-  <div class="row">⏱ <b id="hud-time">0:00.00</b> &nbsp;Best <b id="hud-best">--:--</b></div>
-  <div class="row">🌽 <b id="hud-corn">0</b> &nbsp;🪙 Palabras <b id="hud-words">0</b> &nbsp;<span id="hud-note">¡Vamos!</span></div>
+  <div class="big"><span class="pos" id="hud-pos">6th</span> · Vuelta · Lap <span id="hud-lap">1</span>/3</div>
+  <div class="row">⏱ <b id="hud-time">0:00.00</b> &nbsp;Mejor · Best <b id="hud-best">--:--</b></div>
+  <div class="row">🌽 <b id="hud-corn">0</b> &nbsp;🪙 Palabras · Words <b id="hud-words">0</b> &nbsp;<span id="hud-note">¡Vamos! · Let's go!</span></div>
 </div>
 
 <div class="hud" id="minimap-wrap"><canvas id="minimap" width="160" height="160"></canvas></div>
 
 <div class="hud" id="topbtns">
-  <button class="iconbtn" id="btn-pause" title="Pausa · Pause (P)" aria-label="Pausa · Pause">⏸ Pausa</button>
-  <button class="iconbtn" id="btn-auto" title="Piloto automático · Auto-drive" aria-label="Piloto automático · Auto-drive">🤖 Auto</button>
+  <button class="iconbtn" id="btn-pause" title="Pausa · Pause (P)" aria-label="Pausa · Pause">⏸ Pausa · Pause</button>
+  <button class="iconbtn" id="btn-auto" title="Piloto automático · Auto-drive" aria-label="Piloto automático · Auto-drive">🤖 Auto · Self-drive</button>
   <button class="iconbtn" id="btn-cam" title="Cámara · Camera (C)" aria-label="Cámara · Camera">🎥 Cámara</button>
-  <button class="iconbtn" id="btn-sound" title="Sonido · Sound (M)" aria-label="Sonido · Sound">🔊 Sonido</button>
-  <button class="iconbtn" id="btn-respawn" title="Volver a la pista · Back on track (R)" aria-label="Volver a la pista · Back on track">↩ Volver</button>
+  <button class="iconbtn" id="btn-sound" title="Sonido · Sound (M)" aria-label="Sonido · Sound">🔊 Sonido · Sound</button>
+  <button class="iconbtn" id="btn-respawn" title="Volver a la pista · Back on track (R)" aria-label="Volver a la pista · Back on track">↩ Volver · Back</button>
 </div>
 
 <!-- Only visible while the immersive fallback is active (e.g. iPhone) -->
-<button id="immersive-exit" aria-label="Exit fullscreen · Salir de pantalla completa">✕ Salir</button>
+<button id="immersive-exit" aria-label="Exit fullscreen · Salir de pantalla completa">✕ Salir · Exit</button>
 
 <div class="hud" id="banner"></div>
 <div class="hud" id="toast"></div>
@@ -460,21 +473,21 @@ window.__pollitoKartRaceAd = function(done) {
 <div class="hud" id="speedo">
   <canvas id="gauge" width="300" height="172"></canvas>
   <div id="boostbar"><div id="boostfill"></div></div>
-  <div id="boostlabel">BOOST · IMPULSO</div>
+  <div id="boostlabel">IMPULSO · BOOST</div>
 </div>
 
 <div class="touch" id="touch-left">
-  <button class="tbtn steer" id="btn-left" aria-label="Steer left">◀<small>IZQUIERDA</small></button>
-  <button class="tbtn steer" id="btn-right" aria-label="Steer right">▶<small>DERECHA</small></button>
+  <button class="tbtn steer" id="btn-left" aria-label="Izquierda · Steer left">◀<small>IZQUIERDA · LEFT</small></button>
+  <button class="tbtn steer" id="btn-right" aria-label="Derecha · Steer right">▶<small>DERECHA · RIGHT</small></button>
 </div>
 <div class="touch" id="touch-right">
   <button class="tbtn" id="itemslot" type="button" disabled aria-label="Objeto · Use item — sin objeto · no item" title="Objeto · Use item">
-    <span class="ico" id="item-ico">·</span><span class="lbl" id="item-lbl">OBJETO</span>
+    <span class="ico" id="item-ico">·</span><span class="lbl" id="item-lbl">OBJETO · ITEM</span>
   </button>
-  <button class="tbtn" id="btn-drift" aria-label="Drift">DRIFT<small>DERAPE</small></button>
-  <button class="tbtn" id="btn-boost" aria-label="Boost">BOOST<small>IMPULSO</small></button>
-  <button class="tbtn" id="btn-brake" aria-label="Brake">BRAKE<small>FRENO</small></button>
-  <button class="tbtn" id="btn-gas" aria-label="Gas">GAS<small>¡VAMOS!</small></button>
+  <button class="tbtn" id="btn-drift" aria-label="Derape · Drift">DRIFT<small>DERAPE</small></button>
+  <button class="tbtn" id="btn-boost" aria-label="Impulso · Boost">BOOST<small>IMPULSO</small></button>
+  <button class="tbtn" id="btn-brake" aria-label="Freno · Brake">BRAKE<small>FRENO</small></button>
+  <button class="tbtn" id="btn-gas" aria-label="Acelerar · Gas">GAS<small>¡VAMOS! · GO!</small></button>
 </div>
 
 
@@ -487,43 +500,43 @@ window.__pollitoKartRaceAd = function(done) {
     <h1>POLLITO <span class="y">KART</span></h1>
     <div class="sub">🐣 La Copa Pollito · Drive the Pollito Móvil</div>
     <p class="desc">Eight Grand Prix tracks in two cups — Copa Pollito and Copa Estrella — 3 laps each, 5 animal rivals — or race the clock solo in <b>Contrarreloj</b> ⏱. Grab golden <b>maíz</b> 🌽 for boost, smash <b>cajas</b> 🎁 for items, and collect <b>palabras</b> 🪙 — Spanish words — along the way. ¡A correr!</p>
-    <h3>1 · PILOTO — CHOOSE YOUR RACER</h3>
+    <h3>1 · PILOTO · RACER — ELIGE · CHOOSE</h3>
     <div id="chargrid"></div>
-    <h3>2 · PISTA — CHOOSE YOUR TRACK</h3>
+    <h3>2 · PISTA · TRACK — ELIGE · CHOOSE</h3>
     <div id="trackgrid"></div>
     <div class="keys">
-      <b>Space/W</b> gas · <b>S</b> brake · <b>A D</b> steer · <b>Shift</b> boost · <b>E</b> item · <b>B</b> drift · <b>R</b> back on track · <b>C</b> camera · <b>P</b> pause
+      <b>Space/W</b> acelerar · gas · <b>S</b> freno · brake · <b>A D</b> girar · steer · <b>Shift</b> impulso · boost · <b>E</b> objeto · item · <b>B</b> derape · drift · <b>R</b> volver · back on track · <b>C</b> cámara · camera · <b>P</b> pausa · pause
     </div>
     <div class="startbar">
       <button class="bigbtn" id="btn-start">🏁 ¡VAMOS! START</button>
-      <button class="ghostbtn" id="btn-tt" aria-label="Contrarreloj · Time Trial">⏱ Contrarreloj</button>
+      <button class="ghostbtn" id="btn-tt" aria-label="Contrarreloj · Time Trial">⏱ Contrarreloj · Time Trial</button>
     </div>
   </div>
 </div>
 
 <div class="overlay hidden" id="pause-menu">
   <div class="card pause-card">
-    <h1 style="font-size:40px">PAUSED · <span class="y">PAUSA</span></h1>
+    <h1 style="font-size:40px">PAUSA · <span class="y">PAUSED</span></h1>
     <p class="desc pause-desc">A quick breather. Un descanso. Gira tu teléfono cuando quieras — portrait or landscape, both work.</p>
     <div class="pause-actions">
-      <button class="bigbtn" id="btn-resume">▶ RESUME</button>
+      <button class="bigbtn" id="btn-resume">▶ SEGUIR · RESUME</button>
       <button class="ghostbtn" id="btn-full-pause" aria-pressed="false">⛶ Pantalla completa · Fullscreen</button>
-      <button class="ghostbtn" id="btn-restart2">↻ Restart</button>
-      <button class="ghostbtn" id="btn-quit">🏠 Menu</button>
+      <button class="ghostbtn" id="btn-restart2">↻ Reiniciar · Restart</button>
+      <button class="ghostbtn" id="btn-quit">🏠 Menú · Menu</button>
     </div>
     <div class="pk-opts" id="pk-opts">
       <h3>CONTROLES · CONTROLS</h3>
       <div class="pk-row" role="group" aria-label="Control scheme">
-        <button type="button" id="pk-ctl-joy" aria-pressed="true">🕹️ Joystick flotante</button>
+        <button type="button" id="pk-ctl-joy" aria-pressed="true">🕹️ Joystick flotante · Floating</button>
         <button type="button" id="pk-ctl-buttons" aria-pressed="false">🔘 Botones · Buttons</button>
       </div>
       <p id="pk-ctl-hint"></p>
       <div class="pk-row pk-grid">
-        <button type="button" id="pk-opt-auto" aria-pressed="false">🤖 Auto</button>
+        <button type="button" id="pk-opt-auto" aria-pressed="false">🤖 Auto · Self-drive</button>
         <button type="button" id="pk-opt-cam" aria-label="Cámara · Camera: 3ª persona cerca · 3rd person close">🎥 Cámara · Camera: 3ª persona cerca · 3rd person close ›</button>
-        <button type="button" id="pk-opt-sound">🔊 Sonido</button>
-        <button type="button" id="pk-opt-volver">↩ Volver a la pista</button>
-        <button type="button" id="pk-opt-assist" aria-pressed="true">🧲 Ayuda en curvas</button>
+        <button type="button" id="pk-opt-sound">🔊 Sonido · Sound</button>
+        <button type="button" id="pk-opt-volver">↩ Volver · Back on track</button>
+        <button type="button" id="pk-opt-assist" aria-pressed="true">🧲 Ayuda en curvas · Curve help</button>
       </div>
     </div>
     <div class="pk-guide" id="pk-item-guide">
@@ -547,9 +560,9 @@ window.__pollitoKartRaceAd = function(done) {
     <div id="standings"></div>
     <div id="words-learned"></div>
     <p class="desc" id="finish-stats"></p>
-    <button class="bigbtn" id="btn-next">➡ NEXT TRACK</button>
-    <button class="ghostbtn" id="btn-again">↻ Race again</button>
-    <button class="ghostbtn" id="btn-menu2">🏠 Menu</button>
+    <button class="bigbtn" id="btn-next">➡ SIGUIENTE · NEXT TRACK</button>
+    <button class="ghostbtn" id="btn-again">↻ Otra vez · Race again</button>
+    <button class="ghostbtn" id="btn-menu2">🏠 Menú · Menu</button>
   </div>
 </div>
 
@@ -627,7 +640,7 @@ function gauss(th,c,w){var d=wrapDist(th,c);return Math.exp(-(d*d)/(2*w*w));}
 
 var TRACKS=[
 { /* 1 · FARM — the original figure-8 */
-  id:"granja",cup:"Copa Pollito 🐣",name:"Pollito Circuit",es:"La Granja de Pollito",
+  id:"granja",cup:"Copa Pollito 🐣 · Pollito Cup",name:"Pollito Circuit",es:"La Granja de Pollito",
   desc:"Figure-8 farm · bridge over itself, barn, windmill, tunnel, waterfall, atajo",
   startU:0.5,shortcut:true,tunnel:[0.205,0.275],waterfall:true,barn:true,width:46,
   gen:function(th){
@@ -647,7 +660,7 @@ var TRACKS=[
   hazard:{color:0xe8c95a,name:"¡el fardo de heno!",en:"hay bale"}
 },
 { /* 2 · DESERT */
-  id:"desierto",cup:"Copa Pollito 🐣",name:"Cactus Canyon",es:"El Desierto",
+  id:"desierto",cup:"Copa Pollito 🐣 · Pollito Cup",name:"Cactus Canyon",es:"El Desierto",
   desc:"Sunset switchbacks · mesa climbs, rock arches, tumbleweeds",
   startU:0.0,arches:[0.18,0.52,0.8],width:46,
   points:[[-720,-270,14],[-400,-340,16],[30,-310,18],[440,-360,24],[745,-250,32],[835,30,46],
@@ -664,7 +677,7 @@ var TRACKS=[
   hazard:{color:0xc9a15a,name:"¡la planta rodadora!",en:"tumbleweed"}
 },
 { /* 3 · JUNGLE */
-  id:"selva",cup:"Copa Pollito 🐣",name:"Temple Jungle",es:"La Selva",
+  id:"selva",cup:"Copa Pollito 🐣 · Pollito Cup",name:"Temple Jungle",es:"La Selva",
   desc:"Twisty jungle river run · temple ruins, vine arches, falling coconuts",
   startU:0.0,temple:true,river:true,width:42,
   points:[[-560,420,12],[-180,300,14],[150,430,18],[470,330,26],[640,60,34],[430,-140,28],
@@ -681,7 +694,7 @@ var TRACKS=[
   hazard:{color:0x7a4a21,name:"¡el coco!",en:"coconut"}
 },
 { /* 4 · SNOW */
-  id:"nieve",cup:"Copa Pollito 🐣",name:"Aurora Snowfield",es:"La Nieve",
+  id:"nieve",cup:"Copa Pollito 🐣 · Pollito Cup",name:"Aurora Snowfield",es:"La Nieve",
   desc:"Wide icy sweepers around a frozen lake · aurora dusk, snowmen",
   startU:0.0,frozenLake:true,aurora:true,width:48,
   points:[[-820,180,12],[-460,430,14],[60,500,16],[560,420,20],[850,120,26],[700,-260,22],
@@ -698,7 +711,7 @@ var TRACKS=[
   hazard:{color:0xffffff,name:"¡la bola de nieve!",en:"snowball"}
 },
 { /* 5 · BEACH */
-  id:"playa",cup:"Copa Estrella ⭐",name:"Boardwalk Beach",es:"La Playa",
+  id:"playa",cup:"Copa Estrella ⭐ · Star Cup",name:"Boardwalk Beach",es:"La Playa",
   desc:"Bay boardwalk · palms, lighthouse, pier jumps over the sea",
   startU:0.0,lighthouse:true,boats:true,width:46,
   points:[[-780,310,10],[-420,395,10],[40,415,11],[470,350,12],[795,185,14],[865,-130,17],
@@ -715,7 +728,7 @@ var TRACKS=[
   hazard:{color:0xff5a7a,name:"¡la pelota de playa!",en:"beach ball"}
 },
 { /* 6 · VOLCANO */
-  id:"volcan",cup:"Copa Estrella ⭐",name:"Volcano Rim",es:"El Volcán",
+  id:"volcan",cup:"Copa Estrella ⭐ · Star Cup",name:"Volcano Rim",es:"El Volcán",
   desc:"Crater-rim climb over lava · lava falls, ember rocks",
   startU:0.0,volcano:true,lavafalls:true,width:44,
   points:[[0,765,14],[525,565,20],[805,125,34],[645,-295,58],[305,-235,79],[65,-525,89],
@@ -732,7 +745,7 @@ var TRACKS=[
   hazard:{color:0x5a3a30,name:"¡la roca de lava!",en:"lava rock"}
 },
 { /* 7 · CLOUDS */
-  id:"nubes",cup:"Copa Estrella ⭐",name:"Rainbow Skyway",es:"Las Nubes",
+  id:"nubes",cup:"Copa Estrella ⭐ · Star Cup",name:"Rainbow Skyway",es:"Las Nubes",
   desc:"Floating sky road · rainbow arches, cloud islands, floaty jumps",
   startU:0.0,skyTrack:true,rainbow:true,width:40,gravity:44,
   points:[[-700,380,60],[-260,520,86],[260,470,64],[700,300,92],[820,-120,70],[480,-330,98],
@@ -749,7 +762,7 @@ var TRACKS=[
   hazard:{color:0x8a93a8,name:"¡la nube de tormenta!",en:"storm cloud"}
 },
 { /* 8 · MOON */
-  id:"luna",cup:"Copa Estrella ⭐",name:"Moon Crater GP",es:"La Luna",
+  id:"luna",cup:"Copa Estrella ⭐ · Star Cup",name:"Moon Crater GP",es:"La Luna",
   desc:"Low-gravity crater loop · Earthrise, rocket, giant floaty jumps",
   startU:0.0,moon:true,rocket:true,width:44,gravity:30,
   points:[[-760,300,16],[-340,480,22],[180,430,30],[640,330,20],[830,-60,34],[560,-420,24],
@@ -2443,7 +2456,7 @@ function setupRace(trackIdx,preview){
   document.body.classList.toggle("menu",!!preview);
   if(!preview){
     state.phase="countdown";state.countT=3.6;
-    banner("3<small>¿Listos?</small>",900);
+    banner("3<small>¿Listos? · Ready?</small>",900);
   }else{
     state.phase="menu";
   }
@@ -2465,7 +2478,7 @@ function startRace(trackIdx,auto){
   $("pause-menu").classList.add("hidden");
   setupRace(trackIdx,false);
   musicStart(TRACKS[trackIdx]);
-  toast(TRACKS[trackIdx].es+(state.mode==="tt"?" · ⏱ Contrarreloj · 3 vueltas":" · 3 vueltas")+" · ¡Vamos!",2600);
+  toast(TRACKS[trackIdx].es+(state.mode==="tt"?" · ⏱ Contrarreloj · Time Trial · 3 vueltas · laps":" · 3 vueltas · laps")+" · ¡Vamos!",2600);
 }
 function respawnPlayer(reason){
   var prog=player.checkpoint;
@@ -2506,7 +2519,7 @@ function giveItem(){
   player.item=ITEMS.filter(function(i){return i.id===id;})[0];
   updateItemSlot();
   SFX.item();
-  toast(player.item.ico+" ¡"+player.item.name+"! "+(state.auto?"":"(E o toca el objeto)"),2000);
+  toast(player.item.ico+" ¡"+player.item.name+"! "+(state.auto?"":"(E o toca el objeto · tap the item)"),2000);
 }
 function updateItemSlot(){
   var ico=$("item-ico"),lbl=$("item-lbl"),slot=$("itemslot");
@@ -2545,18 +2558,18 @@ function fireShell(from,target){
 function useItem(){
   if(!player||!player.item||state.phase!=="racing")return;
   var id=player.item.id;player.item=null;updateItemSlot();
-  if(id==="turbo"){player.boostTimer=Math.max(player.boostTimer,1.5);SFX.boost();toast("🌽 ¡Maíz turbo!",1300);}
-  else if(id==="champinon"){player.boostTimer=Math.max(player.boostTimer,2.6);player.boostMeter=100;SFX.boost();toast("🍄 ¡Champiñón! ¡Súper rápido!",1500);}
-  else if(id==="estrella"){player.starTimer=6;SFX.fanfare();toast("⭐ ¡Estrella! ¡Invencible!",1700);}
+  if(id==="turbo"){player.boostTimer=Math.max(player.boostTimer,1.5);SFX.boost();toast("🌽 ¡Maíz turbo! · Turbo corn!",1300);}
+  else if(id==="champinon"){player.boostTimer=Math.max(player.boostTimer,2.6);player.boostMeter=100;SFX.boost();toast("🍄 ¡Champiñón! · Mushroom! ¡Súper rápido! · Super fast!",1500);}
+  else if(id==="estrella"){player.starTimer=6;SFX.fanfare();toast("⭐ ¡Estrella! · Star! ¡Invencible! · Invincible!",1700);}
   else if(id==="platano"){
     var back=V3(player.pos.x-Math.sin(player.heading)*7,player.pos.y,player.pos.z-Math.cos(player.heading)*7);
-    dropBanana(back,player.heading,player);SFX.pickup();toast("🍌 ¡Plátano!",1200);
+    dropBanana(back,player.heading,player);SFX.pickup();toast("🍌 ¡Plátano! · Banana!",1200);
   }
   else if(id==="caparazon"){
     var ahead=aiList.filter(function(a){return a.totalProg>player.totalProg&&!a.finished;})
       .sort(function(a,b){return a.totalProg-b.totalProg;})[0];
-    if(ahead){fireShell(player,ahead);toast("🐢 ¡Caparazón!",1300);}
-    else{player.boostTimer=Math.max(player.boostTimer,1.2);toast("🐢 ¡Sin rivales delante — turbo!",1500);}
+    if(ahead){fireShell(player,ahead);toast("🐢 ¡Caparazón! · Shell!",1300);}
+    else{player.boostTimer=Math.max(player.boostTimer,1.2);toast("🐢 ¡Sin rivales delante — turbo! · No rivals ahead — turbo!",1500);}
   }
 }
 function spinRacer(r,dur,msg){
@@ -2812,7 +2825,7 @@ function updatePlayer(dt){
     if(wantDrift&&!p.drifting)p.driftCharge=0;
     if(!wantDrift&&p.drifting&&p.driftCharge>0.65){
       p.boostTimer=Math.max(p.boostTimer,0.65+p.driftCharge*0.55);
-      SFX.boost();toast("💨 ¡Derape con impulso!",1100);
+      SFX.boost();toast("💨 ¡Derape con impulso! · Drift boost!",1100);
     }
     p.drifting=wantDrift;
     if(p.drifting)p.driftCharge=Math.min(1.6,p.driftCharge+dt);
@@ -2924,7 +2937,7 @@ function updatePlayer(dt){
         p.boostMeter=clamp(p.boostMeter+bonus,0,100);
         if(info.surface!=="terrain")p.boostTimer=Math.max(p.boostTimer,0.55+p.airTime*0.4);
         SFX.land();
-        toast("🪽 ¡Aire! +impulso",1300);
+        toast("🪽 ¡Aire! · Air! +impulso · +boost",1300);
         burst(p.pos,18,0xffffff,10,7,0.6);
       }else if(p.airTime>0.22)SFX.land();
       p.airTime=0;p.vy=0;
@@ -2936,11 +2949,11 @@ function updatePlayer(dt){
     }
   }
   if(def.skyTrack&&p.pos.y<info.roadY-52){
-    respawnPlayer("☁️ ¡Ay! De vuelta a la pista");
+    respawnPlayer("☁️ ¡Ay! De vuelta a la pista · Back on track");
     return;
   }
   if(!def.skyTrack&&p.pos.y<terrainHeight(p.pos.x,p.pos.z)-24){
-    respawnPlayer("↩ De vuelta a la pista");
+    respawnPlayer("↩ De vuelta a la pista · Back on track");
     return;
   }
   p.speedVis=speedF;
@@ -2987,7 +3000,7 @@ function checkPickups(prevProg,dt){
       c.active=false;c.timer=14;c.mesh.visible=false;
       p.corn++;p.boostMeter=clamp(p.boostMeter+24,0,100);
       SFX.pickup();burst(c.mesh.position,12,0xffd23f,8,10,0.6);
-      if(p.corn%8===0)toast("🌽 ¡Maíz! ×"+p.corn+" · +impulso",1400);
+      if(p.corn%8===0)toast("🌽 ¡Maíz! ×"+p.corn+" · +impulso · +boost",1400);
     }
   });
   coinList.forEach(function(c){
@@ -3044,7 +3057,7 @@ function checkCollisions(dt){
       p.pos.x+=dx/d*2.2;p.pos.z+=dz/d*2.2;
       p.vel.multiplyScalar(0.32);
       p.vel.x+=dx/d*17;p.vel.z+=dz/d*17;
-      if(p.invuln<=0){SFX.crash();state.shake=Math.max(state.shake,0.55);toast("💥 ¡Ay! La caja de oro",1300);}
+      if(p.invuln<=0){SFX.crash();state.shake=Math.max(state.shake,0.55);toast("💥 ¡Ay! La caja de oro · Golden crate",1300);}
       p.invuln=Math.max(p.invuln,0.7);
       burst(p.pos,14,0xffd23f,9,10,0.6);
     }
@@ -3095,7 +3108,7 @@ function finishRace(){
   var p=player;
   p.finished=true;p.finishTime=state.raceTime;
   state.autoFinish=true;
-  banner("🏁 ¡META!<small>Finish!</small>",2200);
+  banner("🏁 ¡META!<small>Finish line!</small>",2200);
   SFX.fanfare();
   burst(p.pos,60,0xffd23f,18,22,1.3);
   burst(p.pos,40,0xff6fae,15,19,1.2);
@@ -3142,7 +3155,7 @@ function showFinish(){
   if(state.phase==="menu")return;
   state.phase="finished";state.finishShown=true;
   if(state.mode==="tt"){
-    $("finish-title").innerHTML="⏱ <span class='y'>¡CONTRARRELOJ!</span>";
+    $("finish-title").innerHTML="⏱ <span class='y'>¡CONTRARRELOJ! · TIME TRIAL!</span>";
     $("finish-sub").textContent=curDef.es+" · "+fmtTime(player.finishTime)+
       (state.ttNewRecord?" · ¡Nuevo récord! New best!":"");
     $("podium").innerHTML="";
@@ -3151,24 +3164,24 @@ function showFinish(){
         " <span style='float:right'>"+fmtTime(t)+(t===state.bestLap?" ⭐":"")+"</span></div>";
     }).join("");
     $("words-learned").innerHTML=player.words.length?
-      "🪙 <b>Palabras:</b> "+player.words.map(function(w){return "<b>"+w[0]+"</b> = "+w[1];}).join(" · "):"";
+      "🪙 <b>Palabras · Words:</b> "+player.words.map(function(w){return "<b>"+w[0]+"</b> = "+w[1];}).join(" · "):"";
     var ttBest=state.ttBest[curDef.id];
-    $("finish-stats").textContent="🌽 Maíz ×"+player.corn+" · Best lap "+fmtTime(state.bestLap)+
-      (ttBest?" · Best total here "+fmtTime(ttBest.total):"");
+    $("finish-stats").textContent="🌽 Maíz · Corn ×"+player.corn+" · Mejor vuelta · Best lap "+fmtTime(state.bestLap)+
+      (ttBest?" · Mejor total · Best total "+fmtTime(ttBest.total):"");
     $("btn-again").textContent="↻ Otra vez · Again";
     $("finish-menu").classList.remove("hidden");
     refreshTrackCards();
     return;
   }
-  $("btn-again").textContent="↻ Race again";
+  $("btn-again").textContent="↻ Otra vez · Race again";
   var eff={};
   var rows=standings().map(function(r){var e=effectiveFinish(r);eff[r.char.id]=e;return r;})
     .sort(function(a,b){return eff[a.char.id].t-eff[b.char.id].t;});
   var pos=rows.indexOf(player)+1;
   if(pos===1){state.trophies[curDef.id]=(state.trophies[curDef.id]||0)+1;saveRecords();}
-  $("finish-title").innerHTML=pos===1?"🏆 <span class='y'>¡GANASTE!</span>":
-    pos<=3?"🎉 <span class='y'>¡PODIO!</span>":"🏁 <span class='y'>¡TERMINASTE!</span>";
-  $("finish-sub").textContent="You finished "+ordinal(pos)+" on "+curDef.es+" · "+fmtTime(player.finishTime);
+  $("finish-title").innerHTML=pos===1?"🏆 <span class='y'>¡GANASTE! · YOU WON!</span>":
+    pos<=3?"🎉 <span class='y'>¡PODIO! · PODIUM!</span>":"🏁 <span class='y'>¡TERMINASTE! · FINISHED!</span>";
+  $("finish-sub").textContent="Terminaste "+pos+".º · You finished "+ordinal(pos)+" en · on "+curDef.es+" · "+fmtTime(player.finishTime);
   var podOrder=[rows[1],rows[0],rows[2]];
   var heights=[64,92,46],labels=["2","1","3"];
   $("podium").innerHTML=podOrder.map(function(r,i){
@@ -3183,13 +3196,13 @@ function showFinish(){
     var t=(e.proj?"~":"")+fmtTime(e.t)+
       (i>0?" <span class='gap'>(+"+(e.t-winT).toFixed(2)+")</span>":"");
     return "<div class='"+(r===player?"me":"")+"'>"+(i+1)+". "+r.char.face+" "+r.char.name+
-      (r===player?" (tú)":"")+" <span style='float:right'>"+t+"</span></div>";
+      (r===player?" (tú · you)":"")+" <span style='float:right'>"+t+"</span></div>";
   }).join("");
   $("words-learned").innerHTML=player.words.length?
-    "🪙 <b>Palabras:</b> "+player.words.map(function(w){return "<b>"+w[0]+"</b> = "+w[1];}).join(" · "):"";
+    "🪙 <b>Palabras · Words:</b> "+player.words.map(function(w){return "<b>"+w[0]+"</b> = "+w[1];}).join(" · "):"";
   var best=state.sessionBest[curDef.id];
-  $("finish-stats").textContent="🌽 Maíz ×"+player.corn+" · Best lap "+fmtTime(state.bestLap)+
-    (best?" · Best total here "+fmtTime(best.total):"");
+  $("finish-stats").textContent="🌽 Maíz · Corn ×"+player.corn+" · Mejor vuelta · Best lap "+fmtTime(state.bestLap)+
+    (best?" · Mejor total · Best total "+fmtTime(best.total):"");
   $("finish-menu").classList.remove("hidden");
   refreshTrackCards();
 }
@@ -3250,7 +3263,7 @@ function updateAI(dt){
           dropBanana(back,ai.heading,ai);
         }else if(ai.totalProg<player.totalProg&&player.totalProg-ai.totalProg<320&&player.invuln<=0){
           fireShell(ai,player);
-          toast("🐢 ¡Caparazón de "+ai.char.name+"!",1700);
+          toast("🐢 ¡Caparazón de "+ai.char.name+"! · Shell from "+ai.char.name+"!",1700);
         }else ai.boostTimer=1.2;
       }
     }
@@ -3421,15 +3434,15 @@ var hudTimer=0;
 function updateHUD(force){
   if(!player)return;
   var pos=racePosition();
-  $("hud-pos").textContent=state.mode==="tt"?"⏱ Solo":ordinal(pos);
+  $("hud-pos").textContent=state.mode==="tt"?"⏱ Solo":pos+".º · "+ordinal(pos);
   $("hud-lap").textContent=player.lap;
   $("hud-time").textContent=fmtTime(state.raceTime);
   $("hud-best").textContent=fmtTime(state.bestLap);
   $("hud-corn").textContent=player.corn;
   $("hud-words").textContent=player.words.length;
-  $("hud-note").textContent=state.phase==="countdown"?"¿Listos?":
-    state.mode==="tt"?"Vuelta "+fmtTime(Math.max(0,state.raceTime-state.lapStart)):
-    pos===1?"¡Vas primero!":pos<=3?"¡Muy bien!":pos===6?"¡Tú puedes!":"¡Sigue así!";
+  $("hud-note").textContent=state.phase==="countdown"?"¿Listos? · Ready?":
+    state.mode==="tt"?"Vuelta · Lap "+fmtTime(Math.max(0,state.raceTime-state.lapStart)):
+    pos===1?"¡Vas primero! · You're first!":pos<=3?"¡Muy bien! · Nice!":pos===6?"¡Tú puedes! · You can do it!":"¡Sigue así! · Keep going!";
   $("boostfill").style.width=player.boostMeter+"%";
 }
 function drawGauge(){
@@ -3581,7 +3594,7 @@ window.addEventListener("keydown",function(e){
   if(KEYMAP[e.code]){keys[KEYMAP[e.code]]=true;e.preventDefault();}
   if(e.repeat)return;
   if(e.code==="KeyE"||e.code==="Enter")useItem();
-  if(e.code==="KeyR"&&state.phase==="racing")respawnPlayer("↩ De vuelta a la pista");
+  if(e.code==="KeyR"&&state.phase==="racing")respawnPlayer("↩ De vuelta a la pista · Back on track");
   if(e.code==="KeyC")cycleCam();
   if(e.code==="Escape"&&immersive&&state.phase==="paused")exitImmersive();
   else if(e.code==="KeyP"||e.code==="Escape")togglePause();
@@ -3707,9 +3720,9 @@ document.addEventListener("fullscreenchange",onFullChange);
 document.addEventListener("webkitfullscreenchange",onFullChange);
 function toggleSound(){
   AU.muted=!AU.muted;
-  $("btn-sound").textContent=AU.muted?"🔇 Sonido":"🔊 Sonido";
+  $("btn-sound").textContent=AU.muted?"🔇 Sonido · Sound":"🔊 Sonido · Sound";
   if(AU.master)AU.master.gain.value=AU.muted?0:0.9;
-  toast(AU.muted?"🔇 Silencio":"🔊 Sonido",1100);
+  toast(AU.muted?"🔇 Silencio · Muted":"🔊 Sonido · Sound",1100);
 }
 function pauseGame(){
   if(state.phase!=="racing"&&state.phase!=="countdown")return;
@@ -3738,13 +3751,13 @@ $("btn-sound").addEventListener("click",function(){audioInit();toggleSound();});
 $("btn-full-pause").addEventListener("click",function(){audioInit();toggleFull();});
 $("immersive-exit").addEventListener("click",function(){audioInit();exitImmersive();});
 $("btn-respawn").addEventListener("click",function(){
-  if(state.phase==="racing")respawnPlayer("↩ De vuelta a la pista");
+  if(state.phase==="racing")respawnPlayer("↩ De vuelta a la pista · Back on track");
 });
 $("btn-auto").addEventListener("click",function(){
   if(state.mode==="tt")return;
   state.auto=!state.auto;
   $("btn-auto").classList.toggle("on",state.auto);
-  toast(state.auto?"🤖 Auto-drive ON · ¡Piloto automático!":"🎮 Tú conduces · You drive",1600);
+  toast(state.auto?"🤖 ¡Piloto automático! · Auto-drive ON":"🎮 Tú conduces · You drive",1600);
 });
 (function(){
   var slot=$("itemslot"),lastTap=0;
@@ -3936,7 +3949,7 @@ function refreshTrackCards(){
     btn.classList.toggle("sel",i===state.trackIdx);
     var def=TRACKS[i],best=state.sessionBest[def.id],tr=state.trophies[def.id]||0;
     btn.querySelector(".tbest").textContent=
-      (tr?"🏆×"+tr+" ":"")+(best?"Best "+fmtTime(best.total)+" · lap "+fmtTime(best.lap):"3 laps · sin récord aún")+
+      (tr?"🏆×"+tr+" ":"")+(best?"Récord · Best "+fmtTime(best.total)+" · vuelta "+fmtTime(best.lap):"3 vueltas · laps · sin récord aún · no record yet")+
       (state.ttBest[def.id]?" · ⏱ "+fmtTime(state.ttBest[def.id].total):"");
   });
 }
@@ -3951,7 +3964,7 @@ function buildMenu(){
       state.charIdx=i;
       cg.querySelectorAll(".charbtn").forEach(function(x,j){x.classList.toggle("sel",j===i);});
       if(state.phase==="menu")setupRace(state.trackIdx,true);
-      toast(ch.face+" "+ch.name+" — "+(i===0?"¡en el Pollito Móvil!":"¡a correr!"),1400);
+      toast(ch.face+" "+ch.name+" — "+(i===0?"¡en el Pollito Móvil! · in the Pollito Móvil!":"¡a correr! · let's race!"),1400);
     });
     cg.appendChild(b);
   });
@@ -3968,7 +3981,7 @@ function buildMenu(){
     b.className="trackbtn";
     b.innerHTML="<canvas width='148' height='128'></canvas><span>"+
       "<span class='tname'>"+def.es+"</span><br>"+
-      "<span class='tes'>"+def.name+"</span>"+
+      "<span class='tes'>"+({granja:"The Farm",desierto:"The Desert",selva:"The Jungle",nieve:"The Snow",playa:"The Beach",volcan:"The Volcano",nubes:"The Clouds",luna:"The Moon"}[def.id]||def.name)+"</span>"+
       "<span class='tdesc'><br>"+def.desc+"</span>"+
       "<span class='tbest'></span></span>";
     tg.appendChild(b);
@@ -4017,7 +4030,7 @@ function step(dt){
     var shown=Math.ceil(state.countT-0.6);
     if(shown!==lastCountShown&&shown>=1&&shown<=3){
       lastCountShown=shown;
-      banner(shown+"<small>"+["","¡Uno!","¡Dos!","¡Tres!"][shown]+"</small>",850);
+      banner(shown+"<small>"+["","¡Uno! · One!","¡Dos! · Two!","¡Tres! · Three!"][shown]+"</small>",850);
       SFX.count(false);
     }
     if(state.countT<=0.6){
@@ -4095,11 +4108,11 @@ setTimeout(function(){
     if(bj){bj.classList.toggle("pk-sel",scheme==="joy");bj.setAttribute("aria-pressed",scheme==="joy");}
     if(bb){bb.classList.toggle("pk-sel",scheme==="buttons");bb.setAttribute("aria-pressed",scheme==="buttons");}
     if(ba){ba.classList.toggle("pk-on",assist);ba.setAttribute("aria-pressed",assist);
-      ba.textContent=assist?"🧲 Ayuda en curvas: SÍ":"🧲 Ayuda en curvas: NO";}
+      ba.textContent=assist?"🧲 Ayuda en curvas · Curve help: SÍ · ON":"🧲 Ayuda en curvas · Curve help: NO · OFF";}
     if(au){au.classList.toggle("pk-on",!!state.auto);au.setAttribute("aria-pressed",!!state.auto);
       au.disabled=state.mode==="tt";
-      au.textContent=state.mode==="tt"?"🤖 Auto: —":state.auto?"🤖 Auto: SÍ":"🤖 Auto: NO";}
-    if(so)so.textContent=AU.muted?"🔇 Sonido: NO":"🔊 Sonido: SÍ";
+      au.textContent=state.mode==="tt"?"🤖 Auto · Self-drive: —":state.auto?"🤖 Auto · Self-drive: SÍ · ON":"🤖 Auto · Self-drive: NO · OFF";}
+    if(so)so.textContent=AU.muted?"🔇 Sonido · Sound: NO · OFF":"🔊 Sonido · Sound: SÍ · ON";
     var cmBtn=$("pk-opt-cam");
     if(cmBtn){var camName=["3\u00aa persona cerca \u00b7 3rd person close","3\u00aa persona lejos \u00b7 3rd person far","1\u00aa persona (piloto) \u00b7 1st person (hood)"][state.camMode];
       cmBtn.textContent="🎥 Cámara · Camera: "+camName+" ›";
@@ -4115,7 +4128,7 @@ setTimeout(function(){
     resetKeys();syncOpts();
   }
   function setScheme(s){scheme=(s==="buttons")?"buttons":"joy";applyScheme(true);
-    toast(scheme==="joy"?"🕹️ Joystick flotante":"🔘 Botones · Buttons",1400);}
+    toast(scheme==="joy"?"🕹️ Joystick flotante · Floating joystick":"🔘 Botones · Buttons",1400);}
   var bj=$("pk-ctl-joy"),bb=$("pk-ctl-buttons");
   if(bj)bj.addEventListener("click",function(){audioInit();setScheme("joy");});
   if(bb)bb.addEventListener("click",function(){audioInit();setScheme("buttons");});
@@ -4123,7 +4136,7 @@ setTimeout(function(){
   if(ba)ba.addEventListener("click",function(){
     assist=!assist;window.__pkCurveAssist=assist;
     try{window.localStorage.setItem("pollito-kart-curve-assist",assist?"on":"off");}catch(e){}
-    syncOpts();toast(assist?"🧲 Ayuda en curvas: SÍ":"🧲 Ayuda en curvas: NO",1400);
+    syncOpts();toast(assist?"🧲 Ayuda en curvas · Curve help: SÍ · ON":"🧲 Ayuda en curvas · Curve help: NO · OFF",1400);
   });
   var au=$("pk-opt-auto");
   if(au)au.addEventListener("click",function(){audioInit();$("btn-auto").click();syncOpts();});
@@ -4135,7 +4148,7 @@ setTimeout(function(){
   if(vo)vo.addEventListener("click",function(){
     audioInit();
     if(state.phase==="paused")resumeGame();
-    if(state.phase==="racing")respawnPlayer("↩ De vuelta a la pista");
+    if(state.phase==="racing")respawnPlayer("↩ De vuelta a la pista · Back on track");
   });
   var pm=$("pause-menu");
   if(pm&&window.MutationObserver)
