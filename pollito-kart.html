@@ -367,6 +367,11 @@ body.pk-buttons #itemslot{width:72px;height:72px}
   @media (max-width:700px){#pause-menu .pause-actions .bigbtn{font-size:13.5px;padding:9px 12px}#pause-menu .pause-actions .ghostbtn{font-size:12px;padding:9px 10px}}
   #finish-menu .bigbtn{white-space:normal;line-height:1.15}
   .trackbtn .tes{white-space:normal}
+
+  /* pollito-kart-turnaround-v1: wrong-way / reverse signal pill */
+  #wrongway{top:calc(118px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:rgba(120,10,10,.85);border:3px solid #ffd23f;color:#fff;font-weight:900;font-size:19px;padding:8px 20px;border-radius:999px;opacity:0;transition:opacity .18s;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+  #wrongway.rev{background:rgba(8,38,34,.85);font-size:16px}
+  @media (max-height:500px){#wrongway{top:calc(64px + env(safe-area-inset-top,0px));font-size:16px;padding:6px 16px}}
 </style>
 
 <script async data-ad-frequency-hint="120s" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7858482153655813" crossorigin="anonymous"></script>
@@ -469,6 +474,7 @@ window.__pollitoKartRaceAd = function(done) {
 
 <div class="hud" id="banner"></div>
 <div class="hud" id="toast"></div>
+<div class="hud" id="wrongway" aria-live="polite"></div>
 
 <div class="hud" id="speedo">
   <canvas id="gauge" width="300" height="172"></canvas>
@@ -2831,6 +2837,11 @@ function updatePlayer(dt){
     if(p.drifting)p.driftCharge=Math.min(1.6,p.driftCharge+dt);
     var turnRate=2.05*clamp(Math.abs(speedF)/48,0,1)*(1-clamp(Math.abs(speedF),0,150)/300);
     if(p.drifting)turnRate*=1.62;
+    /* turnaround: turn authority floor at low speed (gas/brake held)
+       so a stopped/backward kart can actually turn around */
+    if(!(state.auto||state.autoFinish)&&Math.abs(speedF)<16&&
+       (input.gas||input.brake||input.gasAmt>0||input.brakeAmt>0))
+      turnRate=Math.max(turnRate,1.15);
     if(speedF<-1)steerIn*=-1;
     if(p.grounded||Math.abs(speedF)>10)p.heading+=steerIn*turnRate*dt;
     fwd=V3(Math.sin(p.heading),0,Math.cos(p.heading));
@@ -3511,9 +3522,45 @@ function drawMinimap(){
 
 /* ================= CAMERA ================= */
 var camHeading=0,camPos=V3(0,30,60),fovCur=68;
+
+/* pollito-kart-turnaround-v1: wrong-way detection vs track tangent.
+   Brief crash spin keeps the old camera-hold rule; sustained wrong-way
+   (facing >~110 deg from track direction for >0.55s, not spinning)
+   signals the player and swings the chase camera behind the kart. */
+var wwTimer=0,wwOn=false,wwReverse=false,revTimer=0;
+function updateWrongWay(dt){
+  var el=document.getElementById("wrongway");
+  if(!player||state.phase!=="racing"||player.spinTimer>0){
+    wwTimer=0;revTimer=0;
+    if(state.phase!=="paused"){wwOn=false;wwReverse=false;if(el)el.style.opacity=0;}
+    return;
+  }
+  var p=player,tan=sampleAtProg(p.totalProg).tan;
+  var tl=Math.sqrt(tan.x*tan.x+tan.z*tan.z)||1;
+  var align=(Math.sin(p.heading)*tan.x+Math.cos(p.heading)*tan.z)/tl;
+  var trackH=Math.atan2(tan.x,tan.z);
+  var diff=((trackH-p.heading)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;
+  if(align<-0.35)wwTimer+=dt;else if(align>-0.05)wwTimer=0;
+  if(wwTimer>0.55)wwOn=true;
+  if(align>-0.05)wwOn=false;
+  if(p.speedVis<-5)revTimer+=dt;else revTimer=0;
+  wwReverse=revTimer>0.4&&!wwOn;
+  if(el){
+    if(wwOn){
+      el.className="hud";
+      el.textContent=(diff>0?"↩ ":"↪ ")+"¡Al revés! · Wrong way! "+(diff>0?"↩":"↪");
+      el.style.opacity=1;
+    }else if(wwReverse){
+      el.className="hud rev";
+      el.textContent="⏪ Reversa · Reverse";
+      el.style.opacity=1;
+    }else el.style.opacity=0;
+  }
+}
 function updateCamera(dt){
   if(!player){camera.position.set(0,26,70);camera.lookAt(0,4,0);return;}
   var p=player;
+  updateWrongWay(dt);
   state.shake=Math.max(0,state.shake-dt*2.2);
   var shakeAmp=REDUCED?0:state.shake*1.5+(p.surface==="terrain"&&p.grounded&&Math.abs(p.speedVis)>30?0.14:0);
   var shX=(Math.random()-0.5)*shakeAmp,shY=(Math.random()-0.5)*shakeAmp;
@@ -3544,10 +3591,12 @@ function updateCamera(dt){
        the track direction so you watch the kart spin, never the world */
     var trackHead=Math.atan2(sampleAtProg(p.totalProg).tan.x,sampleAtProg(p.totalProg).tan.z);
     var headDev=Math.abs(((p.heading-trackHead)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI);
-    var camTarget=(p.spinTimer>0||headDev>0.9)?trackHead:p.heading;
-    camHeading=angLerp(camHeading,camTarget,1-Math.exp(-(p.spinTimer>0?1.6:(p.drifting?3.2:4.6))*dt));
-    var dist2=(state.camMode===1?36:22)+Math.abs(p.speedVis)*0.045;
-    var height=state.camMode===1?16:10;
+    /* turnaround: brief deviation/spin holds track heading, but
+       sustained wrong-way swings behind the kart's facing */
+    var camTarget=(p.spinTimer>0||(headDev>0.9&&!wwOn))?trackHead:p.heading;
+    camHeading=angLerp(camHeading,camTarget,1-Math.exp(-(p.spinTimer>0?1.6:(wwOn?5.2:(p.drifting?3.2:4.6)))*dt));
+    var dist2=(state.camMode===1?36:22)+Math.abs(p.speedVis)*0.045+((wwOn||wwReverse)?9:0);
+    var height=(state.camMode===1?16:10)+((wwOn||wwReverse)?5:0);
     var desired=V3(p.pos.x-Math.sin(camHeading)*dist2,
                    p.pos.y+height,
                    p.pos.z-Math.cos(camHeading)*dist2);
