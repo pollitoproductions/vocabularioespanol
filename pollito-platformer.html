@@ -1327,11 +1327,10 @@ t.textBaseline="alphabetic"}}var C=kt(Ze()),Kp=(t)=>{let e=Math.round(t/1000);re
    app (PollitoApp.showRewardedFreePlay, v2.6+) or H5 rewarded on web.
    Unlock lasts 24 hours per-device; expiry relocks. Reload applies
    it to level gating.
-   HIDDEN for now (Dec 20, 2026): current app has no rewarded bridge,
-   so no lock/settings UI and no update-app message. Code stays dormant;
-   flip MODO_LIBRE_UI to true to restore. */
+   LIVE Dec 25, 2026: app v2.8 (versionCode 28) approved/live with
+   rewarded bridge + Families age gating, so MODO_LIBRE_UI=true. */
 (function(){
-  var MODO_LIBRE_UI=false;
+  var MODO_LIBRE_UI=true;
   if(!MODO_LIBRE_UI)return;
   var KEY='el-mundo-free-play-unlocked-until';
   function expiry(){ try{return parseInt(localStorage.getItem(KEY)||'0',10)||0;}catch(e){return 0;} }
