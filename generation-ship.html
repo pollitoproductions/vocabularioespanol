@@ -4891,7 +4891,6 @@ function failPrimaryAction() {
         failOverlay.style.display = 'none';
         mineProgress = 0; mineHeld = false; mineTarget = null;
         btnMine.style.display = 'none';
-        if (mode === 'walk') announceBoarding(); // restored aboard — greet back (a flight restore stays silent)
         return;
       }
     }
@@ -4934,7 +4933,6 @@ function retryMission() {
   btnMode.style.display = '';
   btnJump.style.visibility = 'visible';
   updateHint();
-  announceBoarding(); // crash/LOST retry restarts aboard — the ship greets you back
 }
 // Gravity readout is computed from the actual spin rate and radius, not faked.
 const spinG = OMEGA * OMEGA * RADIUS;
@@ -5416,7 +5414,6 @@ function undock() {
   applyCellVisibility(); // cells: exterior on, interior off
   driveState = 'COAST';
   buzz([80, 60, 80]); // departure thrum
-  announceDeparting(); // farewell on every departure, English then Spanish
   const phi = playerAngle + cylAngle;
   const rr = RADIUS + 22;
   shuttle.position.set(Math.cos(phi) * rr, Math.sin(phi) * rr, playerZ);
@@ -5459,7 +5456,6 @@ function autoDock(port) {
   applyCellVisibility(); // cells: interior on, exterior off
   driveState = 'DOCKED';
   buzz([60, 80, 120]); // dock clunk + settle
-  announceBoarding(); // the ship greets every boarding, English then Spanish
   if (port && !port.top) {
     // Match the touched body port to its terminal: same angle, and the
     // closest z among that angle's terminals (this picks up the nudged
@@ -7263,12 +7259,7 @@ function announcePair(en, es) {
     }
   } catch (e) {}
 }
-function announceBoarding() {
-  announcePair('Welcome back to the Ark Seven', 'Bienvenido de nuevo a Ark Seven');
-}
-function announceDeparting() {
-  announcePair('Enjoy your flight and watch out for space rocks', 'Disfruta tu vuelo y ten cuidado con las rocas espaciales');
-}
+// Boarding/departure voice greetings removed Dec 25, 2026 (Brant: doesn't sound good). Music/SFX and manual Hear unchanged.
 // ---------- Round 18: bilingual Hear + Say-it on every station ----------
 // Uniform audio row in the tool panel. Hear ES / Hear EN speak the current
 // item; Say-it checks the spoken item in the toggled language and is
@@ -9101,7 +9092,6 @@ btnTitleResume.addEventListener('pointerdown', function (e) {
   returnAboard();
   applySave(s);
   hideTitle();
-  if (mode === 'walk') announceBoarding(); // resumed aboard — greet back (a flight restore stays silent)
 });
 // Round 42: new-player spawn — TOP of the observation-deck stairs
 // (OPPOSITE arc, staircase 1), looking toward the sun screen. Only a
@@ -9144,7 +9134,6 @@ document.getElementById('btn-title-begin').addEventListener('pointerdown', funct
     resetProgress();
     placeAtObservationStairs(); // Round 37: fresh journey starts at the observation stairs
     hideTitle();
-    announceBoarding(); // a new journey starts aboard
   }
 });
 document.getElementById('btn-title-class').addEventListener('pointerdown', function (e) {
@@ -9159,7 +9148,6 @@ document.getElementById('btn-title-confirm').addEventListener('pointerdown', fun
   titleMainBtns.style.display = 'flex';
   titleConfirm.style.display = 'none';
   hideTitle();
-  announceBoarding(); // a confirmed new journey starts aboard
 });
 document.getElementById('btn-title-cancel').addEventListener('pointerdown', function (e) {
   e.preventDefault(); e.target.blur();
