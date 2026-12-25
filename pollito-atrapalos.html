@@ -436,9 +436,9 @@ const QBAGS={1:[],2:[],3:[],4:[]};
 const QRECENT=[];               /* keys of last 30 questions asked */
 const QRECENT_MAX=30;
 function qAdd(tier,key,make){QPOOLS[tier].push({key:key,make:make});}
-function qObj(tier,es,en,answer,choices,speak,explain,autoSpeak){
+function qObj(tier,es,en,answer,choices,speak,explain){
   return{tier:tier,es:es,en:en,answer:answer,choices:shuffle(choices),
-    speak:speak||null,explain:explain||"",autoSpeak:!!autoSpeak};}
+    speak:speak||null,explain:explain||""};}
 function tierStars(t){return "★".repeat(t);}
 function drawQuestion(tier){
   let bag=QBAGS[tier];
@@ -906,9 +906,9 @@ const LISTENING=[
  ["Mi mamá cocina tacos.",["Mi mamá cocina sopa.","Mi papá cocina tacos."],"My mom cooks tacos."],
  ["Los niños juegan en el jardín.",["Los niños juegan en el parque.","Las niñas juegan en el jardín."],"The children play in the garden."]];
 LISTENING.forEach((r,i)=>{
-  qAdd(4,"listen:"+i,()=>qObj(4,"🎧 Escucha… ¿Qué oíste?",
-    "Listen. What did you hear? (tap 🔊 to hear it again)",
-    r[0],[r[0]].concat(r[1]),r[0],"«"+r[0]+"» = "+r[2],true));
+  qAdd(4,"listen:"+i,()=>qObj(4,"🎧 Toca 🔊 y escucha… ¿Qué oíste?",
+    "Tap 🔊 to listen. What did you hear?",
+    r[0],[r[0]].concat(r[1]),r[0],"«"+r[0]+"» = "+r[2]));
 });
 /* small handle for audits / debugging */
 window.PollitoQ={pools:QPOOLS,draw:drawQuestion,moveTier:moveTier,
@@ -1061,6 +1061,8 @@ function musicTick(){if(!AC||S.muted||document.hidden)return;
 document.addEventListener("visibilitychange",()=>{if(!AC)return;
   if(document.hidden)AC.suspend().catch(()=>{});
   else{AC.resume().catch(()=>{});nextNoteT=AC.currentTime+0.1}});
+/* Manual hear-it only (🔊 buttons): never called automatically —
+   no move callouts, no questions read aloud. */
 function speak(text){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(text);u.lang="es-MX";u.rate=0.85;
   const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith("es"));if(v)u.voice=v;
@@ -2322,7 +2324,12 @@ function genWorld(){
         Math.round(lerp(a.lv,b.lv,tt))+3,
         lerp(a.x,b.x,tt)-dy/L*2.6,lerp(a.y,b.y,tt)+dx/L*2.6,i,12+en);
       en++;});
-    const arc=arcPoint(a,b,0.5);
+    /* Sendero trainers wait mid-arc, except Alba (route 1) and Nadia
+       (route 5): at s=0.5 the mist boundary (nearest-pueblo line)
+       passes ~1 tile from them, so they could be battled right
+       across El Silencio's wall. They wait deeper into their own
+       pueblo's land (6+ tiles past the boundary) until it opens. */
+    const arc=arcPoint(a,b,[0.5,0.64,0.5,0.5,0.5,0.36][i]);
     placeTrainer("trainer-"+(12+en),extraNames[en],extraTeams[en],
       Math.round(lerp(a.lv,b.lv,0.5))+3,arc.x+arc.px*2.2,arc.y+arc.py*2.2,i,12+en);
     en++;}
@@ -2482,6 +2489,13 @@ function gateActive(gt){return gt.destIdx>allowedTownIdx()}
 function regionBlocked(x,y){
   if(S.flags.completed)return false;
   return TOWNS.indexOf(nearestTown(x,y))>allowedTownIdx();
+}
+/* A spot the mist keeps you from reaching right now (a save already
+   beyond the gate is never fenced in). People/items there may be
+   visible in the gray distance, but they are not battleable,
+   tappable, or labeled until their pueblo opens. */
+function mistBlockedAt(x,y){
+  return regionBlocked(x,y)&&!regionBlocked(S.px,S.py);
 }
 function nextMedallaTown(){return TOWNS.find(t=>!S.medallas.includes(t.id))||TOWNS[0]}
 function mistBump(){
@@ -3169,6 +3183,20 @@ function drawPerson(ctx,x,y,tp,o,t){
   ctx.restore();
 }
 let camX=0,camY=0,followerTrail=[];
+/* Follower criatura stays at your heel: a breadcrumb trail of where
+   you actually walked (spaced by distance, not frames, so refresh
+   rate can't stretch the gap), a target point FOLLOW_DIST behind
+   you along that path, and a follower body that chases the target
+   with your own velocity fed forward plus a catch-up spring — it
+   rounds corners on your path, never lags a screen behind, and
+   settles close when you stop. */
+const FOLLOW_DIST=0.75;
+let followerPos=null,followerFlip=false,prevPx=null,prevPy=null;
+let playerVel={x:0,y:0};
+function heelPoint(){
+  const back={up:[0,1],down:[0,-1],left:[1,0],right:[-1,0]}[S.dir]||[0,1];
+  return{x:S.px+back[0]*FOLLOW_DIST,y:S.py+back[1]*FOLLOW_DIST};
+}
 /* One ground tile, painted in layers: biome base with large soft
    patches, sparse living detail (blades, flowers, ripples, drifts,
    embers), then the special surface (dirt path with soft edges, cobble
@@ -3496,25 +3524,24 @@ function drawWorld(){
       else drawPerson(ctx,n.x*tp-camX,n.y*tp-camY,tp,
         {skin:n.skin,outfit:n.outfit,hat:n.hat,phase:n.x,dir:S.px<n.x?"left":"right"},gameT);
       const d=Math.hypot(S.px-n.x,S.py-n.y);
-      if(d<6.5){ctx.font="700 "+Math.max(11,tp*0.3)+"px Fredoka,sans-serif";ctx.textAlign="center";
+      const misted=mistBlockedAt(n.x,n.y);
+      if(d<6.5&&!misted){ctx.font="700 "+Math.max(11,tp*0.3)+"px Fredoka,sans-serif";ctx.textAlign="center";
         const label=(n.kind==="guardian"?"★ ":"")+n.name;
         const tw=ctx.measureText(label).width+14;
         ctx.fillStyle="rgba(255,250,235,.92)";
         rr(ctx,n.x*tp-camX-tw/2,n.y*tp-camY-tp*1.62,tw,tp*0.44,tp*0.2);ctx.fill();
         ctx.fillStyle="#14524e";ctx.fillText(label,n.x*tp-camX,n.y*tp-camY-tp*1.62+tp*0.33);}
-      if((n.kind==="trainer"&&!S.trainers[n.id])||n.kind==="silencio"){
+      if(!misted&&((n.kind==="trainer"&&!S.trainers[n.id])||n.kind==="silencio")){
         ctx.fillStyle="#e63946";ctx.font="700 "+tp*0.6+"px Fredoka,sans-serif";ctx.textAlign="center";
         ctx.fillText("!",n.x*tp-camX,n.y*tp-camY-tp*1.75+Math.sin(gameT*5)*3);}
     }});});
-  /* follower = first healthy team member */
+  /* follower = first healthy team member, at your heel (its feet
+     line sorts it against houses/trees/people like everyone else) */
   const lead=S.team.find(m=>m.hp>0)||S.team[0];
-  let followerPos=null;
-  if(lead){const back={up:[0,1.05],down:[0,-1.05],left:[1.05,0],right:[-1.05,0]}[S.dir]||[0,1.05];
-    const f=followerTrail.length>14?followerTrail[Math.min(16,followerTrail.length-1)]
-      :{x:S.px+back[0],y:S.py+back[1]};
-    followerPos=f;
+  const followerDraw=lead?(followerPos||heelPoint()):null;
+  if(lead){const f=followerDraw;
     ents.push({y:f.y+0.35,fn:()=>drawCreature(ctx,lead.sp,f.x*tp-camX,f.y*tp-camY,tp*0.92,
-      {t:gameT,flip:S.dir==="left"})});}
+      {t:gameT,flip:followerFlip})});}
   /* town signpost at the plaza (tap it and Pollito walks over to read) */
   TOWNS.forEach(t=>{if(t.x<x0-2||t.x>x1+2||t.y<y0-2||t.y>y1+2)return;
     ents.push({y:t.y+0.9,fn:()=>{const gx=(t.x+0.5)*tp-camX,gy=(t.y+0.5)*tp-camY;
@@ -3557,9 +3584,9 @@ function drawWorld(){
      stands in front — color never paints you onto a roof again. */
   if(lastGray||performance.now()<grayOverlayUntil){
     const heroEnts=[];
-    if(lead&&followerPos)heroEnts.push({x:followerPos.x,y:followerPos.y+0.35,fn:()=>
-      drawCreature(octx,lead.sp,followerPos.x*tp-camX,
-        followerPos.y*tp-camY,tp*0.92,{t:gameT,flip:S.dir==="left"})});
+    if(lead&&followerDraw)heroEnts.push({x:followerDraw.x,y:followerDraw.y+0.35,fn:()=>
+      drawCreature(octx,lead.sp,followerDraw.x*tp-camX,
+        followerDraw.y*tp-camY,tp*0.92,{t:gameT,flip:followerFlip})});
     heroEnts.push({x:S.px,y:S.py+0.42,fn:()=>
       drawPerson(octx,S.px*tp-camX,S.py*tp-camY,tp,
         {skin:"#f2c49b",outfit:"#0e7c86",hat:"cap",capColor:"#ffb703",dir:S.dir,
@@ -4452,7 +4479,7 @@ function interact(){
   audioInit();
   /* nearest NPC */
   let best=null,bd=1.9;
-  npcs.forEach(n=>{if(!npcVisible(n))return;
+  npcs.forEach(n=>{if(!npcVisible(n)||mistBlockedAt(n.x,n.y))return;
     const d=Math.hypot(n.x-S.px,n.y-S.py);if(d<bd){bd=d;best=n}});
   /* a door you're standing right at wins over a nearby NPC */
   for(const b of buildings){
@@ -4508,6 +4535,8 @@ function enterBuilding(b){
   dialogue([{name:"🏠 Una casa de "+town.name,es:"«"+l[0]+"»",en:l[1]}]);
 }
 function talkTo(n){
+  /* nobody battles or chats across El Silencio's mist */
+  if(mistBlockedAt(n.x,n.y)){unreachableToast({x:n.x,y:n.y});return;}
   if(n.kind==="profesora"){
     if(!S.flags.introDone){introDialogue();return;}
     const gift=S.balls<5;
@@ -4810,7 +4839,7 @@ function tapInteractable(clientX,clientY){
   let best=null;
   const consider=(cand,score)=>{if(!best||score<best.score)best={cand:cand,score:score};};
   for(const n of npcs){
-    if(!npcVisible(n))continue;
+    if(!npcVisible(n)||mistBlockedAt(n.x,n.y))continue;
     const dx=(wx-n.x)*tp,dy=(wy-(n.y-0.42))*tp;
     const score=(dx/(tp*0.92))**2+(dy/(tp*1.14))**2;
     if(score<=1||Math.hypot(dx,dy)<=46)consider({kind:"npc",n:n},score*0.72);
@@ -4828,7 +4857,7 @@ function tapInteractable(clientX,clientY){
     if(score<=1||Math.hypot(dx,dy)<=42)consider({kind:"town",t:t},score);
   }
   for(const it of items){
-    if(S.items[it.id])continue;
+    if(S.items[it.id]||mistBlockedAt(it.x,it.y))continue;
     const dx=(wx-it.x)*tp,dy=(wy-(it.y-0.08))*tp;
     const score=(dx/Math.max(38,tp*0.78))**2+(dy/Math.max(38,tp*0.78))**2;
     if(score<=1)consider({kind:"item",it:it},score);
@@ -4932,10 +4961,67 @@ function updatePlayer(dt){
   if(canStand(S.px,ny)&&!npcBlock(S.px,ny)){
     if(mistBlock(S.px,ny))mistBump();else S.py=ny;}
   S.px=clamp(S.px,1.2,MW-1.2);S.py=clamp(S.py,1.2,MH-1.2);
-  followerTrail.unshift({x:S.px,y:S.py});
-  if(followerTrail.length>40)followerTrail.pop();
   const tk=Math.floor(S.px)+","+Math.floor(S.py);
   if(tk!==lastTileKey){lastTileKey=tk;onEnterTile();}
+}
+/* Runs every world frame, even while you stand still or talk, so
+   Pollito always trots the last steps to your heel. */
+function updateFollower(dt){
+  if(!S||dt<=0)return;
+  if(prevPx===null||Math.hypot(S.px-prevPx,S.py-prevPy)>2.5){
+    /* first frame, warp, fast travel, new game: start at the heel */
+    followerTrail=[heelPoint(),{x:S.px,y:S.py}];
+    followerPos=heelPoint();playerVel={x:0,y:0};
+  }else{
+    const k=Math.min(1,dt*14);
+    playerVel.x+=((S.px-prevPx)/dt-playerVel.x)*k;
+    playerVel.y+=((S.py-prevPy)/dt-playerVel.y)*k;
+    if(followerTrail.length<2)
+      followerTrail=[heelPoint(),{x:S.px,y:S.py}];
+    else{
+      const last=followerTrail[followerTrail.length-1];
+      if(Math.hypot(S.px-last.x,S.py-last.y)>=0.09){
+        followerTrail.push({x:S.px,y:S.py});
+        let total=0,cut=0;
+        for(let i=followerTrail.length-1;i>0;i--){
+          total+=Math.hypot(followerTrail[i].x-followerTrail[i-1].x,
+                            followerTrail[i].y-followerTrail[i-1].y);
+          if(total>3){cut=i-1;break;}}
+        if(cut>0)followerTrail.splice(0,cut);
+      }
+    }
+  }
+  prevPx=S.px;prevPy=S.py;
+  if(!followerPos)followerPos=heelPoint();
+  /* target: FOLLOW_DIST behind you, measured along your own path,
+     so corners are retraced instead of lagged around */
+  let remain=FOLLOW_DIST,desired=followerTrail[0];
+  for(let i=followerTrail.length-1;i>0;i--){
+    const a=followerTrail[i],b=followerTrail[i-1];
+    const seg=Math.hypot(a.x-b.x,a.y-b.y);
+    if(seg>=remain){
+      const t=seg>0?remain/seg:0;
+      desired={x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};break;
+    }
+    remain-=seg;desired=b;
+  }
+  const gx=desired.x-followerPos.x,gy=desired.y-followerPos.y;
+  const gap=Math.hypot(gx,gy);
+  if(gap>3.5){followerPos={x:desired.x,y:desired.y};return;}
+  /* your velocity fed forward (no steady-state lag at full speed)
+     plus a spring on the gap for catch-up; capped so it trots,
+     never teleports */
+  let vx=playerVel.x+gx*9,vy=playerVel.y+gy*9;
+  const sp=Math.hypot(vx,vy);
+  if(sp>12){vx*=12/sp;vy*=12/sp;}
+  let nx=followerPos.x+vx*dt,ny=followerPos.y+vy*dt;
+  if(Math.hypot(playerVel.x,playerVel.y)<0.4&&
+     Math.hypot(nx-desired.x,ny-desired.y)>gap){nx=desired.x;ny=desired.y;}
+  /* slide along walls instead of clipping through a house corner */
+  if(canStand(nx,ny)){followerPos.x=nx;followerPos.y=ny;}
+  else if(canStand(nx,followerPos.y))followerPos.x=nx;
+  else if(canStand(followerPos.x,ny))followerPos.y=ny;
+  if(vx<-0.5)followerFlip=true;else if(vx>0.5)followerFlip=false;
 }
 function collectItems(){
   items.forEach(it=>{if(!S.items[it.id]&&Math.hypot(it.x-S.px,it.y-S.py)<0.8){
@@ -5002,7 +5088,6 @@ function startBattle(cfg){
     "The Silence attacks with stolen words…");
   else battleMsg("<b>"+B.name+"</b> envía a <b>"+sp.name+"</b>!",
     B.name+" sends out "+sp.name+"!");
-  speak(sp.name);
   setTimeout(()=>{if(B&&!B.over){B.busy=false;showActions()}},1150);
 }
 function renderBattleCards(){
@@ -5057,7 +5142,6 @@ function askQuestion(q){
       +tierStars(q.tier)+"</span> "+q.es
       +'<span class="en">'+q.en+"</span></span></span>");
     $("hearBtn").onclick=()=>{if(q.speak)speak(q.speak)};
-    if(q.autoSpeak&&q.speak)speak(q.speak);
     const long=q.choices.some(c=>c.length>26);
     setBattleBtns('<div class="qchoices'+(long?" long":"")+'" style="grid-column:1/-1">'
       +q.choices.map((c,i)=>'<button class="qbtn" data-q="'+i+'">'+c+"</button>").join("")+"</div>");
@@ -5112,7 +5196,6 @@ async function playerAttack(move){
   battleMsg("<b>"+SP[p.sp].name+"</b> usa «<b>"+move.name+"</b>»! "
     +(ok?"¡Respuesta correcta! ¡Súper fuerte! 💪":"Respuesta incorrecta… ataque débil."),
     ok?"Correct! Super strong!":"Wrong answer… weak attack. «"+move.name+"» = "+move.en);
-  speak(move.name);
   await sleep(520);
   await animateHit("enemy",dmg,tm);
   e.hp=Math.max(0,e.hp-dmg);renderBattleCards();
@@ -5147,7 +5230,6 @@ async function enemyFainted(){
     B.enemy=B.team[B.enemyIdx];S.seen[B.enemy.sp]=1;renderBattleCards();
     battleMsg("<b>"+B.name+"</b> envía a <b>"+SP[B.enemy.sp].name+"</b>!",
       B.name+" sends out "+SP[B.enemy.sp].name+"!");
-    speak(SP[B.enemy.sp].name);
     await sleep(1050);B.busy=false;showActions();return;
   }
   await winBattle();
@@ -5186,7 +5268,6 @@ function showSwitch(forced){
   $("battleBtns").querySelectorAll("[data-switch]").forEach(b=>b.onclick=async()=>{
     B.activeIdx=+b.dataset.switch;renderBattleCards();sfx("blip");
     battleMsg("¡Vamos, <b>"+SP[activeMon().sp].name+"</b>!","Go, "+SP[activeMon().sp].name+"!");
-    speak(SP[activeMon().sp].name);
     setBattleBtns("");await sleep(750);
     if(forced){B.busy=false;showActions();}
     else await enemyTurn();
@@ -5249,7 +5330,6 @@ async function tryCatch(){
       +(toTeam?"¡Bienvenido a tu equipo!":"Va a La Granja (equipo lleno)."),
       "Caught "+SP[e.sp].name+" ("+SP[e.sp].gloss+")! "
       +(toTeam?"Welcome to your team!":"Sent to the farm (team full)."));
-    speak("¡"+SP[e.sp].name+" atrapado!");
     await sleep(1700);B.ball=null;await finishBattle(null);
   }else{
     B.ball=null;B.eFlash=1;
@@ -5345,7 +5425,7 @@ function evolutionScene(m){
         +"<div style='text-align:center' id='evoArt'></div>"
         +'<button class="bigbtn" id="evoDone">¡Increíble! · Amazing!</button>';
       $("evoArt").appendChild(creatureCanvas(m.sp,200));
-      sfx("medal");speak("¡"+nw.name+"!");
+      sfx("medal");
       $("evoDone").onclick=()=>{closePanel();res();};
     };
   });
@@ -5625,7 +5705,7 @@ function loop(now){
   updateColorState();
   if(mode==="title")drawTitle();
   else if(mode==="battle")drawBattle();
-  else{updatePlayer(dt);drawWorld();}
+  else{updatePlayer(dt);updateFollower(dt);drawWorld();}
 }
 function init(){
   genWorld();getStaticGrid();resize();
@@ -5664,6 +5744,8 @@ function init(){
     warp:id=>{const t=townById(id);S.px=t.x+0.5;S.py=t.y+1.4;followerTrail=[];camX=0;camY=0;updateHUD();},
     npcs,buildings,items,
     view:()=>({camX:camX,camY:camY,tp:tilePx(),VW:VW,VH:VH,mode:mode,inputBlocked:inputBlocked}),
+    follower:()=>followerPos?{x:+followerPos.x.toFixed(2),y:+followerPos.y.toFixed(2),
+      dist:+Math.hypot(followerPos.x-S.px,followerPos.y-S.py).toFixed(2)}:null,
     controls:()=>({walk:walkPlan?{kind:walkPlan.kind,label:walkPlan.label,
         points:walkPlan.points.length}:null,
       joy:{x:joyVec.x,y:joyVec.y},joyActive:!!(worldPointer&&worldPointer.joy),
