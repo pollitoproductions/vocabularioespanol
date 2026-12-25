@@ -2255,8 +2255,11 @@ var cwBaseViewportH = Math.max(window.innerHeight || 0,
 function notifyChatBanner(){
   try {
     if (window.PollitoApp && typeof PollitoApp.setChatBannerVisible === "function")
+      /* chat-banner-top-v2: v2.9 banner sits at the TOP, above the
+         keyboard, so it stays visible while typing. (v2.8 bottom
+         banner is simply covered by the keyboard until it closes.) */
       PollitoApp.setChatBannerVisible(
-        widget.classList.contains("open") && !cwKeyboardOpen);
+        widget.classList.contains("open"));
   } catch(e){}
 }
 function cwFitWidget(){
