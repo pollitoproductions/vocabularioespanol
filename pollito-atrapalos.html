@@ -43,7 +43,7 @@ canvas.game{position:absolute;inset:0;width:100%;height:100%;display:block}
 #controlHint.show{opacity:1;transform:translateY(0)}
 #controlHint small{display:block;font-family:Nunito;font-weight:800;font-size:11.5px;opacity:.82}
 #joyKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffd94d 55%,#f5a623);border:3px solid #14524e;transform:translate(-50%,-50%);box-shadow:0 4px 8px rgba(0,0,0,.3)}
-#btnInteract{position:absolute;right:16px;bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:20;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe98a,#ffb703 60%,#fb8500);border:4px solid #14524e;color:#5b3400;font-family:Fredoka;font-weight:700;font-size:15px;box-shadow:0 5px 0 rgba(20,82,78,.55);line-height:1.1;padding:6px}
+#btnInteract{position:absolute;right:16px;bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:20;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe98a,#ffb703 60%,#fb8500);border:4px solid #14524e;color:#5b3400;font-family:Fredoka;font-weight:700;font-size:14.5px;box-shadow:0 5px 0 rgba(20,82,78,.55);line-height:1.1;padding:6px}
 #btnInteract:active{transform:translateY(3px);box-shadow:none}
 #btnInteract small{display:block;font-size:11px;font-weight:600}
 #toast{position:absolute;left:50%;top:16%;transform:translateX(-50%) translateY(-8px);background:#14524e;color:#fff7df;padding:10px 18px;border-radius:16px;font-family:Fredoka;font-weight:600;font-size:16px;z-index:60;opacity:0;pointer-events:none;transition:.25s;text-align:center;max-width:88vw;box-shadow:0 6px 18px rgba(0,0,0,.35)}
@@ -276,8 +276,8 @@ window.__pollitoAtrapalosStartAd = function(done) {
     </div>
   </div>
   <div id="joy" class="hidden"><div id="joyKnob"></div></div>
-  <div id="controlHint">🕹️ Arrastra para moverte · Toca a alguien para hablar<small>Drag to move · Tap someone to talk</small></div>
-  <button id="btnInteract" class="hidden">¡Hablar!<small>Talk · E</small></button>
+  <div id="controlHint">🕹️ Arrastra para moverte · Toca a alguien o algo para mirarlo<small>Drag to move · Tap a person or a thing to look at it</small></div>
+  <button id="btnInteract" class="hidden">🔎 ¡Mirar!<small>Look · E</small></button>
   <div id="toast"></div>
 
   <div id="dialog" class="hidden">
@@ -4354,7 +4354,7 @@ function showHelp(fromTitle){
    +'<h2>¿Cómo se juega? <span class="en">· How to play</span></h2>'
    +'<div style="font-weight:800;line-height:1.65;font-size:15.5px">'
    +"🕹️ <b>Arrastra</b> en la pantalla para moverte (joystick flotante: aparece bajo tu dedo) o usa las flechas / WASD. Suelta y Pollito se para.<br>"
-   +"💬 <b>Toca a una persona</b>, un letrero o una puerta y Pollito caminará hasta ahí para hablar o entrar. Tocar el suelo no hace nada. De cerca, también puedes tocar <b>¡Hablar!</b> (o E).<br>"
+   +"💬 <b>Toca a una persona</b>, un letrero, una puerta, un objeto brillante, un árbol o el agua y Pollito caminará hasta ahí para hablar, entrar o decirte qué es <b>en español y en inglés</b>. Tocar el suelo vacío no hace nada. De cerca, mira algo y toca el botón de acción (o E): cambia según lo que miras — <b>¡Hablar!</b>, <b>¡Leer!</b>, <b>¡Entrar!</b>, <b>¡Recoger!</b> o <b>¡Mirar!</b><br>"
    +"🌿 En la <b>hierba alta</b> viven criaturas salvajes. ¡Camina por ella!<br>"
    +"🛤️ Cada camino tiene un <b>sendero</b> bonito y <b>claros escondidos</b> con objetos y entrenadores. En el centro está el <b>Lago Central</b>. ¡Explora!<br>"
    +"⚔️ En batalla, tus ataques son <b>palabras en español</b>. Responde bien y el ataque es ¡súper fuerte!<br>"
@@ -4364,7 +4364,7 @@ function showHelp(fromTitle){
    +"★ Gana las <b>6 medallas</b> de los guardianes. Cada medalla devuelve palabras robadas por <b>El Silencio</b>.<br>"
    +"🌈 Sin medalla, un pueblo está en <b>blanco y negro</b> y su música suena apagada. Gana la medalla y el <b>color y la música</b> vuelven. 🌫️ La niebla de El Silencio cierra los caminos a pueblos demasiado lejanos: sigue el orden del círculo.<br>"
    +"🏡 Al final… <b>vuelve a casa</b>. El círculo se cierra.<br><br>"
-   +'<span style="color:#5b7a76">Drag anywhere to move (the floating joystick appears under your thumb), or use arrows/WASD. Tap a person, sign, or door and Pollito walks over to talk or enter — tapping empty ground does nothing. Tall grass hides wild criaturas. Every road has a pretty sendero and hidden clearings with items and trainers, and Lago Central sits in the island\'s heart — explore! '
+   +'<span style="color:#5b7a76">Drag anywhere to move (the floating joystick appears under your thumb), or use arrows/WASD. Tap a person, sign, door, sparkling item, tree, or the water and Pollito walks over to talk, enter, or tell you what it is in Spanish and English — tapping empty ground does nothing. Up close, face something and press the action button (or E): it changes with what you face — Talk, Read, Enter, Pick up, or Look. Tall grass hides wild criaturas. Every road has a pretty sendero and hidden clearings with items and trainers, and Lago Central sits in the island\'s heart — explore! '
    +"Your battle moves are Spanish words — answer right for a super attack! Answer to throw a maíz ball and catch. "
    +"Heal free at each Centro. Win 6 medals to restore the words El Silencio stole. A town without its medal is black-and-white with muffled music — win it and color and music return. The Silence's mist blocks roads to towns too far ahead, so follow the circle… then come home.</span></div>"
    +'<button class="bigbtn" onclick="'+(fromTitle?"closePanelToTitle()":"closePanel()")+'">¡Entendido! · Got it!</button>');
@@ -4514,55 +4514,332 @@ NPC_LINES.volcan.push(
   "I forge little bells that sound like birds.",
   "Mis campanas cantan con los pájaros."]);
 function townRestored(townId){return S.medallas.includes(townId)}
+
+/* ---------------- Inspect: ¡Mirar! ----------------
+   The action button reads what Pollito is actually facing and names
+   it in Spanish + English: a person to talk to, a sign to read, a
+   door to enter, a sparkling item to pick up, or the tree / water /
+   house / grass right in front of you. Tall grass is only named
+   when tall grass is really there. Tapping scenery walks Pollito
+   over to look at it the same way. */
+function inspectSay(info,cb){
+  dialogue([{name:info.icon+" "+info.es+" · "+info.en,
+    es:info.bodyEs,en:info.bodyEn}],cb);}
+function tileInfo(tx,ty){
+  const t=tileAt(tx,ty),town=nearestTown(tx+0.5,ty+0.5),biome=town.biome;
+  if(t===2){
+    const dry=biome==="desierto",snowy=biome==="nieve";
+    return{icon:"🌿",
+      es:dry?"la hierba alta y seca":snowy?"la hierba alta con nieve":"la hierba alta",
+      en:dry?"tall dry grass":snowy?"snowy tall grass":"tall grass",
+      bodyEs:"Es la hierba alta. ¡Las criaturas salvajes se esconden aquí! Camina por ella… con cuidado.",
+      bodyEn:"It's the tall grass. Wild criaturas hide here! Walk through it… carefully."};}
+  if(t===3){
+    const marks=[
+      [150,110,19,13,"🌊","el Lago Central","Central Lake",
+       "Es el Lago Central, el corazón de la isla. Los peces nadan y cantan aquí.",
+       "It's Lago Central, the heart of the island. Fish swim and sing here."],
+      [78,132,8,6,"🌴","el oasis","the oasis",
+       "Es el oasis. Hay agua dulce y fría en el desierto.",
+       "It's the oasis. There is sweet, cold water in the desert."],
+      [66,88,8,6,"🌿","la poza de la selva","the jungle pond",
+       "Es la poza de la selva. Las ranas y las capibaras nadan aquí.",
+       "It's the jungle pond. Frogs and capybaras swim here."],
+      [84,58,9,6,"❄️","el lago helado","the frozen lake",
+       "Es el lago helado. El hielo es un espejo y los pingüinos patinan aquí.",
+       "It's the frozen lake. The ice is a mirror and penguins skate here."],
+      [224,30,12,8,"🌊","la bahía","the bay",
+       "Es la bahía. El agua abraza la playa y huele a sal y a sol.",
+       "It's the bay. The water hugs the beach and smells of salt and sun."]];
+    for(const m of marks){
+      const q=((tx+0.5-m[0])/m[2])**2+((ty+0.5-m[1])/m[3])**2;
+      if(q<=1)return{icon:m[4],es:m[5],en:m[6],bodyEs:m[7],bodyEn:m[8]};}
+    if(biome==="playa")return{icon:"🌊",es:"el mar",en:"the sea",
+      bodyEs:"Es el mar. Las olas cantan y los peces nadan. No puedes caminar sobre el agua.",
+      bodyEn:"It's the sea. The waves sing and the fish swim. You can't walk on water."};
+    return{icon:"💧",es:"el lago",en:"the lake",
+      bodyEs:"Es un lago. El agua está tranquila y fría. No puedes caminar sobre el agua.",
+      bodyEn:"It's a lake. The water is calm and cold. You can't walk on water."};}
+  if(t===4)return{icon:"🌋",es:"la lava",en:"lava",
+    bodyEs:"¡Es lava! Está muy, muy caliente. No la toques, ¿eh?",
+    bodyEn:"It's lava! It is very, very hot. Don't touch it, okay?"};
+  if(t===1)return{icon:"🛤️",es:"el camino",en:"the path",
+    bodyEs:"Es el camino. Une los pueblos del círculo, paso a paso.",
+    bodyEn:"It's the path. It connects the towns of the circle, step by step."};
+  if(t===5){
+    if(Math.hypot(town.x-tx,town.y-ty)<12)
+      return{icon:"🏘️",es:"la plaza",en:"the town square",
+        bodyEs:"Es la plaza de "+town.name+". La gente se reúne aquí para hablar y cantar.",
+        bodyEn:"It's the plaza of "+town.en+". People meet here to talk and sing."};
+    return{icon:"🌳",es:"el claro escondido",en:"the hidden clearing",
+      bodyEs:"Es un claro escondido. Los objetos brillantes viven en lugares como este.",
+      bodyEn:"It's a hidden clearing. Sparkling items live in places like this."};}
+  /* plain ground, named for its biome */
+  if(biome==="desierto")return{icon:"🏜️",es:"la arena",en:"the sand",
+    bodyEs:"Es la arena del desierto. Está caliente con el sol.",
+    bodyEn:"It's desert sand. It is hot in the sun."};
+  if(biome==="playa"){
+    const nearWater=[[1,0],[-1,0],[0,1],[0,-1]]
+      .some(o=>tileAt(tx+o[0],ty+o[1])===3);
+    return nearWater
+      ?{icon:"🏖️",es:"la playa",en:"the beach",
+        bodyEs:"Es la playa. La arena es suave y el mar está cerca.",
+        bodyEn:"It's the beach. The sand is soft and the sea is near."}
+      :{icon:"🏖️",es:"la arena",en:"the sand",
+        bodyEs:"Es la arena. Es suave y brilla con el sol.",
+        bodyEn:"It's the sand. It is soft and shines in the sun."};}
+  if(biome==="nieve")return{icon:"❄️",es:"la nieve",en:"the snow",
+    bodyEs:"Es la nieve. Está fría y hace «crunch, crunch» bajo tus pies.",
+    bodyEn:"It's the snow. It is cold and goes 'crunch, crunch' under your feet."};
+  if(biome==="volcan")return{icon:"🌋",es:"la ceniza volcánica",en:"volcanic ash",
+    bodyEs:"Es ceniza volcánica. La montaña la dejó aquí, gris y suave.",
+    bodyEn:"It's volcanic ash. The mountain left it here, gray and soft."};
+  if(biome==="selva")return{icon:"🌿",es:"el suelo de la selva",en:"the jungle floor",
+    bodyEs:"Es el suelo de la selva. Huele a lluvia y a hojas verdes.",
+    bodyEn:"It's the jungle floor. It smells of rain and green leaves."};
+  return{icon:"🌱",es:"el campo",en:"the field",
+    bodyEs:"Es el campo. La hierba corta es suave bajo tus pies.",
+    bodyEn:"It's the field. The short grass is soft under your feet."};
+}
+function inspectTile(tx,ty){inspectSay(tileInfo(tx,ty));}
+function decoInfo(d){
+  const biome=nearestTown(d.x+0.5,d.y+0.5).biome;
+  switch(d.kind){
+    case "pine":return{icon:"🌲",es:"el pino",en:"the pine tree",
+      bodyEs:biome==="nieve"
+        ?"Es un pino. Tiene nieve en las ramas y huele a invierno."
+        :"Es un pino. Es verde todo el año y huele muy bien.",
+      bodyEn:biome==="nieve"
+        ?"It's a pine tree. It has snow on its branches and smells like winter."
+        :"It's a pine tree. It stays green all year and smells wonderful."};
+    case "palm":return{icon:"🌴",es:"la palmera",en:"the palm tree",
+      bodyEs:"Es una palmera. Tiene cocos y baila con el viento del mar.",
+      bodyEn:"It's a palm tree. It has coconuts and dances with the sea wind."};
+    case "cactus":return{icon:"🌵",es:"el cactus",en:"the cactus",
+      bodyEs:"Es un cactus. Guarda agua en su panza… ¡cuidado con las espinas!",
+      bodyEn:"It's a cactus. It stores water in its belly… careful with the spines!"};
+    case "deadTree":return{icon:"🌳",es:"el árbol seco",en:"the dry tree",
+      bodyEs:"Es un árbol seco. Ya no tiene hojas, pero los pájaros descansan aquí.",
+      bodyEn:"It's a dry tree. It has no leaves anymore, but birds rest here."};
+    case "rock":return{icon:"🪨",
+      es:biome==="volcan"?"la piedra volcánica":"la piedra",
+      en:biome==="volcan"?"the volcanic rock":"the rock",
+      bodyEs:biome==="volcan"
+        ?"Es una piedra volcánica. Nació del fuego de la montaña."
+        :"Es una piedra. Es dura, pesada y muy, muy vieja.",
+      bodyEn:biome==="volcan"
+        ?"It's a volcanic rock. It was born from the mountain's fire."
+        :"It's a rock. It is hard, heavy, and very, very old."};
+    case "lamp":return{icon:"💡",es:"la lámpara",en:"the lamp",
+      bodyEs:"Es una lámpara. Ilumina la plaza cuando llega la noche.",
+      bodyEn:"It's a lamp. It lights the plaza when night comes."};
+    case "flower":return{icon:"🌸",es:"las flores",en:"the flowers",
+      bodyEs:"Son flores de colores. Huelen dulce y las abejas las visitan.",
+      bodyEn:"They are colorful flowers. They smell sweet and bees visit them."};
+    case "tuft":return{icon:"🌿",es:"la hierba",en:"the grass",
+      bodyEs:"Es hierba corta. Las criaturas prefieren esconderse en la hierba alta.",
+      bodyEn:"It's short grass. Criaturas prefer to hide in the tall grass."};
+    default:return{icon:"🌳",
+      es:biome==="selva"?"el árbol de la selva":"el árbol",
+      en:biome==="selva"?"the jungle tree":"the tree",
+      bodyEs:biome==="selva"
+        ?"Es un árbol de la selva. Es alto, verde y lleno de pájaros."
+        :"Es un árbol. Da sombra fresca y un hogar a los pájaros.",
+      bodyEn:biome==="selva"
+        ?"It's a jungle tree. It is tall, green, and full of birds."
+        :"It's a tree. It gives cool shade and a home to birds."};
+  }
+}
+function inspectDeco(d){inspectSay(decoInfo(d));}
+function buildingInfo(b,probe){
+  const town=townById(b.town);
+  const atDoor=probe&&Math.abs(probe.x-(b.x+b.w/2))<0.62&&probe.y>b.y+b.h-1.35;
+  if(atDoor){
+    const what=b.kind==="centro"?"del Centro":b.kind==="gimnasio"?"del gimnasio":"de la casa";
+    const whatEn=b.kind==="centro"?"the Center door":b.kind==="gimnasio"?"the gym door":"the house door";
+    return{icon:"🚪",es:"la puerta "+what,en:whatEn,
+      bodyEs:"Es la puerta "+what+" de "+town.name+". Acércate y toca ¡Entrar! para pasar.",
+      bodyEn:"It's "+whatEn+" in "+town.en+". Step closer and tap Enter to go in."};}
+  if(b.kind==="centro")return{icon:"✚",es:"el Centro",en:"the Center",
+    bodyEs:"Es el Centro de "+town.name+". Aquí curan a tus criaturas gratis, con sopa y canciones. La puerta está al frente.",
+    bodyEn:"It's the Center in "+town.en+". They heal your criaturas here for free, with soup and songs. The door is at the front."};
+  if(b.kind==="gimnasio")return{icon:"★",es:"el gimnasio",en:"the gym",
+    bodyEs:"Es el gimnasio de "+town.name+". El guardián "+town.guardian+" guarda la "+town.medalla+" aquí.",
+    bodyEn:"It's the gym in "+town.en+". Guardian "+town.guardian+" guards the "+town.medalla+" here."};
+  return{icon:"🏠",es:"la casa",en:"the house",
+    bodyEs:"Es una casa de "+town.name+". Alguien vive aquí… y siempre hay sopa. Toca la puerta para saludar.",
+    bodyEn:"It's a house in "+town.en+". Someone lives here… and there is always soup. Knock on the door to say hello."};
+}
+function inspectBuilding(b,probe){inspectSay(buildingInfo(b,probe));}
+function itemInfo(it){
+  if(it.kind==="potion")return{icon:"🧃",es:"el jugo de mango",en:"mango juice",
+    bodyEs:"¡Mira! Es un jugo de mango. Cura a una criatura en batalla.",
+    bodyEn:"Look! It's a mango juice. It heals a criatura in battle.",
+    keepEs:"¡Lo guardas en tu mochila!",keepEn:"You put it in your backpack!",
+    keptEs:"Ya lo guardaste en tu mochila.",keptEn:"You already put it in your backpack."};
+  if(it.kind==="balls")return{icon:"🌽",
+    es:"las bolas de maíz ×"+it.amount,en:"maíz balls ×"+it.amount,
+    bodyEs:"¡Mira! Son "+it.amount+" bolas de maíz. Sirven para atrapar criaturas salvajes.",
+    bodyEn:"Look! They are "+it.amount+" maíz balls. They are for catching wild criaturas.",
+    keepEs:"¡Las guardas en tu mochila!",keepEn:"You put them in your backpack!",
+    keptEs:"Ya las guardaste en tu mochila.",keptEn:"You already put them in your backpack."};
+  return{icon:"✨",es:"las semillas ×"+it.amount,en:"seeds ×"+it.amount,
+    bodyEs:"¡Mira! Son "+it.amount+" semillas brillantes. Sirven para comprar cosas en el Centro.",
+    bodyEn:"Look! They are "+it.amount+" shining seeds. They are for buying things at the Center.",
+    keepEs:"¡Las guardas en tu mochila!",keepEn:"You put them in your backpack!",
+    keptEs:"Ya las guardaste en tu mochila.",keptEn:"You already put them in your backpack."};
+}
+function inspectItem(it){
+  const info=itemInfo(it),already=!!S.items[it.id];
+  info.bodyEs+=" "+(already?info.keptEs:info.keepEs);
+  info.bodyEn+=" "+(already?info.keptEn:info.keepEn);
+  inspectSay(info,()=>{if(!already)collectItem(it,false);});
+}
+function followerInfo(){
+  const lead=S.team.find(m=>m.hp>0)||S.team[0],sp=SP[lead.sp];
+  const types=sp.type+(sp.type2?" / "+sp.type2:"");
+  const typesEn=TYPES[sp.type].en+(sp.type2?" / "+TYPES[sp.type2].en:"");
+  return{icon:"🐾",es:sp.name+" ("+sp.pron+")",en:sp.gloss,
+    bodyEs:sp.desc+" Es tu compañero de viaje, de tipo "+types+".",
+    bodyEn:"Your travel partner. Type: "+types+" ("+typesEn+")."};
+}
+/* What is Pollito facing right now? Candidates compete on distance
+   and how squarely they sit in front of you, so a tree you face beats
+   a person behind you, and a person in front beats the grass. */
+function facingTarget(){
+  const vec={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}}[S.dir]
+    ||{x:0,y:1};
+  const cands=[];
+  const consider=(cand,x,y,maxD,priority,closeD,minDot)=>{
+    const dx=x-S.px,dy=y-S.py,d=Math.hypot(dx,dy);
+    if(d>maxD)return;
+    const dot=d<0.001?1:(dx*vec.x+dy*vec.y)/d;
+    if(d>(closeD||0)&&dot<(minDot===undefined?0.32:minDot))return;
+    cand.score=d-dot*0.55-(priority||0);
+    cands.push(cand);};
+  for(const n of npcs){
+    if(!npcVisible(n)||mistBlockedAt(n.x,n.y))continue;
+    const sign=n.kind==="sign";
+    consider({kind:sign?"sign":"npc",label:n.name,
+      verbEs:sign?"Leer":"Hablar",verbEn:sign?"Read":"Talk",
+      icon:sign?"🪧":"💬",run:()=>talkTo(n)},
+      n.x,n.y,1.9,sign?0.38:0.3,0.85,0.32);}
+  for(const it of items){
+    if(S.items[it.id]||mistBlockedAt(it.x,it.y))continue;
+    consider({kind:"item",label:itemInfo(it).es,
+      verbEs:"Recoger",verbEn:"Pick up",icon:"",run:()=>inspectItem(it)},
+      it.x,it.y,1.7,0.45,0.75,0.32);}
+  for(const gt of GATES){
+    if(gt.destIdx<2)continue;
+    const run=()=>gateTalk(gt);
+    consider({kind:"gate",label:"letrero de la niebla",
+      verbEs:"Leer",verbEn:"Read",icon:"🪧",run:run},
+      gt.x+gt.px*3.6,gt.y+gt.py*3.6,2.3,0.3,0.45,0.32);
+    consider({kind:"gate",label:"la niebla de El Silencio",
+      verbEs:"Mirar",verbEn:"Look",icon:"🔎",run:run},
+      gt.x,gt.y,2.6,0.2,0.45,0.32);}
+  for(const t of TOWNS)
+    consider({kind:"townSign",label:"letrero de "+t.name,
+      verbEs:"Leer",verbEn:"Read",icon:"🪧",run:()=>townSignTalk(t)},
+      t.x+0.5,t.y+0.5,2.2,0.3,0.5,0.32);
+  if(followerPos&&S.team.length)
+    consider({kind:"follower",label:followerInfo().es,
+      verbEs:"Mirar",verbEn:"Look",icon:"🔎",
+      run:()=>inspectSay(followerInfo())},
+      followerPos.x,followerPos.y,1.75,-0.05,0.65,0.32);
+  /* buildings: cast a short ray the way Pollito faces; a wall you
+     face is named, a doorstep you stand at is entered */
+  for(const b of buildings){
+    let hit=null,hitD=0;
+    for(let dist=0.34;dist<=1.85;dist+=0.17){
+      const px=S.px+vec.x*dist,py=S.py+vec.y*dist;
+      if(px>=b.x-0.04&&px<=b.x+b.w+0.04&&py>=b.y-0.04&&py<=b.y+b.h+0.04){
+        hit={x:px,y:py};hitD=dist;break;}}
+    if(!hit)continue;
+    const doorD=Math.hypot(b.x+b.w/2-S.px,b.y+b.h+0.2-S.py);
+    if(doorD<1.25)cands.push({kind:"door",label:buildingInfo(b,hit).es,
+      verbEs:"Entrar",verbEn:"Enter",icon:"🚪",
+      score:hitD-0.63,run:()=>enterBuilding(b)});
+    else cands.push({kind:"building",label:buildingInfo(b,hit).es,
+      verbEs:"Mirar",verbEn:"Look",icon:"🔎",
+      score:hitD-0.38,run:()=>inspectBuilding(b,hit)});}
+  for(const d of decoList){
+    const cx=d.x+0.5,cy=d.y+0.5;
+    if(Math.abs(cx-S.px)>2||Math.abs(cy-S.py)>2)continue;
+    const solid=d.kind!=="flower"&&d.kind!=="tuft";
+    const dx=cx-S.px,dy=cy-S.py,dist=Math.hypot(dx,dy);
+    if(dist>(solid?1.95:1.65))continue;
+    const dot=dist<0.001?1:(dx*vec.x+dy*vec.y)/dist;
+    if(dist>0.3&&dot<(solid?0.58:0.42))continue;
+    /* flowers/tufts at your feet don't outrank the tree you face:
+       they only count when they are actually in front of you */
+    if(!solid&&(dx*vec.x+dy*vec.y)<0.55)continue;
+    cands.push({kind:"deco",label:decoInfo(d).es,
+      verbEs:"Mirar",verbEn:"Look",icon:"🔎",
+      score:dist-dot*0.45-(solid?0.22:0.04),
+      run:()=>inspectDeco(d)});}
+  /* water, lava, and tall grass right in front of you */
+  const ptx=Math.floor(S.px),pty=Math.floor(S.py);
+  for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){
+    const tx=ptx+ox,ty=pty+oy,t=tileAt(tx,ty);
+    if(t!==2&&t!==3&&t!==4)continue;
+    const dx=tx+0.5-S.px,dy=ty+0.5-S.py,dist=Math.hypot(dx,dy);
+    if(dist>1.9)continue;
+    const dot=dist<0.001?1:(dx*vec.x+dy*vec.y)/dist;
+    if(dot<0.8&&!(t===2&&dist<=0.75))continue;
+    cands.push({kind:"terrain",label:tileInfo(tx,ty).es,
+      verbEs:"Mirar",verbEn:"Look",icon:"🔎",
+      /* tall grass you are merely standing in yields to whatever
+         you are squarely facing */
+      score:dist-dot*0.45-0.16+(dot<0.8?0.7:0),
+      run:()=>inspectTile(tx,ty)});}
+  /* whatever plain ground, path, or plaza you face */
+  const fx=Math.floor(S.px+vec.x*1.0),fy=Math.floor(S.py+vec.y*1.0);
+  cands.push({kind:"terrain",label:tileInfo(fx,fy).es,
+    verbEs:"Mirar",verbEn:"Look",icon:"🔎",score:9,
+    run:()=>inspectTile(fx,fy)});
+  cands.sort((a,b)=>a.score-b.score);
+  return cands[0];
+}
+let interactLabelKey="";
+function updateInteractLabel(){
+  if(mode!=="world"||inputBlocked)return;
+  const t=facingTarget();if(!t)return;
+  const key=t.verbEs+"|"+t.icon;
+  if(key===interactLabelKey)return;
+  interactLabelKey=key;
+  $("btnInteract").innerHTML=(t.icon?t.icon+" ":"")+"¡"+t.verbEs+"!"
+    +"<small>"+t.verbEn+" · E</small>";
+}
 function interact(){
   if(mode!=="world"||inputBlocked)return;
   audioInit();
-  /* nearest NPC */
-  let best=null,bd=1.9;
-  npcs.forEach(n=>{if(!npcVisible(n)||mistBlockedAt(n.x,n.y))return;
-    const d=Math.hypot(n.x-S.px,n.y-S.py);if(d<bd){bd=d;best=n}});
-  /* a door you're standing right at wins over a nearby NPC */
-  for(const b of buildings){
-    const dx=b.x+b.w/2,dy=b.y+b.h+0.2;
-    if(Math.hypot(dx-S.px,dy-S.py)<1.15&&bd>0.95){enterBuilding(b);return;}}
-  if(best){talkTo(best);return;}
-  /* mist-gate signpost */
-  for(const gt of GATES){
-    if(gt.destIdx<2)continue;
-    const gx=gt.x+gt.px*3.6,gy=gt.y+gt.py*3.6;
-    if(Math.hypot(gx-S.px,gy-S.py)<2.3||Math.hypot(gt.x-S.px,gt.y-S.py)<2.6){
-      gateTalk(gt);return;}}
-  for(const b of buildings){
-    const dx=b.x+b.w/2,dy=b.y+b.h+0.2;
-    if(Math.hypot(dx-S.px,dy-S.py)<1.9){enterBuilding(b);return;}}
-  /* town sign at plaza */
-  const t=nearestTown(S.px,S.py);
-  if(Math.hypot(t.x+0.5-S.px,t.y+0.5-S.py)<2.2){townSignTalk(t);return;}
-  toast("🌿 Hierba alta = criaturas salvajes","Tall grass = wild criaturas. ¡Atrápalos!");
+  const t=facingTarget();
+  if(t&&t.run)t.run();
 }
 function gateTalk(gt){
   if(gateActive(gt)){
     const req=nextMedallaTown();
-    dialogue([{name:"🌫️ La niebla de El Silencio",
+    dialogue([{name:"🌫️ La niebla · The mist — camino a "+gt.dest.name,
       es:"La niebla es demasiado espesa… El camino a "+gt.dest.name+
          " está cerrado. Gana la "+req.medalla+" de "+req.name+" primero.",
       en:"The mist is too thick… The road to "+gt.dest.en+
          " is closed. Win the "+req.medalla+" ("+req.en+") first."}]);
   }else{
-    dialogue([{name:"🪧 Camino a "+gt.dest.name,
+    dialogue([{name:"🪧 Letrero · Sign — camino a "+gt.dest.name,
       es:"La niebla se disipó. ¡El camino está abierto! ¡Buen viaje!",
       en:"The mist has cleared. The road is open! Safe travels!"}]);
   }
 }
 function townSignTalk(t){
-  dialogue([{name:"🪧 "+t.name,es:"«"+t.sign+"»",en:t.en+" — guardian: "+t.guardian
+  dialogue([{name:"🪧 Letrero · Sign — "+t.name,es:"«"+t.sign+"»",en:t.en+" — guardian: "+t.guardian
     +(townRestored(t.id)?" · ★ "+t.medalla+" ganada":" · Medalla: "+t.medalla)}]);
 }
 function enterBuilding(b){
   const town=townById(b.town);
   if(b.kind==="centro"){sfx("heal");showCentro(town);return;}
   if(b.kind==="gimnasio"){
-    dialogue([{name:"★ Gimnasio de "+town.name,
+    dialogue([{name:"★ Gimnasio · Gym — "+town.name,
       es:townRestored(b.town)?"Tu medalla brilla en la pared. ¡"+town.medalla+"!"
         :"El guardián "+town.guardian+" te espera fuera. ¡Habla con él/ella!",
       en:townRestored(b.town)?"Your medal shines on the wall."
@@ -4572,7 +4849,7 @@ function enterBuilding(b){
     ["Las palabras vuelven poco a poco, ¿verdad?","The words are coming back little by little, right?"],
     ["Dicen que El Silencio odia las canciones.","They say The Silence hates songs."]];
   const l=choice(lines);
-  dialogue([{name:"🏠 Una casa de "+town.name,es:"«"+l[0]+"»",en:l[1]}]);
+  dialogue([{name:"🏠 Una casa · A house — "+town.name,es:"«"+l[0]+"»",en:l[1]}]);
 }
 function talkTo(n){
   /* nobody battles or chats across El Silencio's mist */
@@ -4588,7 +4865,7 @@ function talkTo(n){
         :"Every word you learn makes the world brighter. Keep going!"}],
       ()=>{save();updateHUD()});
     return;}
-  if(n.kind==="sign"){dialogue([{name:"🪧 "+n.name,es:"«"+n.es+"»",en:n.en}]);return;}
+  if(n.kind==="sign"){dialogue([{name:"🪧 Letrero · Sign — "+n.name,es:"«"+n.es+"»",en:n.en}]);return;}
   if(n.kind==="wanderer"){const restored=townRestored(n.town);
     dialogue([{name:n.name,es:"«"+(restored&&n.es2?n.es2:n.es)+"»",
       en:restored?"":n.en}]);return;}
@@ -4797,10 +5074,13 @@ function describeCandidate(c){
   if(c.kind==="town"){const t=c.t,sign={x:t.x+0.5,y:t.y+0.5};
     return{kind:"town",label:t.name,face:sign,faceRange:1.4,ignoreNpc:null,
       goals:ringPoints(sign.x,sign.y,0.92,8,0),action:()=>townSignTalk(t)};}
+  if(c.kind==="inspect"){
+    return{kind:"inspect",label:c.label,face:{x:c.x,y:c.y},
+      faceRange:c.faceRange,ignoreNpc:null,goals:c.goals,action:c.action};}
   const it=c.it;
-  return{kind:"item",label:"objeto",face:{x:it.x,y:it.y},faceRange:0.9,ignoreNpc:null,
-    goals:[{x:it.x,y:it.y}].concat(ringPoints(it.x,it.y,0.6,6,0)),
-    action:()=>collectItems()};
+  return{kind:"item",label:itemInfo(it).es,face:{x:it.x,y:it.y},faceRange:1.08,ignoreNpc:null,
+    goals:ringPoints(it.x,it.y,0.68,8,0),
+    action:()=>inspectItem(it)};
 }
 function buildWalkPlan(c){
   const d=describeCandidate(c);
@@ -4905,6 +5185,33 @@ function tapInteractable(clientX,clientY){
   for(const b of buildings){
     if(wx>=b.x-0.25&&wx<=b.x+b.w+0.25&&wy>=b.y-0.78&&wy<=b.y+b.h+0.35)
       consider({kind:"building",b:b},wy>b.y+b.h-0.4?1.25:1.8);
+  }
+  /* scenery: tap a tree, cactus, lamp, flowers… and Pollito walks
+     over to name it in Spanish + English (canopy counts, not just
+     the trunk tile) */
+  for(const d of decoList){
+    if(Math.abs(d.x+0.5-wx)>1.6||Math.abs(d.y+0.5-wy)>2.2)continue;
+    if(mistBlockedAt(d.x+0.5,d.y+0.5))continue;
+    const tall=["tree","pine","palm","cactus","deadTree","lamp"].includes(d.kind);
+    const cy=d.y+(tall?0.05:d.kind==="rock"?0.35:0.45);
+    const dx=(wx-(d.x+0.5))*tp,dy=(wy-cy)*tp;
+    const score=(dx/(tp*0.74))**2+(dy/(tp*(tall?1.02:0.56)))**2;
+    if(score>1)continue;
+    const solid=d.kind!=="flower"&&d.kind!=="tuft";
+    consider({kind:"inspect",label:decoInfo(d).es,x:d.x+0.5,y:d.y+0.5,
+      faceRange:solid?1.42:0.95,
+      goals:ringPoints(d.x+0.5,d.y+0.5,solid?1.08:0.62,8,0),
+      action:()=>inspectDeco(d)},0.85+score);
+  }
+  /* tap tall grass, water, lava, or a plaza to walk over and read it;
+     plain ground and paths still do nothing when tapped */
+  const tx=Math.floor(wx),ty=Math.floor(wy),tt=tileAt(tx,ty);
+  if((tt===2||tt===3||tt===4||tt===5)&&!mistBlockedAt(wx,wy)){
+    const goals=ringPoints(tx+0.5,ty+0.5,1.12,8,0);
+    if(tt===5)goals.unshift({x:tx+0.5,y:ty+0.5});
+    consider({kind:"inspect",label:tileInfo(tx,ty).es,x:tx+0.5,y:ty+0.5,
+      faceRange:tt===5?1.0:1.5,goals:goals,
+      action:()=>inspectTile(tx,ty)},tt===5?1.9:1.55);
   }
   return best?best.cand:null;
 }
@@ -5063,13 +5370,20 @@ function updateFollower(dt){
   else if(canStand(followerPos.x,ny))followerPos.y=ny;
   if(vx<-0.5)followerFlip=true;else if(vx>0.5)followerFlip=false;
 }
+function collectItem(it,announce){
+  if(S.items[it.id])return false;
+  S.items[it.id]=1;
+  if(it.kind==="potion"){S.potions+=1;
+    if(announce)toast("🧃 ¡Un jugo de mango! · mango juice","Found a mango juice! (heals)");}
+  else if(it.kind==="balls"){S.balls+=it.amount;
+    if(announce)toast("🌽 ¡"+it.amount+" bolas de maíz!","Found "+it.amount+" maíz balls!");}
+  else{S.semillas+=it.amount;
+    if(announce)toast("✨ ¡"+it.amount+" semillas! · seeds","Found "+it.amount+" seeds!");}
+  sfx("good");save();return true;
+}
 function collectItems(){
-  items.forEach(it=>{if(!S.items[it.id]&&Math.hypot(it.x-S.px,it.y-S.py)<0.8){
-    S.items[it.id]=1;
-    if(it.kind==="potion"){S.potions+=1;toast("🧃 ¡Un jugo de mango!","Found a mango juice! (heals)")}
-    else if(it.kind==="balls"){S.balls+=it.amount;toast("🌽 ¡"+it.amount+" bolas de maíz!","Found "+it.amount+" maíz balls!")}
-    else{S.semillas+=it.amount;toast("✨ ¡"+it.amount+" semillas!","Found "+it.amount+" seeds!")}
-    sfx("good");save();}});
+  items.forEach(it=>{
+    if(Math.hypot(it.x-S.px,it.y-S.py)<0.8)collectItem(it,true);});
 }
 function onEnterTile(){
   const tx=Math.floor(S.px),ty=Math.floor(S.py);
@@ -5738,14 +6052,16 @@ function startAdventure(fresh){
         "The map grew! Towns are farther apart — senderos and clearings hide new things."),600);}}
   save();
 }
-let lastT=performance.now();
+let lastT=performance.now(),lastLabelT=0;
 function loop(now){
   requestAnimationFrame(loop);
   const dt=clamp((now-lastT)/1000,0,0.05);lastT=now;gameT+=dt;
   updateColorState();
   if(mode==="title")drawTitle();
   else if(mode==="battle")drawBattle();
-  else{updatePlayer(dt);updateFollower(dt);drawWorld();}
+  else{updatePlayer(dt);updateFollower(dt);
+    if(now-lastLabelT>140){lastLabelT=now;updateInteractLabel();}
+    drawWorld();}
 }
 function init(){
   genWorld();getStaticGrid();resize();
@@ -5778,7 +6094,10 @@ function init(){
       wanderers:npcs.filter(n=>n.kind==="wanderer").length,
       grass:tiles.reduce((a,t)=>a+(t===2?1:0),0),
       path:tiles.reduce((a,t)=>a+(t===1?1:0),0)}),
-    showTeam,showDex,showMap,interact,closePanel,
+    showTeam,showDex,showMap,interact,closePanel,decoList,
+    facing:()=>{const t=facingTarget();
+      return{kind:t.kind,label:t.label,verb:t.verbEs,
+        score:+t.score.toFixed(2)};},
     colorState:()=>({gray:lastGray,hold:colorHoldTown,muffled:musicMuffled,
       allowed:allowedTownIdx(),region:currentRegionId()}),
     warp:id=>{const t=townById(id);S.px=t.x+0.5;S.py=t.y+1.4;followerTrail=[];camX=0;camY=0;updateHUD();},
