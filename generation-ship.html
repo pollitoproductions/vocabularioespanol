@@ -493,6 +493,7 @@ window.pollitoH5Interstitial = function(name, type, beforeAd, afterAd) {
   <div class="row"><span>PRONOUNS SPOKEN</span><b id="progPron">0 / 700</b></div>
   <div class="controls" id="progPronCats" style="padding-left:12px;"></div>
   <div class="row"><span>POR VS. PARA SPOKEN</span><b id="progPorPara">0 / 100</b></div>
+  <div class="row"><span>NUMBERS SPOKEN</span><b id="progNumbers">0 / 100</b></div>
   <div class="row"><span>CROP BEDS GROWN</span><b id="progCrops">0 / 16</b></div>
   <div class="row"><span>RESIDENTIAL BLOCKS BUILT</span><b id="progHoods">0 / 16</b></div>
   <button class="closeBtn" id="btn-menu-review" type="button">REVIEW EVERYTHING</button>
@@ -518,7 +519,7 @@ window.pollitoH5Interstitial = function(name, type, beforeAd, afterAd) {
     <div class="mHead">TOUCH</div>
     <div class="mBody">Left half: floating stick (push to its edge to run; in flight it turns + thrusts) &middot; right half: floating stick in STEER — hold it to turn and climb, no swiping (the LOOK/STEER button switches to LOOK mode, where the right side drags to look around; the camera stays where you leave it) &middot; DEPART at an Exploration Terminal — one inside each hull port, eight in all (docking is automatic within 100 m of any port) &middot; JUMP while walking aboard &middot; hold MINE within 100 m of any asteroid (about 3 seconds) &middot; hold ANCHOR to stop in flight &middot; &#9776; ship menu &middot; the nav readout is always on while flying</div>
     <div class="mHead">LEARNING STATIONS</div>
-    <div class="mBody">The nine tool stations are walk-up consoles in the agriculture ring: walk up to a glowing ring and tap LEARN (or press Enter); Close or Escape returns you to walking. Every station speaks in Spanish and English and lets you practise saying it (ding on a correct answer). A station never blocks you &mdash; speaking is feedback only, except that spoken Spanish earns progress and +5 WATER / +5 METAL, the same reward as answering that question out in space. On Practice, Conjugation, Ser vs. estar, and Saber vs. conocer, the audio row stays hidden until you answer &mdash; answer first, then listen.</div>
+    <div class="mBody">The ten tool stations are walk-up consoles in the agriculture ring: walk up to a glowing ring and tap LEARN (or press Enter); Close or Escape returns you to walking. Every station speaks in Spanish and English and lets you practise saying it (ding on a correct answer). A station never blocks you &mdash; speaking is feedback only, except that spoken Spanish earns progress and +5 WATER / +5 METAL, the same reward as answering that question out in space. On Practice, Conjugation, Ser vs. estar, and Saber vs. conocer, the audio row stays hidden until you answer &mdash; answer first, then listen.</div>
     <div class="mHead">COLLECTING IN SPACE</div>
     <div class="mBody">Fly within 250 m of a floating word or exercise question to pause and pronounce it: words ask for the Spanish word; questions ask you to speak the answer (tap Show answer to peek &mdash; peeking never counts, only speaking does). Say it right to collect it for +5 WATER and +5 METAL; Leave (or Escape) flies on, and the item waits until you are 400 m clear. A gold arrow points to the nearest uncollected item &mdash; word or question &mdash; with a tag saying which; distant items show as small glow dots until their plates stream in.</div>
     <div class="mHead">REVIEW TERMINALS</div>
@@ -4001,6 +4002,7 @@ for (let hi = 0; hi < 16; hi++) neighborhoods.push({ angle: HOOD_CENTERS[hi][0],
     { label: 'SABER VS. CONOCER', css: '#5b8cff', angle: 1.9722, z: -180, emoji: '🧠' },
     { label: 'PRONOUNS', css: '#ff6b9d', angle: 6.1959, z: -60, emoji: '👤' },
     { label: 'POR VS. PARA', css: '#aeea00', angle: 4.7997, z: -140, emoji: '➡️' },
+    { label: 'NUMBERS', css: '#ffd166', angle: 2.4430, z: -220, emoji: '🔢' },
   ];
   for (const s of agriStations) {
     const rad = new THREE.Vector3(Math.cos(s.angle), Math.sin(s.angle), 0);
@@ -5021,6 +5023,7 @@ function updateProgressUI() {
     pronCatsEl.innerHTML = PRON_CATS.map(function (c, i) { return c.label + ' ' + pc[i] + ' / 100'; }).join('<br>');
   }
   setTxt('progPorPara', prog.porpara.size, 100);
+  setTxt('progNumbers', prog.numbers.size, 100);
   let cGrown = 0; for (const c of cropBeds) if (c.grown) cGrown++;
   let hBuilt = 0; for (const h of neighborhoods) if (h.built) hBuilt++;
   setTxt('progCrops', cGrown, cropBeds.length);
@@ -5123,6 +5126,7 @@ function questRepos(wc) {
     { id: 'saberconocer', label: 'Saber vs. conocer', es: 'saber y conocer', count: prog.saberconocer.size, total: TOOL_SYCO.length },
     { id: 'pronouns', label: 'Pronouns', es: 'los pronombres', count: prog.pronouns.size, total: TOOL_PRON.length },
     { id: 'porpara', label: 'Por vs. para', es: 'por y para', count: prog.porpara.size, total: TOOL_PORPARA.length },
+    { id: 'numbers', label: 'Numbers', es: 'los números', count: prog.numbers.size, total: 100 },
   ];
 }
 // Recognition: when a repository's count first reaches its total,
@@ -5176,7 +5180,7 @@ function updateQuestUI() {
   // banked material cannot be pooled between depositories.)
   const maxWaterBank = Math.max.apply(null, DEPOSITORIES.filter(function (d) { return d.kind === 'water'; }).map(function (d) { return d.bank; }));
   const maxMetalBank = Math.max.apply(null, DEPOSITORIES.filter(function (d) { return d.kind === 'metal'; }).map(function (d) { return d.bank; }));
-  const key = questStep + '|' + wc + '|' + prog.cognates.size + '|' + prog.idioms.size + '|' + prog.conjugation.size + '|' + prog.dictation.size + '|' + prog.serestar.size + '|' + prog.saberconocer.size + '|' + prog.pronouns.size + '|' + prog.porpara.size + '|' + cGrown + '|' + hBuilt + '|' + water + '|' + metal + '|' + maxWaterBank + '|' + maxMetalBank + '|' + celebrateText + '|' + mode;
+  const key = questStep + '|' + wc + '|' + prog.cognates.size + '|' + prog.idioms.size + '|' + prog.conjugation.size + '|' + prog.dictation.size + '|' + prog.serestar.size + '|' + prog.saberconocer.size + '|' + prog.pronouns.size + '|' + prog.porpara.size + '|' + prog.numbers.size + '|' + cGrown + '|' + hBuilt + '|' + water + '|' + metal + '|' + maxWaterBank + '|' + maxMetalBank + '|' + celebrateText + '|' + mode;
   if (key === lastQuestKey) return;
   lastQuestKey = key;
   if (!questBox) return;
@@ -7301,7 +7305,7 @@ function setToolAudio(es, en, esGated, enGated) {
 // Round 30 quiz gating: true only while a Practice/Conjugation/Ser-vs-estar/
 // Saber-vs-conocer/Pronouns/Por-vs-para question is on screen and unanswered. Dictation and flashcards never gate.
 function toolAudioGated() {
-  return (toolId === 'practice' || toolId === 'conjugation' || toolId === 'serestar' || toolId === 'saberconocer' || toolId === 'pronouns' || toolId === 'porpara') && qz.qs.length > 0 && qz.qi < qz.qs.length && !qz.answered;
+  return (toolId === 'practice' || toolId === 'conjugation' || toolId === 'serestar' || toolId === 'saberconocer' || toolId === 'pronouns' || toolId === 'porpara' || toolId === 'numbers') && qz.qs.length > 0 && qz.qi < qz.qs.length && !qz.answered;
 }
 function refreshToolAudioGate() {
   if (!toolAudio) { toolAudioGate.style.display = 'none'; return; }
@@ -7365,7 +7369,7 @@ function startToolRecogAttempt() {
       toolRecogActive = false; toolSayUI(false);
       // Spanish-only: the target is always the Spanish answer.
       const target = toolAudio.es;
-      const ok = spokenMatches(heard, target);
+      const ok = (toolId === 'numbers' && !reviewSay) ? numbersSpokenMatches(heard) : spokenMatches(heard, target);
       if (reviewSay) {
         // Round 30 review terminal: feedback ONLY — ding + echo, never
         // creditSpoken, never save, never change known status.
@@ -7437,7 +7441,7 @@ function currentSpokenKey() {
     const idx = TOOL_IDIOMS.indexOf(fc.deck[fc.pos]);
     return idx >= 0 ? { set: 'idioms', key: idx } : null;
   }
-  if (toolId === 'practice' || toolId === 'conjugation' || toolId === 'dictation' || toolId === 'serestar' || toolId === 'saberconocer' || toolId === 'pronouns' || toolId === 'porpara') {
+  if (toolId === 'practice' || toolId === 'conjugation' || toolId === 'dictation' || toolId === 'serestar' || toolId === 'saberconocer' || toolId === 'pronouns' || toolId === 'porpara' || toolId === 'numbers') {
     if (!qz.qs || !qz.qs[qz.qi]) return null;
     const q = qz.qs[qz.qi];
     if (toolId === 'practice') return (q.wid === undefined) ? null : { set: 'practice', key: q.wid };
@@ -7446,6 +7450,7 @@ function currentSpokenKey() {
     if (toolId === 'saberconocer') return (q.sid === undefined) ? null : { set: 'saberconocer', key: q.sid };
     if (toolId === 'pronouns') return (q.sid === undefined) ? null : { set: 'pronouns', key: q.sid };
     if (toolId === 'porpara') return (q.sid === undefined) ? null : { set: 'porpara', key: q.sid };
+    if (toolId === 'numbers') return (q.sid === undefined) ? null : { set: 'numbers', key: q.sid };
     return (q.sid === undefined) ? null : { set: 'serestar', key: q.sid };
   }
   return null;
@@ -7537,6 +7542,7 @@ const STATIONS = [
   { id: 'saberconocer', title: 'SABER VS. CONOCER', kind: 'ext', zone: 'agri', angle: 1.9722, z: -180 },
   { id: 'pronouns', title: 'PRONOUNS', kind: 'ext', zone: 'agri', angle: 6.1959, z: -60 },
   { id: 'porpara', title: 'POR VS. PARA', kind: 'ext', zone: 'agri', angle: 4.7997, z: -140 },
+  { id: 'numbers', title: 'NUMBERS · NÚMEROS', kind: 'ext', zone: 'agri', angle: 2.4430, z: -220 },
 ];
 const STATION_DIST = 8; // metres: walk-up range for every station (doubled from 4)
 function stationDist2(st) {
@@ -7888,6 +7894,10 @@ function reviewKnownItems(tab) {
     const q = TOOL_PORPARA[si]; if (!q) return null;
     return { es: q[0].replace('___', q[1]), en: q[3] };
   }).filter(Boolean);
+  if (tab === 'numbers') return Array.from(prog.numbers).sort(function (a, b) { return a - b; }).map(function (si) {
+    const q = TOOL_NUMBERS[si]; if (!q) return null;
+    return { es: q.sentence.replace('___', q.correct), en: q.en };
+  }).filter(Boolean);
   return [];
 }
 const REVIEW_TABS = [
@@ -7900,6 +7910,7 @@ const REVIEW_TABS = [
   { id: 'saberconocer', label: 'Saber vs. conocer' },
   { id: 'pronouns', label: 'Pronouns' },
   { id: 'porpara', label: 'Por vs. para' },
+  { id: 'numbers', label: 'Numbers' },
 ];
 let reviewTab = 'cognates', reviewPage = 0;
 const REVIEW_PAGE = 50;
@@ -8312,6 +8323,65 @@ function buildPorParaQs() {
     return { sid: si, verb: 'porpara', prompt: stationPrompt(q), choices: choices, answer: choices.indexOf(correct), reveal: q[3] + ' — ' + q[4], audioEs: completed, audioEn: q[3], esGated: true, enGated: true };
   });
 }
+
+// ---------- Numbers station (Dec 25, Brant: same as Numbers tool, adapted) ----------
+// 100 items: counting / money (euros y dólares only, never pesos) / la hora.
+// Digits line is display-only context; spoken target is one sentence.
+function esNumWord(n){
+  const u=['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve','veinte','veintiuno','veintidós','veintitrés','veinticuatro','veinticinco','veintiséis','veintisiete','veintiocho','veintinueve'];
+  const t=['','','','treinta','cuarenta','cincuenta','sesenta','setenta','ochenta','noventa'];
+  if(n===100)return 'cien'; if(n<30)return u[n];
+  const r=n%10; return t[(n/10)|0]+(r?' y '+u[r]:'');
+}
+const TOOL_NUMBERS=(function(){
+  const items=[];
+  const counts=[3,5,7,9,11,12,13,14,15,16,17,18,19,21,22,23,24,25,27,29,31,34,36,38,42,43,45,47,48,52,56,58,63,67,71,76,82,84,93,99];
+  const frames=[['La clase tiene ___ alumnos hoy.','The class has %s students today.'],['Hay ___ libros en la nave.','There are %s books on the ship.'],['Tengo ___ años de edad.','I am %s years old.'],['El huerto tiene ___ plantas verdes.','The garden has %s green plants.']];
+  counts.forEach(function(n,i){const f=frames[i%4];const d=n+(n%2?2:-2);items.push({ctx:'🔢 '+n,sentence:f[0],correct:esNumWord(n),wrong:esNumWord(d),en:f[1].replace('%s',n),note:'Numbers: read the digits, say the word',value:n});});
+  const amounts=[4,6,8,10,12,15,18,20,24,27,30,33,36,40,43,47,50,55,60,64,68,72,75,80,84,88,90,95,98,100];
+  amounts.forEach(function(n,i){const cur=i%2?'dólares':'euros';const d=n+(n>=90?-5:5);items.push({ctx:(cur==='euros'?'💶 ':'💵 ')+n+' '+cur,sentence:'El libro cuesta ___ '+cur+' hoy.',correct:esNumWord(n),wrong:esNumWord(d),en:'The book costs '+n+' '+(cur==='euros'?'euros':'dollars')+' today.',note:'Money: euros y dólares',value:n,currency:cur});});
+  const times=[[1,0],[2,0],[3,30],[4,15],[5,45],[6,30],[7,5],[8,50],[9,15],[10,30],[11,45],[12,0],[1,30],[2,15],[3,45],[4,30],[5,15],[6,45],[7,30],[8,15],[9,45],[10,5],[11,30],[12,15],[1,45],[2,30],[3,15],[4,45],[5,30],[6,15]];
+  times.forEach(function(tm){const h=tm[0],m=tm[1];const hw=h===1?'la una':'las '+esNumWord(h);
+    let sentence,correct,wrong,en;
+    if(m===0){sentence='___ '+hw+' en punto.';correct=h===1?'Es':'Son';wrong=h===1?'Son':'Es';en='It is '+h+':00 exactly.';}
+    else{const part=m===15?'y cuarto':m===30?'y media':m===45?'menos cuarto':m===5?'y cinco':'menos diez';
+      const baseH=m===45||m===50?(h%12)+1:h;const bhw=baseH===1?'la una':'las '+esNumWord(baseH);
+      sentence=(baseH===1?'Es ':'Son ')+bhw+' ___.';correct=part;wrong=m===30?'menos cuarto':'y media';en='It is '+h+':'+(m<10?'0':'')+m+'.';}
+    items.push({ctx:'🕒 '+h+':'+(m<10?'0':'')+m,sentence:sentence,correct:correct,wrong:wrong,en:en,note:'La hora: y cuarto, y media, menos cuarto',hour:h,minute:m});});
+  return items;
+})();
+function buildNumbersQs(){
+  return TOOL_NUMBERS.map(function(q,si){
+    const choices=shuf([q.correct,q.wrong]);
+    const completed=q.sentence.replace('___',q.correct);
+    return {sid:si,verb:'numbers',prompt:'<div class="big">'+escHtml(q.sentence)+'</div><div class="qctx">'+escHtml(q.ctx)+'</div>',choices:choices,answer:choices.indexOf(q.correct),reveal:q.en+' — '+q.note,audioEs:completed,audioEn:q.en,esGated:true,enGated:true,numMeta:q};
+  });
+}
+// Recognizer hybrids (Numbers tool rules): digit/word hybrids accepted
+// ("40 y 7", "47 euros", squished money), wrong amount/currency/hour rejected.
+function numbersSpokenMatches(heard){
+  const q=qz.qs[qz.qi]; if(!q||!q.numMeta) return spokenMatches(heard,toolAudio.es);
+  if(spokenMatches(heard,toolAudio.es)) return true;
+  const norm=function(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();};
+  const h=norm(heard), meta=q.numMeta;
+  const digits=(h.match(/\d+/g)||[]).map(Number);
+  if(meta.currency){
+    const wrongCur=meta.currency==='euros'?(h.indexOf('dolar')>=0):(h.indexOf('euro')>=0);
+    if(wrongCur) return false;
+    if(digits.length===1) return digits[0]===meta.value;
+    if(digits.length===2) return digits[0]+digits[1]===meta.value; // "40 y 7"
+    return false;
+  }
+  if(meta.hour!==undefined){
+    if(digits.length>=2) return digits[0]===meta.hour&&digits[1]===meta.minute;
+    if(digits.length===1&&meta.minute===0) return digits[0]===meta.hour;
+    return false;
+  }
+  if(digits.length===1) return digits[0]===meta.value;
+  if(digits.length===2) return digits[0]+digits[1]===meta.value;
+  return false;
+}
+
 function renderTool(id) {
   setToolFeedback('');
   if (id === 'cognates') { fc = { kind: 'cog', filter: 'all', deck: shuf(TOOL_COG), pos: 0, flipped: false }; renderFlashcards(); }
@@ -8323,6 +8393,7 @@ function renderTool(id) {
   else if (id === 'saberconocer') startChoiceRun('saberconocer', 'Mixed');
   else if (id === 'pronouns') showChoice('pronouns');
   else if (id === 'porpara') startChoiceRun('porpara', 'Mixed');
+  else if (id === 'numbers') startChoiceRun('numbers', 'Mixed');
 }
 // Choice screens (Nov 7): Conjugation (tense), Dictation (tab) and
 // Pronouns (category) ask first — they pick WHAT to practise. The
@@ -8366,6 +8437,7 @@ function startChoiceRun(id, choice) {
   else if (id === 'saberconocer') qs = buildSycoQs().filter(function (q) { return !prog.saberconocer.has(q.sid); });
   else if (id === 'pronouns') qs = buildPronQs().filter(function (q) { return (choice === 'Mixed' || q.verb === PRON_CHOICE_KEY[choice]) && !prog.pronouns.has(q.sid); });
   else if (id === 'porpara') qs = buildPorParaQs().filter(function (q) { return !prog.porpara.has(q.sid); });
+  else if (id === 'numbers') qs = buildNumbersQs().filter(function (q) { return !prog.numbers.has(q.sid); });
   else if (id === 'dictation') qs = buildDictQs(choice);
   else if (id === 'practice') qs = buildPracticeQs();
   if (!qs.length) {
@@ -8776,9 +8848,9 @@ const SAVE_KEY = 'generationShipSave_v1';
 // counts, so the submenu can show true totals and nothing is double
 // counted. Credit comes ONLY from a correct spoken Spanish pass (see
 // creditSpoken); taps, flips, choices, and Hear never write here.
-let prog = { cognates: new Set(), idioms: new Set(), practice: new Set(), conjugation: new Set(), dictation: new Set(), serestar: new Set(), saberconocer: new Set(), pronouns: new Set(), porpara: new Set() };
+let prog = { cognates: new Set(), idioms: new Set(), practice: new Set(), conjugation: new Set(), dictation: new Set(), serestar: new Set(), saberconocer: new Set(), pronouns: new Set(), porpara: new Set(), numbers: new Set() };
 function progToSave() {
-  return { cognates: Array.from(prog.cognates), idioms: Array.from(prog.idioms), practice: Array.from(prog.practice), conjugation: Array.from(prog.conjugation), dictation: Array.from(prog.dictation), serestar: Array.from(prog.serestar), saberconocer: Array.from(prog.saberconocer), pronouns: Array.from(prog.pronouns), porpara: Array.from(prog.porpara) };
+  return { cognates: Array.from(prog.cognates), idioms: Array.from(prog.idioms), practice: Array.from(prog.practice), conjugation: Array.from(prog.conjugation), dictation: Array.from(prog.dictation), serestar: Array.from(prog.serestar), saberconocer: Array.from(prog.saberconocer), pronouns: Array.from(prog.pronouns), porpara: Array.from(prog.porpara), numbers: Array.from(prog.numbers) };
 }
 function progFromSave(p) {
   const cleanIdx = function (arr, max) { return (Array.isArray(arr) ? arr : []).filter(function (i) { return Number.isInteger(i) && i >= 0 && i < max; }); };
@@ -8801,6 +8873,7 @@ function progFromSave(p) {
   prog.saberconocer = new Set(cleanIdx(src.saberconocer, TOOL_SYCO.length));
   prog.pronouns = new Set(cleanIdx(src.pronouns, TOOL_PRON.length));
   prog.porpara = new Set(cleanIdx(src.porpara, TOOL_PORPARA.length));
+  prog.numbers = new Set(cleanIdx(src.numbers, 100));
   prog.conjugation = new Set((Array.isArray(src.conjugation) ? src.conjugation : []).filter(function (k) {
     if (typeof k !== 'string') return false;
     const parts = k.split('|'); if (parts.length !== 3) return false;
