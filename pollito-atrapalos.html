@@ -3183,14 +3183,15 @@ function drawPerson(ctx,x,y,tp,o,t){
   ctx.restore();
 }
 let camX=0,camY=0,followerTrail=[];
-/* Follower criatura stays at your heel: a breadcrumb trail of where
-   you actually walked (spaced by distance, not frames, so refresh
-   rate can't stretch the gap), a target point FOLLOW_DIST behind
-   you along that path, and a follower body that chases the target
-   with your own velocity fed forward plus a catch-up spring — it
-   rounds corners on your path, never lags a screen behind, and
-   settles close when you stop. */
-const FOLLOW_DIST=0.75;
+/* Follower criatura trails about a step behind you (not right on
+   your heels): a breadcrumb trail of where you actually walked
+   (spaced by distance, not frames, so refresh rate can't stretch
+   the gap), a target point FOLLOW_DIST behind you along that path,
+   and a follower body that chases the target with your own velocity
+   fed forward plus a catch-up spring — it rounds corners on your
+   path, never lags a screen behind, and settles a step back when
+   you stop. */
+const FOLLOW_DIST=1.25;
 let followerPos=null,followerFlip=false,prevPx=null,prevPy=null;
 let playerVel={x:0,y:0};
 function heelPoint(){
@@ -3535,8 +3536,8 @@ function drawWorld(){
         ctx.fillStyle="#e63946";ctx.font="700 "+tp*0.6+"px Fredoka,sans-serif";ctx.textAlign="center";
         ctx.fillText("!",n.x*tp-camX,n.y*tp-camY-tp*1.75+Math.sin(gameT*5)*3);}
     }});});
-  /* follower = first healthy team member, at your heel (its feet
-     line sorts it against houses/trees/people like everyone else) */
+  /* follower = first healthy team member, a step behind you (its
+     feet line sorts it against houses/trees/people like everyone) */
   const lead=S.team.find(m=>m.hp>0)||S.team[0];
   const followerDraw=lead?(followerPos||heelPoint()):null;
   if(lead){const f=followerDraw;
@@ -4965,7 +4966,7 @@ function updatePlayer(dt){
   if(tk!==lastTileKey){lastTileKey=tk;onEnterTile();}
 }
 /* Runs every world frame, even while you stand still or talk, so
-   Pollito always trots the last steps to your heel. */
+   the follower always trots to its spot a step behind you. */
 function updateFollower(dt){
   if(!S||dt<=0)return;
   if(prevPx===null||Math.hypot(S.px-prevPx,S.py-prevPy)>2.5){
