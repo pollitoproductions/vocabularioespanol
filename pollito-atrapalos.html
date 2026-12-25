@@ -1107,8 +1107,13 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
   /* ---- tiny drawing helpers (unit space) ---- */
   const E=(x,y,rx,ry,fill,rot)=>{ctx.save();ctx.translate(x*s,y*s);if(rot)ctx.rotate(rot);
     ctx.fillStyle=fill;ell(ctx,0,0,rx*s,ry*s);ctx.fill();ctx.restore();};
+  /* Outline rim clipped INSIDE the ellipse: a centred stroke spills
+     outside the silhouette, where its translucent dark tint over sky
+     or grass read as a thick blue ring, and its arc cut across the
+     body where head and body ellipses overlap. */
   const EO=(x,y,rx,ry,fill,rot)=>{E(x,y,rx,ry,fill,rot);ctx.save();ctx.translate(x*s,y*s);
-    if(rot)ctx.rotate(rot);ctx.strokeStyle="rgba(30,40,35,.16)";ctx.lineWidth=2.2*s;
+    if(rot)ctx.rotate(rot);ell(ctx,0,0,rx*s,ry*s);ctx.clip();
+    ctx.strokeStyle="rgba(30,40,35,.16)";ctx.lineWidth=4.4*s;
     ell(ctx,0,0,rx*s,ry*s);ctx.stroke();ctx.restore();};
   const G=(x,y,r,c1,c2)=>grad(ctx,x*s,y*s,r*s,c1,c2);
   const BG=(x,y,r)=>G(x,y,r,shade(body,46),shade(body,-30));
@@ -1127,7 +1132,10 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
   const happy=(x,y,r)=>ARC(x,y,r,Math.PI*1.14,Math.PI*1.86,2.7,"#263238");
   const smile=(x,y,r,c)=>ARC(x,y,r,Math.PI*.16,Math.PI*.84,2.8,c||"#5b3a2a");
   const cheek=(x,y)=>E(x,y,6,4,"rgba(255,120,150,.5)");
-  const hi=(x,y,rx,ry)=>E(x,y,rx||9,ry||5.5,"rgba(255,255,255,.3)",-.5);
+  /* Sheen kept small + faint: at full size/alpha it poked past the
+     head silhouette, and white over sky read as a pale blue circle
+     sitting on the animal's head. */
+  const hi=(x,y,rx,ry)=>E(x,y,(rx||9)*.55,(ry||5.5)*.55,"rgba(255,255,255,.16)",-.5);
   const flap=opts.still?0:Math.sin(t*11+(opts.phase||0))*4;
   const wave=opts.wave?Math.sin(t*8)*10:0;
   const D=shade(body,-32),L=shade(body,34);
