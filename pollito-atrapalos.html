@@ -109,6 +109,7 @@ canvas.game{position:absolute;inset:0;width:100%;height:100%;display:block}
 #battlePanel{background:#fffaf0;border-top:4px solid #14524e;padding:10px 12px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:4}
 #battleMsg{font-size:16.5px;font-weight:900;line-height:1.35;min-height:44px;color:#173b3a}
 #battleMsg .en{display:block;font-size:12.5px;color:#7a9691;font-weight:800}
+#battleMsg .pista{color:#14524e;font-weight:900}
 #battleBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 .abtn{border:3px solid #14524e;border-radius:16px;padding:10px 8px;font-family:Fredoka;font-weight:700;font-size:17px;box-shadow:0 4px 0 rgba(20,82,78,.5);color:#0b3b3a;line-height:1.15}
 .abtn small{display:block;font-family:Nunito;font-weight:800;font-size:11.5px;opacity:.75}
@@ -505,7 +506,326 @@ function moveTier(move){
 /* Catching scales with the wild criatura's level. */
 function catchTier(lv){return lv<=8?1:lv<=15?2:lv<=23?3:4;}
 
-/* --- vocabulary recognition, both directions --- */
+/* --- vocabulary recognition, both directions ---
+   The hint under a vocab question is a context clue (pista), not the
+   theme label: every distractor comes from the same theme, so naming
+   the theme ("escuela · school") cannot help a player choose and reads
+   like a translation of the question. Each clue below is a short,
+   simple-Spanish context that points at the word's meaning without
+   stating its translation, so it works in both directions. */
+const VOCAB_CLUES={
+ /* tier 1 · animales */
+ "el animal":"Un perro es un ___; una piedra, no.",
+ "el elefante":"Es el animal grande y gris con orejas enormes.",
+ "el tigre":"Parece un gato enorme con líneas negras.",
+ "el león":"Lo llaman el rey de la selva.",
+ "el pingüino":"Es un ave que no vuela y vive en el hielo.",
+ "el cocodrilo":"Es largo, verde y tiene muchos dientes.",
+ "la jirafa":"Tiene el cuello muy, muy largo.",
+ "el hipopótamo":"Es enorme y pasa el día en el agua del río.",
+ "el delfín":"Nada en el mar y salta fuera del agua.",
+ "el canguro":"Salta con las patas grandes y lleva a su bebé en una bolsa.",
+ "el gorila":"Es un mono enorme, negro y muy fuerte.",
+ "el panda":"Es blanco y negro y come bambú.",
+ "la cebra":"Parece un caballo con líneas blancas y negras.",
+ "el búfalo":"Es como una vaca enorme con cuernos grandes.",
+ "el rinoceronte":"Tiene un cuerno grande en la nariz.",
+ "el camello":"Cruza el desierto sin beber agua por días.",
+ /* tier 1 · comida */
+ "el chocolate":"Es dulce y marrón; con él haces una bebida caliente.",
+ "el tomate":"Es rojo, redondo y va en la ensalada.",
+ "la banana":"Es la fruta amarilla y larga que come el mono.",
+ "la fruta":"La manzana y la banana son ejemplos de ___.",
+ "la ensalada":"Tiene lechuga y tomate; es verde y fresca.",
+ "la pizza":"Es redonda, con queso y tomate, y se corta en triángulos.",
+ "la hamburguesa":"Es carne entre dos panes redondos.",
+ "el café":"Es una bebida caliente y oscura para la mañana.",
+ "el té":"Se hace con hojas y agua caliente; se bebe en una taza.",
+ "el limón":"Es amarillo y muy ácido; va en el agua fresca.",
+ "la naranja":"Es una fruta redonda de color anaranjado.",
+ "el melón":"Es una fruta grande y dulce con muchas semillas.",
+ "la sopa":"Es caliente y líquida; se come con una cuchara.",
+ "el sándwich":"Es pan con queso o jamón en el medio.",
+ "la pasta":"Se come con salsa y queso; los espaguetis son un tipo.",
+ "el taco":"Es una tortilla con carne, cebolla y cilantro.",
+ /* tier 1 · lugares */
+ "el restaurante":"Allí pides comida y te la traen a la mesa.",
+ "el hospital":"Allí trabajan los doctores y cuidan a los enfermos.",
+ "el hotel":"Duermes allí cuando viajas a otra ciudad.",
+ "el museo":"Allí ves arte e historia en silencio.",
+ "el teatro":"Allí los actores actúan frente al público.",
+ "la farmacia":"Allí compras medicina cuando estás enfermo.",
+ "el parque":"Hay árboles, hierba y niños jugando.",
+ "el mercado":"Allí compras comida y cosas en muchas tiendas pequeñas.",
+ "el aeropuerto":"Los aviones salen y llegan allí.",
+ "la oficina":"Allí la gente trabaja con computadoras y papeles.",
+ "el estadio":"Miles de personas ven el partido allí.",
+ "la playa":"Hay arena, mar y sol; nadas y tomas el sol.",
+ "el volcán":"Es una montaña que puede echar lava y humo.",
+ "el océano":"Es el agua enorme entre los continentes.",
+ "la isla":"Es tierra con agua por todos lados.",
+ "el centro":"Es la parte del medio de la ciudad.",
+ /* tier 1 · personas */
+ "el doctor":"Cuida a los enfermos en el hospital.",
+ "la familia":"Tu mamá, tu papá y tus hermanos son tu ___.",
+ "el actor":"Él actúa en películas y en el teatro.",
+ "la actriz":"Ella actúa en películas y en el teatro.",
+ "el artista":"Pinta cuadros y crea arte.",
+ "el cantante":"Canta canciones frente al público.",
+ "el presidente":"Es el líder de un país.",
+ "el capitán":"Es el líder del barco o del equipo.",
+ "el policía":"Lleva uniforme y cuida las calles.",
+ "el piloto":"Vuela el avión.",
+ "el estudiante":"Estudia en la escuela y hace la tarea.",
+ "el profesor":"Enseña en la clase y ayuda a los estudiantes.",
+ "la persona":"Tú eres una ___; yo también.",
+ "el bebé":"Es un niño muy pequeño que llora y duerme mucho.",
+ "el dentista":"Cuida tus dientes.",
+ "el músico":"Toca la guitarra o el piano.",
+ /* tier 1 · cosas */
+ "el teléfono":"Lo usas para hablar con alguien que está lejos.",
+ "la televisión":"Ves programas y películas en una pantalla grande.",
+ "la música":"La escuchas: canciones con guitarra, piano y voces.",
+ "la guitarra":"Tiene seis cuerdas y un hueco redondo.",
+ "el piano":"Tiene teclas blancas y negras.",
+ "la trompeta":"Es de metal dorado y soplas para tocarla.",
+ "el violín":"Es de madera, tiene cuerdas y se toca con un arco.",
+ "la cámara":"La usas para tomar fotos.",
+ "la foto":"Es la imagen que tomas con una cámara.",
+ "el mapa":"Te muestra dónde están las calles y los países.",
+ "el instrumento":"La guitarra y el piano son tipos de ___.",
+ "la computadora":"La usas para escribir, jugar y entrar a internet.",
+ "la radio":"La escuchas en el coche: música y noticias sin pantalla.",
+ "el micrófono":"Hablas o cantas en él y tu voz suena fuerte.",
+ "la bicicleta":"Tiene dos ruedas y pedaleas para moverte.",
+ "el autobús":"Lleva a muchas personas por la ciudad y para en las esquinas.",
+ /* tier 1 · ideas */
+ "la idea":"Es un pensamiento nuevo en tu cabeza.",
+ "el problema":"Algo no funciona y necesitas una solución.",
+ "el momento":"Es un tiempo muy corto: «un ___, por favor».",
+ "el minuto":"Tiene sesenta segundos; la clase dura cincuenta.",
+ "la información":"Son datos y hechos que aprendes o buscas.",
+ "la educación":"Es lo que recibes en la escuela por muchos años.",
+ "la celebración":"Es cuando celebras algo bueno, como ganar un partido.",
+ "la invitación":"Te la dan para decirte «ven a mi fiesta».",
+ "la conversación":"Es cuando dos personas hablan y se escuchan.",
+ "la historia":"Cuenta cosas del pasado, o es un cuento que lees.",
+ "el arte":"Pinturas, esculturas y dibujos bonitos son ___.",
+ "la clase":"Es la hora con tu profesor, o el grupo de estudiantes.",
+ "el número":"Lo usas para contar: uno, dos, tres…",
+ "la fiesta":"Hay música, comida y amigos que bailan y ríen.",
+ "el programa":"Lo ves en la televisión a una hora, como las noticias.",
+ "la nación":"Es un país y su gente, como México o España.",
+ /* tier 1 · descripciones */
+ "importante":"Algo ___ es necesario y vale mucho.",
+ "diferente":"No es igual; es de otra manera.",
+ "posible":"Se puede hacer con esfuerzo y tiempo.",
+ "imposible":"No se puede hacer, ni con mucha ayuda.",
+ "interesante":"Te gusta aprender de eso; quieres saber más.",
+ "excelente":"Un trabajo ___ es de la mejor calidad.",
+ "perfecto":"No tiene ni un error; todo está bien.",
+ "famoso":"Todo el mundo conoce su nombre.",
+ "popular":"Es querido por mucha gente en la escuela.",
+ "normal":"Es común y corriente, nada raro.",
+ "especial":"Es único y tiene algo que los demás no tienen.",
+ "natural":"Viene de la naturaleza, sin químicos.",
+ "delicioso":"Sabe muy rico; quieres comer más.",
+ "fantástico":"Es increíble y maravilloso, como un sueño bueno.",
+ "terrible":"Es muy malo, como un día con muchos problemas.",
+ "horrible":"Da miedo o asco; es feísimo.",
+ /* tier 1 · acciones */
+ "visitar":"Vas a ver a tu abuela en su casa el domingo.",
+ "preparar":"Dejas todo listo antes de empezar.",
+ "celebrar":"Haces una fiesta porque algo bueno pasó.",
+ "invitar":"Dices a tus amigos: «¡Ven a mi casa!»",
+ "usar":"Haces algo con una cosa, como un lápiz para escribir.",
+ "practicar":"Repites algo muchas veces para hacerlo mejor.",
+ "estudiar":"Lees tus notas y aprendes para el examen.",
+ "terminar":"Llegas al final de algo y paras.",
+ "organizar":"Pones las cosas en orden, cada una en su lugar.",
+ "imaginar":"Ves cosas en tu mente que no están allí.",
+ "crear":"Haces algo nuevo que no existía, como un dibujo.",
+ "decidir":"Escoges entre dos cosas y ya sabes qué hacer.",
+ "necesitar":"Te falta algo y lo quieres porque es importante.",
+ "presentar":"Muestras tu trabajo a la clase y hablas de él.",
+ "reparar":"Arreglas algo roto, como una bicicleta.",
+ "participar":"Eres parte de un juego o una actividad con otros.",
+ /* tier 2 · colores */
+ "rojo":"Es el color de un tomate maduro.",
+ "azul":"Es el color del cielo en un día claro.",
+ "verde":"Es el color de la hierba y las hojas.",
+ "amarillo":"Es el color del sol y de una banana madura.",
+ "rosa":"Es rojo muy claro, como una flor de primavera.",
+ "morado":"Es el color de una berenjena y de algunas uvas.",
+ "blanco":"Es el color de la nieve y la leche.",
+ "negro":"Es el color de la noche sin luna.",
+ "anaranjado":"Es el color de una naranja y de una zanahoria.",
+ "gris":"Es el color de un elefante y de las nubes de lluvia.",
+ "marrón":"Es el color del chocolate y de la tierra.",
+ "dorado":"Es el color brillante del oro.",
+ /* tier 2 · comida */
+ "la manzana":"Fruta redonda de un árbol; puede ser roja o verde.",
+ "el pan":"Se hace con harina y se come con queso o sopa.",
+ "el queso":"Es amarillo, viene de la leche y va en la pizza.",
+ "la leche":"Es blanca, viene de la vaca y la bebes en un vaso.",
+ "el huevo":"La gallina lo pone; lo comes en el desayuno.",
+ "el maíz":"Es amarillo y con él se hacen las tortillas.",
+ "el arroz":"Son granos blancos pequeños que se cocinan en agua.",
+ "el pollo":"Es el ave de la granja que da huevos y carne.",
+ "la carne":"Viene de animales como la vaca; la comes en tacos.",
+ "el pescado":"Es el pez ya cocinado, listo para comer.",
+ "la fresa":"Es una fruta pequeña, roja y dulce con semillas por fuera.",
+ "la uva":"Crece en grupos en la planta y con ella se hace vino.",
+ "la papa":"Crece bajo la tierra; frita es crujiente y salada.",
+ "la cebolla":"Es blanca, tiene capas y te hace llorar al cortarla.",
+ "el frijol":"Es una semilla pequeña para sopas y burritos.",
+ "la miel":"Es dorada y dulce; la hace la abeja.",
+ "el pastel":"Es dulce, grande y lo comes en un cumpleaños con velas.",
+ "el dulce":"Lo compras en una tienda pequeña y es puro azúcar.",
+ /* tier 2 · animales */
+ "el perro":"Es el mejor amigo del hombre; ladra y mueve la cola.",
+ "el gato":"Dice «miau», duerme mucho y caza ratones.",
+ "el pájaro":"Tiene alas y plumas y canta en los árboles.",
+ "el pez":"Vive y nada en el agua; no tiene patas.",
+ "el caballo":"Es grande, corre rápido y la gente lo monta.",
+ "la vaca":"Da leche y dice «muu» en la granja.",
+ "el cerdo":"Es rosa y redondo y vive en el lodo de la granja.",
+ "la oveja":"Su lana blanca y suave se usa para suéteres.",
+ "el conejo":"Tiene orejas largas y come zanahorias.",
+ "la rana":"Es verde, salta y vive cerca del agua; dice «croac».",
+ "el zorro":"Es anaranjado, tiene la cola grande y es muy listo.",
+ "el oso":"Es enorme, tiene garras y duerme todo el invierno.",
+ "la tortuga":"Camina muy despacio y lleva su casa en la espalda.",
+ "el mono":"Se cuelga de los árboles y come bananas.",
+ "la abeja":"Es pequeña, amarilla y negra, y hace miel.",
+ "la mariposa":"Tiene alas grandes de colores y vuela entre las flores.",
+ /* tier 2 · cuerpo */
+ "el ojo":"Ves con él; tienes dos en la cara.",
+ "la mano":"Tienes dos al final de los brazos; con ellas agarras cosas.",
+ "el pie":"Está al final de la pierna; caminas sobre él.",
+ "la cabeza":"Está sobre el cuello; allí están los ojos y la boca.",
+ "el corazón":"Late en tu pecho y mueve la sangre.",
+ "la boca":"Comes y hablas con ella; tiene labios y dientes.",
+ "la nariz":"Hueles con ella; está en el medio de la cara.",
+ "la oreja":"Escuchas con ella; tienes dos, una a cada lado.",
+ "el pelo":"Crece en tu cabeza; puede ser largo o corto.",
+ "el diente":"Es blanco y duro; muerdes la comida con él.",
+ "el brazo":"Va del hombro a la mano; levantas cosas con él.",
+ "la pierna":"Va de la cadera al pie; caminas y corres con ella.",
+ "la espalda":"Es la parte de atrás de tu cuerpo, detrás del pecho.",
+ "el estómago":"Allí va la comida cuando comes; duele si comes mucho.",
+ "la rodilla":"Está en el medio de la pierna y se dobla al caminar.",
+ "el dedo":"Tienes cinco en cada mano; apuntas con uno.",
+ /* tier 2 · clima */
+ "la nieve":"Es blanca, fría y cae del cielo en invierno.",
+ "la lluvia":"Es agua que cae de las nubes.",
+ "el viento":"Mueve los árboles y las hojas; no lo ves, pero lo sientes.",
+ "la nube":"Es blanca o gris y flota en el cielo; de ella cae la lluvia.",
+ "el frío":"Lo sientes en invierno; necesitas un abrigo.",
+ "el calor":"Lo sientes en verano; sudas y quieres agua fría.",
+ "la tormenta":"Hay lluvia fuerte, viento, rayos y truenos.",
+ "el arcoíris":"Aparece en el cielo con muchos colores después de la lluvia.",
+ "el sol":"Brilla de día y da luz y calor.",
+ "la luna":"Brilla en la noche y cambia de forma cada semana.",
+ "la estrella":"Es un punto de luz en el cielo de noche.",
+ "el cielo":"Está sobre ti; de día es azul y de noche tiene estrellas.",
+ "la primavera":"Después del invierno: flores nuevas y clima suave.",
+ "el verano":"Hace calor y no hay escuela; vas a la playa.",
+ "el otoño":"Las hojas cambian de color y caen de los árboles.",
+ "el invierno":"Hace frío, nieva y los días son cortos.",
+ /* tier 2 · escuela */
+ "el libro":"Tiene páginas y lo lees en clase.",
+ "el lápiz":"Escribes con él y se puede borrar; es de madera.",
+ "el papel":"Es una hoja blanca donde escribes o dibujas.",
+ "la mochila":"La llevas en la espalda con tus libros dentro.",
+ "el cuaderno":"Tiene muchas hojas juntas para escribir tus notas.",
+ "la pluma":"Escribes con tinta; no se borra como el lápiz.",
+ "la mesa":"Pones tus libros y tu comida sobre ella; tiene patas.",
+ "la silla":"Te sientas en ella en clase.",
+ "la puerta":"La abres para entrar o salir del cuarto.",
+ "la ventana":"Es de vidrio; ves fuera y entra la luz por ella.",
+ "la tarea":"El profesor te la da para hacer en casa.",
+ "el examen":"Respondes muchas preguntas y recibes una nota.",
+ "la pregunta":"La hace el profesor y espera tu respuesta.",
+ "la respuesta":"La das después de que el profesor hace una pregunta.",
+ "la escuela":"Es el edificio donde estudias con tus profesores.",
+ "el reloj":"Te dice la hora; tiene números y agujas.",
+ /* tier 2 · casa y pueblo */
+ "la casa":"Es donde vive tu familia; tiene cuartos y un techo.",
+ "el cuarto":"La casa tiene varios: la cocina es uno.",
+ "la cocina":"Allí preparas la comida; hay una estufa.",
+ "el baño":"Allí te duchas y te lavas las manos.",
+ "la cama":"Duermes en ella con una almohada y una manta.",
+ "el sofá":"Es un mueble largo y suave para sentarse en la sala.",
+ "la lámpara":"Da luz en un cuarto cuando está oscuro.",
+ "el jardín":"Está fuera de la casa, con flores y hierba.",
+ "la calle":"Los coches van por ella entre las casas.",
+ "el pueblo":"Es un lugar pequeño con casas, una iglesia y una plaza.",
+ "el camino":"Es por donde caminas o vas de un lugar a otro en el campo.",
+ "la tienda":"Allí compras comida, ropa o juguetes.",
+ "el puente":"Cruza sobre un río para llegar al otro lado.",
+ "el campo":"Es tierra abierta fuera del pueblo, con granjas y animales.",
+ "la granja":"Allí viven vacas y gallinas y crece el maíz.",
+ "la iglesia":"Allí la gente reza y canta los domingos.",
+ /* tier 2 · naturaleza */
+ "la flor":"Es la parte de colores de una planta; huele bien.",
+ "el árbol":"Es alto, tiene tronco, ramas y hojas.",
+ "la hoja":"Es verde y plana; crece en las ramas del árbol.",
+ "el río":"Es agua que corre entre montañas y pueblos.",
+ "la montaña":"Es muy alta, con nieve en la punta a veces.",
+ "el bosque":"Hay muchos árboles juntos y viven animales allí.",
+ "la piedra":"Es dura y gris; la encuentras en el suelo o en el río.",
+ "el desierto":"Es seco, con arena y cactus y casi nada de lluvia.",
+ "la selva":"Es un bosque tropical y denso, con mucha lluvia y monos.",
+ "el lago":"Es agua quieta rodeada de tierra, más pequeña que el mar.",
+ "la arena":"Son granos pequeños en la playa; caminas sobre ella sin zapatos.",
+ "la semilla":"La pones en la tierra y de ella crece una planta nueva.",
+ "la hierba":"Es verde y corta y cubre el suelo del jardín.",
+ "el fuego":"Quema la madera y da luz y calor; cuidado, ¡quema!",
+ "el agua":"La bebes cada día y nadas en ella en el río.",
+ "la tierra":"Es el suelo donde crecen las plantas, y también nuestro planeta.",
+ /* tier 2 · acciones */
+ "correr":"Vas muy rápido con las piernas, más que caminar.",
+ "saltar":"Tus pies salen del suelo y vuelves a caer.",
+ "nadar":"Te mueves en el agua con brazos y piernas.",
+ "volar":"Vas por el aire con alas, como un pájaro.",
+ "cantar":"Haces música con tu voz, como una canción.",
+ "bailar":"Te mueves con la música en una fiesta.",
+ "dormir":"Cierras los ojos en la cama por la noche.",
+ "comer":"Pones comida en tu boca porque tienes hambre.",
+ "beber":"Tomas agua o leche porque tienes sed.",
+ "jugar":"Haces algo divertido con amigos, como un deporte o un juego.",
+ "leer":"Miras las palabras de un libro y entiendes la historia.",
+ "escribir":"Pones palabras en el papel con un lápiz.",
+ "hablar":"Dices palabras con tu boca para comunicarte.",
+ "mirar":"Usas los ojos para ver algo con atención.",
+ "escuchar":"Usas las orejas para oír música o palabras.",
+ "caminar":"Vas con las piernas a paso normal, sin correr.",
+ /* tier 2 · saludos */
+ "hola":"Lo dices al llegar y ver a alguien.",
+ "gracias":"Lo dices cuando alguien te ayuda o te da algo.",
+ "por favor":"Lo dices cuando pides algo con amabilidad.",
+ "buenos días":"Saludas así por la mañana, antes del mediodía.",
+ "buenas tardes":"Saludas así después del mediodía, antes de la noche.",
+ "buenas noches":"Saludas o te despides así cuando ya es de noche.",
+ "el amigo":"Es una persona que quieres y con quien juegas y hablas.",
+ "adiós":"Lo dices cuando te vas o alguien se va.",
+ "bienvenido":"Se lo dices a alguien que llega a tu casa o pueblo.",
+ "perdón":"Lo dices cuando chocas con alguien o cometes un error.",
+ "hoy":"Es este día, no ayer ni mañana.",
+ "ayer":"Fue el día antes de hoy.",
+ "ahora":"Es en este momento, ya.",
+ "mañana":"Será el día después de hoy."
+};
+function vocabHint(es,theme){
+  const clue=VOCAB_CLUES[es];
+  if(clue)return ' <span class="pista">💡 Pista: '+clue+"</span>";
+  /* fallback for a future word with no clue yet: label the theme as a
+     theme, so it never reads as a translation of the question */
+  const parts=theme.split(" · ");
+  return ' <span class="pista">💡 Tema: '+parts[0]
+    +(parts[1]?" · theme: "+parts[1]:"")+"</span>";
+}
 function vocabItems(tier,theme,pairs){
   pairs.forEach(p=>{
     const es=p[0],en=p[1];
@@ -513,11 +833,11 @@ function vocabItems(tier,theme,pairs){
       const d=shuffle(pairs.filter(x=>x[0]!==es)).slice(0,2);
       if(Math.random()<0.45)
         return qObj(tier,'¿Cómo se dice "'+en+'" en español?',
-          "How do you say it in Spanish? · "+theme,es,[es,d[0][0],d[1][0]],
-          es,"«"+es+"» = "+en,false);
+          "How do you say it in Spanish?"+vocabHint(es,theme),
+          es,[es,d[0][0],d[1][0]],es,"«"+es+"» = "+en,false);
       return qObj(tier,"¿Qué significa «"+es+"»?",
-        "What does it mean? · "+theme,en,[en,d[0][1],d[1][1]],
-        es,"«"+es+"» = "+en,true);
+        "What does it mean?"+vocabHint(es,theme),
+        en,[en,d[0][1],d[1][1]],es,"«"+es+"» = "+en,true);
     });
   });
 }
@@ -665,11 +985,28 @@ NOUNS.forEach(n=>{
   const wrongArt=art==="el"?"la":"el";
   const wrongPluralArt=art==="el"?"las":"los";
   const pluralArt=art==="el"?"los":"las";
+  /* rule hint where a rule exists; famous exceptions flagged as such */
+  let genderHint="";
+  if(noun==="mano")
+    genderHint=' <span class="pista">💡 ¡Ojo! Es una excepción famosa: termina en -o, pero no es «el».</span>';
+  else if(noun==="día")
+    genderHint=' <span class="pista">💡 ¡Ojo! Es una excepción famosa: termina en -a, pero no es «la».</span>';
+  else if(/o$/.test(noun))
+    genderHint=' <span class="pista">💡 Pista: casi todas las palabras en -o son «el».</span>';
+  else if(/a$/.test(noun))
+    genderHint=' <span class="pista">💡 Pista: casi todas las palabras en -a son «la».</span>';
+  else if(/(ción|dad)$/.test(noun))
+    genderHint=' <span class="pista">💡 Pista: las palabras en -ción y -dad son «la».</span>';
+  const pluralHint=/z$/.test(noun)
+    ?' <span class="pista">💡 Pista: la -z cambia a -ces.</span>'
+    :/[aeiouáéíóú]$/.test(noun)
+    ?' <span class="pista">💡 Pista: termina en vocal: añade -s.</span>'
+    :' <span class="pista">💡 Pista: termina en consonante: añade -es.</span>';
   qAdd(2,"gender:"+noun,()=>qObj(2,"___ "+noun+" ("+gloss+")",
-    "Choose the article: el or la?",art,[art,wrongArt,wrongPluralArt],
+    "Choose the article: el or la?"+genderHint,art,[art,wrongArt,wrongPluralArt],
     noun,"«"+art+" "+noun+"» = "+gloss,false));
   qAdd(2,"plural:"+noun,()=>qObj(2,art+" "+noun+" → ___",
-    "Make it plural ("+gloss+" → more than one).",
+    "Make it plural ("+gloss+" → more than one)."+pluralHint,
     pluralArt+" "+plural,
     [pluralArt+" "+plural,wrongPluralArt+" "+plural,pluralArt+" "+noun],
     art+" "+noun,"«"+pluralArt+" "+plural+"» — plural of «"+art+" "+noun+"» ("+gloss+")",false));
@@ -695,7 +1032,7 @@ CONJ_VERBS.forEach(v=>{
     qAdd(3,"conj:"+inf+":"+pi,()=>{
       const d=shuffle(forms.filter((f,i)=>i!==pi)).slice(0,2);
       return qObj(3,p[0]+" ___ ("+inf+")",
-        "Present tense of "+inf+" ("+gloss+") for «"+p[0].toLowerCase()+"»",
+        "Present tense of "+inf+" ("+gloss+") — «"+p[0].toLowerCase()+"» = "+p[1],
         forms[pi],[forms[pi],d[0],d[1]],inf,
         "«"+p[0].toLowerCase()+" "+forms[pi]+"» — "+inf+" = "+gloss,false);
     });
@@ -883,7 +1220,7 @@ COMMANDS.forEach(c=>{
       c[2],[c[2],d[0][2],d[1][2]],c[1],"«"+c[1]+"» = "+c[2],true);
   });
   qAdd(4,"cmd:"+c[0],()=>qObj(4,'¿Cómo se dice "'+c[2]+'" a un amigo?',
-    "Say it as a tú command (to a friend).",c[1],
+    'Say it as a tú command (to a friend). <span class="pista">💡 Pista: suena como «él/ella» en presente.</span>',c[1],
     [c[1],"¡"+c[3].charAt(0).toUpperCase()+c[3].slice(1)+"!",
      "¡"+c[0].charAt(0).toUpperCase()+c[0].slice(1)+"!"],
     c[1],"«"+c[1]+"» = "+c[2]+" (tú command of "+c[0]+")",false));
