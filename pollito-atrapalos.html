@@ -917,27 +917,27 @@ window.PollitoQ={pools:QPOOLS,draw:drawQuestion,moveTier:moveTier,
 
 /* ---------------- Towns & story ---------------- */
 const TOWNS=[
- {id:"granja",name:"La Granja de Pollito",en:"Pollito Farm",x:75,y:88,biome:"granja",color:"#e76f51",roof:"#c1442e",lv:3,
+ {id:"granja",name:"La Granja de Pollito",en:"Pollito Farm",x:150,y:176,biome:"granja",color:"#e76f51",roof:"#c1442e",lv:3,
   guardian:"Roco",gTitle:"tu rival",gType:"Fuego",medalla:"Medalla Semilla",cat:"colores",
   team:[["zorro",6]],enc:["conejo","abeja","oruga","cerdo","oveja","gato","rana","vaca","potro"],
   sign:"Aquí nació Pollito. ¡Todo empieza en casa!"},
- {id:"desierto",name:"Pueblo Desierto",en:"Desert Town",x:24,y:74,biome:"desierto",color:"#e8a33d",roof:"#b05c14",lv:8,
+ {id:"desierto",name:"Pueblo Desierto",en:"Desert Town",x:48,y:148,biome:"desierto",color:"#e8a33d",roof:"#b05c14",lv:8,
   guardian:"Doña Sol",gTitle:"guardiana del desierto",gType:"Tierra",medalla:"Medalla Sol",cat:"comida",
   team:[["camello",10],["escorpion",11],["coyote",12]],enc:["camello","escorpion","iguana","culebra","conejo","zorro"],
   sign:"El sol cocina tacos en las piedras."},
- {id:"selva",name:"Pueblo Selva",en:"Jungle Town",x:20,y:36,biome:"selva",color:"#2ea84f",roof:"#1d6b3a",lv:14,
+ {id:"selva",name:"Pueblo Selva",en:"Jungle Town",x:40,y:72,biome:"selva",color:"#2ea84f",roof:"#1d6b3a",lv:14,
   guardian:"Capitán Tucán",gTitle:"guardián de la selva",gType:"Planta",medalla:"Medalla Hoja",cat:"animales",
   team:[["mono",15],["tucan",16],["iguana",16],["gorila",18]],enc:["mono","tucan","iguana","mariposa","rana","culebra","ajolote","panda","capibara"],
   sign:"La selva canta con mil pájaros."},
- {id:"nieve",name:"Pueblo Nieve",en:"Snow Town",x:54,y:17,biome:"nieve",color:"#57c4d6",roof:"#2a7a9e",lv:20,
+ {id:"nieve",name:"Pueblo Nieve",en:"Snow Town",x:108,y:34,biome:"nieve",color:"#57c4d6",roof:"#2a7a9e",lv:20,
   guardian:"Abuela Invierno",gTitle:"guardiana de la nieve",gType:"Hielo",medalla:"Medalla Nieve",cat:"clima",
   team:[["pinguino",20],["lobo",21],["osoPolar",23]],enc:["pinguino","lobo","conejo","buho","llama","oso","zorroNieve","osoPolar"],
   sign:"Aquí el chocolate siempre está caliente."},
- {id:"playa",name:"Pueblo Playa",en:"Beach Town",x:100,y:21,biome:"playa",color:"#1d8fd1",roof:"#146b9e",lv:25,
+ {id:"playa",name:"Pueblo Playa",en:"Beach Town",x:200,y:42,biome:"playa",color:"#1d8fd1",roof:"#146b9e",lv:25,
   guardian:"Marina",gTitle:"guardiana del mar",gType:"Agua",medalla:"Medalla Ola",cat:"cuerpo",
   team:[["cangrejo",24],["flamenco",25],["tortuga",26],["tiburon",28]],enc:["cangrejo","flamenco","pez","tortuga","gato","abeja","capibara"],
   sign:"El mar cuenta historias con olas."},
- {id:"volcan",name:"Pueblo Volcán",en:"Volcano Town",x:122,y:58,biome:"volcan",color:"#8a4a5e",roof:"#5e2a3a",lv:30,
+ {id:"volcan",name:"Pueblo Volcán",en:"Volcano Town",x:244,y:116,biome:"volcan",color:"#8a4a5e",roof:"#5e2a3a",lv:30,
   guardian:"El Herrero Brasa",gTitle:"guardián del volcán",gType:"Fuego",medalla:"Medalla Brasa",cat:"acciones",
   team:[["murcielago",29],["leon",30],["aguila",31],["coyote",32]],enc:["murcielago","leonito","aguila","escorpion","caballo","jabali"],
   sign:"La montaña respira fuego y sueños."}];
@@ -952,15 +952,47 @@ function maxHp(m){return stats(m).hp}
 function xpNext(lv){return 24+lv*16}
 let S=null;
 function freshState(){return{
+  worldV:2,
   px:TOWNS[0].x+0.5,py:TOWNS[0].y+3.5,dir:"down",
   team:[newMon("pollito",6)],box:[],balls:12,potions:3,semillas:60,
   medallas:[],visited:["granja"],seen:{pollito:1},caught:{pollito:1},
   flags:{},trainers:{},items:{},lastCentro:"granja",muted:false,started:false};}
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
+/* World v2 quadrupled the map (150x110 -> 300x220 tiles, pueblos twice
+   as far apart). An old save keeps team/medallas/Registro/items exactly;
+   only the player position moves: saved in a pueblo -> wake up on its
+   plaza; saved on the road -> same relative spot, coordinates doubled,
+   nudged to the nearest standable tile if the new terrain disagrees. */
+function migrateSave(d){
+  d.flags=d.flags||{};
+  const home=townById(d.lastCentro)||TOWNS[0];
+  if(typeof d.px!=="number"||typeof d.py!=="number"||!isFinite(d.px)||!isFinite(d.py)){
+    d.px=home.x+0.5;d.py=home.y+1.4;}
+  else{
+    let best=TOWNS[0],bd=1e9;
+    for(const t of TOWNS){const dist=Math.hypot(t.x/2-d.px,t.y/2-d.py);
+      if(dist<bd){bd=dist;best=t;}}
+    if(bd<12){d.px=best.x+0.5;d.py=best.y+1.4;}
+    else{d.px=clamp(d.px*2,1.5,MW-1.5);d.py=clamp(d.py*2,1.5,MH-1.5);
+      if(!canStand(d.px,d.py)){
+        let found=false;
+        outer:for(let r=1;r<=16;r++)
+          for(let oy=-r;oy<=r;oy++)for(let ox=-r;ox<=r;ox++){
+            if(Math.max(Math.abs(ox),Math.abs(oy))!==r)continue;
+            if(canStand(d.px+ox,d.py+oy)){d.px+=ox;d.py+=oy;found=true;break outer;}}
+        if(!found){d.px=home.x+0.5;d.py=home.y+1.4;}}}
+  }
+  d.worldV=2;d.flags.migratedV2=1;
+}
 function loadSave(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return null;
-  const d=JSON.parse(raw);if(!d||!Array.isArray(d.team)||!d.team.length)return null;
-  d.team=d.team.filter(m=>SP[m.sp]);d.box=(d.box||[]).filter(m=>SP[m.sp]);
-  return Object.assign(freshState(),d)}catch(e){return null}}
+  const parsed=JSON.parse(raw);
+  if(!parsed||!Array.isArray(parsed.team)||!parsed.team.length)return null;
+  parsed.team=parsed.team.filter(m=>SP[m.sp]);
+  parsed.box=(parsed.box||[]).filter(m=>SP[m.sp]);
+  const isOldWorld=parsed.worldV!==2;
+  const d=Object.assign(freshState(),parsed);
+  if(isOldWorld)migrateSave(d);
+  return d}catch(e){return null}}
 S=freshState();
 
 /* ---------------- Audio (original synth) ---------------- */
@@ -2000,10 +2032,11 @@ function creatureCanvas(spId,size,silhouette){
 }
 
 /* ---------------- World generation ---------------- */
-const MW=150,MH=110;
+const MW=300,MH=220;   /* quadrupled area: 66,000 tiles (was 150x110) */
 const tiles=new Uint8Array(MW*MH);       // 0 ground 1 path 2 tall 3 water 4 lava 5 plaza
 const tileRand=new Float32Array(MW*MH);
 const deco=new Map();                    // "x,y" -> kind (solid unless flower/tuft)
+const decoList=[];                       // same deco as a list, culled per-frame
 const buildings=[],npcs=[],items=[];
 const BIOME_COLORS={granja:["#7ec850","#74bd47","#8ad45c"],desierto:["#ecd29a","#e4c586","#f4dfae"],
  selva:["#3f9e4d","#379145","#4cae5a"],nieve:["#eef6fb","#e2eff8","#ffffff"],
@@ -2016,55 +2049,152 @@ function stampEllipse(cx,cy,rx,ry,v,onlyGround){
   for(let y=Math.floor(cy-ry);y<=cy+ry;y++)for(let x=Math.floor(cx-rx);x<=cx+rx;x++){
     const d=((x-cx)/rx)**2+((y-cy)/ry)**2;
     if(d<=1&&(!onlyGround||tileAt(x,y)===0))setTile(x,y,v);}}
-function stampPath(x0,y0,x1,y1){
+function stampPath(x0,y0,x1,y1,w,wobAmp){
   const dist=Math.hypot(x1-x0,y1-y0),steps=Math.ceil(dist*2);
+  const cycles=clamp(dist/24,2.5,7),amp=wobAmp===undefined?2.3:wobAmp;
   for(let i=0;i<=steps;i++){const t=i/steps;
-    const wob=Math.sin(t*Math.PI*3+(x0+y0))*1.6;
-    const px=lerp(x0,x1,t)+(-(y1-y0)/dist)*wob*Math.sin(t*Math.PI);
-    const py=lerp(y0,y1,t)+((x1-x0)/dist)*wob*Math.sin(t*Math.PI);
-    stampEllipse(px,py,1.7,1.7,1,false);}}
+    const wob=Math.sin(t*Math.PI*cycles+(x0+y0))*amp*Math.sin(t*Math.PI);
+    const px=lerp(x0,x1,t)+(-(y1-y0)/dist)*wob;
+    const py=lerp(y0,y1,t)+((x1-x0)/dist)*wob;
+    stampEllipse(px,py,w||1.9,w||1.9,1,false);}}
+/* Sendero: a narrower inner arc between the same two pueblos, bowing
+   toward the island's heart. More grass, a trainer, an item — the
+   scenic shortcut that rewards leaving the main road. It never crosses
+   into a third pueblo's land, so the mist rules are unchanged. */
+function arcPoint(a,b,s){
+  const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy);
+  let px=-dy/L,py=dx/L;
+  const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+  if(px*(150-mx)+py*(110-my)<0){px=-px;py=-py;}
+  const t=lerp(0.22,0.78,s),off=15*Math.sin(s*Math.PI);
+  return{x:lerp(a.x,b.x,t)+px*off,y:lerp(a.y,b.y,t)+py*off,px:px,py:py};
+}
+function stampArc(a,b){
+  for(let i=0;i<=90;i++){const p=arcPoint(a,b,i/90);
+    stampEllipse(p.x,p.y,1.35,1.35,1,false);}}
 function genWorld(){
   seed=987654;
+  /* mulberry32 for scatter placement: LCG pairs cluster on diagonals */
+  let dseed=20261224;
+  const drand=()=>{dseed|=0;dseed=dseed+0x6D2B79F5|0;
+    let t=Math.imul(dseed^dseed>>>15,1|dseed);
+    t=t+Math.imul(t^t>>>7,61|t)^t;
+    return((t^t>>>14)>>>0)/4294967296;};
   for(let i=0;i<MW*MH;i++){tiles[i]=0;tileRand[i]=srand()}
-  /* routes in a ring: full circle home */
+  /* routes in a ring: full circle home. Each route also gets a sendero
+     (inner arc) and two spur clearings, so the longer roads between
+     pueblos are full of reasons to wander off them. */
+  const spurEnds=[];
   for(let i=0;i<TOWNS.length;i++){const a=TOWNS[i],b=TOWNS[(i+1)%TOWNS.length];
-    stampPath(a.x,a.y,b.x,b.y);}
-  /* plazas */
-  for(const t of TOWNS)for(let y=t.y-5;y<=t.y+5;y++)for(let x=t.x-8;x<=t.x+8;x++)
-    if(Math.abs(x-t.x)<=7&&Math.abs(y-t.y)<=4)setTile(x,y,5);
-  /* water & lava */
-  stampEllipse(112,30,7,4,3,false);stampEllipse(30,48,5,3.4,3,false);
-  stampEllipse(88,96,5,3,3,false);stampEllipse(62,30,4,2.6,3,false);
-  stampEllipse(134,48,5.5,4,4,false);stampEllipse(112,72,4,3,4,false);
-  /* tall grass along routes + town outskirts */
+    stampPath(a.x,a.y,b.x,b.y);
+    stampArc(a,b);
+    const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy);
+    const perp={x:-dy/L,y:dx/L};
+    [0.3,0.7].forEach((tt,si)=>{
+      const base={x:lerp(a.x,b.x,tt),y:lerp(a.y,b.y,tt)};
+      const inward=(perp.x*(150-base.x)+perp.y*(110-base.y))>0?1:-1;
+      let side=((i+si)%2?-1:1)*inward,len=13+((i*2+si)%3)*2;
+      const endAt=(sd,ln)=>({x:base.x+perp.x*sd*ln,y:base.y+perp.y*sd*ln});
+      const okEnd=e=>e.x>8&&e.x<MW-8&&e.y>8&&e.y<MH-8&&
+        [i,(i+1)%TOWNS.length].includes(TOWNS.indexOf(nearestTown(e.x,e.y)));
+      let end=endAt(side,len);
+      if(!okEnd(end)){side=-side;end=endAt(side,len);}
+      if(!okEnd(end)){len=9;end=endAt(side,len);}
+      stampPath(base.x,base.y,end.x,end.y,1.25,0.7);
+      spurEnds.push({x:end.x,y:end.y,route:i});
+    });}
+  /* Camino del Lago: north from La Granja to the island's heart */
+  stampPath(TOWNS[0].x,TOWNS[0].y-4,150,121,1.6,1.4);
+  stampPath(162,114,178,126,1.25,0.7);   /* east-shore clearing */
+  /* plazas (a little grander than before) */
+  for(const t of TOWNS)for(let y=t.y-6;y<=t.y+6;y++)for(let x=t.x-10;x<=t.x+10;x++)
+    if(Math.abs(x-t.x)<=9&&Math.abs(y-t.y)<=5)setTile(x,y,5);
+  /* water & lava: the old landmarks, doubled, plus new ones per biome */
+  stampEllipse(150,110,15,10,3,false);          /* Lago Central */
+  stampEllipse(224,60,12,7,3,false);stampEllipse(72,102,9,6,3,false);
+  stampEllipse(176,194,9,5.5,3,false);stampEllipse(124,60,7,4.5,3,false);
+  stampEllipse(78,132,6,4,3,false);             /* oasis del desierto */
+  stampEllipse(66,88,6,4,3,false);              /* poza de la selva */
+  stampEllipse(84,58,7,4,3,false);              /* lago helado */
+  stampEllipse(228,30,9,5,3,false);             /* bahía de la playa */
+  stampEllipse(268,96,10,7,4,false);stampEllipse(210,158,7,5.5,4,false);
+  stampEllipse(282,140,6,4,4,false);
+  /* tall grass: along routes, senderos, spur clearings, town outskirts,
+     the lake shore, and wild meadows scattered over the bigger island.
+     Habitats are unchanged — nearest pueblo still picks the roster. */
   for(let i=0;i<TOWNS.length;i++){const a=TOWNS[i],b=TOWNS[(i+1)%TOWNS.length];
-    for(let k=0;k<9;k++){const t=0.14+k*0.09+srand()*0.04;
+    const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy);
+    for(let k=0;k<20;k++){const t=0.06+k*0.047+srand()*0.02;
       const px=lerp(a.x,b.x,t),py=lerp(a.y,b.y,t);
-      const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy);
-      const side=(k%2?1:-1)*(3.4+srand()*2.4);
-      stampEllipse(px-dy/L*side,py+dx/L*side,2.6+srand()*2,2+srand()*1.6,2,true);}}
-  for(const t of TOWNS){stampEllipse(t.x-12,t.y+6,3.4,2.6,2,true);
-    stampEllipse(t.x+12,t.y-6,3.4,2.6,2,true);stampEllipse(t.x+11,t.y+7,3,2.4,2,true);}
-  /* buildings */
-  for(const t of TOWNS){
+      const side=(k%2?1:-1)*(4.2+srand()*3);
+      stampEllipse(px-dy/L*side,py+dx/L*side,3.2+srand()*2.2,2.4+srand()*1.8,2,true);}
+    for(let k=0;k<9;k++){const p=arcPoint(a,b,0.08+k*0.105);
+      const side=(k%2?1:-1)*(3.6+srand()*2);
+      stampEllipse(p.x+p.px*side,p.y+p.py*side,2.9+srand()*1.6,2.2+srand()*1.3,2,true);}}
+  for(const e of spurEnds){stampEllipse(e.x,e.y,4.8,3.8,2,true);
+    stampEllipse(e.x,e.y,1.7,1.4,5,false);}
+  for(const t of TOWNS)
+    [[-16,8],[16,-8],[15,9],[-15,-9],[0,15],[2,-15]].forEach(o=>
+      stampEllipse(t.x+o[0],t.y+o[1],3.8,2.9,2,true));
+  for(let k=0;k<6;k++){const ang=k/6*Math.PI*2+0.5;
+    stampEllipse(150+Math.cos(ang)*20,110+Math.sin(ang)*15,3.6,2.7,2,true);}
+  stampEllipse(178,126,5,4,2,true);stampEllipse(178,126,1.7,1.4,5,false);
+  for(let k=0;k<44;k++){
+    const x=10+drand()*(MW-20),y=10+drand()*(MH-20);
+    if(Math.hypot(nearestTown(x,y).x-x,nearestTown(x,y).y-y)<19)continue;
+    stampEllipse(x,y,3+srand()*2.4,2.4+srand()*1.8,2,true);}
+  /* buildings: Centro, gimnasio, three casas — plus two outer casas */
+  const outerCasaY=[1,1,1,1,1,1],outerCasaYE=[1,6,1,6,1,1]; /* keep doors off the road */
+  TOWNS.forEach((t,ti)=>{
     buildings.push({x:t.x-7,y:t.y-5,w:5,h:4,kind:"centro",town:t.id,label:"CENTRO ✚",color:"#fff7e8",roof:"#e63946"});
     buildings.push({x:t.x+3,y:t.y-5,w:5,h:4,kind:"gimnasio",town:t.id,label:"GIMNASIO ★",color:"#fff3d6",roof:t.roof});
     buildings.push({x:t.x-8,y:t.y+2,w:4,h:3,kind:"casa",town:t.id,label:"",color:"#ffe8d6",roof:t.color});
     buildings.push({x:t.x+5,y:t.y+2,w:4,h:3,kind:"casa",town:t.id,label:"",color:"#e8f6ff",roof:t.color});
     buildings.push({x:t.x-2,y:t.y+3,w:4,h:3,kind:"casa",town:t.id,label:"",color:"#f3e8ff",roof:t.roof});
-  }
+    buildings.push({x:t.x-13,y:t.y+outerCasaY[ti],w:4,h:3,kind:"casa",town:t.id,label:"",color:"#fff0d6",roof:t.roof});
+    buildings.push({x:t.x+10,y:t.y+outerCasaYE[ti],w:4,h:3,kind:"casa",town:t.id,label:"",color:"#e6f7ee",roof:t.color});
+  });
   const inBuilding=(x,y,pad)=>buildings.some(b=>x>=b.x-(pad||0)&&x<b.x+b.w+(pad||0)&&y>=b.y-(pad||0)&&y<b.y+b.h+(pad||0));
-  /* decoration */
+  const addDeco=(x,y,kind)=>{x=Math.round(x);y=Math.round(y);
+    if(x<1||y<1||x>=MW-1||y>=MH-1||deco.has(x+","+y))return;
+    if(tileAt(x,y)===3||tileAt(x,y)===4||inBuilding(x,y,0))return;
+    deco.set(x+","+y,kind);decoList.push({x:x,y:y,kind:kind});};
+  /* decoration at the old density over four times the land */
   const decoKinds={granja:["tree","tree","flower","tuft","rock"],desierto:["cactus","cactus","rock","tuft"],
     selva:["tree","tree","tree","flower","tuft"],nieve:["pine","pine","rock","tuft"],
     playa:["palm","palm","flower","rock","tuft"],volcan:["rock","rock","deadTree","tuft"]};
-  for(let i=0;i<2600;i++){const x=Math.floor(srand()*MW),y=Math.floor(srand()*MH);
+  for(let i=0;i<12000;i++){const x=Math.floor(drand()*MW),y=Math.floor(drand()*MH);
     if(tileAt(x,y)!==0||inBuilding(x,y,1))continue;
     const t=nearestTown(x,y);if(Math.hypot(t.x-x,t.y-y)<10)continue;
-    if(srand()<0.42)deco.set(x+","+y,choice(decoKinds[t.biome]));}
-  /* NPCs */
+    if(drand()<0.42)addDeco(x,y,choice(decoKinds[t.biome]));}
+  /* landmark dressing: lake ring, oasis palms, pond trees, mirador rocks */
+  const cluster=(cx,cy,kinds,n,rad)=>{for(let k=0;k<n;k++){
+    const ang=k/n*Math.PI*2+cx*0.13;
+    addDeco(cx+Math.cos(ang)*rad*(0.8+srand()*0.45),
+            cy+Math.sin(ang)*rad*0.72*(0.8+srand()*0.45),kinds[k%kinds.length]);}};
+  cluster(150,110,["tree","flower","tree","tuft"],14,19);
+  cluster(78,132,["palm","palm","flower","tuft"],8,9);
+  cluster(66,88,["tree","tree","flower"],9,9.5);
+  cluster(84,58,["pine","pine","rock"],8,10);
+  cluster(228,30,["palm","flower","palm","rock"],8,12);
+  cluster(268,96,["rock","deadTree","rock"],8,13);
+  cluster(210,158,["rock","deadTree","tuft"],7,10);
+  cluster(150,196,["tree","flower","tuft"],8,12);
+  for(const e of spurEnds)cluster(e.x,e.y,
+    decoKinds[nearestTown(e.x,e.y).biome],5,6.4);
+  /* no solid deco hugging a road, plaza or clearing — corridors stay
+     walkable and spur clearings can never be pinched shut */
+  for(let i=decoList.length-1;i>=0;i--){const d=decoList[i];
+    if(d.kind==="flower"||d.kind==="tuft")continue;
+    let nearPath=false;
+    for(let oy=-1;oy<=1&&!nearPath;oy++)for(let ox=-1;ox<=1;ox++){
+      const tt=tileAt(d.x+ox,d.y+oy);if(tt===1||tt===5){nearPath=true;break;}}
+    if(nearPath){deco.delete(d.x+","+d.y);decoList.splice(i,1);}}
+  /* NPCs: guardian + four vecinos per pueblo */
   const skins=["#f2c49b","#c98a5e","#8a5a3b","#ffe0bd"];
   const outfits=["#e76f51","#2a9d8f","#e9c46a","#6a6fd8","#ef476f","#118ab2"];
+  const vecinoC=["Tomás","Valeria","Bruno","Clara","Andrés","Paola"];
+  const vecinoD=["Lucía","Emilio","Renata","Felipe","Irene","Simón"];
   TOWNS.forEach((t,ti)=>{
     npcs.push({id:"guardian-"+t.id,x:t.x+5.5,y:t.y-0.4,name:t.guardian,kind:"guardian",town:t.id,
       skin:skins[ti%4],outfit:t.color,hat:"star"});
@@ -2072,8 +2202,21 @@ function genWorld(){
       kind:"npc",town:t.id,skin:skins[(ti+1)%4],outfit:outfits[ti%6],hat:ti%2?"cap":"bun",slot:0});
     npcs.push({id:"npc-"+t.id+"-b",x:t.x+1.5,y:t.y+1.8,name:["Sofía","Diego","Valentina","Hugo","Alma","Renata"][ti],
       kind:"npc",town:t.id,skin:skins[(ti+2)%4],outfit:outfits[(ti+3)%6],hat:ti%2?"bun":"cap",slot:1});
+    npcs.push({id:"npc-"+t.id+"-c",x:t.x-11,y:t.y+outerCasaY[ti]+3.6,name:vecinoC[ti],
+      kind:"npc",town:t.id,skin:skins[(ti+3)%4],outfit:outfits[(ti+1)%6],hat:ti%2?"bun":"cap",slot:2});
+    npcs.push({id:"npc-"+t.id+"-d",x:t.x+12,y:t.y+outerCasaYE[ti]+3.6,name:vecinoD[ti],
+      kind:"npc",town:t.id,skin:skins[ti%4],outfit:outfits[(ti+4)%6],hat:ti%2?"cap":"bun",slot:3});
   });
-  /* route trainers */
+  /* route trainers: the original twelve keep their ids, spots and teams
+     (old saves stay honest); eighteen more join them — three per route,
+     one of them waiting on the sendero. Thirty in all. */
+  const placeTrainer=(id,name,team,lv,px,py,route,tn)=>{
+    outer:for(let r=0;r<6;r++)for(let oy=-r;oy<=r;oy++)for(let ox=-r;ox<=r;ox++){
+      const cx=Math.floor(px)+ox,cy=Math.floor(py)+oy;
+      if(tileAt(cx,cy)===1&&!inBuilding(cx,cy,0)){px=cx+0.5;py=cy+0.5;break outer}}
+    npcs.push({id:id,x:px,y:py,name:name,kind:"trainer",
+      skin:skins[tn%4],outfit:outfits[(tn+2)%6],hat:"cap",
+      team:team.map(sp=>[sp,lv+irnd(0,2)]),route:route});};
   const trainerNames=["Paco","Nina","Tomás","Lupe","Bruno","Mila","Óscar","Tania","Raúl","Inés","Félix","Cora"];
   const trainerTeams=[["conejo","abeja"],["iguana","culebra"],["mono","mariposa"],["buho","conejo"],
     ["pinguino","llama"],["lobo","buho"],["cangrejo","pez"],["gato","flamenco"],
@@ -2084,26 +2227,103 @@ function genWorld(){
       let px=lerp(a.x,b.x,tt),py=lerp(a.y,b.y,tt);
       const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy);
       px+=-dy/L*2.6;py+=dx/L*2.6;
-      /* find free spot */
-      outer:for(let r=0;r<5;r++)for(let oy=-r;oy<=r;oy++)for(let ox=-r;ox<=r;ox++){
-        const cx=Math.floor(px)+ox,cy=Math.floor(py)+oy;
-        if(tileAt(cx,cy)===1&&!inBuilding(cx,cy,0)){px=cx+0.5;py=cy+0.5;break outer}}
-      const lv=Math.round(lerp(a.lv,b.lv,tt))+3;
-      npcs.push({id:"trainer-"+tn,x:px,y:py,name:trainerNames[tn],kind:"trainer",
-        skin:skins[tn%4],outfit:outfits[(tn+2)%6],hat:"cap",
-        team:trainerTeams[tn].map(sp=>[sp,lv+irnd(0,2)]),route:i});
+      placeTrainer("trainer-"+tn,trainerNames[tn],trainerTeams[tn],
+        Math.round(lerp(a.lv,b.lv,tt))+3,px,py,i,tn);
       tn++;});}
-  /* items */
-  const itemSpots=[[58,80],[40,66],[14,54],[34,26],[76,14],[92,34],[116,38],[128,76],[96,74],[64,98],[30,88],[12,24],[84,50],[108,88]];
+  const extraNames=["Vera","Santi","Lola","Marco","Nora","Alba","Rubén","Carla","Emilio",
+    "Frida","Gael","Helena","Iván","Julia","Kiko","Lidia","Mario","Nadia"];
+  const extraTeams=[["potro","gato"],["cerdo","abeja"],["camello","conejo"],
+    ["escorpion","iguana"],["culebra","zorro"],["capibara","rana"],["panda","mono"],
+    ["tucan","mariposa"],["ajolote","rana"],["lobo","conejo"],["buho","llama"],
+    ["pinguino","zorroNieve"],["flamenco","pez"],["cangrejo","tortuga"],["gato","abeja"],
+    ["leonito","jabali"],["murcielago","caballo"],["aguila","coyote"]];
+  let en=0;
+  for(let i=0;i<TOWNS.length;i++){const a=TOWNS[i],b=TOWNS[(i+1)%TOWNS.length];
+    const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy);
+    [0.16,0.84].forEach(tt=>{
+      placeTrainer("trainer-"+(12+en),extraNames[en],extraTeams[en],
+        Math.round(lerp(a.lv,b.lv,tt))+3,
+        lerp(a.x,b.x,tt)-dy/L*2.6,lerp(a.y,b.y,tt)+dx/L*2.6,i,12+en);
+      en++;});
+    const arc=arcPoint(a,b,0.5);
+    placeTrainer("trainer-"+(12+en),extraNames[en],extraTeams[en],
+      Math.round(lerp(a.lv,b.lv,0.5))+3,arc.x+arc.px*2.2,arc.y+arc.py*2.2,i,12+en);
+    en++;}
+  /* sparkling items: the original fourteen (doubled spots, same ids),
+     plus one in every spur clearing, on every sendero, and at the
+     landmarks. Forty-one in all. */
+  const itemSpots=[[116,160],[80,132],[28,108],[68,52],[152,28],[184,68],[232,76],
+    [256,152],[192,148],[128,196],[60,176],[24,48],[168,100],[216,176]];
+  for(const e of spurEnds)itemSpots.push([Math.floor(e.x),Math.floor(e.y)]);
+  for(let i=0;i<TOWNS.length;i++){const p=arcPoint(TOWNS[i],TOWNS[(i+1)%TOWNS.length],0.32);
+    itemSpots.push([Math.floor(p.x+p.px*3.2),Math.floor(p.y+p.py*3.2)]);}
+  itemSpots.push([144,123],[150,96],[166,100],[178,126],
+    [78,140],[70,94],[88,64],[228,40],[268,110]);
   itemSpots.forEach((p,i)=>{let[x,y]=p;
-    if(tileAt(x,y)===3||tileAt(x,y)===4||inBuilding(x,y,0)){x+=2;y+=2}
+    if(!canStand(x+0.5,y+0.5)){
+      outer:for(let r=1;r<=8;r++)for(let oy=-r;oy<=r;oy++)for(let ox=-r;ox<=r;ox++){
+        if(canStand(x+ox+0.5,y+oy+0.5)){x+=ox;y+=oy;break outer}}}
     items.push({id:"item-"+i,x:x+0.5,y:y+0.5,kind:i%3===0?"potion":i%3===1?"balls":"semillas",
       amount:i%3===2?40:3});});
+  /* wanderers in half the clearings, signposts in the other half —
+     both teach the bigger map: senderos, mist, fast travel */
+  const wanderers=[
+    ["La viajera Pía","El sendero es el camino bonito. ¡Hay hierba alta y un entrenador!",
+     "The sendero is the pretty path. Tall grass and a trainer wait there!",
+     "¡El sendero tiene colores otra vez!"],
+    ["El pescador Nilo","En el Lago Central, en el corazón de la isla, brillan objetos.",
+     "At Lago Central, in the island's heart, items sparkle.",
+     "Los peces cantan en el lago. ¡Cantan!"],
+    ["La exploradora Uma","Los claros escondidos siempre tienen un objeto brillante.",
+     "Hidden clearings always hide a sparkling item.",
+     "¡Este claro es mi favorito de todo el círculo!"],
+    ["El abuelo Ciro","La niebla cierra los pueblos lejanos. Sigue el orden del círculo.",
+     "The mist closes faraway towns. Follow the circle's order.",
+     "La niebla se fue. El camino respira."],
+    ["La marinera Sol","¿Cansado? Toca el mapa y viaja a un pueblo visitado.",
+     "Tired? Tap the map and travel to a visited town.",
+     "¡Viajar con palabras es lo mejor!"],
+    ["El pastor Elián","La hierba alta guarda criaturas de cada pueblo. ¡Atrápalos!",
+     "Tall grass hides each town's criaturas. Catch them all!",
+     "Mis ovejas bailan en la hierba alta."]];
+  spurEnds.forEach((e,i)=>{
+    const town=nearestTown(e.x,e.y);
+    if(i%2===0){const w=wanderers[(i/2)%wanderers.length];
+      npcs.push({id:"wanderer-"+i,x:e.x+2.1,y:e.y+1.1,name:w[0],kind:"wanderer",
+        town:town.id,es:w[1],en:w[2],es2:w[3],
+        skin:skins[i%4],outfit:outfits[(i+2)%6],hat:i%4?"cap":"bun"});}
+    else npcs.push({id:"sign-spur-"+i,x:e.x-2.1,y:e.y+1.1,name:"Claro escondido",
+      kind:"sign",town:town.id,
+      es:"Un claro escondido de "+town.name+". Los objetos brillantes viven aquí.",
+      en:"A hidden clearing near "+town.en+". Sparkling items live here."});
+  });
+  /* landmark signposts */
+  [["Lago Central",147.5,122.5,"El corazón de la isla. El Camino del Lago vuelve a La Granja.",
+    "The island's heart. The lake path leads back to La Granja."],
+   ["Oasis",75,139,"Agua dulce en el desierto. Los camellos descansan aquí.",
+    "Sweet water in the desert. Camels rest here."],
+   ["Poza de la Selva",66,95,"La poza canta con ranas y capibaras.",
+    "The pond sings with frogs and capybaras."],
+   ["Lago Helado",84,65,"El hielo es un espejo. Los pingüinos patinan aquí.",
+    "The ice is a mirror. Penguins skate here."],
+   ["Bahía",224,38,"La bahía abraza a Pueblo Playa. Huele a sal y a sol.",
+    "The bay hugs Beach Town. It smells of salt and sun."],
+   ["Mirador del Volcán",264,108,"Desde aquí se ve todo el círculo de pueblos.",
+    "From here you can see the whole circle of towns."],
+   ["Camino del Lago",153.5,150,"Al norte: el Lago Central. Al sur: La Granja, tu casa.",
+    "North: Lago Central. South: La Granja, your home."]]
+  .forEach((sg,i)=>npcs.push({id:"sign-"+i,x:sg[1],y:sg[2],name:sg[0],kind:"sign",
+    town:nearestTown(sg[1],sg[2]).id,es:sg[3],en:sg[4]}));
   /* El Silencio waits at home for the finale */
   npcs.push({id:"silencio",x:TOWNS[0].x+0.5,y:TOWNS[0].y-1.6,name:"El Silencio",kind:"silencio",
     skin:"#3a3355",outfit:"#221d3a",hat:"hood"});
   npcs.push({id:"profesora",x:TOWNS[0].x-2.5,y:TOWNS[0].y-1.2,name:"Profesora Loti",kind:"profesora",
     skin:"#ffb3c6",outfit:"#2a9d8f",hat:"bun"});
+  const keepClear=npcs.concat(items);
+  for(let i=decoList.length-1;i>=0;i--){const d=decoList[i];
+    if(d.kind==="flower"||d.kind==="tuft")continue;
+    if(keepClear.some(p=>Math.hypot(p.x-(d.x+0.5),p.y-(d.y+0.5))<1.7)){
+      deco.delete(d.x+","+d.y);decoList.splice(i,1);}}
 }
 function isSolid(x,y){
   const tx=Math.floor(x),ty=Math.floor(y),t=tileAt(tx,ty);
@@ -2476,12 +2696,13 @@ function drawWorld(){
           ell(ctx,sx+tp*0.5,sy+tp*0.3,tp*0.08,tp*0.08);ctx.fill();}}}}
   /* entities sorted by y */
   const ents=[];
-  deco.forEach((kind,key)=>{const[x,y]=key.split(",").map(Number);
-    if(x>=x0-1&&x<=x1+1&&y>=y0-2&&y<=y1+1)ents.push({y:y+0.9,fn:()=>
-      drawDeco(ctx,kind,(x+0.5)*tp-camX,(y+0.55)*tp-camY,tp,gameT+x)});});
+  for(const d of decoList){
+    if(d.x>=x0-1&&d.x<=x1+1&&d.y>=y0-2&&d.y<=y1+1)ents.push({y:d.y+0.9,fn:()=>
+      drawDeco(ctx,d.kind,(d.x+0.5)*tp-camX,(d.y+0.55)*tp-camY,tp,gameT+d.x)});}
   buildings.forEach(b=>{if(b.x+b.w>=x0&&b.x<=x1&&b.y+b.h>=y0&&b.y<=y1+2)
     ents.push({y:b.y+b.h,fn:()=>drawBuilding(ctx,b,b.x*tp-camX,b.y*tp-camY,tp,gameT)});});
   items.forEach(it=>{if(S.items[it.id])return;
+    if(it.x<x0-2||it.x>x1+2||it.y<y0-2||it.y>y1+2)return;
     ents.push({y:it.y,fn:()=>{const sx=it.x*tp-camX,sy=it.y*tp-camY+Math.sin(gameT*3+it.x)*4;
       ctx.fillStyle="rgba(255,217,77,.45)";ell(ctx,sx,sy,tp*0.34,tp*0.34);ctx.fill();
       ctx.font=(tp*0.52)+"px serif";ctx.textAlign="center";ctx.textBaseline="middle";
@@ -2490,6 +2711,13 @@ function drawWorld(){
     if(n.x<x0-2||n.x>x1+2||n.y<y0-2||n.y>y1+2)return;
     ents.push({y:n.y+0.4,fn:()=>{
       if(n.kind==="profesora")drawCreature(ctx,"ajolote",n.x*tp-camX,n.y*tp-camY,tp*1.05,{t:gameT,wave:true});
+      else if(n.kind==="sign"){const gx=n.x*tp-camX,gy=n.y*tp-camY;
+        ctx.fillStyle="rgba(20,50,40,.25)";ell(ctx,gx,gy+tp*0.34,tp*0.28,tp*0.1);ctx.fill();
+        ctx.fillStyle="#7a4a26";rr(ctx,gx-tp*0.06,gy-tp*0.3,tp*0.12,tp*0.64,tp*0.04);ctx.fill();
+        ctx.fillStyle="#a9744f";rr(ctx,gx-tp*0.5,gy-tp*0.94,tp*1.0,tp*0.64,tp*0.12);ctx.fill();
+        ctx.strokeStyle="#6f4525";ctx.lineWidth=2.6;ctx.stroke();
+        ctx.font=(tp*0.42)+"px serif";ctx.textAlign="center";ctx.textBaseline="middle";
+        ctx.fillText("🪧",gx,gy-tp*0.6);ctx.textBaseline="alphabetic";}
       else drawPerson(ctx,n.x*tp-camX,n.y*tp-camY,tp,
         {skin:n.skin,outfit:n.outfit,hat:n.hat,phase:n.x,dir:S.px<n.x?"left":"right"},gameT);
       const d=Math.hypot(S.px-n.x,S.py-n.y);
@@ -2606,7 +2834,7 @@ function currentObjective(){
 }
 function updateHUD(){
   const t=nearestTown(S.px,S.py);
-  const near=Math.hypot(t.x-S.px,t.y-S.py)<11;
+  const near=Math.hypot(t.x-S.px,t.y-S.py)<12;
   $("townPill").textContent=near?("🏡 "+t.name):"🛤️ El camino · The road";
   $("medalRow").textContent=TOWNS.map(tw=>S.medallas.includes(tw.id)?"★":"☆").join(" ");
   const o=currentObjective();
@@ -2747,6 +2975,7 @@ function showMap(){
    +'aria-label="Mapa ilustrado de los seis pueblos: La Granja, Pueblo Desierto, Pueblo Selva, Pueblo Nieve, Pueblo Playa y Pueblo Volcán"></canvas></div>'
    +'<div class="mapSide"><div class="mapLegend">★ Medalla ganada · ☆ por ganar · 🔒 sin visitar<br>'
    +'🌈 Color = palabras salvadas · gris = El Silencio las robó<br>'
+   +'🛤️ Senderos y claros esconden objetos · Side paths hide items<br>'
    +'Toca un pueblo visitado en el mapa para viajar. <span style="opacity:.8">Tap a visited town to fast-travel.</span></div>'
    +'<div class="mapTravel">';
   TOWNS.forEach(t=>{const ok=S.visited.includes(t.id),won=S.medallas.includes(t.id);
@@ -2758,7 +2987,7 @@ function showMap(){
 
   const c=$("mapCanvas"),ctx=c.getContext("2d");
   const W=660,H=470,SC=1.5;
-  const mx=x=>92+(x-20)*4.62,my=y=>78+(y-17)*4.18;
+  const mx=x=>92+(x-40)*2.31,my=y=>78+(y-34)*2.09;   /* world doubled; painting unchanged */
   const pos={};TOWNS.forEach(t=>pos[t.id]=[mx(t.x),my(t.y)]);
   const isVisited=id=>S.visited.includes(id),isWon=id=>S.medallas.includes(id);
   const prand=i=>{const v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v);};
@@ -3253,7 +3482,7 @@ function showMap(){
 
   /* ---------- fast travel: buttons + tapping the map ---------- */
   function travelTo(t){
-    S.px=t.x+0.5;S.py=t.y+2.5;S.dir="down";followerTrail=[];camX=0;camY=0;
+    S.px=t.x+0.5;S.py=t.y+1.4;S.dir="down";followerTrail=[];camX=0;camY=0;
     cancelControls();closePanel();save();sfx("good");
     toast("🏡 "+t.name,t.en+" — ¡bienvenido!");updateHUD();}
   $("panelBox").querySelectorAll("[data-travel]").forEach(b=>b.onclick=()=>{
@@ -3275,6 +3504,7 @@ function showHelp(fromTitle){
    +"🕹️ <b>Arrastra</b> en la pantalla para moverte (joystick flotante: aparece bajo tu dedo) o usa las flechas / WASD. Suelta y Pollito se para.<br>"
    +"💬 <b>Toca a una persona</b>, un letrero o una puerta y Pollito caminará hasta ahí para hablar o entrar. Tocar el suelo no hace nada. De cerca, también puedes tocar <b>¡Hablar!</b> (o E).<br>"
    +"🌿 En la <b>hierba alta</b> viven criaturas salvajes. ¡Camina por ella!<br>"
+   +"🛤️ Cada camino tiene un <b>sendero</b> bonito y <b>claros escondidos</b> con objetos y entrenadores. En el centro está el <b>Lago Central</b>. ¡Explora!<br>"
    +"⚔️ En batalla, tus ataques son <b>palabras en español</b>. Responde bien y el ataque es ¡súper fuerte!<br>"
    +"⭐ Ataque débil (★) = pregunta fácil, con <b>cognados</b>. Ataque fuerte (★★★★) = pregunta difícil. ¡Tú eliges el riesgo!<br>"
    +"🌽 Para <b>atrapar</b>, responde la pregunta y lanza una bola de maíz. Debilita primero a la criatura.<br>"
@@ -3282,7 +3512,7 @@ function showHelp(fromTitle){
    +"★ Gana las <b>6 medallas</b> de los guardianes. Cada medalla devuelve palabras robadas por <b>El Silencio</b>.<br>"
    +"🌈 Sin medalla, un pueblo está en <b>blanco y negro</b> y su música suena apagada. Gana la medalla y el <b>color y la música</b> vuelven. 🌫️ La niebla de El Silencio cierra los caminos a pueblos demasiado lejanos: sigue el orden del círculo.<br>"
    +"🏡 Al final… <b>vuelve a casa</b>. El círculo se cierra.<br><br>"
-   +'<span style="color:#5b7a76">Drag anywhere to move (the floating joystick appears under your thumb), or use arrows/WASD. Tap a person, sign, or door and Pollito walks over to talk or enter — tapping empty ground does nothing. Tall grass hides wild criaturas. '
+   +'<span style="color:#5b7a76">Drag anywhere to move (the floating joystick appears under your thumb), or use arrows/WASD. Tap a person, sign, or door and Pollito walks over to talk or enter — tapping empty ground does nothing. Tall grass hides wild criaturas. Every road has a pretty sendero and hidden clearings with items and trainers, and Lago Central sits in the island\'s heart — explore! '
    +"Your battle moves are Spanish words — answer right for a super attack! Answer to throw a maíz ball and catch. "
    +"Heal free at each Centro. Win 6 medals to restore the words El Silencio stole. A town without its medal is black-and-white with muffled music — win it and color and music return. The Silence's mist blocks roads to towns too far ahead, so follow the circle… then come home.</span></div>"
    +'<button class="bigbtn" onclick="'+(fromTitle?"closePanelToTitle()":"closePanel()")+'">¡Entendido! · Got it!</button>');
@@ -3388,6 +3618,49 @@ const NPC_LINES={
   ["El herrero hace campanas que suenan como canciones.",
    "The blacksmith makes bells that sound like songs.",
    "Las campanas cantan tu nombre hoy."] ]};
+/* slots 2-3: the outer-casa vecinos, who teach the bigger map */
+NPC_LINES.granja.push(
+ ["El Camino del Lago va al norte. ¡Hay hierba alta y objetos brillantes!",
+  "The lake path goes north. Tall grass and sparkling items!",
+  "El lago canta otra vez. ¡Qué bonito!"],
+ ["Mi gallina pone huevos azules. Bueno… casi azules.",
+  "My hen lays blue eggs. Well… almost blue.",
+  "¡Huevos azules de verdad! La granja es feliz."]);
+NPC_LINES.desierto.push(
+ ["El oasis está al noreste. El agua es dulce y fría.",
+  "The oasis is northeast. The water is sweet and cold.",
+  "El oasis brilla como un espejo azul."],
+ ["Vendo sombreros para camellos. ¡Son muy elegantes!",
+  "I sell hats for camels. They are very elegant!",
+  "Todos los camellos tienen sombrero nuevo."]);
+NPC_LINES.selva.push(
+ ["La poza de la selva está al noreste. ¡Hay capibaras!",
+  "The jungle pond is northeast. There are capybaras!",
+  "Las capibaras nadan y cantan. ¡Fiesta!"],
+ ["Una rana me enseñó a saltar. Casi vuelo.",
+  "A frog taught me to jump. I almost fly.",
+  "¡Ahora salto como una rana feliz!"]);
+NPC_LINES.nieve.push(
+ ["El lago helado está al noroeste. Los pingüinos patinan allí.",
+  "The frozen lake is northwest. Penguins skate there.",
+  "El hielo canta bajo mis pies. ¡Qué bonito!"],
+ ["Hago chocolate caliente para todo el pueblo.",
+  "I make hot chocolate for the whole town.",
+  "¡Chocolate para todos! La nieve es dulce."]);
+NPC_LINES.playa.push(
+ ["La bahía está al noreste. El agua abraza la playa.",
+  "The bay is northeast. The water hugs the beach.",
+  "Las olas cantan otra vez. ¡Escucha!"],
+ ["Un cangrejo me robó el sándwich. ¡Qué travieso!",
+  "A crab stole my sandwich. How naughty!",
+  "El cangrejo comparte su sándwich conmigo."]);
+NPC_LINES.volcan.push(
+ ["El mirador está al sureste. Se ve todo el círculo.",
+  "The lookout is southeast. You can see the whole circle.",
+  "Desde el mirador, el mundo tiene colores."],
+ ["Forjo campanas pequeñas que suenan como pájaros.",
+  "I forge little bells that sound like birds.",
+  "Mis campanas cantan con los pájaros."]);
 function townRestored(townId){return S.medallas.includes(townId)}
 function interact(){
   if(mode!=="world"||inputBlocked)return;
@@ -3461,6 +3734,10 @@ function talkTo(n){
         :"Every word you learn makes the world brighter. Keep going!"}],
       ()=>{save();updateHUD()});
     return;}
+  if(n.kind==="sign"){dialogue([{name:"🪧 "+n.name,es:"«"+n.es+"»",en:n.en}]);return;}
+  if(n.kind==="wanderer"){const restored=townRestored(n.town);
+    dialogue([{name:n.name,es:"«"+(restored&&n.es2?n.es2:n.es)+"»",
+      en:restored?"":n.en}]);return;}
   if(n.kind==="silencio"){silencioDialogue();return;}
   if(n.kind==="guardian"){guardianTalk(n);return;}
   if(n.kind==="trainer"){
@@ -3858,7 +4135,7 @@ function updatePlayer(dt){
   vx/=Math.max(1,len);vy/=Math.max(1,len);
   if(Math.abs(vx)>Math.abs(vy))S.dir=vx<0?"left":"right";
   else S.dir=vy<0?"up":"down";
-  const speed=(keys["shift"]?7.4:5.3)*dt;
+  const speed=(keys["shift"]?8.4:6.0)*dt;   /* longer roads, quicker feet */
   const nx=S.px+vx*speed,ny=S.py+vy*speed;
   const npcBlock=(x,y)=>npcs.some(n=>npcVisible(n)&&Math.hypot(n.x-x,n.y-y)<0.62);
   /* mist frontier: blocks advancing too far ahead, never traps a save
@@ -3889,7 +4166,7 @@ function onEnterTile(){
   collectItems();
   /* town discovery */
   const t=nearestTown(S.px,S.py);
-  if(Math.hypot(t.x-S.px,t.y-S.py)<9&&!S.visited.includes(t.id)){
+  if(Math.hypot(t.x-S.px,t.y-S.py)<10&&!S.visited.includes(t.id)){
     S.visited.push(t.id);S.lastCentro=t.id;save();
     toast("🏡 ¡"+t.name+"!",t.en+" — viaje rápido desbloqueado · fast travel unlocked");
     sfx("medal");updateHUD();}
@@ -4527,7 +4804,10 @@ function startAdventure(fresh){
   if(fresh||!S.flags.introDone){
     S.px=TOWNS[0].x-2.5;S.py=TOWNS[0].y+1.6;S.dir="up";followerTrail=[];
     setTimeout(introDialogue,450);
-  }else showControlHint();
+  }else{showControlHint();
+    if(S.flags.migratedV2){delete S.flags.migratedV2;
+      setTimeout(()=>toast("🗺️ ¡El mapa creció! Los pueblos están más lejos…",
+        "The map grew! Towns are farther apart — senderos and clearings hide new things."),600);}}
   save();
 }
 let lastT=performance.now();
@@ -4562,11 +4842,18 @@ function init(){
   setInterval(()=>{if(mode==="world"&&S.flags.introDone)save()},8000);
   requestAnimationFrame(loop);
   /* hooks for audit / debugging */
-  window.__atrapalos={get S(){return S},SP,TOWNS,startBattle,startWildBattle,
+  window.__atrapalos={get S(){return S},SP,TOWNS,MW,MH,tileAt,regionBlocked,
+    allowedTownIdx,canStand,loadSave,startBattle,startWildBattle,
+    counts:()=>({tiles:MW*MH,deco:decoList.length,buildings:buildings.length,
+      npcs:npcs.length,trainers:npcs.filter(n=>n.kind==="trainer").length,
+      items:items.length,signs:npcs.filter(n=>n.kind==="sign").length,
+      wanderers:npcs.filter(n=>n.kind==="wanderer").length,
+      grass:tiles.reduce((a,t)=>a+(t===2?1:0),0),
+      path:tiles.reduce((a,t)=>a+(t===1?1:0),0)}),
     showTeam,showDex,showMap,interact,closePanel,
     colorState:()=>({gray:lastGray,hold:colorHoldTown,muffled:musicMuffled,
       allowed:allowedTownIdx(),region:currentRegionId()}),
-    warp:id=>{const t=townById(id);S.px=t.x+0.5;S.py=t.y+2.5;followerTrail=[];camX=0;camY=0;updateHUD();},
+    warp:id=>{const t=townById(id);S.px=t.x+0.5;S.py=t.y+1.4;followerTrail=[];camX=0;camY=0;updateHUD();},
     npcs,buildings,items,
     view:()=>({camX:camX,camY:camY,tp:tilePx(),VW:VW,VH:VH,mode:mode,inputBlocked:inputBlocked}),
     controls:()=>({walk:walkPlan?{kind:walkPlan.kind,label:walkPlan.label,
