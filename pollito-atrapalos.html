@@ -188,6 +188,25 @@ window.pollitoH5Interstitial = function(name, type, beforeAd, afterAd, done) {
       adBreakDone: function(){ if (done) done(); } });
   } catch (e) { if (done) done(); }
 };
+/* Rewarded revive on the web (H5). Grant ONLY from adViewed
+   (reward earned); dismiss/no-fill never revives. Native app uses
+   PollitoApp.showRewardedFreePlay; class ships neither, so no offer. */
+window.pollitoH5RewardedFreePlay = function(onReward, onFail) {
+  var settled = false;
+  function reward(){ if (!settled) { settled = true; onReward(); } }
+  function fail(r){ if (!settled) { settled = true; onFail(r || 'unavailable'); } }
+  try {
+    if (window.PollitoApp) { fail('app'); return; }
+    adBreak({
+      type: 'reward',
+      name: 'atrapalos_revive',
+      beforeReward: function(showAdFn) { showAdFn(); },
+      adDismissed: function() { fail('dismissed'); },
+      adViewed: function() { reward(); },
+      adBreakDone: function() { setTimeout(function(){ fail('no-fill'); }, 400); }
+    });
+  } catch (e) { fail('error'); }
+};
 window.__pollitoAtrapalosStartAd = function(done) {
   var called = false, adSeen = false, overlay = null, poll = null;
   /* Preparando hold (Dec 24, 2026): a loaded native ad shows at once;
@@ -256,7 +275,7 @@ window.__pollitoAtrapalosStartAd = function(done) {
   finish();
 };
 </script>
-<meta name="description" content="Pollito: ¡Atrápalos! — explora 6 pueblos, atrapa 55 criaturas y salva las palabras. Catch 'em in Spanish: explore 6 pueblos, catch 55 criaturas, and save the words." /><meta property="og:title" content="Pollito: ¡Atrápalos!" /><meta property="og:description" content="Explora 6 pueblos · Atrapa criaturas · Salva las palabras — a Spanish creature-collecting adventure." /><meta property="og:image" content="https://images.weserv.nl/?url=pollitoproductions.github.io%2Fvocabularioespanol%2Fpollito-atrapalos-og-keyart.svg&w=1200&h=630&fit=cover&output=jpg" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta name="twitter:card" content="summary_large_image" /><meta name="twitter:image" content="https://images.weserv.nl/?url=pollitoproductions.github.io%2Fvocabularioespanol%2Fpollito-atrapalos-og-keyart.svg&w=1200&h=630&fit=cover&output=jpg" /><meta name="author" content="Brant Fuller" /><meta name="copyright" content="© 2026 Brant Fuller" /></head>
+<meta name="description" content="Pollito: ¡Atrápalos! — explora 8 pueblos, atrapa 75 criaturas y salva las palabras. Catch 'em in Spanish: explore 8 pueblos, catch 75 criaturas, and save the words." /><meta property="og:title" content="Pollito: ¡Atrápalos!" /><meta property="og:description" content="Explora 8 pueblos · Atrapa 75 criaturas · Salva las palabras — a Spanish creature-collecting adventure." /><meta property="og:image" content="https://images.weserv.nl/?url=pollitoproductions.github.io%2Fvocabularioespanol%2Fpollito-atrapalos-og-keyart.svg&w=1200&h=630&fit=cover&output=jpg" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta name="twitter:card" content="summary_large_image" /><meta name="twitter:image" content="https://images.weserv.nl/?url=pollitoproductions.github.io%2Fvocabularioespanol%2Fpollito-atrapalos-og-keyart.svg&w=1200&h=630&fit=cover&output=jpg" /><meta name="author" content="Brant Fuller" /><meta name="copyright" content="© 2026 Brant Fuller" /></head>
 <body>
 <div id="wrap">
   <canvas id="world" class="game"></canvas>
@@ -312,7 +331,7 @@ window.__pollitoAtrapalosStartAd = function(done) {
       <button class="bigbtn alt hidden" id="btnContinue">Continuar · Continue</button>
       <button class="bigbtn alt" id="btnHow">¿Cómo se juega? · How to play</button>
     </div>
-    <div id="titleFoot">Explora 6 pueblos · Atrapa criaturas · Salva las palabras<br>© 2026 Brant Fuller</div>
+    <div id="titleFoot">Explora 8 pueblos · Atrapa 75 criaturas · Salva las palabras<br>© 2026 Brant Fuller</div>
   </div>
 </div>
 <script>
@@ -363,8 +382,8 @@ function movesFor(sp,lv){
 /* ---------------- Species ----------------
  art: archetype · pal: [body,belly,accent,detail] */
 const SP={};
-function def(id,name,gloss,pron,type,type2,hp,atk,defe,spd,art,pal,evo,evoLv,desc){
-  SP[id]={id,name,gloss,pron,type,type2,hp,atk,def:defe,spd,art,pal,evo,evoLv,desc};}
+function def(id,name,gloss,pron,type,type2,hp,atk,defe,spd,art,pal,evo,evoLv,desc,altEvo){
+  SP[id]={id,name,gloss,pron,type,type2,hp,atk,def:defe,spd,art,pal,evo,evoLv,desc,altEvo:altEvo||null};}
 def("pollito","Pollito","the little chick","po-YEE-to","Luz","Aire",52,46,42,55,"chick",["#ffd94d","#fff3b0","#fb8500","#e76f51"],"gallito",14,"Un pollito valiente con el sol en el corazón.");
 def("gallito","Gallito","the young rooster","ga-YEE-to","Luz","Fuego",66,62,54,66,"chick",["#ffc93c","#fff3b0","#e63946","#2a9d8f"],"gallo",28,"Canta cada mañana y despierta a todo el pueblo.");
 def("gallo","Gallo Sol","the sun rooster","GA-yo SOL","Luz","Fuego",84,84,68,80,"chick",["#ffb703","#ffe98a","#e63946","#1d8fd1"],null,0,"Su canto hace salir el sol. ¡Quiquiriquí!");
@@ -390,11 +409,11 @@ def("mono","Mono","the monkey","MO-no","Planta",null,50,54,42,78,"monkey",["#b07
 def("gorila","Gorila","the gorilla","go-REE-la","Planta","Tierra",92,88,80,52,"monkey",["#4a4a55","#9a9aa8","#2b2b33","#c9c9d4"],null,0,"Fuerte y gentil, protector de la selva.");
 def("pinguino","Pingüino","the penguin","pin-GWEE-no","Hielo","Agua",54,48,50,52,"penguin",["#33526b","#ffffff","#f2a007","#1d3247"],"pinguinote",17,"Camina como un caballero de la nieve.");
 def("pinguinote","Pingüinote","the emperor penguin","pin-gwee-NO-te","Hielo","Agua",82,72,76,58,"penguin",["#22384d","#ffffff","#ffd94d","#f2600c"],null,0,"El emperador elegante del hielo.");
-def("oruga","Oruga","the caterpillar","o-ROO-ga","Planta",null,44,40,44,36,"caterpillar",["#8fd14f","#e8f7c8","#3fae4a","#ffd94d"],"mariposa",13,"Sueña con alas de colores.");
+def("oruga","Oruga","the caterpillar","o-ROO-ga","Planta",null,44,40,44,36,"caterpillar",["#8fd14f","#e8f7c8","#3fae4a","#ffd94d"],"capullo",10,"Sueña con alas de colores.");
 def("mariposa","Mariposa","the butterfly","ma-ree-PO-sa","Aire","Planta",58,62,46,82,"butterfly",["#b565d8","#f3d8ff","#ff8fab","#5b2a8a"],null,0,"Pinta el aire con sus alas.");
 def("abeja","Abeja","the bee","a-BE-ha","Aire","Luz",46,54,40,80,"bee",["#ffd94d","#fff3b0","#2b2b2b","#2b2b2b"],"reina",16,"Trabaja todo el día haciendo miel.");
 def("reina","Abeja Reina","the queen bee","a-BE-ha RAY-na","Aire","Luz",72,80,60,74,"bee",["#ffb703","#ffe98a","#2b2b2b","#e63946"],null,0,"La reina dorada del jardín.");
-def("pez","Pez","the fish","pes","Agua",null,46,50,40,70,"fish",["#ff9e5e","#ffe3c8","#f2600c","#1d8fd1"],"tiburon",19,"Nada en círculos haciendo burbujas.");
+def("pez","Pez","the fish","pes","Agua",null,46,50,40,70,"fish",["#ff9e5e","#ffe3c8","#f2600c","#1d8fd1"],"tiburon",19,"Nada en círculos haciendo burbujas. ¡Tú eliges su evolución!","ballena");
 def("tiburon","Tiburón","the shark","tee-boo-RON","Agua",null,84,94,64,86,"shark",["#7a9ab5","#ffffff","#4a6b85","#22384d"],null,0,"Sonríe con muchos dientes blancos.");
 def("potro","Potro","the colt","PO-tro","Tierra",null,54,52,44,76,"horse",["#c98a5e","#f7e3c3","#7a4a26","#5b3400"],"caballo",17,"Galopa antes de saber caminar.");
 def("caballo","Caballo","the horse","ka-BA-yo","Tierra","Aire",80,80,62,98,"horse",["#8a5a3b","#e8cba8","#3b2a20","#2b1c12"],null,0,"Su galope suena como tambores.");
@@ -420,6 +439,28 @@ def("lobo","Lobo","the wolf","LO-bo","Hielo","Sombra",70,82,58,88,"wolf",["#9aa8
 def("zorroNieve","Zorro de Nieve","the snow fox","SO-rro de NYE-be","Hielo","Aire",62,70,54,86,"snowfox",["#ffffff","#ffffff","#a9c4dc","#5b6b7d"],null,0,"Su cola es una manta de nieve. Duerme hecho una bolita blanca.");
 def("escorpion","Escorpión","the scorpion","es-kor-PYON","Tierra","Sombra",56,74,70,58,"scorpion",["#d98a3d","#f7d8a8","#a85e14","#5b3400"],null,0,"Pequeño, valiente y con mucha cola.");
 def("sombra","Sombra","the shadow","SOM-bra","Sombra",null,80,88,66,80,"shadow",["#3a3355","#5b4a8a","#221d3a","#b8a8f0"],null,0,"Una criatura hecha de silencio… ¿o de miedo?");
+/* ---- Expansion: 20 more criaturas (55 -> 75). Appended after the
+   original 55 so Registro numbers 1-55 never change for old saves. ---- */
+def("pato","Pato","the duck","PA-to","Agua","Aire",52,50,46,58,"duck",["#f7f3e8","#ffffff","#f2a007","#2ea84f"],null,0,"Nada en el río y dice «cuac, cuac».");
+def("burro","Burro","the donkey","BOO-rro","Tierra","Normal",68,56,58,44,"donkey",["#b8b0a4","#f2ead8","#8a7a68","#5b4a3a"],null,0,"Fuerte y paciente, lleva flores de la montaña.");
+def("lagarto","Lagarto","the lizard","la-GAR-to","Tierra","Planta",54,58,52,72,"lizard",["#4fb8a5","#d8f3e8","#f2600c","#1d6b5e"],null,0,"Corre sobre las piedras calientes sin quemarse.");
+def("buitre","Buitre","the vulture","BWEE-tre","Aire","Sombra",62,66,50,64,"vulture",["#6b5a52","#e8dcc8","#e8a33d","#3b2a20"],null,0,"Vuela en círculos grandes sobre la montaña.");
+def("raton","Ratón","the mouse","ra-TON","Normal",null,44,46,38,88,"mouse",["#c9c2d8","#ffffff","#ffafcc","#7a68a8"],null,0,"Pequeño y valiente, guarda semillas en su casa.");
+def("perezoso","Perezoso","the sloth","pe-re-SO-so","Planta",null,70,48,62,26,"sloth",["#a98a68","#f2e2c4","#5b7a36","#3b2a20"],null,0,"Se mueve despacio… y sueña despacio también.");
+def("armadillo","Armadillo","the armadillo","ar-ma-DEE-yo","Tierra",null,66,56,84,42,"armadillo",["#c9a87c","#f7e3c3","#8a5a2b","#5b3400"],null,0,"Su armadura es una casa redonda y dura.");
+def("guacamayo","Guacamayo","the macaw","gwa-ka-MA-yo","Aire","Planta",56,64,44,78,"macaw",["#e63946","#ffd94d","#1d8fd1","#2b2b33"],null,0,"Sus plumas son una fiesta de colores.");
+def("arana","Araña","the spider","a-RA-nya","Sombra","Planta",48,60,44,70,"spider",["#5b4a8a","#c9b8f0","#ff8fab","#2b2145"],null,0,"Teje hamacas de plata entre las flores.");
+def("reno","Reno","the reindeer","RE-no","Hielo","Tierra",72,66,58,66,"reindeer",["#b07a4f","#f7e3c3","#e63946","#7a4a26"],null,0,"Su nariz brilla en la nieve como una lámpara.");
+def("foca","Foca","the seal","FO-ka","Agua","Hielo",64,58,54,56,"seal",["#bcd6e8","#ffffff","#57c4d6","#33526b"],null,0,"Aplaude con las aletas y saluda al mar.");
+def("morsa","Morsa","the walrus","MOR-sa","Hielo","Agua",88,74,76,38,"walrus",["#c98a5e","#f2d8b8","#ffffff","#7a4a26"],null,0,"Sus colmillos blancos son como dos lunas.");
+def("pulpo","Pulpo","the octopus","POOL-po","Agua","Sombra",62,66,52,60,"octopus",["#b565d8","#f3d8ff","#ff8fab","#5b2a8a"],null,0,"Tiene ocho brazos para abrazar… y para bailar.");
+def("estrella","Estrella de mar","the starfish","es-TRE-ya de MAR","Agua","Luz",56,54,60,36,"starfish",["#ff9e5e","#ffe3c8","#ff6b9e","#c24e12"],null,0,"Una estrella que vive en el mar y brilla de noche.");
+def("gaviota","Gaviota","the seagull","ga-bee-O-ta","Aire","Agua",52,56,42,84,"seagull",["#ffffff","#ffffff","#f2a007","#9aa8b8"],null,0,"Ríe sobre las olas: «¡ja, ja, ja!»");
+def("delfin","Delfín","the dolphin","del-FEEN","Agua","Aire",68,72,54,92,"dolphin",["#57b8d8","#e8f7ff","#1d8fd1","#146b9e"],null,0,"Salta fuera del agua para decir hola.");
+def("dragon","Dragón","the dragon","dra-GON","Fuego","Aire",88,92,72,74,"dragon",["#d64541","#ffe3b0","#f2a007","#7a1a12"],null,0,"Duerme sobre las piedras calientes del volcán.");
+def("fenix","Fénix","the phoenix","FE-neeks","Fuego","Luz",74,88,58,90,"phoenix",["#f2600c","#ffd94d","#e63946","#ffb703"],null,0,"Cuando canta, el cielo se pone dorado.");
+def("capullo","Capullo","the cocoon","ka-POO-yo","Planta",null,52,42,66,30,"cocoon",["#c9e88a","#f2f7c8","#3fae4a","#7a9a3d"],"mariposa",16,"Duerme en su camita verde y sueña con alas.");
+def("ballena","Ballena","the whale","ba-YE-na","Agua",null,98,78,80,48,"whale",["#3a7ca5","#d8f0fa","#57c4d6","#1d4e6b"],null,0,"Canta canciones grandes bajo el mar.");
 const DEX_ORDER=Object.keys(SP);
 
 /* ---------------- Question engine ----------------
@@ -919,28 +960,38 @@ window.PollitoQ={pools:QPOOLS,draw:drawQuestion,moveTier:moveTier,
 const TOWNS=[
  {id:"granja",name:"La Granja de Pollito",en:"Pollito Farm",x:150,y:176,biome:"granja",color:"#e76f51",roof:"#c1442e",lv:3,
   guardian:"Roco",gTitle:"tu rival",gType:"Fuego",medalla:"Medalla Semilla",cat:"colores",
-  team:[["zorro",6]],enc:["conejo","abeja","oruga","cerdo","oveja","gato","rana","vaca","potro"],
+  team:[["zorro",6]],enc:["conejo","abeja","oruga","cerdo","oveja","gato","rana","vaca","potro","pato","raton"],
   sign:"Aquí nació Pollito. ¡Todo empieza en casa!"},
  {id:"desierto",name:"Pueblo Desierto",en:"Desert Town",x:48,y:148,biome:"desierto",color:"#e8a33d",roof:"#b05c14",lv:8,
   guardian:"Doña Sol",gTitle:"guardiana del desierto",gType:"Tierra",medalla:"Medalla Sol",cat:"comida",
-  team:[["camello",10],["escorpion",11],["coyote",12]],enc:["camello","escorpion","iguana","culebra","conejo","zorro"],
+  team:[["camello",10],["escorpion",11],["coyote",12]],enc:["camello","escorpion","iguana","culebra","conejo","zorro","lagarto","buitre","raton"],
   sign:"El sol cocina tacos en las piedras."},
  {id:"selva",name:"Pueblo Selva",en:"Jungle Town",x:40,y:72,biome:"selva",color:"#2ea84f",roof:"#1d6b3a",lv:14,
   guardian:"Capitán Tucán",gTitle:"guardián de la selva",gType:"Planta",medalla:"Medalla Hoja",cat:"animales",
-  team:[["mono",15],["tucan",16],["iguana",16],["gorila",18]],enc:["mono","tucan","iguana","mariposa","rana","culebra","ajolote","panda","capibara"],
+  team:[["mono",15],["tucan",16],["iguana",16],["gorila",18]],enc:["mono","tucan","iguana","mariposa","rana","culebra","ajolote","panda","capibara","perezoso","guacamayo"],
   sign:"La selva canta con mil pájaros."},
  {id:"nieve",name:"Pueblo Nieve",en:"Snow Town",x:108,y:34,biome:"nieve",color:"#57c4d6",roof:"#2a7a9e",lv:20,
   guardian:"Abuela Invierno",gTitle:"guardiana de la nieve",gType:"Hielo",medalla:"Medalla Nieve",cat:"clima",
-  team:[["pinguino",20],["lobo",21],["osoPolar",23]],enc:["pinguino","lobo","conejo","buho","llama","oso","zorroNieve","osoPolar"],
+  team:[["pinguino",20],["lobo",21],["osoPolar",23]],enc:["pinguino","lobo","conejo","buho","llama","oso","zorroNieve","osoPolar","reno","foca","morsa"],
   sign:"Aquí el chocolate siempre está caliente."},
  {id:"playa",name:"Pueblo Playa",en:"Beach Town",x:200,y:42,biome:"playa",color:"#1d8fd1",roof:"#146b9e",lv:25,
   guardian:"Marina",gTitle:"guardiana del mar",gType:"Agua",medalla:"Medalla Ola",cat:"cuerpo",
-  team:[["cangrejo",24],["flamenco",25],["tortuga",26],["tiburon",28]],enc:["cangrejo","flamenco","pez","tortuga","gato","abeja","capibara"],
+  team:[["cangrejo",24],["flamenco",25],["tortuga",26],["tiburon",28]],enc:["cangrejo","flamenco","pez","tortuga","capibara","pulpo","estrella","gaviota","delfin","foca"],
   sign:"El mar cuenta historias con olas."},
  {id:"volcan",name:"Pueblo Volcán",en:"Volcano Town",x:244,y:116,biome:"volcan",color:"#8a4a5e",roof:"#5e2a3a",lv:30,
   guardian:"El Herrero Brasa",gTitle:"guardián del volcán",gType:"Fuego",medalla:"Medalla Brasa",cat:"acciones",
-  team:[["murcielago",29],["leon",30],["aguila",31],["coyote",32]],enc:["murcielago","leonito","aguila","escorpion","caballo","jabali"],
-  sign:"La montaña respira fuego y sueños."}];
+  team:[["murcielago",29],["leon",30],["aguila",31],["coyote",32]],enc:["murcielago","leonito","aguila","escorpion","caballo","jabali","dragon","fenix","buitre"],
+  sign:"La montaña respira fuego y sueños."},
+ {id:"jardin",name:"El Jardín del Río",en:"River Garden",x:238,y:172,biome:"jardin",color:"#1f9e7a",roof:"#146b52",lv:33,
+  guardian:"Doña Flora",gTitle:"guardiana del jardín del río",gType:"Planta",medalla:"Medalla Flor",cat:"flores",
+  team:[["mariposa",34],["pato",34],["capibara",36],["sapo",37]],
+  enc:["pato","capibara","rana","ajolote","mariposa","abeja","burro","arana","armadillo","perezoso"],
+  sign:"El río canta y las flores bailan."},
+ {id:"montana",name:"La Montaña",en:"The Mountain",x:196,y:190,biome:"montana",color:"#7a8a5e",roof:"#4a5a44",lv:37,
+  guardian:"Doña Cumbre",gTitle:"guardiana de la montaña",gType:"Aire",medalla:"Medalla Viento",cat:"viento",
+  team:[["burro",38],["buitre",39],["aguilaReal",40],["dragon",41]],
+  enc:["burro","llama","caballo","aguila","buitre","carnero","oso","lobo","lagarto","dragon"],
+  sign:"El viento cuenta historias de la cumbre."}];
 const townById=id=>TOWNS.find(t=>t.id===id);
 
 /* ---------------- State ---------------- */
@@ -956,7 +1007,7 @@ function freshState(){return{
   px:TOWNS[0].x+0.5,py:TOWNS[0].y+3.5,dir:"down",
   team:[newMon("pollito",6)],box:[],balls:12,potions:3,semillas:60,
   medallas:[],visited:["granja"],seen:{pollito:1},caught:{pollito:1},
-  flags:{},trainers:{},items:{},lastCentro:"granja",muted:false,started:false};}
+  flags:{expansion8:1},trainers:{},items:{},lastCentro:"granja",muted:false,started:false};}
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
 /* World v2 quadrupled the map (150x110 -> 300x220 tiles, pueblos twice
    as far apart). An old save keeps team/medallas/Registro/items exactly;
@@ -984,6 +1035,31 @@ function migrateSave(d){
   }
   d.worldV=2;d.flags.migratedV2=1;
 }
+/* Expansion to eight pueblos / 75 criaturas: an old save keeps its
+   team, medallas, Registro, items and trainer wins exactly. The mist
+   had hidden El Jardín del Río and La Montaña all along, so a player
+   who already beat El Silencio with six medallas finds the finale
+   waiting again after the two new medallas (nothing else is taken).
+   A save standing in land that is now a locked pueblo's region (or in
+   the new river) wakes up at its last Centro instead of being fenced
+   in by the mist. */
+function migrateExpansion(d){
+  d.flags=d.flags||{};
+  if(d.flags.expansion8)return;
+  d.flags.expansion8=1;
+  d.medallas=(d.medallas||[]).filter(id=>townById(id));
+  d.visited=(d.visited||["granja"]).filter(id=>townById(id));
+  if(!d.visited.includes("granja"))d.visited.unshift("granja");
+  if(d.flags.completed&&d.medallas.length<TOWNS.length){
+    delete d.flags.completed;d.flags.silencioReturns=1;}
+  const allowed=d.flags.completed?TOWNS.length-1
+    :Math.min(TOWNS.length-1,d.medallas.length+1);
+  const idx=TOWNS.indexOf(nearestTown(d.px,d.py));
+  if(idx>allowed||!canStand(d.px,d.py)){
+    const home=townById(d.lastCentro)||TOWNS[0];
+    d.px=home.x+0.5;d.py=home.y+1.4;d.dir="down";}
+  if(d.flags.introDone)d.flags.expansionNews=1;
+}
 function loadSave(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return null;
   const parsed=JSON.parse(raw);
   if(!parsed||!Array.isArray(parsed.team)||!parsed.team.length)return null;
@@ -992,6 +1068,7 @@ function loadSave(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return 
   const isOldWorld=parsed.worldV!==2;
   const d=Object.assign(freshState(),parsed);
   if(isOldWorld)migrateSave(d);
+  migrateExpansion(d);
   return d}catch(e){return null}}
 S=freshState();
 
@@ -1088,7 +1165,9 @@ const ART_SCALE={pollito:.8,gallito:.94,gallo:1.06,rana:.9,sapo:1.06,gato:.9,pum
  potro:.92,caballo:1.08,vaca:1.06,cerdo:.94,jabali:1.08,oveja:.94,carnero:1.06,culebra:.94,
  serpiente:1.08,aguila:1.04,aguilaReal:1.08,cangrejo:1,camello:1.1,murcielago:1,llama:1.04,
  oso:1.1,osoPolar:1.1,flamenco:1.02,iguana:1.02,tucan:1,lobo:1.06,escorpion:.98,sombra:1.08,
- capibara:1.06};
+ capibara:1.06,pato:.94,burro:1.06,lagarto:.94,buitre:1.02,raton:.84,perezoso:1,armadillo:.96,
+ guacamayo:1,arana:.92,reno:1.06,foca:.96,morsa:1.08,pulpo:1,estrella:.92,gaviota:.94,
+ delfin:1.04,dragon:1.1,fenix:1.06,capullo:.88,ballena:1.12};
 function drawCreature(ctx,spId,cx,cy,size,opts){
   opts=opts||{};const sp=SP[spId];if(!sp)return;const t=opts.t||0;
   const bob=opts.still?0:Math.sin(t*3+(opts.phase||0))*size*0.028;
@@ -1099,8 +1178,8 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
   if(opts.flip)ctx.scale(-1,1);
   if(opts.alpha!==undefined)ctx.globalAlpha=opts.alpha;
   /* ground shadow (width/height follow the posture) */
-  const wide=["sapo","tortuga","tortugon","cangrejo","capibara","gorila","oso","osoPolar","vaca","jabali","iguana","culebra","serpiente","zorroNieve"].includes(spId);
-  const floaty=["sombra","abeja","reina","mariposa","murcielago"].includes(spId);
+  const wide=["sapo","tortuga","tortugon","cangrejo","capibara","gorila","oso","osoPolar","vaca","jabali","iguana","culebra","serpiente","zorroNieve","armadillo","morsa","ballena","lagarto","capullo"].includes(spId);
+  const floaty=["sombra","abeja","reina","mariposa","murcielago","buitre","guacamayo","gaviota","dragon","fenix"].includes(spId);
   ctx.fillStyle="rgba(20,50,40,.26)";
   ell(ctx,0,(floaty?54:48)*s,(wide?42:floaty?24:33)*s,(floaty?6:8)*s);ctx.fill();
   ctx.scale(1,squash);
@@ -2068,6 +2147,313 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     E(-27,-49,7.4,4.2,"#3fae4a",-.5);LN(-33,-47,-33,-52,2.8,"#7a4a26");
     hi(-12,0,13,5.5);
     break;}
+  /* ============ Expansion criaturas ============ */
+  case "pato":{ /* mallard: green head, flat orange bill, curled tail */
+    P([[30,8],[52,-8],[46,12],[54,22],[34,24]],shade(body,-18));
+    LN(-8,34,-8,45,5,accent);LN(12,34,12,45,5,accent);
+    E(-10,47,10,4,accent);E(12,47,10,4,accent);
+    EO(2,14,40,26,BG(0,6,50));E(0,24,27,12,G(0,23,34,"#ffffff",belly));
+    E(6,10,24,14,shade(body,-26),-.18);E(10,8,17,9,"#8a9ab5",-.18);
+    Q(-18,2,-6,12,10,14,3.4,"#1d8fd1");
+    EO(-34,-12,19,18,G(-37,-16,28,"#3fbf6a","#1d7a44"));
+    E(-30,4,13,7,"#ffffff");
+    E(-52,-6,13,6.4,accent,-.12);E(-52,-1,11,4.4,shade(accent,-26),-.08);
+    dot(-58,-8,1.8,"#8a5a00");
+    eye(-38,-16,5.6);cheek(-26,-6);hi(-6,-2,12,5);
+    break;}
+  case "burro":{ /* long ears, pale muzzle, patient eyes */
+    Q(38,-6,50,8,47,30,6,accent);E(47,34,5.5,9,detail);
+    LN(26,24,27,46,9.5,D);LN(-16,24,-17,46,9.5,D);
+    EO(4,6,40,25,BG(2,-2,50));E(3,16,26,11,G(3,15,34,belly,shade(belly,-22)));
+    LN(33,26,34,47,11,body);LN(-25,26,-26,47,11,body);
+    E(34,48,8,4.4,detail);E(-26,48,8,4.4,detail);
+    E(27,47,7.4,4.2,detail);E(-17,47,7.4,4.2,detail);
+    Q(-26,-2,-34,-14,-38,-24,17,body);
+    E(-30,-44,6.4,17,body,-.34);E(-16,-46,6.4,17,body,.22);
+    E(-31,-44,3.4,12,"#ffb3c6",-.34);E(-15,-46,3.4,12,"#ffb3c6",.22);
+    [[-24,-34],[-28,-26],[-31,-18]].forEach(p=>E(p[0],p[1],4.6,8,detail,.5));
+    EO(-42,-26,16,13.5,BG(-44,-29,25),-.3);
+    E(-54,-18,9.5,8.6,belly,-.25);
+    dot(-58,-21,2.2,detail);dot(-51,-15,2.2,detail);
+    smile(-54,-13,4.4,detail);
+    eye(-44,-30,5.6);cheek(-34,-18);hi(-6,-10,13,5.5);
+    break;}
+  case "lagarto":{ /* low, long tail, orange spots, back crest */
+    Q(30,20,54,26,58,42,10,D);Q(44,24,56,32,57,42,6,accent);
+    LN(-26,26,-38,42,8.5,D);LN(22,28,32,44,8.5,D);
+    E(-42,44,9,4.4,D);E(36,46,9,4.4,D);
+    EO(-2,14,42,21,BG(-4,6,52));E(-4,24,28,10,G(-4,23,36,belly,shade(belly,-18)));
+    LN(-32,24,-42,40,9,body);LN(14,26,20,44,9,body);
+    E(-46,42,9.4,4.6,body);E(22,46,9.4,4.6,body);
+    [[-24,2],[-8,-4],[8,0],[22,6],[-16,12],[14,14]].forEach(p=>E(p[0],p[1],5,4,accent));
+    [[-30,-6],[-16,-11],[0,-12],[16,-8],[30,-1]].forEach(p=>
+      P([[p[0]-5,p[1]+5],[p[0],p[1]-6],[p[0]+5,p[1]+5]],accent));
+    EO(-42,4,17,12.5,BG(-45,0,27),-.15);
+    E(-54,10,8.4,6.4,belly,-.1);dot(-59,7,2,detail);
+    smile(-53,13,4.6,detail);
+    eye(-44,-2,5.8);cheek(-34,8);hi(-14,-4,12,5);
+    break;}
+  case "buitre":{ /* folded wings, bald head, white ruff collar */
+    P([[-16,34],[0,54],[16,34],[8,30],[-8,30]],detail);
+    E(-13,47,9,4.4,accent);E(13,47,9,4.4,accent);
+    E(-30,4,17,34,shade(body,-24),.32);E(30,4,17,34,shade(body,-24),-.32);
+    Q(-38,-16,-44,10,-36,34,4,"rgba(255,240,220,.35)");
+    Q(38,-16,44,10,36,34,4,"rgba(255,240,220,.35)");
+    EO(0,12,29,34,BG(0,4,46));E(0,22,18,21,G(0,21,28,"#ffffff",belly));
+    E(0,-16,24,13,"#fff7e8");E(-16,-12,11,9,"#fff7e8");E(16,-12,11,9,"#fff7e8");
+    EO(0,-30,15.5,16,G(-2,-34,24,"#ffc9c0","#e88a7a"));
+    P([[-7,-24],[7,-24],[3,-12],[0,-17],[-3,-12]],accent);
+    eye(-6.5,-33,5);eye(6.5,-33,5);cheek(-12,-25);cheek(12,-25);
+    E(0,-46,7,5,shade(body,-10));
+    break;}
+  case "raton":{ /* big round ears, pink tail curl, whiskers */
+    Q(24,38,54,44,50,16,6,accent);Q(50,16,47,6,38,4,5,accent);
+    E(-16,46,11,5.4,accent);E(16,46,11,5.4,accent);
+    EO(0,18,29,29,BG(0,11,42));E(0,27,17,18,G(0,26,26,"#ffffff",belly));
+    Q(-24,18,-38,26,-36,36,8,body);Q(24,18,38,26,36,36,8,body);
+    dot(-36,38,4.6,accent);dot(36,38,4.6,accent);
+    E(-24,-34,15,15,body);E(24,-34,15,15,body);
+    E(-24,-34,9.5,9.5,accent);E(24,-34,9.5,9.5,accent);
+    EO(0,-16,24,21,BG(0,-19,34));
+    eye(-10,-19,6.4);eye(10,-19,6.4);
+    E(0,-9,5,4,accent);smile(0,-7,5.4,"#8a4a6b");
+    LN(-12,-8,-30,-12,1.8,"#c9b8c8");LN(-12,-4,-29,-2,1.8,"#c9b8c8");
+    LN(12,-8,30,-12,1.8,"#c9b8c8");LN(12,-4,29,-2,1.8,"#c9b8c8");
+    cheek(-17,-9);cheek(17,-9);hi(-11,-28,9,5);
+    P([[-4,-38],[0,-48],[5,-37]],accent);
+    break;}
+  case "perezoso":{ /* face mask, long arms, leaf on head */
+    Q(-26,-2,-46,18,-42,42,13,D);Q(26,-2,46,18,42,42,13,D);
+    LN(-42,42,-46,50,4.4,belly);LN(-38,44,-38,52,4.4,belly);
+    LN(42,42,46,50,4.4,belly);LN(38,44,38,52,4.4,belly);
+    EO(0,16,32,33,BG(0,8,47));E(0,26,20,20,G(0,25,29,belly,shade(belly,-20)));
+    Q(-14,6,0,12,14,6,3.4,"rgba(91,58,42,.35)");
+    EO(0,-22,23,20,BG(0,-25,33));
+    E(0,-20,17,14.5,belly);
+    E(-9,-24,6.4,8.4,detail,.5);E(9,-24,6.4,8.4,detail,-.5);
+    dot(-9,-24,3,"#fff");dot(9,-24,3,"#fff");
+    dot(-9.8,-25,1.2,"#263238");dot(8.2,-25,1.2,"#263238");
+    E(0,-16,4.6,3.6,detail);smile(0,-13,6,"#5b3a2a");
+    cheek(-15,-14);cheek(15,-14);
+    E(10,-44,11,5.4,accent,-.5);LN(2,-40,18,-48,2.4,shade(accent,-30));
+    hi(-12,-32,9,5);
+    break;}
+  case "armadillo":{ /* banded dome shell, pointy ears, ringed tail */
+    Q(36,24,56,30,58,44,8,accent);Q(46,27,54,33,56,41,4.4,D);
+    LN(24,32,25,46,9,D);LN(-18,32,-19,46,9,D);
+    EO(2,12,44,30,BG(0,2,56));
+    ctx.save();ell(ctx,2*s,12*s,44*s,30*s);ctx.clip();
+    [-30,-14,2,18,32].forEach(x=>{ctx.strokeStyle="rgba(91,52,0,.45)";
+      ctx.lineWidth=4.6*s;ctx.beginPath();
+      ctx.ellipse((2+x*0.32)*s,12*s,Math.max(6,44-Math.abs(x))*s,30*s,0,Math.PI*1.08,Math.PI*1.92);
+      ctx.stroke();});
+    ctx.fillStyle="rgba(255,255,255,.18)";
+    ell(ctx,-16*s,-4*s,20*s,9*s);ctx.fill();ctx.restore();
+    E(0,30,30,11,G(0,29,38,belly,shade(belly,-20)));
+    LN(32,34,33,47,10,body);LN(-28,34,-29,47,10,body);
+    E(33,48,8.4,4.4,detail);E(-29,48,8.4,4.4,detail);
+    P([[-44,-8],[-48,-26],[-34,-14]],body);P([[-32,-12],[-30,-30],[-20,-15]],body);
+    P([[-43,-12],[-45,-22],[-37,-14]],"#ffb3c6");
+    EO(-42,6,16,13,BG(-45,2,25),-.2);
+    E(-54,12,8,6.4,belly,-.15);dot(-59,9,2,detail);
+    smile(-53,15,4.4,detail);
+    eye(-44,0,5.6);cheek(-34,10);
+    break;}
+  case "guacamayo":{ /* scarlet body, blue-yellow wing, long tail */
+    P([[6,26],[22,58],[30,56],[16,22]],accent);
+    P([[-4,28],[4,58],[12,57],[6,24]],body);
+    E(-9,46,8,4,detail);E(11,46,8,4,detail);
+    EO(-2,6,27,33,BG(-4,-2,46));E(-4,16,16,20,G(-4,15,27,"#ffe98a",belly));
+    E(14,2,15,27,accent,-.28);E(16,10,11,18,"#ffd94d",-.28);
+    Q(6,-16,20,4,22,26,3.6,"rgba(255,255,255,.4)");
+    Q(-24,0,-38,14,-34,30,9,shade(body,-24));
+    EO(-8,-30,19,17.5,BG(-10,-33,28));
+    E(-20,-28,10,11,"#ffffff");
+    P([[-30,-34],[-46,-28],[-42,-14],[-30,-18]],"#f7ead2");
+    P([[-42,-16],[-34,-12],[-30,-19]],detail);
+    eye(-16,-34,5.4);cheek(-24,-20);
+    [[-14,-46],[-6,-50],[3,-47]].forEach(p=>E(p[0],p[1],4.6,8,accent,p[0]*0.02));
+    hi(-14,-12,10,5);
+    break;}
+  case "arana":{ /* eight bent legs, heart-spotted abdomen */
+    [[-1,-26],[-1,-8],[-1,12],[-1,30],[1,-26],[1,-8],[1,12],[1,30]].forEach((l,i)=>{
+      const y=l[1],lift=(i%4)*3;
+      Q(l[0]*22,y,l[0]*48,y-16+lift,l[0]*54,y+14+lift,7.4,detail);
+      dot(l[0]*54,y+15+lift,4.4,accent);});
+    EO(0,16,33,31,BG(0,8,47));
+    P([[0,30],[-13,14],[-7,2],[0,9],[7,2],[13,14]],accent);
+    dot(-18,26,3.4,"rgba(255,255,255,.75)");dot(19,24,3.4,"rgba(255,255,255,.75)");
+    EO(0,-20,21,18,BG(0,-23,30));
+    eye(-8,-23,6.6);eye(8,-23,6.6);
+    dot(-16,-31,3,"#fff");dot(16,-31,3,"#fff");
+    dot(-16,-31,1.6,"#263238");dot(16,-31,1.6,"#263238");
+    P([[-6,-11],[-2,-11],[-4,-4]],"#ffffff");P([[2,-11],[6,-11],[4,-4]],"#ffffff");
+    smile(0,-12,6,detail);cheek(-15,-13);cheek(15,-13);
+    E(12,-40,7,4.6,accent,.5);E(20,-36,7,4.6,accent,-.4);dot(16,-38,3.4,"#ffd94d");
+    hi(-13,-30,9,5);
+    break;}
+  case "reno":{ /* branching antlers, red nose */
+    Q(38,-8,50,-2,48,12,8,belly);
+    LN(26,22,27,46,9.5,D);LN(-16,22,-17,46,9.5,D);
+    EO(4,4,40,26,BG(2,-4,50));E(3,14,26,12,G(3,13,34,belly,shade(belly,-20)));
+    dot(16,-2,4.6,"rgba(255,255,255,.8)");dot(28,8,4,"rgba(255,255,255,.8)");
+    dot(2,4,3.6,"rgba(255,255,255,.7)");
+    LN(33,24,34,47,11,body);LN(-25,24,-26,47,11,body);
+    E(34,48,8,4.4,detail);E(-26,48,8,4.4,detail);
+    E(27,47,7.4,4.2,detail);E(-17,47,7.4,4.2,detail);
+    Q(-26,-4,-34,-16,-38,-26,17,body);
+    Q(-34,-38,-44,-52,-40,-60,5.4,"#c9a87c");Q(-40,-50,-52,-54,-56,-48,4.6,"#c9a87c");
+    Q(-42,-54,-46,-62,-42,-66,4.2,"#c9a87c");
+    Q(-22,-40,-18,-56,-24,-64,5.4,"#c9a87c");Q(-20,-54,-10,-60,-6,-54,4.6,"#c9a87c");
+    E(-24,-34,9,5.4,body,.6);E(-24,-34,5.4,3,"#ffb3c6",.6);
+    EO(-42,-28,16,13.5,BG(-44,-31,25),-.3);
+    E(-54,-20,9.5,8.6,belly,-.25);
+    E(-59,-24,6,5.6,G(-61,-26,9,"#ff8a8a",accent));
+    dot(-61,-26,1.8,"rgba(255,255,255,.9)");
+    smile(-53,-14,4.4,detail);
+    eye(-44,-32,5.6);cheek(-34,-20);hi(-6,-12,13,5.5);
+    break;}
+  case "foca":{ /* teardrop body, flippers, whisker dots */
+    E(-24,44,15,7,D,.5);E(24,44,15,7,D,-.5);
+    EO(0,14,34,36,BG(0,4,52));E(0,26,21,21,G(0,25,31,"#ffffff",belly));
+    E(-32,16,10,19,D,.55);E(32,16,10,19,D,-.55);
+    dot(-14,-6,3.4,accent);dot(15,2,3.4,accent);dot(-20,10,3,accent);
+    EO(0,-26,22,19,BG(0,-29,33));
+    E(0,-15,12,8.4,"#ffffff");
+    eye(-10,-29,6.2);eye(10,-29,6.2);
+    E(0,-19,5,3.8,detail);smile(0,-16,5.6,detail);
+    [[-8,-14],[-11,-11],[8,-14],[11,-11]].forEach(p=>dot(p[0],p[1],1.3,detail));
+    cheek(-17,-19);cheek(17,-19);hi(-12,-38,10,5.5);
+    break;}
+  case "morsa":{ /* bulky, white tusks, bristly muzzle */
+    E(-28,44,16,7.4,D,.45);E(28,44,16,7.4,D,-.45);
+    EO(0,14,40,37,BG(0,4,58));E(0,28,25,20,G(0,27,36,belly,shade(belly,-20)));
+    E(-38,14,11,21,D,.5);E(38,14,11,21,D,-.5);
+    EO(0,-24,25,20,BG(0,-27,36));
+    E(0,-12,17,12,belly);
+    P([[-13,-8],[-6,-8],[-9,14]],"#ffffff");P([[6,-8],[13,-8],[9,14]],"#ffffff");
+    [[-12,-14],[-7,-10],[-14,-8],[12,-14],[7,-10],[14,-8],[0,-9]].forEach(p=>
+      dot(p[0],p[1],1.5,detail));
+    eye(-11,-30,5.4);eye(11,-30,5.4);
+    E(0,-19,6,4.4,detail);
+    cheek(-19,-20);cheek(19,-20);hi(-14,-38,11,5.5);
+    break;}
+  case "pulpo":{ /* dome head, eight curling tentacles */
+    for(let i=0;i<8;i++){const x=-38+i*11,sw=Math.sin(t*4+i*1.3)*3;
+      Q(x,30,x-4+sw,46,x+3+sw,52,10.5,i%2?D:body);
+      dot(x+3+sw,52,3.2,accent);}
+    EO(0,-2,38,40,BG(0,-12,56));
+    E(0,22,25,14,G(0,21,34,belly,shade(belly,-16)));
+    dot(-22,-24,5,accent);dot(20,-32,6,accent);dot(28,-12,4.4,accent);
+    dot(-30,-6,4.4,accent);dot(4,-40,4.6,accent);
+    eye(-13,-10,7);eye(13,-10,7);
+    E(0,2,5.4,6.4,detail);E(0,3.4,3,3.6,accent);
+    cheek(-24,0);cheek(24,0);hi(-16,-30,12,6);
+    break;}
+  case "estrella":{ /* five rounded arms, speckled, smiling */
+    const star=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5;
+      const r=i%2?27:52;star.push([Math.cos(a)*r,4+Math.sin(a)*r*0.94]);}
+    P(star,BG(0,-4,58));
+    [[0,-34],[-34,14],[34,14],[-20,36],[20,36],[0,22]].forEach(p=>
+      dot(p[0],p[1],3.8,accent));
+    [[-12,-16],[13,-18],[-26,-2],[27,-3]].forEach(p=>
+      dot(p[0],p[1],2.8,"rgba(255,255,255,.8)"));
+    eye(-10,-4,6);eye(10,-4,6);smile(0,2,6.4,detail);
+    cheek(-18,4);cheek(18,4);hi(-14,-22,10,5.5);
+    break;}
+  case "gaviota":{ /* white body, gray wing, laughing beak */
+    P([[30,4],[56,-6],[50,10],[58,18],[34,20]],detail);
+    LN(-6,32,-6,46,4.6,accent);LN(12,32,12,46,4.6,accent);
+    E(-8,48,9,3.6,accent);E(13,48,9,3.6,accent);
+    EO(2,12,40,25,G(0,4,50,"#ffffff",shade(body,-14)));
+    E(0,22,27,11,"#ffffff");
+    E(8,6,25,13,detail,-.2);E(12,3,18,8,shade(detail,26),-.2);
+    Q(-16,-2,-4,8,12,10,3.2,"rgba(90,110,130,.5)");
+    EO(-34,-14,18,16.5,G(-37,-17,27,"#ffffff","#e8eef2"));
+    P([[-48,-18],[-66,-12],[-48,-6]],accent);
+    dot(-58,-10.4,2.6,"#e63946");
+    eye(-38,-18,5.6);cheek(-27,-9);hi(-6,-4,12,5);
+    break;}
+  case "delfin":{ /* leaping arc, beak, fluke, spray drops */
+    P([[34,-14],[58,-34],[52,-12],[60,6],[38,2]],accent);
+    P([[-2,-26],[8,-46],[20,-24]],accent);
+    EO(0,-2,46,24,BG(-4,-10,56),-.14);
+    E(-2,10,34,12,G(-2,9,42,"#ffffff",belly),-.12);
+    P([[2,14],[18,34],[26,12]],accent);
+    E(-44,-8,15,11,BG(-47,-11,24),-.2);
+    E(-58,-3,11,6.4,body,-.1);smile(-56,2,5,detail);
+    eye(-40,-13,5.8);cheek(-30,-3);
+    [[-52,26],[-38,34],[-20,38],[24,36]].forEach(p=>{
+      ctx.strokeStyle="rgba(90,180,230,.9)";ctx.lineWidth=2.6*s;
+      ell(ctx,p[0]*s,p[1]*s,4.6*s,4.6*s);ctx.stroke();});
+    hi(-16,-18,13,5.5);
+    break;}
+  case "dragon":{ /* sitting, spread wings, horns, smoke curl */
+    E(-38,-6,24,30,AG(-40,-10,42),.62);E(38,-6,24,30,AG(40,-10,42),-.62);
+    Q(-52,-26,-40,-2,-46,22,4,"rgba(122,26,18,.5)");
+    Q(52,-26,40,-2,46,22,4,"rgba(122,26,18,.5)");
+    Q(28,36,54,42,52,18,10,D);P([[52,18],[62,8],[60,24]],accent);
+    E(-24,46,13,6.4,D);E(24,46,13,6.4,D);
+    EO(0,14,32,35,BG(0,5,50));
+    E(0,24,19,22,G(0,23,30,"#fff3d6",belly));
+    [-2,8,18,28,38].forEach(y=>Q(-13,y,0,y+5,13,y,3.2,"rgba(194,78,18,.45)"));
+    Q(-28,8,-44,20,-40,34,11,body);Q(28,8,44,20,40,34,11,body);
+    dot(-40,36,5,belly);dot(40,36,5,belly);
+    P([[-18,-38],[-26,-56],[-8,-44]],belly);P([[18,-38],[26,-56],[8,-44]],belly);
+    EO(0,-28,24,20,BG(0,-31,35));
+    E(0,-15,14,9.4,belly);
+    dot(-6,-18,2.4,detail);dot(6,-18,2.4,detail);
+    P([[-9,-10],[-4,-10],[-6.5,-3]],"#ffffff");P([[4,-10],[9,-10],[6.5,-3]],"#ffffff");
+    eye(-11,-33,6.2);eye(11,-33,6.2);
+    cheek(-18,-22);cheek(18,-22);
+    Q(14,-14,26,-20,24,-30,3.4,"rgba(150,160,170,.75)");
+    E(24,-33,5,4,"rgba(180,190,200,.7)");
+    hi(-13,-42,10,5.5);
+    break;}
+  case "fenix":{ /* flame wings, crest, ribbon tail */
+    P([[-8,30],[-20,58],[-8,52],[0,34]],accent);
+    P([[2,32],[0,60],[10,52],[10,32]],detail);
+    P([[12,28],[22,54],[28,44],[18,26]],accent);
+    E(-30,-14-flap,17,32,AG(-32,-18,44),.55);E(30,-14-flap,17,32,AG(32,-18,44),-.55);
+    E(-24,-2-flap*.6,12,22,G(-25,-5,32,"#ffd94d",detail),.5);
+    E(24,-2-flap*.6,12,22,G(25,-5,32,"#ffd94d",detail),-.5);
+    EO(0,10,27,33,BG(0,2,47));E(0,20,16,20,G(0,19,28,"#ffe98a",belly));
+    [[-14,-38,-.5],[-6,-46,-.18],[3,-48,.12],[11,-43,.42]].forEach(f=>
+      E(f[0],f[1],5.4,12,accent,f[2]));
+    EO(0,-26,19,17.5,BG(0,-29,28));
+    P([[-8,-20],[8,-20],[0,-9]],detail);
+    eye(-8,-29,5.8);eye(8,-29,5.8);cheek(-14,-20);cheek(14,-20);
+    E(-10,44,8.4,4,detail);E(10,44,8.4,4,detail);
+    hi(-11,-16,10,5);
+    break;}
+  case "capullo":{ /* sleeping cocoon hanging from a leaf */
+    LN(0,-58,0,-34,3,detail);
+    E(16,-52,20,8,accent,-.42);LN(-2,-46,30,-58,2.6,shade(accent,-34));
+    EO(0,6,29,42,BG(0,-4,54));
+    [-26,-12,2,16,30].forEach(y=>Q(-24,y,0,y+8,24,y,4,"rgba(122,154,61,.55)"));
+    E(0,34,17,10,G(0,33,24,belly,shade(belly,-16)));
+    happy(-10,-14,5.6);happy(10,-14,5.6);
+    E(0,-4,4.4,5.4,detail);
+    cheek(-17,-6);cheek(17,-6);hi(-13,-26,10,5.5);
+    ctx.font="700 15px Fredoka,sans-serif";ctx.textAlign="center";
+    ctx.fillStyle="rgba(90,130,70,.85)";ctx.fillText("z",30,-30);
+    ctx.font="700 11px Fredoka,sans-serif";ctx.fillText("z",39,-40);
+    break;}
+  case "ballena":{ /* huge gentle body, belly grooves, spout */
+    P([[36,-8],[60,-30],[54,-6],[62,12],[40,8]],accent);
+    EO(-4,4,50,30,BG(-8,-6,62),-.08);
+    E(-6,19,38,14,G(-6,18,48,"#ffffff",belly),-.06);
+    [-34,-22,-10,2,14].forEach(x=>Q(x,12,x+3,22,x,30,3,"rgba(29,78,107,.4)"));
+    P([[-6,22],[8,42],[18,20]],accent);
+    E(-46,-2,14,12,BG(-49,-5,24),-.15);
+    smile(-52,6,6,detail);
+    eye(-40,-8,6);cheek(-30,2);
+    Q(-34,-24,-38,-38,-46,-44,4,"rgba(90,180,230,.9)");
+    Q(-30,-25,-30,-40,-36,-48,4,"rgba(90,180,230,.9)");
+    Q(-26,-24,-22,-38,-16,-44,4,"rgba(90,180,230,.9)");
+    dot(-47,-46,3.4,"rgba(90,180,230,.9)");dot(-15,-46,3.4,"rgba(90,180,230,.9)");
+    hi(-20,-16,14,6);
+    break;}
   default:{
     EO(0,16,30,32,BG(0,10,42));EO(0,-22,24,22,BG(0,-26,32));
     eye(-10,-24,6);eye(10,-24,6);smile(0,-16,7);cheek(-18,-15);cheek(18,-15);
@@ -2118,7 +2504,15 @@ const BIOME_ART={
  volcan:{g:["#6e5a63","#62505a","#7a6872","#57464f"],patch:"rgba(35,22,32,.26)",speck:"#46363f",
   blade:"#9e6a4a",bladeL:"#c98a5e",flower:["#ff9e5e","#ffd94d","#e8d8ff"],
   path:["#8a7570","#9c8882","#655250","#4e3f3d"],tall:["#8a5a44","#6b4230","#a87452","#e0a878"],
-  plaza:["#7d6a74","#6e5a66","#8f7c88","#46363f"]}};
+  plaza:["#7d6a74","#6e5a66","#8f7c88","#46363f"]},
+ jardin:{g:["#4fbf7a","#42ad68","#63cc8a","#37985c"],patch:"rgba(20,110,70,.22)",speck:"#2a8a52",
+  blade:"#1f8a4c",bladeL:"#8fe388",flower:["#ff5d8f","#ffd94d","#c77dff","#ffffff"],
+  path:["#f0deb2","#f8ecc8","#c8a86e","#b08d55"],tall:["#1f8a4c","#146b3a","#2fae62","#ffe98a"],
+  plaza:["#f2e2ba","#e8d2a2","#faf0d4","#b89a68"]},
+ montana:{g:["#8a9a7d","#7d8f70","#99aa8a","#6f8062"],patch:"rgba(70,85,60,.24)",speck:"#5e7052",
+  blade:"#4a7a3f",bladeL:"#a8c686",flower:["#ffffff","#ffd94d","#ffafcc"],
+  path:["#c9bfa8","#d8cfba","#9a8f78","#7d7260"],tall:["#3a6b3a","#2a5230","#4c8a4c","#d8e8a8"],
+  plaza:["#d8d2c2","#c6bfae","#eae4d4","#8a8272"]}};
 const BIOME_COLORS={};for(const k in BIOME_ART)BIOME_COLORS[k]=BIOME_ART[k].g;
 /* deterministic per-tile / per-object hash (stable while the camera moves) */
 function thash(x,y,s){let n=(Math.imul(x|0,374761393)+Math.imul(y|0,668265263)+Math.imul(s|0,2246822519))|0;
@@ -2217,13 +2611,20 @@ function genWorld(){
   /* water & lava: the old landmarks, doubled, plus new ones per biome */
   stampEllipse(150,110,15,10,3,false);          /* Lago Central */
   stampEllipse(224,60,12,7,3,false);stampEllipse(72,102,9,6,3,false);
-  stampEllipse(176,194,9,5.5,3,false);stampEllipse(124,60,7,4.5,3,false);
+  stampEllipse(172,196,8,5.5,3,false);stampEllipse(124,60,7,4.5,3,false);
   stampEllipse(78,132,6,4,3,false);             /* oasis del desierto */
   stampEllipse(66,88,6,4,3,false);              /* poza de la selva */
   stampEllipse(84,58,7,4,3,false);              /* lago helado */
   stampEllipse(228,30,9,5,3,false);             /* bahía de la playa */
-  stampEllipse(268,96,10,7,4,false);stampEllipse(210,158,7,5.5,4,false);
+  stampEllipse(268,96,10,7,4,false);stampEllipse(224,136,7,5.5,4,false);
   stampEllipse(282,140,6,4,4,false);
+  /* El Río de las Flores winds down the east side of El Jardín del
+     Río. Stamped onlyGround so roads and the plaza keep their tiles —
+     where the road crosses, it crosses as a bridge. */
+  for(let i=0;i<=26;i++){const t=i/26;
+    const rx=258+Math.sin(t*Math.PI*2.2)*4+t*4,ry=138+t*66;
+    stampEllipse(rx,ry,3.1,3.4,3,true);}
+  stampEllipse(264,206,8,5,3,true);            /* poza del río */
   /* tall grass: along routes, senderos, spur clearings, town outskirts,
      the lake shore, and wild meadows scattered over the bigger island.
      Habitats are unchanged — nearest pueblo still picks the roster. */
@@ -2249,7 +2650,7 @@ function genWorld(){
     if(Math.hypot(nearestTown(x,y).x-x,nearestTown(x,y).y-y)<19)continue;
     stampEllipse(x,y,3+srand()*2.4,2.4+srand()*1.8,2,true);}
   /* buildings: Centro, gimnasio, three casas — plus two outer casas */
-  const outerCasaY=[1,1,1,1,1,1],outerCasaYE=[1,6,1,6,1,1]; /* keep doors off the road */
+  const outerCasaY=[1,1,1,1,1,1,1,1],outerCasaYE=[1,6,1,6,1,1,1,6]; /* keep doors off the road */
   TOWNS.forEach((t,ti)=>{
     buildings.push({x:t.x-7,y:t.y-5,w:5,h:4,kind:"centro",town:t.id,label:"CENTRO ✚",color:"#fff7e8",roof:"#e63946"});
     buildings.push({x:t.x+3,y:t.y-5,w:5,h:4,kind:"gimnasio",town:t.id,label:"GIMNASIO ★",color:"#fff3d6",roof:t.roof});
@@ -2267,7 +2668,8 @@ function genWorld(){
   /* decoration at the old density over four times the land */
   const decoKinds={granja:["tree","tree","flower","tuft","rock"],desierto:["cactus","cactus","rock","tuft"],
     selva:["tree","tree","tree","flower","tuft"],nieve:["pine","pine","rock","tuft"],
-    playa:["palm","palm","flower","rock","tuft"],volcan:["rock","rock","deadTree","tuft"]};
+    playa:["palm","palm","flower","rock","tuft"],volcan:["rock","rock","deadTree","tuft"],
+    jardin:["tree","flower","flower","tuft","tree"],montana:["pine","pine","rock","tuft","rock"]};
   for(let i=0;i<12000;i++){const x=Math.floor(drand()*MW),y=Math.floor(drand()*MH);
     if(tileAt(x,y)!==0||inBuilding(x,y,1))continue;
     const t=nearestTown(x,y);if(Math.hypot(t.x-x,t.y-y)<10)continue;
@@ -2285,6 +2687,10 @@ function genWorld(){
   cluster(268,96,["rock","deadTree","rock"],8,13);
   cluster(210,158,["rock","deadTree","tuft"],7,10);
   cluster(150,196,["tree","flower","tuft"],8,12);
+  cluster(252,158,["tree","flower","flower","tuft"],9,10);   /* río norte */
+  cluster(250,192,["flower","tree","flower","tuft"],9,10);   /* río sur */
+  cluster(196,174,["rock","pine","rock","pine"],9,11);       /* cumbre */
+  cluster(172,196,["pine","rock","tuft"],7,10);              /* lago de la montaña */
   for(const e of spurEnds)cluster(e.x,e.y,
     decoKinds[nearestTown(e.x,e.y).biome],5,6.4);
   /* no solid deco hugging a road, plaza or clearing — corridors stay
@@ -2302,7 +2708,7 @@ function genWorld(){
      checked clear of doors, NPCs and the plaza walkways. */
   TOWNS.forEach(t=>{
     const shadeKind={granja:"tree",desierto:"cactus",selva:"tree",nieve:"pine",
-      playa:"palm",volcan:"deadTree"}[t.biome];
+      playa:"palm",volcan:"deadTree",jardin:"tree",montana:"pine"}[t.biome];
     [[-10,-5],[10,-5],[0,-6],[-10,6],[10,6]].forEach(o=>addDeco(t.x+o[0],t.y+o[1],shadeKind));
     [[-9,-5],[9,-5],[-9,5],[9,5]].forEach(o=>addDeco(t.x+o[0],t.y+o[1],"lamp"));
     [[-6,-6],[6,-6],[-6,6],[6,6],[-11,-2],[11,-2]].forEach((o,i)=>
@@ -2311,14 +2717,14 @@ function genWorld(){
   /* NPCs: guardian + four vecinos per pueblo */
   const skins=["#f2c49b","#c98a5e","#8a5a3b","#ffe0bd"];
   const outfits=["#e76f51","#2a9d8f","#e9c46a","#6a6fd8","#ef476f","#118ab2"];
-  const vecinoC=["Tomás","Valeria","Bruno","Clara","Andrés","Paola"];
-  const vecinoD=["Lucía","Emilio","Renata","Felipe","Irene","Simón"];
+  const vecinoC=["Tomás","Valeria","Bruno","Clara","Andrés","Paola","Celia","Roque"];
+  const vecinoD=["Lucía","Emilio","Renata","Felipe","Irene","Simón","Luz","Nico"];
   TOWNS.forEach((t,ti)=>{
     npcs.push({id:"guardian-"+t.id,x:t.x+5.5,y:t.y-0.4,name:t.guardian,kind:"guardian",town:t.id,
       skin:skins[ti%4],outfit:t.color,hat:"star"});
-    npcs.push({id:"npc-"+t.id+"-a",x:t.x-6.2,y:t.y+0.2,name:["Abuela Rosa","Don Pedro","Luna","Mateo","Carmen","Iker"][ti],
+    npcs.push({id:"npc-"+t.id+"-a",x:t.x-6.2,y:t.y+0.2,name:["Abuela Rosa","Don Pedro","Luna","Mateo","Carmen","Iker","Marisol","Andrés"][ti],
       kind:"npc",town:t.id,skin:skins[(ti+1)%4],outfit:outfits[ti%6],hat:ti%2?"cap":"bun",slot:0});
-    npcs.push({id:"npc-"+t.id+"-b",x:t.x+1.5,y:t.y+1.8,name:["Sofía","Diego","Valentina","Hugo","Alma","Renata"][ti],
+    npcs.push({id:"npc-"+t.id+"-b",x:t.x+1.5,y:t.y+1.8,name:["Sofía","Diego","Valentina","Hugo","Alma","Renata","Violeta","Gonzalo"][ti],
       kind:"npc",town:t.id,skin:skins[(ti+2)%4],outfit:outfits[(ti+3)%6],hat:ti%2?"bun":"cap",slot:1});
     npcs.push({id:"npc-"+t.id+"-c",x:t.x-11,y:t.y+outerCasaY[ti]+3.6,name:vecinoC[ti],
       kind:"npc",town:t.id,skin:skins[(ti+3)%4],outfit:outfits[(ti+1)%6],hat:ti%2?"bun":"cap",slot:2});
@@ -2332,13 +2738,16 @@ function genWorld(){
     outer:for(let r=0;r<6;r++)for(let oy=-r;oy<=r;oy++)for(let ox=-r;ox<=r;ox++){
       const cx=Math.floor(px)+ox,cy=Math.floor(py)+oy;
       if(tileAt(cx,cy)===1&&!inBuilding(cx,cy,0)){px=cx+0.5;py=cy+0.5;break outer}}
+    lv=Math.min(lv,nearestTown(px,py).lv+7);
     npcs.push({id:id,x:px,y:py,name:name,kind:"trainer",
       skin:skins[tn%4],outfit:outfits[(tn+2)%6],hat:"cap",
       team:team.map(sp=>[sp,lv+irnd(0,2)]),route:route});};
-  const trainerNames=["Paco","Nina","Tomás","Lupe","Bruno","Mila","Óscar","Tania","Raúl","Inés","Félix","Cora"];
+  const trainerNames=["Paco","Nina","Tomás","Lupe","Bruno","Mila","Óscar","Tania","Raúl","Inés","Félix","Cora",
+    "Alma","Renzo","Celia","Darío"];
   const trainerTeams=[["conejo","abeja"],["iguana","culebra"],["mono","mariposa"],["buho","conejo"],
     ["pinguino","llama"],["lobo","buho"],["cangrejo","pez"],["gato","flamenco"],
-    ["murcielago","escorpion"],["caballo","jabali"],["oveja","cerdo"],["rana","ajolote"]];
+    ["murcielago","escorpion"],["caballo","jabali"],["oveja","cerdo"],["rana","ajolote"],
+    ["pato","mariposa"],["capibara","rana"],["burro","buitre"],["llama","aguila"]];
   let tn=0;
   for(let i=0;i<TOWNS.length;i++){const a=TOWNS[i],b=TOWNS[(i+1)%TOWNS.length];
     [0.36,0.68].forEach(tt=>{
@@ -2349,12 +2758,15 @@ function genWorld(){
         Math.round(lerp(a.lv,b.lv,tt))+3,px,py,i,tn);
       tn++;});}
   const extraNames=["Vera","Santi","Lola","Marco","Nora","Alba","Rubén","Carla","Emilio",
-    "Frida","Gael","Helena","Iván","Julia","Kiko","Lidia","Mario","Nadia"];
+    "Frida","Gael","Helena","Iván","Julia","Kiko","Lidia","Mario","Nadia",
+    "Olga","Pablo","Queta","Ramón","Sara","Teo"];
   const extraTeams=[["potro","gato"],["cerdo","abeja"],["camello","conejo"],
     ["escorpion","iguana"],["culebra","zorro"],["capibara","rana"],["panda","mono"],
     ["tucan","mariposa"],["ajolote","rana"],["lobo","conejo"],["buho","llama"],
     ["pinguino","zorroNieve"],["flamenco","pez"],["cangrejo","tortuga"],["gato","abeja"],
-    ["leonito","jabali"],["murcielago","caballo"],["aguila","coyote"]];
+    ["leonito","jabali"],["murcielago","caballo"],["aguila","coyote"],
+    ["arana","abeja"],["perezoso","ajolote"],["armadillo","pato"],
+    ["lagarto","burro"],["carnero","lobo"],["buitre","caballo"]];
   let en=0;
   for(let i=0;i<TOWNS.length;i++){const a=TOWNS[i],b=TOWNS[(i+1)%TOWNS.length];
     const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy);
@@ -2368,7 +2780,7 @@ function genWorld(){
        passes ~1 tile from them, so they could be battled right
        across El Silencio's wall. They wait deeper into their own
        pueblo's land (6+ tiles past the boundary) until it opens. */
-    const arc=arcPoint(a,b,[0.5,0.64,0.5,0.5,0.5,0.36][i]);
+    const arc=arcPoint(a,b,[0.5,0.64,0.5,0.5,0.5,0.36,0.5,0.3][i]);
     placeTrainer("trainer-"+(12+en),extraNames[en],extraTeams[en],
       Math.round(lerp(a.lv,b.lv,0.5))+3,arc.x+arc.px*2.2,arc.y+arc.py*2.2,i,12+en);
     en++;}
@@ -2408,17 +2820,32 @@ function genWorld(){
      "¡Viajar con palabras es lo mejor!"],
     ["El pastor Elián","La hierba alta guarda criaturas de cada pueblo. ¡Atrápalos!",
      "Tall grass hides each town's criaturas. Catch them all!",
-     "Mis ovejas bailan en la hierba alta."]];
+     "Mis ovejas bailan en la hierba alta."],
+    ["La jardinera Luz","El río lleva flores hasta La Montaña. Los patos conocen el camino.",
+     "The river carries flowers to the Mountain. The ducks know the way.",
+     "¡El río canta y las flores bailan otra vez!"],
+    ["El montañero Roque","En la cumbre, el viento dice tu nombre. Escucha…",
+     "At the summit, the wind says your name. Listen…",
+     "El viento cuenta historias otra vez. ¡Qué bonito!"]];
+  /* clearing folk stand on dry land even when a spur ends by the river */
+  const drySpot=(x,y)=>{
+    if(canStand(x,y))return{x:x,y:y};
+    for(let r=1;r<=6;r++)for(let oy=-r;oy<=r;oy++)for(let ox=-r;ox<=r;ox++){
+      if(Math.max(Math.abs(ox),Math.abs(oy))!==r)continue;
+      if(canStand(x+ox,y+oy))return{x:x+ox,y:y+oy};}
+    return{x:x,y:y};};
   spurEnds.forEach((e,i)=>{
     const town=nearestTown(e.x,e.y);
     if(i%2===0){const w=wanderers[(i/2)%wanderers.length];
-      npcs.push({id:"wanderer-"+i,x:e.x+2.1,y:e.y+1.1,name:w[0],kind:"wanderer",
+      const p=drySpot(e.x+2.1,e.y+1.1);
+      npcs.push({id:"wanderer-"+i,x:p.x,y:p.y,name:w[0],kind:"wanderer",
         town:town.id,es:w[1],en:w[2],es2:w[3],
         skin:skins[i%4],outfit:outfits[(i+2)%6],hat:i%4?"cap":"bun"});}
-    else npcs.push({id:"sign-spur-"+i,x:e.x-2.1,y:e.y+1.1,name:"Claro escondido",
+    else{const p=drySpot(e.x-2.1,e.y+1.1);
+      npcs.push({id:"sign-spur-"+i,x:p.x,y:p.y,name:"Claro escondido",
       kind:"sign",town:town.id,
       es:"Un claro escondido de "+town.name+". Los objetos brillantes viven aquí.",
-      en:"A hidden clearing near "+town.en+". Sparkling items live here."});
+      en:"A hidden clearing near "+town.en+". Sparkling items live here."});}
   });
   /* landmark signposts */
   [["Lago Central",147.5,122.5,"El corazón de la isla. El Camino del Lago vuelve a La Granja.",
@@ -2434,7 +2861,11 @@ function genWorld(){
    ["Mirador del Volcán",264,108,"Desde aquí se ve todo el círculo de pueblos.",
     "From here you can see the whole circle of towns."],
    ["Camino del Lago",153.5,150,"Al norte: el Lago Central. Al sur: La Granja, tu casa.",
-    "North: Lago Central. South: La Granja, your home."]]
+    "North: Lago Central. South: La Granja, your home."],
+   ["Río de las Flores",252.5,183.5,"El río canta junto al jardín. Los patos y las capibaras nadan aquí.",
+    "The river sings beside the garden. Ducks and capybaras swim here."],
+   ["La Cumbre",190.5,199.5,"Desde la cumbre se ven los ocho pueblos del círculo.",
+    "From the summit you can see all eight towns of the circle."]]
   .forEach((sg,i)=>npcs.push({id:"sign-"+i,x:sg[1],y:sg[2],name:sg[0],kind:"sign",
     town:nearestTown(sg[1],sg[2]).id,es:sg[3],en:sg[4]}));
   /* El Silencio waits at home for the finale */
@@ -2459,7 +2890,7 @@ function isSolid(x,y){
 function canStand(x,y){const r=0.32;
   return !isSolid(x-r,y-r)&&!isSolid(x+r,y-r)&&!isSolid(x-r,y+r)&&!isSolid(x+r,y+r);}
 function npcVisible(n){
-  if(n.kind==="silencio")return S.medallas.length>=6&&!S.flags.completed;
+  if(n.kind==="silencio")return S.medallas.length>=TOWNS.length&&!S.flags.completed;
   return true;
 }
 
@@ -2512,18 +2943,20 @@ function celebrateColorReturn(){
 /* ---- Mist gates: soft difficulty gating ----
    El Silencio's mist blocks pueblos more than one step beyond your
    medalla count, so the ring is guided Granja→Desierto→Selva→Nieve→
-   Playa→Volcán, while one pueblo ahead stays reachable (spicy, scaled).
-   Backtracking and fast-travel to visited pueblos are always open, and
-   a save already beyond a gate is never trapped (see updatePlayer).
-   After the finale every blockage is gone. */
-const GATES=[[0,1],[1,2],[2,3],[3,4],[4,5],[0,5]].map(pair=>{
+   Playa→Volcán→Jardín del Río→La Montaña, while one pueblo ahead
+   stays reachable (spicy, scaled). The [0,7] gate walls the shortcut
+   east from home into La Montaña's land. Backtracking and fast-travel
+   to visited pueblos are always open, and a save already beyond a
+   gate is never trapped (see updatePlayer). After the finale every
+   blockage is gone. */
+const GATES=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[0,7]].map(pair=>{
   const a=TOWNS[pair[0]],b=TOWNS[pair[1]];
   const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy);
   return{id:b.id,destIdx:pair[1],dest:b,x:(a.x+b.x)/2,y:(a.y+b.y)/2,
     ux:dx/L,uy:dy/L,px:-dy/L,py:dx/L};
 });
 let mistPuffs=[],lastMistMsg=0;const gateDissolve={};
-function allowedTownIdx(){return S.flags.completed?5:Math.min(5,S.medallas.length+1)}
+function allowedTownIdx(){return S.flags.completed?TOWNS.length-1:Math.min(TOWNS.length-1,S.medallas.length+1)}
 function gateActive(gt){return gt.destIdx>allowedTownIdx()}
 function regionBlocked(x,y){
   if(S.flags.completed)return false;
@@ -2569,7 +3002,8 @@ function drawGate(ctx,gt,tp,camX,camY){
     const fade=1-progress;
     /* themed debris at the base of the wall */
     const debris={selva:"#2f5e35",nieve:"#d8ecf7",playa:"#c9b8a0",
-      volcan:"#4a3542",desierto:"#c98a5e",granja:"#8a7a6a"}[gt.dest.biome];
+      volcan:"#4a3542",desierto:"#c98a5e",granja:"#8a7a6a",
+      jardin:"#2f7a5e",montana:"#6b7a72"}[gt.dest.biome];
     for(let i=-8.2;i<=8.2;i+=1.35){
       const bx=sx+gt.px*i*tp,by=sy+gt.py*i*tp+tp*0.34;
       const rr2=tp*Math.max(0.2,0.52-Math.abs(i)*0.03)*(1+progress*0.25);
@@ -2580,6 +3014,14 @@ function drawGate(ctx,gt,tp,camX,camY){
       if(gt.dest.biome==="selva"){ctx.strokeStyle="rgba(29,80,40,"+(0.85*fade)+")";
         ctx.lineWidth=3;ctx.beginPath();
         ctx.arc(bx,by-rr2*0.4,rr2*0.75,Math.PI*1.05,Math.PI*1.95);ctx.stroke();}
+      if(gt.dest.biome==="jardin"){ctx.fillStyle="rgba(255,93,143,"+(0.85*fade)+")";
+        ell(ctx,bx,by-rr2*0.55,rr2*0.3,rr2*0.3);ctx.fill();
+        ctx.fillStyle="rgba(255,217,77,"+(0.9*fade)+")";
+        ell(ctx,bx,by-rr2*0.55,rr2*0.14,rr2*0.14);ctx.fill();}
+      if(gt.dest.biome==="montana"){ctx.strokeStyle="rgba(70,85,75,"+(0.85*fade)+")";
+        ctx.lineWidth=3;ctx.beginPath();
+        ctx.moveTo(bx-rr2*0.6,by);ctx.lineTo(bx,by-rr2*0.95);
+        ctx.lineTo(bx+rr2*0.6,by);ctx.stroke();}
     }
     /* swirling mist wall */
     for(let row=-1;row<=1;row++)for(let i=-8.7;i<=8.7;i+=1.45){
@@ -2951,10 +3393,16 @@ function paintBuilding(ctx,b,sx,sy,tp,t){
     for(let cx2=tp*0.2;cx2<w;cx2+=tp*0.42){
       ctx.beginPath();ctx.moveTo(lerp(cx2,w/2,0.16),ridgeY);
       ctx.lineTo(cx2,eaveY);ctx.stroke();}
-    if(biome==="selva"){ /* leaf scallops over the tiles */
+    if(biome==="selva"||biome==="jardin"){ /* leaf scallops over the tiles */
       ctx.fillStyle="rgba(20,90,40,.4)";
       for(let i=0;i<9;i++){const px=tp*0.3+i*(w-tp*0.6)/8;
         ell(ctx,px,eaveY-tp*0.16,tp*0.17,tp*0.11);ctx.fill();}}
+    if(biome==="montana"){ /* slate seams + a dusting of summit snow */
+      ctx.strokeStyle="rgba(40,55,45,.4)";ctx.lineWidth=2;
+      for(let i=0;i<3;i++){const px=w*(0.24+i*0.26),py=lerp(ridgeY,eaveY,0.4+i*0.18);
+        ctx.beginPath();ctx.moveTo(px-tp*0.18,py);ctx.lineTo(px+tp*0.18,py);ctx.stroke();}
+      ctx.fillStyle="rgba(255,255,255,.75)";
+      ell(ctx,w*0.5,ridgeY+tp*0.16,w*0.18,tp*0.1);ctx.fill();}
     if(biome==="volcan"){ /* ember cracks in the slate */
       ctx.strokeStyle="rgba(255,140,50,.55)";ctx.lineWidth=1.9;
       for(let i=0;i<3;i++){const px=w*(0.24+i*0.26),py=lerp(ridgeY,eaveY,0.42+i*0.16);
@@ -3253,8 +3701,8 @@ function paintTile(ctx,x,y,sx,sy,tp,town,t,nb,gt){
   /* living ground detail (shows through soft path/grass edges).
      Grass blades themselves paint live in drawGrassSway so they can
      sway every frame; only the still details bake into the cache. */
-  if(biome==="granja"||biome==="selva"){
-    if(h3<0.08){for(let i=0;i<2;i++){
+  if(biome==="granja"||biome==="selva"||biome==="jardin"){
+    if(h3<(biome==="jardin"?0.2:0.08)){for(let i=0;i<2;i++){
       const fx=sx+tp*(0.25+thash(x,y,33+i)*0.5),fy=sy+tp*(0.3+thash(x,y,35+i)*0.45);
       ctx.fillStyle=A.flower[(x+y+i)%A.flower.length];
       ell(ctx,fx,fy,tp*0.055,tp*0.055);ctx.fill();
@@ -3276,6 +3724,12 @@ function paintTile(ctx,x,y,sx,sy,tp,town,t,nb,gt){
       const gx=sx+tp*(0.25+h1*0.5),gy=sy+tp*(0.3+h2*0.45),gr=tp*0.07;
       ctx.beginPath();ctx.moveTo(gx-gr,gy);ctx.lineTo(gx+gr,gy);
       ctx.moveTo(gx,gy-gr);ctx.lineTo(gx,gy+gr);ctx.stroke();}
+  }else if(biome==="montana"){ /* rocky slope: stones, sparse tufts */
+    if(h2<0.3){ctx.fillStyle=A.speck;ctx.globalAlpha=0.55;
+      ell(ctx,sx+tp*(0.24+h1*0.5),sy+tp*(0.34+h3*0.4),tp*0.09,tp*0.06);ctx.fill();
+      ctx.globalAlpha=1;}
+    if(h3<0.07){ctx.fillStyle=A.flower[(x+y)%A.flower.length];
+      ell(ctx,sx+tp*(0.3+h1*0.4),sy+tp*0.5,tp*0.05,tp*0.05);ctx.fill();}
   }else{ /* volcan ash */
     ctx.fillStyle=A.speck;ctx.globalAlpha=0.6;
     ell(ctx,sx+tp*(0.22+h1*0.5),sy+tp*(0.3+h2*0.45),tp*0.045,tp*0.03);ctx.fill();
@@ -3305,7 +3759,7 @@ function paintTile(ctx,x,y,sx,sy,tp,town,t,nb,gt){
       ctx.strokeStyle="rgba(255,255,255,"+ga+")";ctx.lineWidth=2.6;
       const gx=sx+tp*(0.24+h1*0.5),gy=sy+tp*(0.26+h3*0.45);
       ctx.beginPath();ctx.moveTo(gx-tp*0.09,gy);ctx.lineTo(gx+tp*0.09,gy);ctx.stroke();}
-    if(h3<0.05&&!land&&(biome==="granja"||biome==="selva")){
+    if(h3<0.05&&!land&&(biome==="granja"||biome==="selva"||biome==="jardin")){
       ctx.fillStyle="#2f9e5f";ell(ctx,sx+tp*0.5,sy+tp*0.52,tp*0.2,tp*0.14);ctx.fill();
       ctx.fillStyle="#ff8fab";ell(ctx,sx+tp*0.56,sy+tp*0.46,tp*0.055,tp*0.055);ctx.fill();}
     /* foam where water meets land */
@@ -3465,7 +3919,7 @@ function drawGrassSway(ctx,tp,x0,x1,y0,y1){
           ell(ctx,bx+lean,by-bh,tp*0.04,tp*0.068);ctx.fill();ctx.globalAlpha=1;}}
     }else if(t===0){ /* ground blades, per biome */
       const lean0=wind*1.1+brush*0.6;
-      if(biome==="granja"||biome==="selva"){
+      if(biome==="granja"||biome==="selva"||biome==="jardin"){
         if(h2<0.62)for(let i=0;i<3;i++){
           const bx=sx+tp*(0.2+h1*0.55)+(i-1)*tp*0.13;
           bladeShape(ctx,bx,sy+tp*(0.62+h3*0.3),tp*(0.18+thash(x,y,30+i)*0.12),tp*0.045,
@@ -3479,6 +3933,10 @@ function drawGrassSway(ctx,tp,x0,x1,y0,y1){
         if(h2>0.86)for(let i=0;i<3;i++)
           bladeShape(ctx,sx+tp*(0.36+i*0.15),sy+tp*0.88,tp*0.22,tp*0.04,
             wind*0.8+brush*0.4,i%2?A.blade:A.bladeL);
+      }else if(biome==="montana"){
+        if(h2>0.72)for(let i=0;i<3;i++)
+          bladeShape(ctx,sx+tp*(0.34+i*0.16),sy+tp*0.88,tp*0.24,tp*0.04,
+            lean0+Math.sin(gameT*3.1+i*1.7+x)*tp*0.012,i%2?A.blade:A.bladeL);
       }
     }else{ /* path-edge fringe where the path meets grass below */
       const nD=tileAt(x,y+1);
@@ -3756,7 +4214,7 @@ function fillArt(container,mons){container.querySelectorAll(".artSlot").forEach(
   if(mons[i])el.appendChild(creatureCanvas(mons[i].sp,74));});}
 function statLine(){return '<div class="statLine">🌽 Bolas de maíz: '+S.balls
   +" &nbsp;·&nbsp; 🧃 Jugos: "+S.potions+" &nbsp;·&nbsp; ✨ Semillas: "+S.semillas
-  +" &nbsp;·&nbsp; ★ Medallas: "+S.medallas.length+" / 6</div>";}
+  +" &nbsp;·&nbsp; ★ Medallas: "+S.medallas.length+" / "+TOWNS.length+"</div>";}
 function showTeam(){
   let html='<button class="closeX" onclick="closePanel()">✕</button>'
    +'<h2>Tu equipo <span class="en">· Your team</span></h2>'
@@ -3783,7 +4241,7 @@ function showTeam(){
 const HAB={};TOWNS.forEach(tw=>tw.enc.forEach(id=>{(HAB[id]=HAB[id]||[]).push(tw)}));
 function habitatsOf(id){
   if(HAB[id])return HAB[id];
-  for(const k in SP)if(SP[k].evo===id)return habitatsOf(k);
+  for(const k in SP)if(SP[k].evo===id||SP[k].altEvo===id)return habitatsOf(k);
   return[TOWNS[0]];}
 function showDex(filter){
   filter=filter||"todos";
@@ -3827,7 +4285,9 @@ function showDexDetail(id,filter){
    +'<div style="text-align:center" id="dexArt"></div>'
    +'<p style="font-weight:800;font-size:16px;line-height:1.5;text-align:center">«'+sp.desc+"»</p>"
    +(sp.evo?'<p style="font-weight:800;text-align:center">Evoluciona a <b>'+SP[sp.evo].name
-      +"</b> en el nivel "+sp.evoLv+"<br><span style='color:#7a9691'>Evolves into "+SP[sp.evo].name+" at level "+sp.evoLv+"</span></p>":"")
+      +(sp.altEvo?"</b> o <b>"+SP[sp.altEvo].name:"")
+      +"</b> en el nivel "+sp.evoLv+"<br><span style='color:#7a9691'>Evolves into "+SP[sp.evo].name
+      +(sp.altEvo?" or "+SP[sp.altEvo].name:"")+" at level "+sp.evoLv+"</span></p>":"")
    +'<p style="font-weight:800;text-align:center;color:#5b7a76">🏡 Vive cerca de · Lives near: '
    +habitatsOf(id).map(tw=>tw.name).join(" · ")+"</p>"
    +'<button class="bigbtn" id="dexHear">🔊 Oír el nombre · Hear it</button>'
@@ -3846,11 +4306,11 @@ function showMap(){
   const currentId=Math.hypot(nearest.x-S.px,nearest.y-S.py)<10?nearest.id:null;
   let html='<button class="closeX" onclick="closePanel()">✕</button>'
    +'<div class="mapHead"><h2>El mapa <span class="en">· The map</span></h2>'
-   +'<div class="sub">Seis pueblos en un círculo. Sal de casa… y vuelve a casa.'
-   +'<br>Six towns in a circle. Leave home… and come back home.</div></div>'
+   +'<div class="sub">Ocho pueblos en un círculo. Sal de casa… y vuelve a casa.'
+   +'<br>Eight towns in a circle. Leave home… and come back home.</div></div>'
    +'<div class="mapLayout"><div class="mapWrap">'
    +'<canvas id="mapCanvas" width="990" height="705" role="img" '
-   +'aria-label="Mapa ilustrado de los seis pueblos: La Granja, Pueblo Desierto, Pueblo Selva, Pueblo Nieve, Pueblo Playa y Pueblo Volcán"></canvas></div>'
+   +'aria-label="Mapa ilustrado de los ocho pueblos: La Granja, Pueblo Desierto, Pueblo Selva, Pueblo Nieve, Pueblo Playa, Pueblo Volcán, El Jardín del Río y La Montaña"></canvas></div>'
    +'<div class="mapSide"><div class="mapLegend">★ Medalla ganada · ☆ por ganar · 🔒 sin visitar<br>'
    +'🌈 Color = palabras salvadas · gris = El Silencio las robó<br>'
    +'🛤️ Senderos y claros esconden objetos · Side paths hide items<br>'
@@ -3977,8 +4437,8 @@ function showMap(){
     g.beginPath();g.arc(x,y,9+prand(i)*8,Math.PI*1.15,Math.PI*1.85);g.stroke();}
   /* faraway islet + whale */
   E(g,40,44,30,11,"#f7e3ae");palm(g,36,44,0.72,false);
-  E(g,598,398,34,13,"#33526b");TRI(g,626,394,646,378,644,402,"#33526b");
-  E(g,584,392,5,4,"#ffffff");
+  E(g,150,450,34,13,"#33526b");TRI(g,178,446,198,430,196,454,"#33526b");
+  E(g,136,444,5,4,"#ffffff");
   /* island */
   blob(g,330,246,314,208,"rgba(10,70,90,.35)",1.2);
   blob(g,330,238,314,208,"#f7e3ae",1.2);
@@ -4040,6 +4500,18 @@ function showMap(){
   Q(g,598,152,612,198,626,238,6,"#f2600c");Q(g,598,152,612,198,626,238,2.6,"#ffd94d");
   E(g,588,142,25,10,"#3a2a33");E(g,588,141,17,6.5,"#f2600c");E(g,588,140,9,3.6,"#ffd94d");
   E(g,614,296,27,11,"#f2600c");E(g,614,294,17,7,"#ffb703");E(g,610,293,7,3,"#fff3b0");
+  blob(g,549,366,105,72,"#3fae6a",3.7);                 /* jardín del río */
+  blob(g,540,374,86,56,"#4fbf7a",1.4);
+  blob(g,452,404,100,62,"#8a9a7d",2.2);                 /* la montaña */
+  blob(g,446,410,80,48,"#99aa8a",4.6);
+  /* mountain peaks with snow caps, behind the town */
+  [[404,414,452,344,500,414],[452,418,500,362,548,418],[356,418,404,366,452,418]]
+  .forEach(pk=>{TRI(g,pk[0],pk[1],pk[2],pk[3],pk[4],pk[5],"#6f8062");
+    TRI(g,pk[2]-13,pk[3]+22,pk[2],pk[3],pk[2]+13,pk[3]+22,"#ffffff");});
+  /* el Río de las Flores down the garden's east side */
+  Q(g,618,292,632,360,606,434,17,"#f7e3ae");Q(g,618,292,632,360,606,434,11,"#57c4d6");
+  Q(g,618,292,632,360,606,434,4,"rgba(255,255,255,.55)");
+  flowers(g,30,462,316,612,428,820);
   /* central lake + rivers */
   Q(g,288,112,302,158,318,196,17,"#f7e3ae");Q(g,288,112,302,158,318,196,11,"#57c4d6");
   Q(g,386,208,428,178,452,132,15,"#f7e3ae");Q(g,386,208,428,178,452,132,9,"#57c4d6");
@@ -4058,10 +4530,10 @@ function showMap(){
   flowers(g,26,240,262,430,330,500);flowers(g,16,250,140,430,190,560);
 
   /* ---------- winding paths (the ring road) ---------- */
-  const CTRL=[[228,400],[46,238],[144,80],[358,56],[580,166],[508,374]];
+  const CTRL=[[228,400],[46,238],[144,80],[358,56],[580,166],[620,308],[502,430],[398,438]];
   const quad=(a,cp,b,t)=>{const u=1-t;return[u*u*a[0]+2*u*t*cp[0]+t*t*b[0],
     u*u*a[1]+2*u*t*cp[1]+t*t*b[1]];};
-  for(let i=0;i<6;i++){const a=pos[TOWNS[i].id],b=pos[TOWNS[(i+1)%6].id],cp=CTRL[i];
+  for(let i=0;i<TOWNS.length;i++){const a=pos[TOWNS[i].id],b=pos[TOWNS[(i+1)%TOWNS.length].id],cp=CTRL[i];
     Q(g,a[0],a[1]+14,cp[0],cp[1],b[0],b[1]+14,19,"rgba(150,105,55,.55)");
     Q(g,a[0],a[1]+14,cp[0],cp[1],b[0],b[1]+14,14,"#ecd29c");
     Q(g,a[0],a[1]+14,cp[0],cp[1],b[0],b[1]+14,7,"#f7e7bd");
@@ -4109,6 +4581,12 @@ function showMap(){
   tufts(g,14,220,330,480,430,760,"#57b85e");
   /* volcán rocks */
   rock(g,500,330,1.05,"#5e4450");rock(g,636,340,0.9,"#5e4450");rock(g,522,206,0.8,"#5e4450");
+  /* jardín trees + montana pines */
+  tree(g,486,338,0.9,["#1d7a44","#2a9e5f","#3fbf6a"]);
+  tree(g,592,332,0.8,["#1d7a44","#2a9e5f","#3fbf6a"]);
+  tree(g,500,404,0.75,["#1d7a44","#2a9e5f","#3fbf6a"]);
+  pine(g,398,398,0.85);pine(g,512,404,0.8);pine(g,430,432,0.7);
+  rock(g,540,428,0.85,"#7d8f70");
 
   /* ---------- towns: plaza, landmark, houses ---------- */
   function bunting(x,y){Q(g,x-44,y-40,x,y-24,x+44,y-40,2.4,"rgba(90,60,20,.65)");
@@ -4159,6 +4637,19 @@ function showMap(){
       house(g,x+26,y+18,44,"#d8c8bc","#3a2a33",{sign:"✚"});
       RR(g,x+40,y-34,13,34,3,"#6b5a52");E(g,x+46,y-36,8,5,"#57463f");
       E(g,x+6,y+22,10,6,"#4a4a55");RR(g,x-2,y+8,16,7,3,"#6b6b78");
+    }else if(t.id==="jardin"){
+      house(g,x-34,y+14,44,"#fff7e8",t.roof,{flag:flag});
+      house(g,x+14,y+16,44,"#ffffff","#e63946",{sign:"✚"});
+      /* flower arch over the plaza */
+      Q(g,x-30,y+18,x,y-26,x+30,y+18,4.4,"#2a8a52");
+      [[-24,-2],[-12,-14],[0,-19],[12,-14],[24,-2]].forEach((f,i)=>
+        E(g,x+f[0],y+f[1],5,5,["#ff5d8f","#ffd94d","#c77dff","#ff8fab","#ffffff"][i]));
+    }else if(t.id==="montana"){
+      house(g,x-34,y+14,46,"#e8dcc8",t.roof,{snow:true,flag:flag});
+      house(g,x+18,y+16,44,"#fff7e8","#e63946",{snow:true,sign:"✚"});
+      /* wind flag on a pole */
+      LN(g,x+52,y+16,x+52,y-30,3.4,"#6f4525");
+      TRI(g,x+52,y-30,x+76,y-23,x+52,y-16,t.color);
     }
     if(vis)bunting(x,y);
     else{/* El Silencio's mist over unvisited towns */
@@ -4177,6 +4668,8 @@ function showMap(){
   cameo("pinguino",156,148,40);cameo("zorroNieve",306,132,48);
   cameo("flamenco",390,82,44);cameo("cangrejo",506,160,38,true);
   cameo("leonito",504,304,44);cameo("murcielago",624,274,38,true);
+  cameo("pato",612,392,42,true);cameo("capibara",560,428,42);
+  cameo("burro",512,420,44,true);cameo("reno",392,428,40);
 
   /* compass rose */
   E(g,48,428,25,25,"rgba(255,250,235,.94)");
@@ -4195,7 +4688,8 @@ function showMap(){
   (function grayscaleStolenRegions(){
     const REGIONS={granja:[350,362,160,88],desierto:[132,330,128,94],
       selva:[116,170,110,110],nieve:[250,94,150,74],
-      playa:[472,104,142,84],volcan:[566,258,106,114]};
+      playa:[472,104,142,84],volcan:[566,258,106,114],
+      jardin:[549,366,105,72],montana:[452,404,100,62]};
     const won=TOWNS.filter(t=>isWon(t.id)).map(t=>REGIONS[t.id]);
     const img=g.getImageData(0,0,base.width,base.height),d=img.data;
     for(let py=0;py<base.height;py++){
@@ -4224,9 +4718,9 @@ function showMap(){
 
   /* ---------- labels + medalla badges (drawn over animation) ---------- */
   const LABEL_OFF={granja:[0,58],desierto:[16,60],selva:[14,60],
-    nieve:[0,-52],playa:[0,-60],volcan:[0,60]};
+    nieve:[0,-52],playa:[0,-60],volcan:[0,60],jardin:[0,58],montana:[0,52]};
   const BADGE_OFF={granja:[-54,-52],desierto:[46,-42],selva:[46,-44],
-    nieve:[50,-34],playa:[-50,-38],volcan:[-48,-46]};
+    nieve:[50,-34],playa:[-50,-38],volcan:[-48,-46],jardin:[52,-46],montana:[-52,-44]};
   function drawLabels(gg){
     TOWNS.forEach(t=>{const p=pos[t.id],vis=isVisited(t.id),won=isWon(t.id);
       const lx=p[0]+LABEL_OFF[t.id][0],ly=p[1]+LABEL_OFF[t.id][1];
@@ -4313,11 +4807,15 @@ function showMap(){
     ctx.restore();
     /* whale spout */
     for(let i=0;i<5;i++){const cy3=(t*0.7+i/5)%1;
-      E(ctx,584+(i-2)*3*cy3,386-cy3*22,2.4,3.4,
+      E(ctx,136+(i-2)*3*cy3,438-cy3*22,2.4,3.4,
         "rgba(255,255,255,"+(0.75*(1-cy3))+")");}
     /* butterflies + abeja on her rounds */
     if(isWon("selva"))butterfly(152+Math.sin(t*0.7)*44,148+Math.cos(t*1.05)*26,t,["#b565d8","#ff8fab"]);
     if(isWon("granja"))butterfly(300+Math.cos(t*0.55)*58,332+Math.sin(t*0.9)*17,t+2,["#57c4d6","#ffd94d"]);
+    if(isWon("jardin"))butterfly(549+Math.sin(t*0.8)*52,330+Math.cos(t*1.1)*18,t+4,["#ff5d8f","#ffd94d"]);
+    const va=t*0.4;
+    if(isWon("montana"))drawCreature(ctx,"buitre",452+Math.cos(va)*54,352+Math.sin(va)*20,42,
+      {t:t,flip:Math.sin(va)>0,phase:3});
     const ba=t*1.35;
     if(isWon("granja"))drawCreature(ctx,"abeja",368+Math.cos(ba)*50,348+Math.sin(ba)*19,32,
       {t:t,flip:Math.sin(ba)>0,phase:4});
@@ -4388,12 +4886,12 @@ function showHelp(fromTitle){
    +"⭐ Ataque débil (★) = pregunta fácil, con <b>cognados</b>. Ataque fuerte (★★★★) = pregunta difícil. ¡Tú eliges el riesgo!<br>"
    +"🌽 Para <b>atrapar</b>, responde la pregunta y lanza una bola de maíz. Debilita primero a la criatura.<br>"
    +"✚ Cura a tu equipo gratis en el <b>Centro</b> de cada pueblo.<br>"
-   +"★ Gana las <b>6 medallas</b> de los guardianes. Cada medalla devuelve palabras robadas por <b>El Silencio</b>.<br>"
+   +"★ Gana las <b>8 medallas</b> de los guardianes de los ocho pueblos. Cada medalla devuelve palabras robadas por <b>El Silencio</b>.<br>"
    +"🌈 Sin medalla, un pueblo está en <b>blanco y negro</b> y su música suena apagada. Gana la medalla y el <b>color y la música</b> vuelven. 🌫️ La niebla de El Silencio cierra los caminos a pueblos demasiado lejanos: sigue el orden del círculo.<br>"
    +"🏡 Al final… <b>vuelve a casa</b>. El círculo se cierra.<br><br>"
    +'<span style="color:#5b7a76">Drag anywhere to move (the floating joystick appears under your thumb), or use arrows/WASD. Tap a person, sign, door, sparkling item, tree, or the water and Pollito walks over to talk, enter, or tell you what it is in Spanish and English — tapping empty ground does nothing. Up close, face something and press the action button (or E): it changes with what you face — Talk, Read, Enter, Pick up, or Look. Tall grass hides wild criaturas. Every road has a pretty sendero and hidden clearings with items and trainers, and Lago Central sits in the island\'s heart — explore! '
    +"Tap outside any text box or menu to close it. Your battle moves are Spanish words — answer right for a super attack! Answer to throw a maíz ball and catch. "
-   +"Heal free at each Centro. Win 6 medals to restore the words El Silencio stole. A town without its medal is black-and-white with muffled music — win it and color and music return. The Silence's mist blocks roads to towns too far ahead, so follow the circle… then come home.</span></div>"
+   +"Heal free at each Centro. Win 8 medals to restore the words El Silencio stole. A town without its medal is black-and-white with muffled music — win it and color and music return. The Silence's mist blocks roads to towns too far ahead, so follow the circle… then come home.</span></div>"
    +'<button class="bigbtn" onclick="'+(fromTitle?"closePanelToTitle()":"closePanel()")+'">¡Entendido! · Got it!</button>',
    fromTitle?closePanelToTitle:null);
 }
@@ -4499,7 +4997,19 @@ const NPC_LINES={
    "¡Volar! Puedo decirlo, y soñarlo también."],
   ["El herrero hace campanas que suenan como canciones.",
    "The blacksmith makes bells that sound like songs.",
-   "Las campanas cantan tu nombre hoy."] ]};
+   "Las campanas cantan tu nombre hoy."] ],
+ jardin:[["Las ____ del jardín ya no tienen nombre… ni color.",
+   "The garden ____ (flowers) have no name anymore… or color.",
+   "¡Flores! Las flores del jardín cantan con el río."],
+  ["Mi pato se llama Río. Nada mejor que yo.",
+   "My duck is named Río (River). He swims better than me.",
+   "Río y yo nadamos juntos otra vez. ¡Cuac!"]],
+ montana:[["El ____ de la cumbre ya no canta… está callado.",
+   "The summit ____ (wind) doesn't sing anymore… it's quiet.",
+   "¡Viento! El viento canta otra vez en la cumbre."],
+  ["Mi burro lleva flores de la montaña al jardín.",
+   "My donkey carries mountain flowers to the garden.",
+   "El burro está feliz. ¡La montaña habla otra vez!"]]};
 /* slots 2-3: the outer-casa vecinos, who teach the bigger map */
 NPC_LINES.granja.push(
  ["El Camino del Lago va al norte. ¡Hay hierba alta y objetos brillantes!",
@@ -4543,6 +5053,20 @@ NPC_LINES.volcan.push(
  ["Forjo campanas pequeñas que suenan como pájaros.",
   "I forge little bells that sound like birds.",
   "Mis campanas cantan con los pájaros."]);
+NPC_LINES.jardin.push(
+ ["El río está al este. ¡Hay patos y capibaras!",
+  "The river is east. There are ducks and capybaras!",
+  "El río brilla como una cinta azul."],
+ ["Planto flores para las abejas y las mariposas.",
+  "I plant flowers for the bees and butterflies.",
+  "¡Las mariposas bailan sobre mis flores!"]);
+NPC_LINES.montana.push(
+ ["La cumbre está al norte. Los buitres vuelan en círculos.",
+  "The summit is north. Vultures fly in circles.",
+  "Desde la cumbre se ve todo el círculo, con colores."],
+ ["El lago de la montaña está al oeste. El agua es fría y dulce.",
+  "The mountain lake is west. The water is cold and sweet.",
+  "El lago canta con el viento. ¡Escucha!"]);
 function townRestored(townId){return S.medallas.includes(townId)}
 
 /* ---------------- Inspect: ¡Mirar! ----------------
@@ -4584,6 +5108,12 @@ function tileInfo(tx,ty){
     for(const m of marks){
       const q=((tx+0.5-m[0])/m[2])**2+((ty+0.5-m[1])/m[3])**2;
       if(q<=1)return{icon:m[4],es:m[5],en:m[6],bodyEs:m[7],bodyEn:m[8]};}
+    if(biome==="jardin")return{icon:"🌸",es:"el río",en:"the river",
+      bodyEs:"Es el Río de las Flores. El agua canta y los patos nadan aquí. No puedes caminar sobre el agua.",
+      bodyEn:"It's the River of Flowers. The water sings and ducks swim here. You can't walk on water."};
+    if(biome==="montana")return{icon:"⛰️",es:"el lago de la montaña",en:"the mountain lake",
+      bodyEs:"Es el lago de la montaña. El agua es fría y dulce. No puedes caminar sobre el agua.",
+      bodyEn:"It's the mountain lake. The water is cold and sweet. You can't walk on water."};
     if(biome==="playa")return{icon:"🌊",es:"el mar",en:"the sea",
       bodyEs:"Es el mar. Las olas cantan y los peces nadan. No puedes caminar sobre el agua.",
       bodyEn:"It's the sea. The waves sing and the fish swim. You can't walk on water."};
@@ -4624,6 +5154,12 @@ function tileInfo(tx,ty){
   if(biome==="volcan")return{icon:"🌋",es:"la ceniza volcánica",en:"volcanic ash",
     bodyEs:"Es ceniza volcánica. La montaña la dejó aquí, gris y suave.",
     bodyEn:"It's volcanic ash. The mountain left it here, gray and soft."};
+  if(biome==="jardin")return{icon:"🌸",es:"el jardín",en:"the garden",
+    bodyEs:"Es el jardín junto al río. Huele a flores y a agua dulce.",
+    bodyEn:"It's the garden beside the river. It smells of flowers and sweet water."};
+  if(biome==="montana")return{icon:"⛰️",es:"la ladera",en:"the mountainside",
+    bodyEs:"Es la ladera de la montaña. El viento sopla y las piedras son viejas.",
+    bodyEn:"It's the mountainside. The wind blows and the stones are old."};
   if(biome==="selva")return{icon:"🌿",es:"el suelo de la selva",en:"the jungle floor",
     bodyEs:"Es el suelo de la selva. Huele a lluvia y a hojas verdes.",
     bodyEn:"It's the jungle floor. It smells of rain and green leaves."};
@@ -4652,13 +5188,17 @@ function decoInfo(d){
       bodyEs:"Es un árbol seco. Ya no tiene hojas, pero los pájaros descansan aquí.",
       bodyEn:"It's a dry tree. It has no leaves anymore, but birds rest here."};
     case "rock":return{icon:"🪨",
-      es:biome==="volcan"?"la piedra volcánica":"la piedra",
-      en:biome==="volcan"?"the volcanic rock":"the rock",
+      es:biome==="volcan"?"la piedra volcánica":biome==="montana"?"la piedra de la cumbre":"la piedra",
+      en:biome==="volcan"?"the volcanic rock":biome==="montana"?"the summit rock":"the rock",
       bodyEs:biome==="volcan"
         ?"Es una piedra volcánica. Nació del fuego de la montaña."
+        :biome==="montana"
+        ?"Es una piedra de la cumbre. El viento la conoce de memoria."
         :"Es una piedra. Es dura, pesada y muy, muy vieja.",
       bodyEn:biome==="volcan"
         ?"It's a volcanic rock. It was born from the mountain's fire."
+        :biome==="montana"
+        ?"It's a summit rock. The wind knows it by heart."
         :"It's a rock. It is hard, heavy, and very, very old."};
     case "lamp":return{icon:"💡",es:"la lámpara",en:"the lamp",
       bodyEs:"Es una lámpara. Ilumina la plaza cuando llega la noche.",
@@ -4670,13 +5210,17 @@ function decoInfo(d){
       bodyEs:"Es hierba corta. Las criaturas prefieren esconderse en la hierba alta.",
       bodyEn:"It's short grass. Criaturas prefer to hide in the tall grass."};
     default:return{icon:"🌳",
-      es:biome==="selva"?"el árbol de la selva":"el árbol",
-      en:biome==="selva"?"the jungle tree":"the tree",
+      es:biome==="selva"?"el árbol de la selva":biome==="jardin"?"el árbol del jardín":"el árbol",
+      en:biome==="selva"?"the jungle tree":biome==="jardin"?"the garden tree":"the tree",
       bodyEs:biome==="selva"
         ?"Es un árbol de la selva. Es alto, verde y lleno de pájaros."
+        :biome==="jardin"
+        ?"Es un árbol del jardín. Sus flores caen como lluvia de colores."
         :"Es un árbol. Da sombra fresca y un hogar a los pájaros.",
       bodyEn:biome==="selva"
         ?"It's a jungle tree. It is tall, green, and full of birds."
+        :biome==="jardin"
+        ?"It's a garden tree. Its flowers fall like colored rain."
         :"It's a tree. It gives cool shade and a home to birds."};
   }
 }
@@ -4949,7 +5493,15 @@ function guardianTalk(n){
       ["Lucha conmigo y las olas cantarán otra vez.","Battle me and the waves will sing again."]],
     volcan:[["Soy Brasa, el herrero. El volcán duerme, pero El Silencio no.",
       "I'm Brasa, the blacksmith. The volcano sleeps, but The Silence doesn't."],
-      ["Forja tus palabras como el hierro: ¡con fuego!","Forge your words like iron: with fire!"]]};
+      ["Forja tus palabras como el hierro: ¡con fuego!","Forge your words like iron: with fire!"]],
+    jardin:[["Bienvenido/a al Jardín del Río, mi flor. Soy Doña Flora. El río está callado y las flores olvidaron su nombre…",
+      "Welcome to the River Garden, my flower. I'm Doña Flora. The river is quiet and the flowers forgot their name…"],
+      ["Si tus palabras florecen, el río cantará otra vez. ¡A luchar!",
+       "If your words bloom, the river will sing again. Battle!"]],
+    montana:[["Subiste hasta La Montaña, viajero/a. Soy Doña Cumbre. Aquí el viento guardaba las palabras… y El Silencio lo calló.",
+      "You climbed to the Mountain, traveler. I'm Doña Cumbre. Here the wind kept the words… and The Silence hushed it."],
+      ["Muéstrame palabras fuertes como la cumbre. ¡A luchar!",
+       "Show me words strong as the summit. Battle!"]]};
   const lines=intros[n.town].map(l=>({name:town.guardian+" ★",es:"«"+l[0]+"»",en:l[1]}));
   dialogue(lines,()=>startBattle({kind:"guardian",name:town.guardian,town:town.id,
     biome:town.biome,team:town.team.map(t=>newMon(t[0],t[1]))}));
@@ -5440,7 +5992,8 @@ function onEnterTile(){
 let B=null;
 const BIOME_BG={granja:["#8fd8f2","#c8f0b8","#6fbf5a","#4c9e3f"],desierto:["#ffe3a8","#fff3d6","#ecd29a","#d9b878"],
  selva:["#7ad6c2","#c8f0d8","#3f9e4d","#1d7a35"],nieve:["#bfe3f7","#ffffff","#e8f4fb","#b8d8ee"],
- playa:["#7ad0f7","#d8f7ff","#f2dfae","#3aa7d6"],volcan:["#5e4a63","#c98a7a","#6b5a63","#3a2f3a"]};
+ playa:["#7ad0f7","#d8f7ff","#f2dfae","#3aa7d6"],volcan:["#5e4a63","#c98a7a","#6b5a63","#3a2f3a"],
+ jardin:["#8fe3d8","#d8f7d8","#4fbf7a","#2a8a52"],montana:["#b8d8ee","#e8f0e2","#8a9a7d","#5e7052"]};
 function activeMon(){return S.team[B.activeIdx]}
 /* Questions come from the tiered pools above: drawQuestion(tier).
    Attack power picks the tier (moveTier); catching scales with the
@@ -5642,11 +6195,151 @@ function awardXp(defeated){
       if(sp.evo&&m.lv>=sp.evoLv)B.evoQueue.push(m);}});
   save();
 }
+/* ---------------- Rewarded revive (public/app only) ----------------
+   Brant, Dec 25: once the player has caught a second criatura
+   (team >= 2), when one faints but the team is still mobile (not a
+   full wipe), offer an OPTIONAL rewarded ad to revive that criatura
+   at full health. Dismissible, never blocks: declining, a dismissed
+   or no-fill ad, a cancel, or a timeout all land on the normal
+   forced switch with no grant. The revive is granted ONLY on the
+   earned callback (native rewarded / H5 adViewed).
+   Availability is the class guard: the class copy ships with no
+   PollitoApp bridge and no H5 adBreak, so the offer simply never
+   appears there. Public web gets the injected H5 header (adBreak /
+   pollitoH5RewardedFreePlay); the app gets PollitoApp. An old app
+   build without showRewardedFreePlay also sees no offer.
+   Frequency: at most one offer per battle, and no new offer within
+   3 minutes of the last one shown (grant, decline, or fail). */
+const REVIVE_AD_COOLDOWN_MS=3*60*1000;
+const REVIVE_AD_TIMEOUT_MS=90000;   /* same pending window as Modo libre */
+function reviveAdAvailable(){
+  if(window.PollitoApp)
+    return typeof window.PollitoApp.showRewardedFreePlay==="function";
+  return typeof window.pollitoH5RewardedFreePlay==="function"
+    ||typeof window.pollitoH5Rewarded==="function"
+    ||typeof window.adBreak==="function";
+}
+window.__pollitoReviveAdAvailable=reviveAdAvailable;
+function reviveAdOfferDue(p){
+  if(!B||B.over||B.reviveOffered)return false;
+  if(S.team.length<2)return false;                 /* second criatura caught */
+  if(!S.team.some(m=>m.hp>0))return false;          /* still mobile, no wipe */
+  const last=(S.flags&&S.flags.reviveAdOfferAt)||0;
+  if(Date.now()-last<REVIVE_AD_COOLDOWN_MS)return false;
+  return reviveAdAvailable();
+}
+function showReviveOffer(p){
+  const name=SP[p.sp].name;
+  B.reviveOffered=true;
+  S.flags=S.flags||{};S.flags.reviveAdOfferAt=Date.now();save();
+  battleMsg("💤 <b>"+name+"</b> se desmayó… ¿Quieres revivirlo con toda su salud? "
+    +"Mira un anuncio corto. Es opcional.",
+    name+" fainted… Watch a short ad to revive "+name
+    +" at full health? Optional — or choose another criatura.");
+  setBattleBtns(
+    '<button class="abtn" id="baReviveAd" style="background:#ffe98a;grid-column:1/-1">'
+    +"🎬 Revivir a "+name+"<small>Watch ad · revive at full health</small></button>"
+    +'<button class="abtn" id="baReviveNo" style="background:#eee;grid-column:1/-1">'
+    +"No, gracias<small>No thanks · choose another criatura</small></button>");
+  $("baReviveNo").onclick=()=>{sfx("blip");showSwitch(true);};
+  $("baReviveAd").onclick=()=>requestReviveAd(p);
+}
+function requestReviveAd(p){
+  const name=SP[p.sp].name,battle=B;
+  let settled=false,timer=null;
+  /* Duck the game audio under the ad; restored on any settle. */
+  if(masterGain&&!S.muted)masterGain.gain.value=0;
+  battleMsg("🎬 Cargando anuncio…","Loading ad… "+name+" waits for you.");
+  setBattleBtns(
+    '<button class="abtn" id="baReviveCancel" style="background:#eee;grid-column:1/-1">'
+    +"Cancelar<small>Cancel · continue without reviving</small></button>");
+  $("baReviveCancel").onclick=()=>fail("cancelled");
+  function cleanup(){
+    if(timer)clearTimeout(timer);
+    if(masterGain&&!S.muted)masterGain.gain.value=0.55;
+    if(window.__pollitoFreePlayRewarded===onNativeRewarded)
+      delete window.__pollitoFreePlayRewarded;
+    if(window.__pollitoFreePlayFailed===onNativeFailed)
+      delete window.__pollitoFreePlayFailed;
+    if(window.__pollitoReviveRewarded===onNativeRewarded)
+      delete window.__pollitoReviveRewarded;
+    if(window.__pollitoReviveFailed===onNativeFailed)
+      delete window.__pollitoReviveFailed;
+  }
+  async function grant(){
+    if(settled)return;settled=true;cleanup();
+    if(B!==battle||B.over)return;
+    p.hp=maxHp(p);save();renderBattleCards();sfx("heal");
+    const bs=$("battleScene");
+    burst(bs.clientWidth*0.28,bs.clientHeight*0.6,"#ffd94d",26);
+    battleMsg("✨ ¡<b>"+name+"</b> revivió con toda su salud!",
+      name+" revived at full health! ¡Vamos, "+name+"!");
+    await sleep(1200);
+    if(B!==battle||B.over)return;
+    B.busy=false;showActions();
+  }
+  async function fail(reason){
+    if(settled)return;settled=true;cleanup();
+    if(B!==battle||B.over)return;
+    if(reason==="cancelled")
+      battleMsg("Sin problema. Elige otra criatura.",
+        "No problem — choose another criatura.");
+    else if(reason==="dismissed")
+      battleMsg("Anuncio cerrado antes de terminar. <b>"+name+"</b> sigue desmayado.",
+        "Ad closed early — "+name+" stays fainted.");
+    else
+      battleMsg("No hay anuncio ahora. <b>"+name+"</b> sigue desmayado.",
+        "No ad available right now — "+name+" stays fainted.");
+    await sleep(1200);
+    if(B!==battle||B.over)return;
+    if(S.team.some(m=>m.hp>0))showSwitch(true);
+    else await loseBattle();
+  }
+  /* Native bridge: the app reports the earned reward through the
+     same callbacks Modo libre uses (__pollitoFreePlayRewarded /
+     __pollitoFreePlayFailed). This page has no Modo libre UI, so
+     claiming them for the revive is safe; cleanup() releases them.
+     Revive-named aliases are set too, in case a future app build
+     calls those instead. */
+  function onNativeRewarded(ok){if(ok)grant();else fail("dismissed");}
+  function onNativeFailed(reason){fail(reason||"unavailable");}
+  timer=setTimeout(()=>fail("timeout"),REVIVE_AD_TIMEOUT_MS);
+  try{
+    if(window.PollitoApp){
+      if(typeof window.PollitoApp.showRewardedFreePlay!=="function"){
+        fail("unavailable");return;}
+      window.__pollitoFreePlayRewarded=onNativeRewarded;
+      window.__pollitoFreePlayFailed=onNativeFailed;
+      window.__pollitoReviveRewarded=onNativeRewarded;
+      window.__pollitoReviveFailed=onNativeFailed;
+      window.PollitoApp.showRewardedFreePlay();
+    }else if(typeof window.pollitoH5RewardedFreePlay==="function"){
+      window.pollitoH5RewardedFreePlay(grant,fail);
+    }else if(typeof window.pollitoH5Rewarded==="function"){
+      window.pollitoH5Rewarded(grant,fail);
+    }else if(typeof window.adBreak==="function"){
+      /* H5 fallback: grant ONLY from adViewed (reward earned);
+         dismiss / no-fill / adBreakDone never revive. */
+      window.adBreak({
+        type:"reward",
+        name:"atrapalos_revive",
+        beforeReward:function(showAdFn){showAdFn();},
+        adDismissed:function(){fail("dismissed");},
+        adViewed:function(){grant();},
+        adBreakDone:function(){setTimeout(function(){fail("no-fill");},400);}
+      });
+    }else fail("unavailable");
+  }catch(e){fail("error");}
+}
 async function playerFainted(){
   const p=activeMon();B.pDrop=1;sfx("faint");
   battleMsg("<b>"+SP[p.sp].name+"</b> se desmayó…",SP[p.sp].name+" fainted…");
   await sleep(1050);B.pDrop=0;
-  if(S.team.some(m=>m.hp>0)){showSwitch(true);return;}
+  if(S.team.some(m=>m.hp>0)){
+    if(reviveAdOfferDue(p))showReviveOffer(p);
+    else showSwitch(true);
+    return;
+  }
   await loseBattle();
 }
 function showSwitch(forced){
@@ -5802,19 +6495,28 @@ async function finishBattle(after){
 }
 function evolutionScene(m){
   return new Promise(res=>{
-    const old=SP[m.sp],nw=SP[old.evo];
+    const old=SP[m.sp];
     inputBlocked=true;
+    /* Pez chooses: Tiburón or Ballena. Backdrop tap picks the first
+       so the scene's promise never strands. */
+    const choiceBtns=old.altEvo
+      ?'<button class="bigbtn" id="evoBtn">🦈 ¡'+SP[old.evo].name+"! · "+SP[old.evo].gloss+"</button>"
+       +'<button class="bigbtn alt" id="evoAltBtn">🐋 ¡'+SP[old.altEvo].name+"! · "+SP[old.altEvo].gloss+"</button>"
+      :'<button class="bigbtn" id="evoBtn">¡Evoluciona! · Evolve!</button>';
     openPanel('<h2 style="text-align:center">✨ ¿Qué pasa? ✨</h2>'
-      +'<div class="sub" style="text-align:center">'+old.name+" está brillando…<br>"
-      +old.name+" is glowing…</div><div style='text-align:center' id='evoArt'></div>"
-      +'<button class="bigbtn" id="evoBtn">¡Evoluciona! · Evolve!</button>',
+      +'<div class="sub" style="text-align:center">'+old.name+" está brillando…"
+      +(old.altEvo?" ¡Tú eliges su evolución!":"")+"<br>"
+      +old.name+" is glowing…"+(old.altEvo?" You choose its evolution!":"")
+      +"</div><div style='text-align:center' id='evoArt'></div>"
+      +choiceBtns,
       ()=>{const b=$("evoBtn")||$("evoDone");if(b)b.click();});
       /* backdrop tap advances the scene; never strands its promise */
     $("evoArt").appendChild(creatureCanvas(m.sp,190));
     sfx("level");
-    $("evoBtn").onclick=()=>{
+    const evolveTo=targetId=>{
+      const nw=SP[targetId];
       const frac=m.hp/maxHp(m);
-      m.sp=old.evo;m.hp=Math.max(1,Math.round(maxHp(m)*frac));
+      m.sp=targetId;m.hp=Math.max(1,Math.round(maxHp(m)*frac));
       S.seen[m.sp]=1;S.caught[m.sp]=(S.caught[m.sp]||0)+1;save();
       $("panelBox").innerHTML='<h2 style="text-align:center">🎉 ¡'+nw.name+"! 🎉</h2>"
         +'<div class="sub" style="text-align:center">'+old.name+" evolucionó a <b>"+nw.name
@@ -5825,6 +6527,8 @@ function evolutionScene(m){
       sfx("medal");
       $("evoDone").onclick=()=>{closePanel();res();};
     };
+    $("evoBtn").onclick=()=>evolveTo(old.evo);
+    if(old.altEvo)$("evoAltBtn").onclick=()=>evolveTo(old.altEvo);
   });
 }
 function endBattle(){
@@ -5844,24 +6548,25 @@ function guardianVictory(town,first){
   colorHoldTown=null;celebrateColorReturn();updateColorState();
   sfx("medal");
   const restored={granja:"los colores",desierto:"la comida",selva:"los animales",
-    nieve:"el clima",playa:"el cuerpo",volcan:"las acciones"}[town.id];
+    nieve:"el clima",playa:"el cuerpo",volcan:"las acciones",
+    jardin:"las flores y el agua",montana:"el viento"}[town.id];
   const lines=[
-    {name:"★ "+town.medalla,es:"¡Ganaste la "+town.medalla+"! ("+S.medallas.length+" de 6)",
-     en:"You won the medal! ("+S.medallas.length+" of 6)"},
+    {name:"★ "+town.medalla,es:"¡Ganaste la "+town.medalla+"! ("+S.medallas.length+" de "+TOWNS.length+")",
+     en:"You won the medal! ("+S.medallas.length+" of "+TOWNS.length+")"},
     {name:town.guardian,es:"«¡Las palabras de "+restored+" volvieron al pueblo! ¡Y mira: el color y la música también! Escucha… la gente habla otra vez.»",
      en:"The words came back to town! And look: color and music are back too! Listen… people are speaking again."}];
   if(town.id==="granja")lines.push({name:"Roco",
     es:"«¡Guau! Eres fuerte. Yo voy por el otro camino… ¡nos vemos en la meta, amigo!»",
     en:"Wow! You're strong. I'll take the other road… see you at the finish, friend!"});
   const newlyOpen=TOWNS[S.medallas.length+1];
-  if(newlyOpen&&S.medallas.length<6)lines.push({name:"🌫️ La niebla",
+  if(newlyOpen&&S.medallas.length<TOWNS.length)lines.push({name:"🌫️ La niebla",
     es:"La niebla de El Silencio se disipó en el camino a "+newlyOpen.name+".",
     en:"The Silence's mist cleared on the road to "+newlyOpen.en+"."});
-  if(S.medallas.length>=6)lines.push({name:"📣 Una voz lejana",
-    es:"«¡Seis medallas! Pero en La Granja… algo callado te espera. Vuelve a casa.»",
-    en:"Six medals! But at the farm… something silent waits. Come home."});
+  if(S.medallas.length>=TOWNS.length)lines.push({name:"📣 Una voz lejana",
+    es:"«¡Ocho medallas! Pero en La Granja… algo callado te espera. Vuelve a casa.»",
+    en:"Eight medals! But at the farm… something silent waits. Come home."});
   dialogue(lines,()=>{save();updateHUD();
-    toast("★ "+town.medalla,S.medallas.length+" / 6 medallas");});
+    toast("★ "+town.medalla,S.medallas.length+" / "+TOWNS.length+" medallas");});
 }
 /* battle scene drawing */
 function drawBattle(){
@@ -5897,10 +6602,10 @@ function drawBattle(){
   ctx.globalAlpha=1;
   /* biome dressing on the horizon */
   const decoKind={granja:"tree",desierto:"cactus",selva:"tree",nieve:"pine",
-    playa:"palm",volcan:"deadTree"}[B.biome]||"tree";
+    playa:"palm",volcan:"deadTree",jardin:"tree",montana:"pine"}[B.biome]||"tree";
   [0.05,0.19,0.9].forEach((fx,i)=>
     drawDeco(ctx,decoKind,W*fx,H*0.68,Math.min(W,H)*0.115,gameT,i*7+3,B.biome));
-  if(B.biome==="granja"||B.biome==="selva"||B.biome==="playa"){
+  if(B.biome==="granja"||B.biome==="selva"||B.biome==="playa"||B.biome==="jardin"||B.biome==="montana"){
     const A=BIOME_ART[B.biome];
     for(let i=0;i<16;i++){const gx=W*(0.03+thash(i,4,61)*0.94);
       bladeShape(ctx,gx,H*0.72+thash(i,5,62)*H*0.2,Math.min(W,H)*0.045,3.4,
@@ -5986,8 +6691,8 @@ function introDialogue(){
     en:"'Peep, peep!' Pollito hops with joy. He wants to travel with you."},
    {name:"Profesora Loti 🩷",es:"«Toma 12 bolas de maíz 🌽 y el Registro. En la hierba alta, responde en español para atrapar criaturas.»",
     en:"Take 12 maíz balls and the Registro. In the tall grass, answer in Spanish to catch criaturas."},
-   {name:"Profesora Loti 🩷",es:"«Viaja por los seis pueblos en círculo, gana las 6 medallas… y al final, vuelve a casa. Todo vuelve a casa.»",
-    en:"Travel the six towns in a circle, win the 6 medals… and in the end, come home. Everything comes home."},
+   {name:"Profesora Loti 🩷",es:"«Viaja por los ocho pueblos en círculo, gana las 8 medallas… y al final, vuelve a casa. Todo vuelve a casa.»",
+    en:"Travel the eight towns in a circle, win the 8 medals… and in the end, come home. Everything comes home."},
    {name:"Profesora Loti 🩷",es:"«Primero, tu rival Roco te espera en la plaza. ¡A luchar, campeón/a de las palabras!»",
     en:"First, your rival Roco waits in the plaza. Go battle, word champion!"}
   ],()=>{S.flags.introDone=true;save();updateHUD();showControlHint();
@@ -6009,7 +6714,7 @@ function silencioDialogue(){
    {name:"El Silencio",es:"«¿Para mí? …Entonces lucha conmigo. Si tus palabras son de verdad, quiero oírlas todas.»",
     en:"For me? …Then battle me. If your words are true, I want to hear them all."}
   ],()=>startBattle({kind:"silencio",name:"El Silencio",biome:"volcan",
-    team:[newMon("murcielago",32),newMon("lechuza",33),newMon("sombra",35)]}));
+    team:[newMon("murcielago",40),newMon("lechuza",41),newMon("sombra",43)]}));
 }
 function endingSequence(){
   S.flags.completed=true;S.balls+=10;S.potions+=3;
@@ -6022,8 +6727,8 @@ function endingSequence(){
     en:"You're not The Silence anymore. Your name is Susurro — Whisper. And this is your home too."},
    {name:"Susurro 🌙",es:"«Susurro… Me gusta. ¡Devuelvo todas las palabras! ¡Que hablen los pueblos!»",
     en:"Susurro… I like it. I return all the words! Let the towns speak!"},
-   {name:"🎉 La Granja",es:"¡Las palabras vuelven como pájaros! Colores, comida, animales, clima… ¡todo el mundo habla y canta!",
-    en:"The words return like birds! Colors, food, animals, weather… everyone talks and sings!"},
+   {name:"🎉 La Granja",es:"¡Las palabras vuelven como pájaros! Colores, comida, animales, clima, flores, agua, viento… ¡todo el mundo habla y canta!",
+    en:"The words return like birds! Colors, food, animals, weather, flowers, water, wind… everyone talks and sings!"},
    {name:"Roco",es:"«¡Lo hiciste! Saliste de casa, diste la vuelta al mundo… y volviste. El círculo se cerró.»",
     en:"You did it! You left home, went around the world… and came back. The circle is complete."},
    {name:"Profesora Loti 🩷",es:"«Y aprendiste español en el camino, palabra a palabra. ¡Estoy tan orgullosa!»",
@@ -6037,9 +6742,9 @@ function showCredits(){
   openPanel('<div class="credits">'
    +'<div class="big">🎉 ¡FIN! · THE END 🎉</div>'
    +"Pollito: ¡Atrápalos!<br>Una aventura de palabras<br><br>"
-   +"★ Medallas: "+S.medallas.length+" / 6<br>"
+   +"★ Medallas: "+S.medallas.length+" / "+TOWNS.length+"<br>"
    +"🌽 Criaturas atrapadas: "+caughtN+" / "+DEX_ORDER.length+"<br>"
-   +"🏡 Pueblos visitados: "+S.visited.length+" / 6<br><br>"
+   +"🏡 Pueblos visitados: "+S.visited.length+" / "+TOWNS.length+"<br><br>"
    +"Saliste de casa…<br>diste la vuelta al círculo…<br>y volviste a casa. 🏡<br><br>"
    +'<span style="color:#5b7a76">You left home, traveled the circle,<br>and came back home.</span><br><br>'
    +"© 2026 Brant Fuller<br>¡Gracias por jugar! · Thanks for playing!</div>"
@@ -6091,7 +6796,19 @@ function startAdventure(fresh){
     S.px=TOWNS[0].x-2.5;S.py=TOWNS[0].y+1.6;S.dir="up";followerTrail=[];
     setTimeout(introDialogue,450);
   }else{showControlHint();
-    if(S.flags.migratedV2){delete S.flags.migratedV2;
+    if(S.flags.expansionNews){delete S.flags.expansionNews;
+      const returned=!!S.flags.silencioReturns;delete S.flags.silencioReturns;
+      setTimeout(()=>dialogue([
+        {name:"Profesora Loti 🩷",
+         es:"«¡Noticias, campeón/a! La niebla de El Silencio escondía dos pueblos enteros: El Jardín del Río 🌸 y La Montaña ⛰️, al sureste, después del volcán.»",
+         en:"News, champion! The Silence's mist was hiding two whole towns: the River Garden and the Mountain, southeast, past the volcano."},
+        {name:"Profesora Loti 🩷",
+         es:returned?"«Creíamos que El Silencio se fue… pero guardaba las palabras de las flores, el agua y el viento. Gana las dos medallas nuevas — ¡ocho en total! — y vuelve a casa.»"
+           :"«Allí viven criaturas nuevas: patos, burros, delfines, ¡hasta un dragón! Ahora son ocho pueblos y ocho medallas. ¡El círculo es más grande!»",
+         en:returned?"We thought The Silence was gone… but he was keeping the words for flowers, water, and wind. Win the two new medals — eight in all! — and come home."
+           :"New criaturas live there: ducks, donkeys, dolphins, even a dragon! Now there are eight towns and eight medals. The circle is bigger!"}
+      ],()=>{save();updateHUD();}),600);}
+    else if(S.flags.migratedV2){delete S.flags.migratedV2;
       setTimeout(()=>toast("🗺️ ¡El mapa creció! Los pueblos están más lejos…",
         "The map grew! Towns are farther apart — senderos and clearings hide new things."),600);}}
   save();
