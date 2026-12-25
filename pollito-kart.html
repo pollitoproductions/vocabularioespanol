@@ -3804,7 +3804,23 @@ function drawMinimap(){
 }
 
 /* ================= CAMERA ================= */
+/* pollito-kart-chasecam-v2: the old chase cam stacked two lags — an
+   exponential heading ease (rate 4.6, only 3.2 drifting) AND an
+   exponential world-position ease toward the behind-kart point. In a
+   sustained turn those phase lags added up (~31 deg off to the side at
+   speed, ~63 deg drifting): the camera kept wanting to go the old
+   direction while the kart turned under it. Now the camera yaw is a
+   critically damped spring fed forward with the kart's measured yaw
+   rate (zero steady-state lag in a sustained turn, no overshoot on a
+   tap), and the camera position is anchored to the kart each frame
+   from that smoothed yaw plus smoothed distance/height scalars — no
+   positional phase lag at all. Mode/phase changes blend in through a
+   decaying world-space offset instead of a lagging position ease. */
 var camHeading=0,camPos=V3(0,30,60),fovCur=68;
+var camYawVel=0,camYawRate=0,camPrevHeading=null;
+var camDistSm=0,camHeightSm=0,camGroundLift=0;
+var camOffset=V3(0,0,0),camBranch="";
+function angDiff(a,b){var d=(a-b)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d;}
 
 /* pollito-kart-turnaround-v1: wrong-way detection vs track tangent.
    Brief crash spin keeps the old camera-hold rule; sustained wrong-way
@@ -3847,49 +3863,113 @@ function updateCamera(dt){
   state.shake=Math.max(0,state.shake-dt*2.2);
   var shakeAmp=REDUCED?0:state.shake*1.5+(p.surface==="terrain"&&p.grounded&&Math.abs(p.speedVis)>30?0.14:0);
   var shX=(Math.random()-0.5)*shakeAmp,shY=(Math.random()-0.5)*shakeAmp;
-  if(state.phase==="menu"){
-    state.menuAngle+=dt*0.24;
-    var a=state.menuAngle;
-    var target=V3(p.pos.x+Math.sin(a)*36,p.pos.y+13,p.pos.z+Math.cos(a)*36);
-    camPos.lerp(target,1-Math.exp(-2.4*dt));
-    camera.position.copy(camPos);
-    camera.lookAt(p.pos.x,p.pos.y+4,p.pos.z);
-    camHeading=p.heading;
-  }else if(state.phase==="countdown"){
-    var t=1-clamp(state.countT/3.6,0,1);
-    var ang=p.heading+lerp(2.5,Math.PI,t*t*(3-2*t));
-    var dist=lerp(30,23,t);
-    var target2=V3(p.pos.x+Math.sin(ang)*dist,p.pos.y+lerp(8,10,t),p.pos.z+Math.cos(ang)*dist);
-    camPos.lerp(target2,1-Math.exp(-4.5*dt));
-    camera.position.copy(camPos);
-    camera.lookAt(p.pos.x,p.pos.y+4,p.pos.z);
-    camHeading=p.heading;
-  }else if(state.camMode===2&&!(p.spinTimer>0)){
-    var fwd=V3(Math.sin(p.heading),0,Math.cos(p.heading));
-    camera.position.set(p.pos.x+fwd.x*1.2,p.pos.y+5.1,p.pos.z+fwd.z*1.2);
-    camera.lookAt(p.pos.x+fwd.x*60,p.pos.y+3.4,p.pos.z+fwd.z*60);
-    camPos.copy(camera.position);
-  }else{
-    /* camera yaw is independent of kart spin: while spinning it holds
-       the track direction so you watch the kart spin, never the world */
-    var trackHead=Math.atan2(sampleAtProg(p.totalProg).tan.x,sampleAtProg(p.totalProg).tan.z);
-    var headDev=Math.abs(((p.heading-trackHead)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI);
-    /* turnaround: brief deviation/spin holds track heading, but
-       sustained wrong-way swings behind the kart's facing */
-    var camTarget=(p.spinTimer>0||(headDev>0.9&&!wwOn))?trackHead:p.heading;
-    camHeading=angLerp(camHeading,camTarget,1-Math.exp(-(p.spinTimer>0?1.6:(wwOn?5.2:(p.drifting?3.2:4.6)))*dt));
-    var dist2=(state.camMode===1?36:22)+Math.abs(p.speedVis)*0.045+((wwOn||wwReverse)?9:0);
-    var height=(state.camMode===1?16:10)+((wwOn||wwReverse)?5:0);
-    var desired=V3(p.pos.x-Math.sin(camHeading)*dist2,
-                   p.pos.y+height,
-                   p.pos.z-Math.cos(camHeading)*dist2);
-    if(!curDef.skyTrack){
-      var groundCam=terrainHeight(desired.x,desired.z)+3.2;
-      if(desired.y<groundCam)desired.y=groundCam;
+  /* Measured kart yaw rate (rad/s), lightly smoothed. This is the
+     feedforward that lets the chase spring turn WITH the kart instead
+     of trailing it. A one-frame heading jump (respawn teleport) is not
+     a turn, so it reads as zero rather than whipping the camera. */
+  if(camPrevHeading===null)camYawRate=0;
+  else if(dt>0){
+    var dHead=angDiff(p.heading,camPrevHeading);
+    var rawRate=Math.abs(dHead)>0.5?0:clamp(dHead/dt,-4,4);
+    camYawRate=lerp(camYawRate,rawRate,1-Math.exp(-14*dt));
+  }
+  camPrevHeading=p.heading;
+  if(state.phase==="menu"||state.phase==="countdown"){
+    if(state.phase==="menu"){
+      state.menuAngle+=dt*0.24;
+      var a=state.menuAngle;
+      var target=V3(p.pos.x+Math.sin(a)*36,p.pos.y+13,p.pos.z+Math.cos(a)*36);
+      camPos.lerp(target,1-Math.exp(-2.4*dt));
+    }else{
+      var t=1-clamp(state.countT/3.6,0,1);
+      var ang=p.heading+lerp(2.5,Math.PI,t*t*(3-2*t));
+      var dist=lerp(30,23,t);
+      var target2=V3(p.pos.x+Math.sin(ang)*dist,p.pos.y+lerp(8,10,t),p.pos.z+Math.cos(ang)*dist);
+      camPos.lerp(target2,1-Math.exp(-4.5*dt));
     }
-    camPos.lerp(desired,1-Math.exp(-6.5*dt));
+    camera.position.copy(camPos);
+    camera.lookAt(p.pos.x,p.pos.y+4,p.pos.z);
+    /* Hand the chase spring a clean, aligned start at GO. */
+    camHeading=p.heading;camYawVel=0;camBranch="orbit";
+    camOffset.set(0,0,0);camDistSm=0;camHeightSm=0;camGroundLift=0;
+  }else if(state.camMode===2&&p.spinTimer<=0){
+    /* Hood cam — but while spinning it temporarily becomes the chase cam
+       below, so the world never rotates around the driver. Exact kart
+       heading, no lag; entering/leaving blends through camOffset so a
+       mode switch glides instead of snapping. */
+    var fwd=V3(Math.sin(p.heading),0,Math.cos(p.heading));
+    var anchor=V3(p.pos.x+fwd.x*1.2,p.pos.y+5.1,p.pos.z+fwd.z*1.2);
+    if(camBranch!=="hood"){
+      camOffset.copy(camPos).sub(anchor);
+      if(camOffset.length()>60)camOffset.setLength(60);
+    }
+    camBranch="hood";
+    camOffset.multiplyScalar(Math.exp(-5.5*dt));
+    camPos.copy(anchor).add(camOffset);
+    camera.position.copy(camPos);
+    camera.lookAt(p.pos.x+fwd.x*60,p.pos.y+3.4,p.pos.z+fwd.z*60);
+    camHeading=p.heading;camYawVel=0;
+    camDistSm=0;camHeightSm=0;camGroundLift=0;
+  }else{
+    /* Chase cam (close/far, plus hood-mode spin cover). Yaw spring:
+       critically damped, target velocity = the kart's own yaw rate, so
+       a sustained stick/button turn — normal or drifting — keeps the
+       camera squarely behind the kart instead of sliding to its side.
+       Velocity is capped so a respawn / wrong-way swing-around is a
+       firm swing, never a whip. */
+    var targetHeading,targetVel,k;
+    if(p.spinTimer>0){
+      /* Crash spin: hold the pre-crash camera heading, easing gently
+         toward the track direction. The kart spins in frame; the
+         camera — and the world — stay still. */
+      var tanS=sampleAtProg(p.totalProg).tan;
+      targetHeading=Math.atan2(tanS.x,tanS.z);targetVel=0;k=2.2;
+    }else{
+      targetHeading=p.heading;targetVel=camYawRate;
+      k=wwOn?7:(p.drifting?8:8.5);
+      if(REDUCED)k=Math.min(k,6);
+    }
+    var steps=Math.max(1,Math.ceil(dt*240)),h=dt/steps;
+    for(var i=0;i<steps;i++){
+      var err=angDiff(targetHeading,camHeading);
+      camYawVel+=(k*k*err+2*k*(targetVel-camYawVel))*h;
+      camYawVel=clamp(camYawVel,-4.5,4.5);
+      camHeading+=camYawVel*h;
+    }
+    /* Distance/height are smoothed as scalars and the position is
+       anchored to the kart every frame — smoothing the world position
+       itself was half the old side-shift. */
+    var distT=(state.camMode===1?36:22)+Math.abs(p.speedVis)*0.045+((wwOn||wwReverse)?9:0);
+    var heightT=(state.camMode===1?16:10)+((wwOn||wwReverse)?5:0);
+    if(camDistSm<=0){camDistSm=distT;camHeightSm=heightT;}
+    var sm=1-Math.exp(-3.2*dt);
+    camDistSm=lerp(camDistSm,distT,sm);
+    camHeightSm=lerp(camHeightSm,heightT,sm);
+    var desired=V3(p.pos.x-Math.sin(camHeading)*camDistSm,
+                   p.pos.y+camHeightSm,
+                   p.pos.z-Math.cos(camHeading)*camDistSm);
+    if(!curDef.skyTrack){
+      /* Terrain clearance: rise fast over a hill behind, settle back
+         slowly — no pop, no clipping through the slope. */
+      var lift=terrainHeight(desired.x,desired.z)+3.2-desired.y;
+      if(lift>camGroundLift)camGroundLift=lerp(camGroundLift,lift,1-Math.exp(-18*dt));
+      else camGroundLift=lerp(camGroundLift,Math.max(lift,0),1-Math.exp(-3*dt));
+      desired.y+=Math.max(camGroundLift,0);
+    }else camGroundLift=0;
+    if(camBranch!=="chase"){
+      camOffset.copy(camPos).sub(desired);
+      if(camOffset.length()>60)camOffset.setLength(60);
+    }
+    camBranch="chase";
+    camOffset.multiplyScalar(Math.exp(-5.5*dt));
+    camPos.copy(desired).add(camOffset);
     camera.position.set(camPos.x+shX,camPos.y+shY,camPos.z);
-    var lookF=V3(Math.sin(camHeading),0,Math.cos(camHeading));
+    /* Look a little INTO the turn (proportional to yaw rate) so the
+       inside of the bend opens up; the kart itself stays centered
+       behind-heading. No look-ahead while spinning. */
+    var lookH=p.spinTimer>0?camHeading
+      :p.heading+clamp(camYawRate*0.13,-0.26,0.26)*(REDUCED?0.5:1);
+    var lookF=V3(Math.sin(lookH),0,Math.cos(lookH));
     camera.lookAt(p.pos.x+lookF.x*13,p.pos.y+3.6,p.pos.z+lookF.z*13);
   }
   var targetFov=68+(player.boosting&&state.phase==="racing"?(REDUCED?3:9):0)+clamp(Math.abs(player.speedVis)-90,0,60)*0.05;
