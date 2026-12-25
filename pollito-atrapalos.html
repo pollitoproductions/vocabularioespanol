@@ -3710,11 +3710,37 @@ function endDialogue(){$("dialog").classList.add("hidden");inputBlocked=false;
   const cb=dlgCb;dlgCb=null;if(cb)cb();}
 $("dlgNext").addEventListener("click",()=>{audioInit();dlgQueue.shift();
   if(dlgQueue.length)showDlgLine();else endDialogue();});
+/* Tap outside the text box closes it too (inspect labels, NPC talk,
+   story beats). Closing runs the same callback as pressing through,
+   so a guardian still battles and the intro still completes. The tap
+   is swallowed so it doesn't also start the joystick or a walk-to;
+   taps on buttons keep their normal behavior, and when a panel is
+   open on top, the panel's own backdrop handles the tap instead. */
+document.addEventListener("pointerdown",e=>{
+  if($("dialog").classList.contains("hidden"))return;
+  if(!$("overlay").classList.contains("hidden"))return;
+  if(e.target.closest("#dialog,button,a,input,select,textarea"))return;
+  e.preventDefault();e.stopPropagation();
+  audioInit();endDialogue();
+},true);
 
-/* ---------------- Panels ---------------- */
-function openPanel(html){cancelControls();inputBlocked=true;$("panelBox").innerHTML=html;
+/* ---------------- Panels ----------------
+   Tap the dim backdrop outside a panel to close it, same as its ✕.
+   Panels whose ✕/cancel isn't plain closePanel pass a dismiss:
+   help-from-title and the new-adventure confirm go back to the
+   title, the restart confirm returns to Pausa (its "No"), credits
+   run their fiesta finish, and evolution advances its main button
+   so the scene's promise always resolves. */
+let panelDismiss=null;
+function openPanel(html,dismiss){cancelControls();inputBlocked=true;
+  panelDismiss=dismiss||null;$("panelBox").innerHTML=html;
   $("overlay").classList.remove("hidden");$("panelBox").scrollTop=0;}
-function closePanel(){$("overlay").classList.add("hidden");inputBlocked=false;updateHUD();}
+function closePanel(){$("overlay").classList.add("hidden");inputBlocked=false;
+  panelDismiss=null;updateHUD();}
+$("overlay").addEventListener("pointerdown",e=>{
+  if(e.target!==$("overlay"))return;   /* press started on the backdrop */
+  audioInit();(panelDismiss||closePanel)();
+});
 function typeBadge(t){return '<span class="type" style="background:'+TYPES[t].c+'">'+t+"</span>"}
 function hpClass(f){return f<0.25?"crit":f<0.55?"low":""}
 function monCard(m,i,extraBtn){
@@ -4354,6 +4380,7 @@ function showHelp(fromTitle){
    +'<h2>¿Cómo se juega? <span class="en">· How to play</span></h2>'
    +'<div style="font-weight:800;line-height:1.65;font-size:15.5px">'
    +"🕹️ <b>Arrastra</b> en la pantalla para moverte (joystick flotante: aparece bajo tu dedo) o usa las flechas / WASD. Suelta y Pollito se para.<br>"
+   +"👆 Toca <b>fuera de un cuadro o menú</b> para cerrarlo.<br>"
    +"💬 <b>Toca a una persona</b>, un letrero, una puerta, un objeto brillante, un árbol o el agua y Pollito caminará hasta ahí para hablar, entrar o decirte qué es <b>en español y en inglés</b>. Tocar el suelo vacío no hace nada. De cerca, mira algo y toca el botón de acción (o E): cambia según lo que miras — <b>¡Hablar!</b>, <b>¡Leer!</b>, <b>¡Entrar!</b>, <b>¡Recoger!</b> o <b>¡Mirar!</b><br>"
    +"🌿 En la <b>hierba alta</b> viven criaturas salvajes. ¡Camina por ella!<br>"
    +"🛤️ Cada camino tiene un <b>sendero</b> bonito y <b>claros escondidos</b> con objetos y entrenadores. En el centro está el <b>Lago Central</b>. ¡Explora!<br>"
@@ -4365,11 +4392,13 @@ function showHelp(fromTitle){
    +"🌈 Sin medalla, un pueblo está en <b>blanco y negro</b> y su música suena apagada. Gana la medalla y el <b>color y la música</b> vuelven. 🌫️ La niebla de El Silencio cierra los caminos a pueblos demasiado lejanos: sigue el orden del círculo.<br>"
    +"🏡 Al final… <b>vuelve a casa</b>. El círculo se cierra.<br><br>"
    +'<span style="color:#5b7a76">Drag anywhere to move (the floating joystick appears under your thumb), or use arrows/WASD. Tap a person, sign, door, sparkling item, tree, or the water and Pollito walks over to talk, enter, or tell you what it is in Spanish and English — tapping empty ground does nothing. Up close, face something and press the action button (or E): it changes with what you face — Talk, Read, Enter, Pick up, or Look. Tall grass hides wild criaturas. Every road has a pretty sendero and hidden clearings with items and trainers, and Lago Central sits in the island\'s heart — explore! '
-   +"Your battle moves are Spanish words — answer right for a super attack! Answer to throw a maíz ball and catch. "
+   +"Tap outside any text box or menu to close it. Your battle moves are Spanish words — answer right for a super attack! Answer to throw a maíz ball and catch. "
    +"Heal free at each Centro. Win 6 medals to restore the words El Silencio stole. A town without its medal is black-and-white with muffled music — win it and color and music return. The Silence's mist blocks roads to towns too far ahead, so follow the circle… then come home.</span></div>"
-   +'<button class="bigbtn" onclick="'+(fromTitle?"closePanelToTitle()":"closePanel()")+'">¡Entendido! · Got it!</button>');
+   +'<button class="bigbtn" onclick="'+(fromTitle?"closePanelToTitle()":"closePanel()")+'">¡Entendido! · Got it!</button>',
+   fromTitle?closePanelToTitle:null);
 }
-function closePanelToTitle(){$("overlay").classList.add("hidden");inputBlocked=false;}
+function closePanelToTitle(){$("overlay").classList.add("hidden");inputBlocked=false;
+  panelDismiss=null;}
 function showPause(){
   openPanel('<button class="closeX" onclick="closePanel()">✕</button>'
    +'<h2>Pausa <span class="en">· Pause</span></h2>'+statLine()
@@ -4392,7 +4421,8 @@ function showPause(){
     openPanel('<h2>¿Seguro? <span class="en">· Are you sure?</span></h2>'
      +'<div class="sub">Se borra tu aventura: equipo, medallas y Registro.<br>Your adventure will be erased.</div>'
      +'<button class="bigbtn rose" id="btnRestartYes">Sí, empezar de nuevo · Yes, restart</button>'
-     +'<button class="bigbtn alt" onclick="showPause()">No, ¡seguir! · No, keep playing</button>');
+     +'<button class="bigbtn alt" onclick="showPause()">No, ¡seguir! · No, keep playing</button>',
+     ()=>showPause());   /* backdrop tap = "No" */
     $("btnRestartYes").onclick=()=>{try{localStorage.removeItem(SAVE_KEY)}catch(e){}
       S=freshState();followerTrail=[];camX=0;camY=0;closePanel();startAdventure(true);};};
 }
@@ -5458,8 +5488,18 @@ function renderBattleCards(){
     +'<div class="hpnum">PS '+Math.max(0,p.hp)+" / "+pmx+" · XP "+p.xp+"/"+xpNext(p.lv)+"</div>";
 }
 function battleMsg(es,en){$("battleMsg").innerHTML=es+(en?'<span class="en">'+en+"</span>":"")}
-function setBattleBtns(html){$("battleBtns").innerHTML=html;
+/* "back" while a sub-menu with a ← Volver button is up (moves, bag,
+   optional switch): tapping the battle scene outside the panel goes
+   back, same as Volver. Questions, forced switches, the main action
+   menu, and animations leave it null, so outside taps do nothing —
+   a question still has to be answered. */
+let battleMenu=null;
+function setBattleBtns(html){battleMenu=null;$("battleBtns").innerHTML=html;
   $("battleBtns").style.gridTemplateColumns="";}
+$("battleScene").addEventListener("pointerdown",()=>{
+  if(!B||B.busy||B.over||battleMenu!=="back")return;
+  audioInit();showActions();
+});
 function showActions(){
   if(!B||B.over)return;
   const p=activeMon();
@@ -5485,6 +5525,7 @@ function showMoves(){
     '<button class="abtn moveBtn" data-move="'+i+'" style="background:'+TYPES[m.type].c+'33">'
     +m.name+'<span class="pw">'+m.type+" · "+m.power+" · "+tierStars(moveTier(m))+"</span><small>"+m.en+"</small></button>").join("")
     +'<button class="abtn" id="baBack" style="background:#eee;grid-column:1/-1">← Volver · Back</button>');
+  battleMenu="back";
   $("battleBtns").querySelectorAll("[data-move]").forEach(b=>
     b.onclick=()=>playerAttack(moves[+b.dataset.move]));
   $("baBack").onclick=showActions;
@@ -5626,7 +5667,7 @@ function showSwitch(forced){
     if(forced){B.busy=false;showActions();}
     else await enemyTurn();
   });
-  const back=$("baBack");if(back)back.onclick=showActions;
+  const back=$("baBack");if(back){battleMenu="back";back.onclick=showActions;}
 }
 function showBag(){
   battleMsg("Tu mochila:","Your bag:");
@@ -5644,7 +5685,7 @@ function showBag(){
       SP[p.sp].name+" drinks mango juice. Yum!");
     await sleep(850);await enemyTurn();};
   $("bagBalls").onclick=()=>{if(B.kind==="wild")tryCatch();else showActions()};
-  $("baBack").onclick=showActions;
+  battleMenu="back";$("baBack").onclick=showActions;
 }
 async function tryCatch(){
   if(B.busy)return;
@@ -5766,7 +5807,9 @@ function evolutionScene(m){
     openPanel('<h2 style="text-align:center">✨ ¿Qué pasa? ✨</h2>'
       +'<div class="sub" style="text-align:center">'+old.name+" está brillando…<br>"
       +old.name+" is glowing…</div><div style='text-align:center' id='evoArt'></div>"
-      +'<button class="bigbtn" id="evoBtn">¡Evoluciona! · Evolve!</button>');
+      +'<button class="bigbtn" id="evoBtn">¡Evoluciona! · Evolve!</button>',
+      ()=>{const b=$("evoBtn")||$("evoDone");if(b)b.click();});
+      /* backdrop tap advances the scene; never strands its promise */
     $("evoArt").appendChild(creatureCanvas(m.sp,190));
     sfx("level");
     $("evoBtn").onclick=()=>{
@@ -5989,6 +6032,8 @@ function endingSequence(){
 }
 function showCredits(){
   const caughtN=Object.keys(S.caught).length;
+  const done=()=>{closePanel();updateHUD();
+    toast("🎉 ¡Fiesta en La Granja!","The words are home. ¡Felicidades!");};
   openPanel('<div class="credits">'
    +'<div class="big">🎉 ¡FIN! · THE END 🎉</div>'
    +"Pollito: ¡Atrápalos!<br>Una aventura de palabras<br><br>"
@@ -5999,10 +6044,9 @@ function showCredits(){
    +'<span style="color:#5b7a76">You left home, traveled the circle,<br>and came back home.</span><br><br>'
    +"© 2026 Brant Fuller<br>¡Gracias por jugar! · Thanks for playing!</div>"
    +'<button class="bigbtn" id="btnFiesta">🎉 ¡A la fiesta! · To the fiesta!</button>'
-   +'<button class="bigbtn alt" id="btnKeepCatch">🌽 Seguir atrapando · Keep catching</button>');
+   +'<button class="bigbtn alt" id="btnKeepCatch">🌽 Seguir atrapando · Keep catching</button>',
+   done);
   sfx("medal");
-  const done=()=>{closePanel();updateHUD();
-    toast("🎉 ¡Fiesta en La Granja!","The words are home. ¡Felicidades!");};
   $("btnFiesta").onclick=done;$("btnKeepCatch").onclick=done;
 }
 
@@ -6074,7 +6118,8 @@ function init(){
     bc.onclick=()=>{audioInit();
       openPanel("<h2>¿Nueva aventura?</h2><div class='sub'>Se borra tu aventura guardada: equipo, medallas y Registro.<br>Your saved adventure will be erased.</div>"
        +'<button class="bigbtn rose" id="btnNewYes">Sí, empezar de nuevo · Yes, start over</button>'
-       +'<button class="bigbtn alt" onclick="closePanelToTitle()">No · No</button>');
+       +'<button class="bigbtn alt" onclick="closePanelToTitle()">No · No</button>',
+       closePanelToTitle);   /* backdrop tap = "No" */
       $("btnNewYes").onclick=()=>{try{localStorage.removeItem(SAVE_KEY)}catch(e){}
         S=freshState();closePanelToTitle();startAdventure(true);};};
     $("btnPlay").onclick=()=>startAdventure(false);
