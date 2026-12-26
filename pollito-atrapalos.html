@@ -163,6 +163,31 @@ canvas.game{position:absolute;inset:0;width:100%;height:100%;display:block}
 }
 .shopRow{display:flex;justify-content:space-between;align-items:center;background:#fff;border:3px solid #d8e8dd;border-radius:16px;padding:10px 14px;margin:8px 0;font-weight:900}
 .statLine{font-weight:900;color:#14524e;background:#eef7f0;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:14px}
+/* ---------- character creator ---------- */
+.crLayout{display:flex;gap:16px;align-items:flex-start}
+.crPreview{flex:none;text-align:center;position:sticky;top:0}
+#crCanvas{width:190px;height:auto;background:linear-gradient(180deg,#8fd8f2 0%,#c8f0b8 68%,#6fbf5a 100%);border:3.5px solid #14524e;border-radius:20px}
+.crTurn{display:flex;gap:8px;justify-content:center;margin-top:8px}
+.crTurn .mini{min-width:52px;font-size:17px}
+.crOpts{flex:1;min-width:0}
+.crSec{margin:0 0 13px}
+.crLab{font-family:Fredoka;font-weight:700;color:#14524e;font-size:16px;margin-bottom:6px}
+.crLab span{color:#e76f51;font-size:13px;font-weight:600}
+.crRow{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.chip{background:#eef7f0;border:2.5px solid #14524e;border-radius:999px;padding:6px 13px;font-family:Fredoka;font-weight:600;font-size:14.5px;color:#14524e;min-height:42px}
+.chip small{font-family:Nunito;font-weight:800;font-size:11px;opacity:.7}
+.chip.on{background:#ffb703;color:#5b3400;box-shadow:0 3px 0 rgba(20,82,78,.5)}
+.sw{width:40px;height:40px;min-height:40px;border-radius:50%;border:3px solid rgba(20,82,78,.35);padding:0}
+.sw.on{border-color:#14524e;box-shadow:0 0 0 3px #fffaf0,0 0 0 6px #ffb703}
+#crName{flex:1;min-width:150px;font-family:Fredoka;font-weight:600;font-size:19px;color:#14524e;background:#fff;border:3px solid #14524e;border-radius:14px;padding:9px 14px;user-select:text;-webkit-user-select:text}
+#crName.err{border-color:#e63946;box-shadow:0 0 0 3px rgba(230,57,70,.35)}
+@media (max-width:580px){
+  .crLayout{flex-direction:column;align-items:center}
+  .crPreview{position:static}
+  #crCanvas{width:158px}
+  .crOpts{width:100%}
+}
+
 </style>
 
 <script>
@@ -1344,6 +1369,54 @@ function stats(m){const s=SP[m.sp];return{hp:Math.floor(s.hp+m.lv*3.4),atk:Math.
   def:Math.floor(s.def+m.lv*1.5),spd:Math.floor(s.spd+m.lv*1.4)}}
 function maxHp(m){return stats(m).hp}
 function xpNext(lv){return 24+lv*16}
+
+/* ---------------- Your character ----------------
+   Name, gender presentation, skin, hair and clothes — chosen in the
+   creator on a new game, changeable later from Pausa or any Centro.
+   Saved inside S.hero so it persists with the adventure; old saves
+   get the classic cap look and are invited to make it their own. */
+const HERO_SKINS=["#ffe0bd","#f2c49b","#e0ac7e","#c68642","#8d5524","#5c3a21"];
+const HERO_HAIR_COLORS=["#2b2118","#4a2f22","#7a4a26","#b07a3f","#e8c476",
+  "#c1442e","#8a8f98","#ff8fab","#57c4d6","#7b5ea7"];
+const HERO_TOP_COLORS=["#0e7c86","#e63946","#ffb703","#3fae4a","#4361ee",
+  "#ff8fab","#7b5ea7","#fb8500","#ffffff","#263238"];
+const HERO_BOTTOM_COLORS=["#33526b","#263238","#7a4a26","#e63946","#3fae4a",
+  "#ff8fab","#f2e3c6","#7b5ea7"];
+const HERO_GENDERS=[["nino","👦 Niño","Boy"],["nina","👧 Niña","Girl"],
+  ["neutral","🌈 Neutral","Neutral"]];
+const HERO_HAIR_STYLES=[["corto","Corto","Short"],["largo","Largo","Long"],
+  ["coleta","Coleta","Ponytail"],["mono","Moño","Bun"],["rizado","Rizado","Curly"],
+  ["trenzas","Trenzas","Braids"],["gorra","Gorra","Cap"]];
+const HERO_TOPS=[["camiseta","👕 Camiseta","Tee"],["sueter","🧶 Suéter","Sweater"],
+  ["sudadera","Sudadera","Hoodie"],["vestido","👗 Vestido","Dress"]];
+const HERO_BOTTOMS=[["pantalon","👖 Pantalón","Pants"],["shorts","🩳 Shorts","Shorts"],
+  ["falda","Falda","Skirt"]];
+const HERO_NAME_IDEAS=["Luna","Mateo","Sofía","Diego","Valentina","Leo","Camila",
+  "Santiago","Isabela","Alejandro","Fernanda","Gabriel","Lucía","Andrés","Elena","Marco"];
+function defaultHero(){return{name:"",gender:"neutral",skin:"#f2c49b",
+  hairStyle:"gorra",hairColor:"#4a2f22",capColor:"#ffb703",
+  top:"camiseta",topColor:"#0e7c86",bottom:"pantalon",bottomColor:"#33526b"};}
+function normalizeHero(h){
+  const d=defaultHero();if(!h||typeof h!=="object")return d;
+  const pick=(v,list,fb)=>list.includes(v)?v:fb;
+  const pickKey=(v,list,fb)=>list.some(it=>it[0]===v)?v:fb;
+  return{
+    name:typeof h.name==="string"?h.name.replace(/[<>&"']/g,"").trim().slice(0,14):"",
+    gender:pickKey(h.gender,HERO_GENDERS,d.gender),
+    skin:pick(h.skin,HERO_SKINS,d.skin),
+    hairStyle:pickKey(h.hairStyle,HERO_HAIR_STYLES,d.hairStyle),
+    hairColor:pick(h.hairColor,HERO_HAIR_COLORS,d.hairColor),
+    capColor:pick(h.capColor,HERO_TOP_COLORS,d.capColor),
+    top:pickKey(h.top,HERO_TOPS,d.top),
+    topColor:pick(h.topColor,HERO_TOP_COLORS,d.topColor),
+    bottom:pickKey(h.bottom,HERO_BOTTOMS,d.bottom),
+    bottomColor:pick(h.bottomColor,HERO_BOTTOM_COLORS,d.bottomColor)};}
+function heroName(){return (S&&S.hero&&S.hero.name)||"";}
+/* gendered Spanish word: gw("bienvenido","bienvenida","¡qué bueno verte!") */
+function gw(m,f,n){const g=S&&S.hero&&S.hero.gender;
+  return g==="nina"?f:g==="nino"?m:(n!==undefined?n:m);}
+function escHtml(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;")
+  .replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 let S=null;
 function freshState(){return{
   worldV:2,
@@ -1351,7 +1424,7 @@ function freshState(){return{
   team:[newMon("pollito",6)],box:[],balls:12,potions:3,semillas:60,
   medallas:[],visited:["granja"],seen:{pollito:1},caught:{pollito:1},
   flags:{expansion8:1},trainers:{},items:{},lastCentro:"granja",muted:false,started:false,
-  quests:{},qdata:{},inside:null};}
+  quests:{},qdata:{},inside:null,hero:defaultHero()};}
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
 /* World v2 quadrupled the map (150x110 -> 300x220 tiles, pueblos twice
    as far apart). An old save keeps team/medallas/Registro/items exactly;
@@ -1415,7 +1488,7 @@ function loadSave(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return 
      pueblo already won counts its quest done and its gym trainers
      beaten, so nobody is sent backwards. The pueblo in progress
      asks for its story first — that is the new road to the leader. */
-  d.quests=d.quests||{};d.qdata=d.qdata||{};
+  d.quests=d.quests||{};d.qdata=d.qdata||{};d.hero=normalizeHero(d.hero);
   (d.medallas||[]).forEach(id=>{d.quests[id]=9;
     for(let i=0;i<3;i++)d.trainers["gym-"+id+"-"+i]=1;});
   if(d.inside&&(!d.inside.kind||typeof d.px!=="number"))d.inside=null;
@@ -4018,29 +4091,97 @@ function drawPerson(ctx,x,y,tp,o,t){
   const bob=o.walking?Math.abs(Math.sin(t*10))*tp*0.07:Math.sin(t*2+(o.phase||0))*tp*0.02;
   ctx.save();ctx.translate(x,y-bob);
   ctx.fillStyle="rgba(20,50,40,.3)";ell(ctx,0,tp*0.42+bob,tp*0.3,tp*0.1);ctx.fill();
+  const skin=o.skin,outfit=o.outfit,pants=o.pants||"#33526b",
+    hair=o.hair||"#4a2f22",top=o.top||"tunica",bottom=o.bottom||"pantalon",
+    style=o.hairStyle||null,dress=top==="vestido",skirt=dress||bottom==="falda";
   const legSwing=o.walking?Math.sin(t*10)*tp*0.14:0;
-  ctx.fillStyle=o.pants||"#33526b";
+  const sway=o.walking?Math.sin(t*10)*tp*0.05:Math.sin(t*2+(o.phase||0))*tp*0.015;
+  /* long hair / ponytail fall behind the body */
+  if(style==="largo"||style==="trenzas"){
+    ctx.fillStyle=grad(ctx,0,-tp*0.4,tp*0.85,shade(hair,22),shade(hair,-24));
+    rr(ctx,-tp*0.36,-tp*0.96,tp*0.72,tp*1.14,tp*0.3);ctx.fill();}
+  if(style==="coleta"){
+    const side=o.dir==="left"?1:-1;
+    ctx.fillStyle=grad(ctx,side*tp*0.3,-tp*0.6,tp*0.6,shade(hair,22),shade(hair,-24));
+    ctx.save();ctx.translate(side*tp*0.3,-tp*0.88);ctx.rotate(side*0.35+sway/tp);
+    ell(ctx,0,tp*0.34,tp*0.15,tp*0.38);ctx.fill();ctx.restore();}
+  /* legs + shoes (skirt/dress and shorts show skin) */
+  const legCol=skirt||bottom==="shorts"?skin:pants;
+  ctx.fillStyle=legCol;
   rr(ctx,-tp*0.19+legSwing,tp*0.14,tp*0.16,tp*0.3,tp*0.07);ctx.fill();
   rr(ctx,tp*0.03-legSwing,tp*0.14,tp*0.16,tp*0.3,tp*0.07);ctx.fill();
+  if(bottom==="shorts"&&!skirt){ctx.fillStyle=pants;
+    rr(ctx,-tp*0.21+legSwing*0.6,tp*0.1,tp*0.2,tp*0.2,tp*0.06);ctx.fill();
+    rr(ctx,tp*0.01-legSwing*0.6,tp*0.1,tp*0.2,tp*0.2,tp*0.06);ctx.fill();}
   ctx.fillStyle="#fff";ell(ctx,-tp*0.11+legSwing,tp*0.45,tp*0.12,tp*0.06);ctx.fill();
   ell(ctx,tp*0.11-legSwing,tp*0.45,tp*0.12,tp*0.06);ctx.fill();
+  /* hood resting behind the shoulders */
+  if(top==="sudadera"){ctx.fillStyle=shade(outfit,-28);
+    ell(ctx,0,-tp*0.4,tp*0.34,tp*0.2);ctx.fill();}
   /* body */
-  ctx.fillStyle=grad(ctx,0,0,tp*0.55,shade(o.outfit,35),shade(o.outfit,-25));
-  rr(ctx,-tp*0.3,-tp*0.42,tp*0.6,tp*0.62,tp*0.24);ctx.fill();
-  ctx.strokeStyle="rgba(30,40,35,.2)";ctx.lineWidth=2;ctx.stroke();
-  /* arms */
-  ctx.strokeStyle=shade(o.outfit,-15);ctx.lineWidth=tp*0.15;ctx.lineCap="round";
+  ctx.fillStyle=grad(ctx,0,0,tp*0.55,shade(outfit,35),shade(outfit,-25));
+  if(dress){
+    ctx.beginPath();
+    ctx.moveTo(-tp*0.26,-tp*0.42);ctx.lineTo(tp*0.26,-tp*0.42);
+    ctx.quadraticCurveTo(tp*0.34,-tp*0.05,tp*0.46,tp*0.3);
+    ctx.quadraticCurveTo(0,tp*0.42,-tp*0.46,tp*0.3);
+    ctx.quadraticCurveTo(-tp*0.34,-tp*0.05,-tp*0.26,-tp*0.42);
+    ctx.closePath();ctx.fill();
+    ctx.strokeStyle="rgba(30,40,35,.2)";ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle=shade(outfit,-45);rr(ctx,-tp*0.27,-tp*0.08,tp*0.54,tp*0.09,tp*0.04);ctx.fill();
+    ctx.fillStyle="rgba(255,255,255,.75)";
+    [[-0.24,0.16],[0,0.24],[0.24,0.16],[-0.12,0.05],[0.13,0.05]].forEach(d=>{
+      ell(ctx,d[0]*tp,d[1]*tp,tp*0.045,tp*0.045);ctx.fill();});
+  }else{
+    rr(ctx,-tp*0.3,-tp*0.42,tp*0.6,tp*0.62,tp*0.24);ctx.fill();
+    ctx.strokeStyle="rgba(30,40,35,.2)";ctx.lineWidth=2;ctx.stroke();
+    if(skirt){ctx.fillStyle=grad(ctx,0,tp*0.2,tp*0.5,shade(pants,30),shade(pants,-22));
+      ctx.beginPath();
+      ctx.moveTo(-tp*0.28,tp*0.08);ctx.lineTo(tp*0.28,tp*0.08);
+      ctx.quadraticCurveTo(tp*0.42,tp*0.3,tp*0.44,tp*0.36);
+      ctx.quadraticCurveTo(0,tp*0.46,-tp*0.44,tp*0.36);
+      ctx.quadraticCurveTo(-tp*0.42,tp*0.3,-tp*0.28,tp*0.08);
+      ctx.closePath();ctx.fill();
+      ctx.strokeStyle="rgba(30,40,35,.2)";ctx.lineWidth=2;ctx.stroke();}
+    if(top==="sueter"){
+      ctx.fillStyle=shade(outfit,-38);
+      rr(ctx,-tp*0.3,tp*0.1,tp*0.6,tp*0.1,tp*0.05);ctx.fill();
+      rr(ctx,-tp*0.16,-tp*0.46,tp*0.32,tp*0.13,tp*0.06);ctx.fill();
+      ctx.strokeStyle="rgba(255,255,255,.45)";ctx.lineWidth=tp*0.035;
+      [-0.02,0.05].forEach(dy=>{ctx.beginPath();
+        ctx.moveTo(-tp*0.28,dy*tp);ctx.lineTo(tp*0.28,dy*tp);ctx.stroke();});}
+    if(top==="sudadera"){
+      ctx.fillStyle=shade(outfit,-22);
+      rr(ctx,-tp*0.17,tp*0.02,tp*0.34,tp*0.16,tp*0.06);ctx.fill();
+      ctx.strokeStyle="#fff7e8";ctx.lineWidth=tp*0.045;ctx.lineCap="round";
+      ctx.beginPath();ctx.moveTo(-tp*0.07,-tp*0.36);ctx.lineTo(-tp*0.09,-tp*0.2);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(tp*0.07,-tp*0.36);ctx.lineTo(tp*0.09,-tp*0.2);ctx.stroke();}
+    if(top==="camiseta"){
+      ctx.fillStyle=shade(outfit,-35);
+      ctx.beginPath();ctx.arc(0,-tp*0.44,tp*0.15,0,Math.PI);ctx.closePath();ctx.fill();
+      ctx.fillStyle="rgba(255,255,255,.8)";ell(ctx,0,-tp*0.12,tp*0.09,tp*0.09);ctx.fill();}
+  }
+  /* arms: short sleeves for tee/dress, long for sweater/hoodie/tunic */
   const armSwing=o.walking?Math.sin(t*10)*tp*0.16:0;
-  ctx.beginPath();ctx.moveTo(-tp*0.28,-tp*0.3);ctx.lineTo(-tp*0.4,-tp*0.02+armSwing);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(tp*0.28,-tp*0.3);ctx.lineTo(tp*0.4,-tp*0.02-armSwing);ctx.stroke();
-  ctx.fillStyle=o.skin;ell(ctx,-tp*0.4,-tp*0.0+armSwing,tp*0.08,tp*0.08);ctx.fill();
-  ell(ctx,tp*0.4,-tp*0.0-armSwing,tp*0.08,tp*0.08);ctx.fill();
+  const shortSleeve=top==="camiseta"||dress;
+  [[-1,armSwing],[1,-armSwing]].forEach(a=>{
+    const sx=a[0]*tp*0.28,sy=-tp*0.3,hx=a[0]*tp*0.4,hy=-tp*0.02+a[1];
+    const mx=(sx+hx)/2,my=(sy+hy)/2;
+    ctx.lineCap="round";
+    ctx.strokeStyle=shade(outfit,-15);ctx.lineWidth=tp*0.15;
+    ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(shortSleeve?mx:hx,shortSleeve?my:hy);ctx.stroke();
+    if(shortSleeve){ctx.strokeStyle=skin;ctx.lineWidth=tp*0.115;
+      ctx.beginPath();ctx.moveTo(mx,my);ctx.lineTo(hx,hy);ctx.stroke();}
+    if(top==="sueter"){ctx.strokeStyle=shade(outfit,-45);ctx.lineWidth=tp*0.16;
+      ctx.beginPath();ctx.moveTo(lerp(sx,hx,0.78),lerp(sy,hy,0.78));
+      ctx.lineTo(lerp(sx,hx,0.92),lerp(sy,hy,0.92));ctx.stroke();}
+    ctx.fillStyle=skin;ell(ctx,hx,hy+tp*0.02,tp*0.08,tp*0.08);ctx.fill();});
   if(o.backpack){ctx.fillStyle="#e76f51";rr(ctx,-tp*0.22,-tp*0.36,tp*0.44,tp*0.44,tp*0.14);ctx.fill();
     ctx.fillStyle="#ffd94d";ell(ctx,0,-tp*0.14,tp*0.11,tp*0.11);ctx.fill();}
   /* head */
-  ctx.fillStyle=grad(ctx,0,-tp*0.68,tp*0.42,shade(o.skin,25),shade(o.skin,-18));
+  ctx.fillStyle=grad(ctx,0,-tp*0.68,tp*0.42,shade(skin,25),shade(skin,-18));
   ell(ctx,0,-tp*0.68,tp*0.3,tp*0.3);ctx.fill();
-  if(o.hat==="hood"){ctx.fillStyle=o.outfit;
+  if(o.hat==="hood"){ctx.fillStyle=outfit;
     ctx.beginPath();ctx.arc(0,-tp*0.66,tp*0.38,Math.PI*0.95,Math.PI*2.05);
     ctx.quadraticCurveTo(tp*0.3,-tp*0.3,0,-tp*0.34);
     ctx.quadraticCurveTo(-tp*0.3,-tp*0.3,-tp*0.38,-tp*0.66);ctx.closePath();ctx.fill();
@@ -4052,29 +4193,79 @@ function drawPerson(ctx,x,y,tp,o,t){
   if(o.dir!=="up"){ctx.fillStyle="#263238";
     ell(ctx,-tp*0.11+look,-tp*0.68,tp*0.04,tp*0.06);ctx.fill();
     ell(ctx,tp*0.11+look,-tp*0.68,tp*0.04,tp*0.06);ctx.fill();
+    if(o.gender==="nina"){ctx.strokeStyle="#263238";ctx.lineWidth=Math.max(1.6,tp*0.028);
+      ctx.lineCap="round";
+      [-1,1].forEach(sd=>{for(let i=0;i<2;i++){
+        ctx.beginPath();
+        ctx.moveTo(sd*tp*0.11+look+sd*tp*0.03,-tp*0.73+i*tp*0.035);
+        ctx.lineTo(sd*tp*0.16+look+sd*tp*0.03,-tp*0.76+i*tp*0.045);ctx.stroke();}});}
     ctx.fillStyle="rgba(255,120,150,.6)";
     ell(ctx,-tp*0.19,-tp*0.56,tp*0.06,tp*0.04);ctx.fill();
     ell(ctx,tp*0.19,-tp*0.56,tp*0.06,tp*0.04);ctx.fill();
     ctx.strokeStyle="#8a4a3a";ctx.lineWidth=2.2;
     ctx.beginPath();ctx.arc(look,-tp*0.58,tp*0.08,0.2*Math.PI,0.8*Math.PI);ctx.stroke();}
-  if(o.hat==="cap"){ctx.fillStyle=o.capColor||"#ffb703";
+  /* hair / hat */
+  const hairGrad=grad(ctx,0,-tp*0.8,tp*0.45,shade(hair,26),shade(hair,-20));
+  const hairCap=()=>{ctx.fillStyle=hairGrad;
+    ctx.beginPath();ctx.arc(0,-tp*0.72,tp*0.31,Math.PI*1.02,Math.PI*1.98);
+    ctx.closePath();ctx.fill();};
+  if(style==="gorra"||(!style&&o.hat==="cap")){
+    ctx.fillStyle=hairGrad;
+    ell(ctx,-tp*0.29,-tp*0.62,tp*0.07,tp*0.13);ctx.fill();
+    ell(ctx,tp*0.29,-tp*0.62,tp*0.07,tp*0.13);ctx.fill();
+    ctx.fillStyle=o.capColor||"#ffb703";
     ctx.beginPath();ctx.arc(0,-tp*0.74,tp*0.31,Math.PI,0);ctx.closePath();ctx.fill();
-    ell(ctx,look*1.6,-tp*0.74,tp*0.34,tp*0.08);ctx.fill();
+    if(o.dir!=="up")ell(ctx,look*1.6,-tp*0.74,tp*0.34,tp*0.08),ctx.fill();
     ctx.fillStyle="#e63946";ell(ctx,0,-tp*1.04,tp*0.07,tp*0.07);ctx.fill();}
-  else if(o.hat==="bun"){ctx.fillStyle=o.hair||"#4a2f22";
-    ctx.beginPath();ctx.arc(0,-tp*0.72,tp*0.31,Math.PI*1.02,Math.PI*1.98);ctx.closePath();ctx.fill();
-    ell(ctx,0,-tp*1.02,tp*0.13,tp*0.13);ctx.fill();
+  else if(style==="mono"||(!style&&o.hat==="bun")){
+    hairCap();
+    ctx.fillStyle=hairGrad;ell(ctx,0,-tp*1.02,tp*0.13,tp*0.13);ctx.fill();
     ctx.fillStyle="#ff8fab";ell(ctx,tp*0.1,-tp*1.06,tp*0.06,tp*0.06);ctx.fill();}
-  else if(o.hat==="star"){ctx.fillStyle=o.hair||"#333";
-    ctx.beginPath();ctx.arc(0,-tp*0.72,tp*0.31,Math.PI*1.02,Math.PI*1.98);ctx.closePath();ctx.fill();
+  else if(!style&&o.hat==="star"){hairCap();
     ctx.fillStyle="#ffd94d";ctx.save();ctx.translate(tp*0.24,-tp*0.98);ctx.rotate(Math.sin(t*3)*0.15);
     ctx.beginPath();for(let i=0;i<10;i++){const a=i/10*Math.PI*2-Math.PI/2;
       const r=i%2?tp*0.07:tp*0.16;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);}
     ctx.closePath();ctx.fill();ctx.restore();}
-  else{ctx.fillStyle=o.hair||"#4a2f22";
-    ctx.beginPath();ctx.arc(0,-tp*0.72,tp*0.31,Math.PI*1.02,Math.PI*1.98);ctx.closePath();ctx.fill();}
+  else if(style==="rizado"){
+    ctx.fillStyle=hairGrad;
+    [[-0.24,-0.8,0.14],[-0.1,-0.92,0.16],[0.08,-0.94,0.16],[0.24,-0.82,0.14],
+     [-0.3,-0.66,0.12],[0.3,-0.66,0.12],[0,-0.84,0.17]].forEach(c=>{
+      ell(ctx,c[0]*tp,c[1]*tp,c[2]*tp,c[2]*tp);ctx.fill();});}
+  else if(style==="largo"){
+    hairCap();
+    ctx.fillStyle=hairGrad;
+    rr(ctx,-tp*0.37,-tp*0.78,tp*0.13,tp*0.62,tp*0.06);ctx.fill();
+    rr(ctx,tp*0.24,-tp*0.78,tp*0.13,tp*0.62,tp*0.06);ctx.fill();
+    if(o.dir==="up"){ell(ctx,0,-tp*0.7,tp*0.31,tp*0.3);ctx.fill();}}
+  else if(style==="coleta"){
+    hairCap();
+    ctx.fillStyle="#e63946";
+    ell(ctx,(o.dir==="left"?1:-1)*tp*0.27,-tp*0.9,tp*0.06,tp*0.06);ctx.fill();}
+  else if(style==="trenzas"){
+    hairCap();
+    ctx.fillStyle=hairGrad;
+    [-1,1].forEach(sd=>{for(let i=0;i<4;i++){
+      ell(ctx,sd*tp*(0.3-i*0.012),-tp*0.62+i*tp*0.17,tp*0.085,tp*0.1);ctx.fill();}
+      ctx.fillStyle="#ffd94d";
+      ell(ctx,sd*tp*0.26,-tp*0.62+4*tp*0.17,tp*0.05,tp*0.05);ctx.fill();
+      ctx.fillStyle=hairGrad;});
+    if(o.dir==="up"){ctx.fillStyle=hairGrad;
+      ell(ctx,0,-tp*0.7,tp*0.31,tp*0.3);ctx.fill();}}
+  else{ /* corto + plain NPC hair */
+    hairCap();
+    if(style==="corto"){
+      ctx.fillStyle=hairGrad;
+      ell(ctx,-tp*0.29,-tp*0.66,tp*0.06,tp*0.11);ctx.fill();
+      ell(ctx,tp*0.29,-tp*0.66,tp*0.06,tp*0.11);ctx.fill();
+      if(o.dir==="up")ell(ctx,0,-tp*0.7,tp*0.3,tp*0.29),ctx.fill();}}
   ctx.restore();
 }
+/* drawPerson options for the player's own character */
+function playerLook(extra){
+  const h=normalizeHero(S.hero);
+  return Object.assign({skin:h.skin,outfit:h.topColor,pants:h.bottomColor,
+    hair:h.hairColor,hairStyle:h.hairStyle,capColor:h.capColor,
+    top:h.top,bottom:h.bottom,gender:h.gender},extra||{});}
 let camX=0,camY=0,followerTrail=[];
 /* Follower criatura trails about a step behind you (not right on
    your heels): a breadcrumb trail of where you actually walked
@@ -4478,8 +4669,8 @@ function drawWorld(){
     if(gt.x<x0-9||gt.x>x1+9||gt.y<y0-9||gt.y>y1+9)return;
     ents.push({y:gt.y+2.4,fn:()=>drawGate(ctx,gt,tp,camX,camY)});});
   ents.push({y:S.py+0.42,fn:()=>drawPerson(ctx,S.px*tp-camX,S.py*tp-camY,tp,
-    {skin:"#f2c49b",outfit:"#0e7c86",hat:"cap",capColor:"#ffb703",dir:S.dir,
-     walking:playerMoving,backpack:S.dir==="up",pants:"#33526b"},gameT)});
+    playerLook({dir:S.dir,
+     walking:playerMoving,backpack:S.dir==="up"}),gameT)});
   /* painter's depth: everything sorts by its feet/base line, so a
      player north of a house is painted before (behind) its roof and
      wall, and a player south of it paints over the doorstep */
@@ -4511,8 +4702,8 @@ function drawWorld(){
         followerDraw.y*tp-camY,tp*0.92,{t:gameT,flip:followerFlip})});
     heroEnts.push({x:S.px,y:S.py+0.42,fn:()=>
       drawPerson(octx,S.px*tp-camX,S.py*tp-camY,tp,
-        {skin:"#f2c49b",outfit:"#0e7c86",hat:"cap",capColor:"#ffb703",dir:S.dir,
-         walking:playerMoving,backpack:S.dir==="up",pants:"#33526b"},gameT)});
+        playerLook({dir:S.dir,
+         walking:playerMoving,backpack:S.dir==="up"}),gameT)});
     heroEnts.sort((a,b)=>a.y-b.y).forEach(e=>{e.fn();eraseOccluders(octx,e.x,e.y,tp);});}
   /* objective arrow (guidance stays in color) */
   const obj=currentObjective();
@@ -4599,7 +4790,12 @@ function toast(es,en){const el=$("toast");
 
 /* ---------------- Dialogue ---------------- */
 let dlgQueue=[],dlgCb=null,inputBlocked=false;
-function dialogue(lines,cb){cancelControls();hideControlHint();dlgQueue=lines.slice();dlgCb=cb||null;inputBlocked=true;
+function dialogue(lines,cb){cancelControls();hideControlHint();
+  const nm=heroName()||"amigo/a";
+  dlgQueue=lines.map(l=>({name:(l.name||"").split("{nombre}").join(nm),
+    es:(l.es||"").split("{nombre}").join(nm),
+    en:(l.en||"").split("{nombre}").join(nm)}));
+  dlgCb=cb||null;inputBlocked=true;
   $("dialog").classList.remove("hidden");showDlgLine();}
 function showDlgLine(){const l=dlgQueue[0];if(!l){endDialogue();return}
   $("dlgName").textContent=l.name||"";
@@ -4659,7 +4855,8 @@ function statLine(){return '<div class="statLine">🌽 Bolas de maíz: '+S.balls
   +" &nbsp;·&nbsp; ★ Medallas: "+S.medallas.length+" / "+TOWNS.length+"</div>";}
 function showTeam(){
   let html='<button class="closeX" onclick="closePanel()">✕</button>'
-   +'<h2>Tu equipo <span class="en">· Your team</span></h2>'
+   +'<h2>'+(heroName()?"Equipo de "+escHtml(heroName()):"Tu equipo")
+   +' <span class="en">· Your team</span></h2>'
    +'<div class="sub">La primera criatura lucha primero. Toca «Al frente» para cambiar el orden.<br>The first creature battles first.</div>'
    +statLine();
   S.team.forEach((m,i)=>{html+=monCard(m,i,
@@ -5314,12 +5511,13 @@ function showMap(){
     TRI(ctx,px-10,py-24-bounce,px+10,py-24-bounce,px,py-2-bounce,"#e63946");
     E(ctx,px,py-38-bounce,21,21,"#e63946");
     E(ctx,px,py-38-bounce,17.5,17.5,"#fffaf0");
-    drawCreature(ctx,(S.team[0]&&S.team[0].sp)||"pollito",px,py-37-bounce,34,{t:t});
+    drawPerson(ctx,px,py-30-bounce,27,playerLook({dir:"down"}),t);
     ctx.font="700 14px Fredoka,sans-serif";ctx.textAlign="center";
-    const tw2=ctx.measureText("¡TÚ! · YOU").width+16;
+    const pinLabel=heroName()||"¡TÚ! · YOU";
+    const tw2=ctx.measureText(pinLabel).width+16;
     ctx.fillStyle="rgba(230,57,70,.95)";
     rr(ctx,px-tw2/2,py-82-bounce,tw2,21,10);ctx.fill();
-    ctx.fillStyle="#ffffff";ctx.fillText("¡TÚ! · YOU",px,py-67-bounce);
+    ctx.fillStyle="#ffffff";ctx.fillText(pinLabel,px,py-67-bounce);
   }
   const reduced=window.matchMedia&&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -5352,10 +5550,130 @@ function showMap(){
     if(isVisited(best.id)){audioInit();travelTo(best);}
     else{sfx("bad");toast("🔒 Todavía no…","Visit "+best.en+" on foot first!");}});
 }
+/* ---------------- Character creator ----------------
+   New game: name + look before the intro. Later: Pausa or any Centro
+   reopens it; edits work on a draft, so Cancel keeps the old look. */
+function showCreator(opts){
+  opts=opts||{};
+  const draft=normalizeHero(JSON.parse(JSON.stringify(S.hero||defaultHero())));
+  let dir="down";
+  const isNew=opts.mode==="new";
+  const chips=(list,key)=>list.map(it=>
+    '<button type="button" class="chip'+(draft[key]===it[0]?" on":"")
+    +'" data-set="'+key+":"+it[0]+'">'+it[1]+" <small>"+it[2]+"</small></button>").join("");
+  const swatches=(list,key)=>list.map(c=>
+    '<button type="button" class="sw'+(draft[key]===c?" on":"")
+    +'" data-set="'+key+":"+c+'" style="background:'+c
+    +'" aria-label="'+key+" "+c+'"></button>').join("");
+  const section=(es,en,inner,id)=>'<div class="crSec"'+(id?' id="'+id+'"':"")
+    +'><div class="crLab">'+es+" <span>· "+en+'</span></div><div class="crRow">'
+    +inner+"</div></div>";
+  const html=(opts.onCancel
+      ?'<button class="closeX" id="crClose" aria-label="Cerrar · Close">✕</button>':"")
+    +"<h2>"+(isNew?"¡Crea tu personaje!":"Tu personaje")
+    +' <span class="en">· '+(isNew?"Create your character":"Your character")+"</span></h2>"
+    +'<div class="sub">'+(isNew
+      ?"Pon tu nombre y elige cómo te ves. ¡Puedes cambiarlo después en Pausa o en cualquier Centro!<br>Write your name and pick your look. You can change it later in Pause or at any Centro!"
+      :"Cambia tu nombre, tu pelo y tu ropa cuando quieras.<br>Change your name, hair and clothes any time.")
+    +"</div>"
+    +'<div class="crLayout"><div class="crPreview">'
+    +'<canvas id="crCanvas" width="260" height="300" role="img" aria-label="Tu personaje · Your character"></canvas>'
+    +'<div class="crTurn"><button type="button" class="mini" id="crTurnL" aria-label="Girar · Turn">◀</button>'
+    +'<button type="button" class="mini" id="crDice">🎲 Sorpréndeme<small style="display:block;font-size:10.5px">Surprise me</small></button>'
+    +'<button type="button" class="mini" id="crTurnR" aria-label="Girar · Turn">▶</button></div>'
+    +"</div>"
+    +'<div class="crOpts">'
+    +section("✏️ Tu nombre","Your name",
+      '<input id="crName" maxlength="14" autocomplete="off" autocapitalize="words" '
+      +'placeholder="Tu nombre · Your name" value="'+escHtml(draft.name)+'">'
+      +'<button type="button" class="chip" id="crIdea">💡 Idea</button>')
+    +section("🧑 Soy…","I am…",chips(HERO_GENDERS,"gender"))
+    +section("🎨 Piel","Skin",swatches(HERO_SKINS,"skin"))
+    +section("💇 Pelo","Hair style",chips(HERO_HAIR_STYLES,"hairStyle"))
+    +section("🎨 Color de pelo","Hair color",swatches(HERO_HAIR_COLORS,"hairColor"))
+    +section("🧢 Color de gorra","Cap color",swatches(HERO_TOP_COLORS,"capColor"),"crCapSec")
+    +section("👕 Ropa","Top",chips(HERO_TOPS,"top"))
+    +section("🎨 Color de ropa","Top color",swatches(HERO_TOP_COLORS,"topColor"))
+    +section("👖 Abajo","Bottom",chips(HERO_BOTTOMS,"bottom"))
+    +section("🎨 Color de abajo","Bottom color",swatches(HERO_BOTTOM_COLORS,"bottomColor"))
+    +"</div></div>"
+    +'<button class="bigbtn" id="crDone">'
+    +(isNew?"▶ ¡A jugar! · Let's play!":"💾 Guardar · Save")+"</button>"
+    +(opts.onCancel
+      ?'<button class="bigbtn alt" id="crCancel">'
+        +(isNew?"Ahora no · Not now":"Cancelar · Cancel")+"</button>":"");
+  openPanel(html,opts.onCancel||(()=>{}));
+  const box=$("panelBox"),nameIn=$("crName"),cv=$("crCanvas");
+  function refresh(){
+    box.querySelectorAll("[data-set]").forEach(b=>{
+      const i=b.dataset.set.indexOf(":");
+      b.classList.toggle("on",draft[b.dataset.set.slice(0,i)]===b.dataset.set.slice(i+1));});
+    $("crCapSec").classList.toggle("hidden",draft.hairStyle!=="gorra");
+  }
+  refresh();
+  box.querySelectorAll("[data-set]").forEach(b=>b.onclick=()=>{
+    const i=b.dataset.set.indexOf(":");
+    draft[b.dataset.set.slice(0,i)]=b.dataset.set.slice(i+1);
+    sfx("blip");refresh();});
+  nameIn.addEventListener("input",()=>{
+    draft.name=nameIn.value;nameIn.classList.remove("err");});
+  nameIn.addEventListener("keydown",e=>{if(e.key==="Enter")$("crDone").click();});
+  $("crIdea").onclick=()=>{
+    draft.name=choice(HERO_NAME_IDEAS);nameIn.value=draft.name;
+    nameIn.classList.remove("err");sfx("blip");};
+  $("crDice").onclick=()=>{
+    draft.skin=choice(HERO_SKINS);
+    draft.hairStyle=choice(HERO_HAIR_STYLES)[0];
+    draft.hairColor=choice(HERO_HAIR_COLORS);
+    draft.capColor=choice(HERO_TOP_COLORS);
+    draft.top=choice(HERO_TOPS)[0];
+    draft.topColor=choice(HERO_TOP_COLORS);
+    draft.bottom=choice(HERO_BOTTOMS)[0];
+    draft.bottomColor=choice(HERO_BOTTOM_COLORS);
+    sfx("good");refresh();};
+  const dirs=["down","left","up","right"];
+  $("crTurnL").onclick=()=>{dir=dirs[(dirs.indexOf(dir)+3)%4];sfx("blip");};
+  $("crTurnR").onclick=()=>{dir=dirs[(dirs.indexOf(dir)+1)%4];sfx("blip");};
+  if(opts.onCancel){
+    $("crCancel").onclick=()=>opts.onCancel();
+    $("crClose").onclick=()=>opts.onCancel();}
+  $("crDone").onclick=()=>{
+    const nm=nameIn.value.replace(/[<>&"']/g,"").replace(/\s+/g," ").trim().slice(0,14);
+    if(!nm){nameIn.classList.add("err");nameIn.focus();
+      toast("✏️ ¡Escribe tu nombre!","Write your name first — or tap 💡 Idea");
+      sfx("bad");return;}
+    draft.name=nm.charAt(0).toUpperCase()+nm.slice(1);
+    S.hero=normalizeHero(draft);save();sfx("good");
+    if(opts.onDone)opts.onDone();};
+  /* live preview, bouncing gently; stops when the panel closes */
+  const g=cv.getContext("2d");
+  (function preview(){
+    if(!cv.isConnected||$("overlay").classList.contains("hidden"))return;
+    const t=performance.now()/1000;
+    g.clearRect(0,0,260,300);
+    g.fillStyle="rgba(255,243,176,.95)";ell(g,222,42,24,24);g.fill();
+    g.fillStyle="rgba(255,255,255,.9)";
+    ell(g,52,44,34,14);g.fill();ell(g,76,52,26,11);g.fill();
+    g.fillStyle="#5cb85e";ell(g,130,318,190,86);g.fill();
+    g.fillStyle="#6fbf5a";ell(g,130,330,160,76);g.fill();
+    drawPerson(g,130,196,124,{skin:draft.skin,outfit:draft.topColor,
+      pants:draft.bottomColor,hair:draft.hairColor,hairStyle:draft.hairStyle,
+      capColor:draft.capColor,top:draft.top,bottom:draft.bottom,
+      gender:draft.gender,dir:dir,walking:false,phase:0},t);
+    const nm=(nameIn.value||"").trim();
+    if(nm){g.font="700 21px Fredoka,sans-serif";g.textAlign="center";
+      const tw=g.measureText(nm).width+26;
+      g.fillStyle="rgba(255,250,235,.95)";rr(g,130-tw/2,262,tw,30,15);g.fill();
+      g.strokeStyle="#14524e";g.lineWidth=2.6;g.stroke();
+      g.fillStyle="#14524e";g.fillText(nm,130,284);}
+    requestAnimationFrame(preview);})();
+  if(isNew&&!draft.name)setTimeout(()=>{try{nameIn.focus({preventScroll:true})}catch(e){}},350);
+}
 function showHelp(fromTitle){
   openPanel('<button class="closeX" onclick="'+(fromTitle?"closePanelToTitle()":"closePanel()")+'">✕</button>'
    +'<h2>¿Cómo se juega? <span class="en">· How to play</span></h2>'
    +'<div style="font-weight:800;line-height:1.65;font-size:15.5px">'
+   +"🧑‍🎨 Tu personaje es <b>tuyo</b>: pon tu nombre y cambia tu pelo, tu piel y tu ropa en <b>Pausa</b> o en cualquier <b>Centro</b>.<br>"
    +"🕹️ <b>Arrastra</b> en la pantalla para moverte (joystick flotante: aparece bajo tu dedo) o usa las flechas / WASD. Suelta y Pollito se para.<br>"
    +"👆 Toca <b>fuera de un cuadro o menú</b> para cerrarlo.<br>"
    +"💬 <b>Toca a una persona</b>, un letrero, una puerta, un objeto brillante, un árbol o el agua y Pollito caminará hasta ahí para hablar, entrar o decirte qué es <b>en español y en inglés</b>. Tocar el suelo vacío no hace nada. De cerca, mira algo y toca el botón de acción (o E): cambia según lo que miras — <b>¡Hablar!</b>, <b>¡Leer!</b>, <b>¡Entrar!</b>, <b>¡Recoger!</b> o <b>¡Mirar!</b><br>"
@@ -5370,7 +5688,7 @@ function showHelp(fromTitle){
    +"★ Gana las <b>8 medallas</b> de los guardianes de los ocho pueblos. Cada medalla devuelve palabras robadas por <b>El Silencio</b>.<br>"
    +"🌈 Sin medalla, un pueblo está en <b>blanco y negro</b> y su música suena apagada. Gana la medalla y el <b>color y la música</b> vuelven. 🌫️ La niebla de El Silencio cierra los caminos a pueblos demasiado lejanos: sigue el orden del círculo.<br>"
    +"🏡 Al final… <b>vuelve a casa</b>. El círculo se cierra.<br><br>"
-   +'<span style="color:#5b7a76">Drag anywhere to move (the floating joystick appears under your thumb), or use arrows/WASD. Tap a person, sign, door, sparkling item, tree, or the water and Pollito walks over to talk, enter, or tell you what it is in Spanish and English — tapping empty ground does nothing. Up close, face something and press the action button (or E): it changes with what you face — Talk, Read, Enter, Pick up, or Look. Tall grass hides wild criaturas. Every road has a pretty sendero and hidden clearings with items and trainers, and Lago Central sits in the island\'s heart — explore! '
+   +'<span style="color:#5b7a76">Your character is yours: set your name and change your hair, skin and clothes in Pause or at any Centro. Drag anywhere to move (the floating joystick appears under your thumb), or use arrows/WASD. Tap a person, sign, door, sparkling item, tree, or the water and Pollito walks over to talk, enter, or tell you what it is in Spanish and English — tapping empty ground does nothing. Up close, face something and press the action button (or E): it changes with what you face — Talk, Read, Enter, Pick up, or Look. Tall grass hides wild criaturas. Every road has a pretty sendero and hidden clearings with items and trainers, and Lago Central sits in the island\'s heart — explore! '
    +"Tap outside any text box or menu to close it. Your battle moves are Spanish words — answer right for a super attack! Answer to throw a maíz ball and catch. "
    +"Heal free at each Centro — go in the door! Houses are visitable too. Every town has a problem: lost eggs, a thief monkey, silent bells… Help its people (look for the !) and the gym opens; inside, trainers guard the guardian. Hidden huts on the paths keep big criaturas found nowhere else — help the hut folk and they join you. Win 8 medals to restore the words El Silencio stole. A town without its medal is black-and-white with muffled music — win it and color and music return. The Silence's mist blocks roads to towns too far ahead, so follow the circle… then come home.</span></div>"
    +'<button class="bigbtn" onclick="'+(fromTitle?"closePanelToTitle()":"closePanel()")+'">¡Entendido! · Got it!</button>',
@@ -5385,6 +5703,7 @@ function showPause(){
    +'<div class="rowbtns"><button class="bigbtn alt" id="btnSound">'
    +(S.muted?"🔇 Sonido: NO":"🔊 Sonido: SÍ")+'</button>'
    +'<button class="bigbtn alt" id="btnFull">⛶ Pantalla completa</button></div>'
+   +'<button class="bigbtn alt" id="btnHero">🧑‍🎨 Mi personaje · My character</button>'
    +'<button class="bigbtn alt" onclick="showHelp(false)">¿Cómo se juega? · How to play</button>'
    +'<button class="bigbtn alt" id="btnSaveNow">💾 Guardar · Save</button>'
    +'<button class="bigbtn rose" id="btnRestart">↺ Empezar de nuevo · Start over</button>'
@@ -5396,22 +5715,30 @@ function showPause(){
     if(document.fullscreenElement)document.exitFullscreen();
     else if(el.requestFullscreen)el.requestFullscreen();}catch(e){}};
   $("btnSaveNow").onclick=()=>{save();sfx("good");toast("💾 ¡Guardado!","Saved!");};
+  $("btnHero").onclick=()=>showCreator({mode:"edit",
+    onDone:()=>{toast("✨ ¡Nuevo look, "+escHtml(heroName())+"!","New look, "+escHtml(heroName())+"!");showPause();},
+    onCancel:()=>showPause()});
   $("btnRestart").onclick=()=>{
     openPanel('<h2>¿Seguro? <span class="en">· Are you sure?</span></h2>'
      +'<div class="sub">Se borra tu aventura: equipo, medallas y Registro.<br>Your adventure will be erased.</div>'
      +'<button class="bigbtn rose" id="btnRestartYes">Sí, empezar de nuevo · Yes, restart</button>'
      +'<button class="bigbtn alt" onclick="showPause()">No, ¡seguir! · No, keep playing</button>',
      ()=>showPause());   /* backdrop tap = "No" */
-    $("btnRestartYes").onclick=()=>{try{localStorage.removeItem(SAVE_KEY)}catch(e){}
-      S=freshState();interior=null;burroPos=null;followerTrail=[];camX=0;camY=0;closePanel();startAdventure(true);};};
+    $("btnRestartYes").onclick=()=>{const keep=S;
+      S=freshState();interior=null;burroPos=null;followerTrail=[];camX=0;camY=0;
+      showCreator({mode:"new",
+        onDone:()=>{try{localStorage.removeItem(SAVE_KEY)}catch(e){}
+          save();closePanel();startAdventure(true);},
+        onCancel:()=>{S=keep;showPause();}});};};
 }
 function showCentro(town){
   S.lastCentro=town.id;
   let html='<button class="closeX" onclick="closePanel()">✕</button>'
    +'<h2>Centro ✚ <span class="en">· '+town.name+"</span></h2>"
-   +'<div class="sub">«¡Hola! Curamos a tus criaturas con sopa y canciones.»<br>We heal your criaturas with soup and songs.</div>'
+   +'<div class="sub">«¡Hola'+(heroName()?", "+escHtml(heroName()):"")+'! Curamos a tus criaturas con sopa y canciones.»<br>We heal your criaturas with soup and songs.</div>'
    +statLine()
    +'<button class="bigbtn" id="btnHeal">✚ Curar a mi equipo · Heal my team (gratis)</button>'
+   +'<button class="bigbtn alt" id="btnLook">👕 Cambiar mi personaje · Change my character</button>'
    +'<div class="shopRow"><span>🌽 5 bolas de maíz</span><span>30 ✨</span>'
    +'<button class="mini" id="buyBalls"'+(S.semillas<30?" disabled":"")+'>Comprar</button></div>'
    +'<div class="shopRow"><span>🧃 1 jugo de mango (cura)</span><span>25 ✨</span>'
@@ -5428,6 +5755,9 @@ function showCentro(town){
   fillArt($("panelBox"),S.box);
   $("btnHeal").onclick=()=>{S.team.forEach(m=>m.hp=maxHp(m));save();sfx("heal");
     toast("✚ ¡Equipo curado!","Team healed!");showCentro(town);};
+  $("btnLook").onclick=()=>showCreator({mode:"edit",
+    onDone:()=>{toast("✨ ¡Nuevo look, "+escHtml(heroName())+"!","New look, "+escHtml(heroName())+"!");showCentro(town);},
+    onCancel:()=>showCentro(town)});
   const bb=$("buyBalls");if(bb)bb.onclick=()=>{S.semillas-=30;S.balls+=5;save();sfx("good");showCentro(town)};
   const bp=$("buyPotion");if(bp)bp.onclick=()=>{S.semillas-=25;S.potions+=1;save();sfx("good");showCentro(town)};
   $("panelBox").querySelectorAll("[data-swap]").forEach(b=>b.onclick=()=>{
@@ -6130,7 +6460,7 @@ function talkInteriorPerson(p){
       dialogue([{name:p.name,es:"«¡Buena lucha! El guardián te espera al fondo.»",
         en:"Good battle! The guardian waits at the back."}]);return;}
     dialogue([{name:p.name,
-      es:"«¡Hola! Soy "+p.name+", entrenador/a del gimnasio de "+town.name+". Para llegar a "+town.guardian+", primero luchas conmigo. ¡Mis criaturas saben muchas palabras!»",
+      es:"«¡Hola, {nombre}! Soy "+p.name+", entrenador/a del gimnasio de "+town.name+". Para llegar a "+town.guardian+", primero luchas conmigo. ¡Mis criaturas saben muchas palabras!»",
       en:"Hi! I'm "+p.name+", a gym trainer in "+town.en+". To reach "+town.guardian+", you battle me first!"}],
       ()=>startBattle({kind:"trainer",name:p.name,biome:town.biome,npcId:p.id,
         team:p.team.map(t=>newMon(t[0],t[1]))}));
@@ -6139,7 +6469,7 @@ function talkInteriorPerson(p){
     const left=gymTrainersLeft(p.town);
     if(left>0&&!S.medallas.includes(p.town)){
       dialogue([{name:town.guardian,
-        es:"«Bienvenido/a a mi gimnasio. Pero primero: mis entrenadores. Te quedan "+left+". ¡Muéstrame tus palabras!»",
+        es:"«¡"+gw("Bienvenido","Bienvenida","Bienvenido/a")+", {nombre}, a mi gimnasio. Pero primero: mis entrenadores. Te quedan "+left+". ¡Muéstrame tus palabras!»",
         en:"Welcome to my gym. But first: my trainers. "+left+" to go. Show me your words!"}]);
       return;}
     guardianTalk(p);return;}
@@ -6289,8 +6619,8 @@ function drawInterior(){
     ents.push({y:followerPos.y+0.35,fn:()=>drawCreature(ctx,lead.sp,
       ox+followerPos.x*tp,oy+followerPos.y*tp,tp*0.92,{t:gameT,flip:followerFlip})});
   ents.push({y:S.py+0.42,fn:()=>drawPerson(ctx,ox+S.px*tp,oy+S.py*tp,tp,
-    {skin:"#f2c49b",outfit:"#0e7c86",hat:"cap",capColor:"#ffb703",dir:S.dir,
-     walking:playerMoving,backpack:S.dir==="up",pants:"#33526b"},gameT)});
+    playerLook({dir:S.dir,
+     walking:playerMoving,backpack:S.dir==="up"}),gameT)});
   ents.forEach((e,i)=>e.i=i);
   ents.sort((a,b)=>(a.y-b.y)||(a.i-b.i)).forEach(e=>e.fn());
   /* hero layer: objective arrow inside the room */
@@ -6800,8 +7130,8 @@ function talkTo(n){
     const gift=S.balls<5;
     if(gift)S.balls+=8;
     dialogue([{name:"Profesora Loti 🩷",
-      es:gift?"«Toma, 8 bolas de maíz más. ¡Y recuerda: responde bien y tus ataques serán súper fuertes!»"
-        :"«Cada palabra que aprendes hace el mundo más brillante. ¡Sigue así!»",
+      es:gift?"«Toma, {nombre}, 8 bolas de maíz más. ¡Y recuerda: responde bien y tus ataques serán súper fuertes!»"
+        :"«Cada palabra que aprendes hace el mundo más brillante, {nombre}. ¡Sigue así!»",
       en:gift?"Take 8 more maíz balls. Answer well and your attacks hit super hard!"
         :"Every word you learn makes the world brighter. Keep going!"}],
       ()=>{save();updateHUD()});
@@ -6815,8 +7145,8 @@ function talkTo(n){
   if(n.kind==="trainer"){
     if(S.trainers[n.id]){dialogue([{name:n.name,
       es:"«¡Buena lucha! Tus palabras son fuertes.»",en:"Good battle! Your words are strong."}]);return;}
-    dialogue([{name:n.name,es:"«¡Hola! Soy "+n.name+". ¿Luchamos? ¡Mis criaturas saben muchas palabras!»",
-      en:"Hi! I'm "+n.name+". Battle? My criaturas know lots of words!"}],
+    dialogue([{name:n.name,es:"«¡Hola, {nombre}! Soy "+n.name+". ¿Luchamos? ¡Mis criaturas saben muchas palabras!»",
+      en:"Hi, {nombre}! I'm "+n.name+". Battle? My criaturas know lots of words!"}],
       ()=>startBattle({kind:"trainer",name:n.name,
         team:n.team.map(t=>newMon(t[0],scaledLv(t[1]))),
         npcId:n.id,biome:nearestTown(S.px,S.py).biome}));
@@ -6832,8 +7162,8 @@ function guardianTalk(n){
     dialogue([{name:"Roco",es:"«Todavía no, amigo. Primero las medallas. ¡Yo te espero aquí!»",
       en:"Not yet, friend. Medals first. I'll wait for you here!"}]);return;}
   if(townRestored(n.town)){
-    dialogue([{name:town.guardian,es:"«¡Campeón/a de las palabras! ¿Otra lucha amistosa?»",
-      en:"Word champion! A friendly rematch?"}],
+    dialogue([{name:town.guardian,es:"«¡{nombre}, "+gw("campeón","campeona","campeón/a")+" de las palabras! ¿Otra lucha amistosa?»",
+      en:"{nombre}, word champion! A friendly rematch?"}],
       ()=>{openPanel("<h2>"+town.guardian+"</h2><div class='sub'>Lucha amistosa · Friendly rematch</div>"
         +'<button class="bigbtn" id="btnRematch">⚔️ ¡A luchar! · Battle!</button>'
         +'<button class="bigbtn alt" onclick="closePanel()">Ahora no · Not now</button>');
@@ -6898,6 +7228,7 @@ function cancelControls(){walkPlan=null;cancelFloatingJoy();}
 function faceToward(x,y){const dx=x-S.px,dy=y-S.py;
   S.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?"left":"right"):(dy<0?"up":"down");}
 window.addEventListener("keydown",e=>{
+  if(e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA"))return;
   if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();
   keys[e.key.toLowerCase()]=true;
   const dirs={arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0],arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1]};
@@ -7820,7 +8151,8 @@ async function tryCatch(){
     await enemyTurn();return;
   }
   S.balls--;save();sfx("throw");
-  battleMsg("¡Lanzas la bola de maíz! 🌽","You throw the maíz ball!");
+  battleMsg("¡"+(heroName()?escHtml(heroName())+" lanza":"Lanzas")+" la bola de maíz! 🌽",
+    (heroName()?escHtml(heroName())+" throws":"You throw")+" the maíz ball!");
   const bs=$("battleScene");
   B.ball={t:0,phase:"throw",wob:0};
   await sleep(750);
@@ -7897,8 +8229,8 @@ async function loseBattle(){
   S.semillas=Math.max(0,S.semillas-Math.floor(S.semillas*0.1));
   followerTrail=[];camX=0;camY=0;save();
   endBattle();
-  dialogue([{name:"Centro ✚",es:"«Descansa, campeón/a. Tu equipo está curado. ¡Inténtalo otra vez!»",
-    en:"Rest, champion. Your team is healed. Try again!"}]);
+  dialogue([{name:"Centro ✚",es:"«Descansa, {nombre}. Tu equipo está curado. ¡Inténtalo otra vez!»",
+    en:"Rest, {nombre}. Your team is healed. Try again!"}]);
 }
 async function finishBattle(after){
   /* level-up + evolution announcements */
@@ -8062,6 +8394,17 @@ function drawBattle(){
   if(B.pDrop)fctx.globalAlpha=0.35;
   drawCreature(fctx,activeMon().sp,W*0.28+B.pOff,H*0.68+(B.pDrop?30:0),pSize,{t:gameT});
   fctx.restore();
+  /* you, standing with your criatura */
+  {const htp=clamp(Math.min(W,H)*0.17,50,96);
+   const hx=W*0.09,hy=H*0.82;
+   drawPerson(fctx,hx,hy,htp,playerLook({dir:"right",phase:1}),gameT);
+   if(heroName()){fctx.font="700 "+clamp(htp*0.24,12,20)+"px Fredoka,sans-serif";
+     fctx.textAlign="center";
+     const tw=fctx.measureText(heroName()).width+16;
+     fctx.fillStyle="rgba(255,250,235,.94)";
+     rr(fctx,hx-tw/2,hy-htp*1.62,tw,htp*0.34,htp*0.17);fctx.fill();
+     fctx.strokeStyle="#14524e";fctx.lineWidth=2.2;fctx.stroke();
+     fctx.fillStyle="#14524e";fctx.fillText(heroName(),hx,hy-htp*1.62+htp*0.25);}}
   /* foreground grass fringe over your criatura's feet */
   {const A=BIOME_ART[B.biome]||BIOME_ART.granja;
    for(let i=0;i<26;i++){const gx=W*(i/25)+thash(i,8,63)*W*0.02;
@@ -8106,8 +8449,8 @@ function drawBattle(){
 /* ---------------- Story: intro, Silencio, ending ---------------- */
 function introDialogue(){
   dialogue([
-   {name:"Profesora Loti 🩷",es:"«¡Hola, hola! Soy la Profesora Loti. ¡Bienvenido/a a La Granja de Pollito!»",
-    en:"Hello, hello! I'm Professor Loti. Welcome to Pollito Farm!"},
+   {name:"Profesora Loti 🩷",es:"«¡Hola, hola, {nombre}! Soy la Profesora Loti. ¡"+gw("Bienvenido a La Granja de Pollito","Bienvenida a La Granja de Pollito","Qué bueno verte en La Granja de Pollito")+"!»",
+    en:"Hello, hello, {nombre}! I'm Professor Loti. Welcome to Pollito Farm!"},
    {name:"Profesora Loti 🩷",es:"«Algo terrible pasa: El Silencio está robando las palabras del mundo. Los pueblos olvidan cómo hablar… y sin palabras, el color y la música se apagan. Mira: ¡todo está en blanco y negro!»",
     en:"Something terrible is happening: The Silence is stealing the world's words. Towns are forgetting how to speak… and without words, color and music fade. Look: everything is black-and-white!"},
    {name:"Profesora Loti 🩷",es:"«Pero tú tienes un don: aprendes palabras y las palabras te hacen fuerte. Este es Pollito, tu primera criatura.»",
@@ -8130,7 +8473,7 @@ function silencioDialogue(){
     en:"'…' The plaza is quiet. Not even the birds sing."},
    {name:"El Silencio",es:"«Tienes todas las medallas. Todas las palabras. ¿Por qué las quieres?»",
     en:"You have all the medals. All the words. Why do you want them?"},
-   {name:"Tú · You",es:"«Porque las palabras son para compartir. ¡Hola! ¿Cómo te llamas?»",
+   {name:"{nombre} · You",es:"«Porque las palabras son para compartir. ¡Hola! ¿Cómo te llamas?»",
     en:"Because words are for sharing. Hello! What's your name?"},
    {name:"El Silencio",es:"«Nadie… nadie me pregunta eso. Las palabras eran ruido. Yo solo quería… silencio.»",
     en:"No one… no one asks me that. Words were noise. I only wanted… silence."},
@@ -8148,15 +8491,15 @@ function endingSequence(){
   dialogue([
    {name:"El Silencio",es:"«Tus palabras… no duelen. Son como música. Como… amigos.»",
     en:"Your words… don't hurt. They're like music. Like… friends."},
-   {name:"Tú · You",es:"«Ya no eres El Silencio. Te llamas Susurro. Y esta es tu casa también.»",
+   {name:"{nombre} · You",es:"«Ya no eres El Silencio. Te llamas Susurro. Y esta es tu casa también.»",
     en:"You're not The Silence anymore. Your name is Susurro — Whisper. And this is your home too."},
    {name:"Susurro 🌙",es:"«Susurro… Me gusta. ¡Devuelvo todas las palabras! ¡Que hablen los pueblos!»",
     en:"Susurro… I like it. I return all the words! Let the towns speak!"},
    {name:"🎉 La Granja",es:"¡Las palabras vuelven como pájaros! Colores, comida, animales, clima, flores, agua, viento… ¡todo el mundo habla y canta!",
     en:"The words return like birds! Colors, food, animals, weather, flowers, water, wind… everyone talks and sings!"},
-   {name:"Roco",es:"«¡Lo hiciste! Saliste de casa, diste la vuelta al mundo… y volviste. El círculo se cerró.»",
+   {name:"Roco",es:"«¡Lo hiciste, {nombre}! Saliste de casa, diste la vuelta al mundo… y volviste. El círculo se cerró.»",
     en:"You did it! You left home, went around the world… and came back. The circle is complete."},
-   {name:"Profesora Loti 🩷",es:"«Y aprendiste español en el camino, palabra a palabra. ¡Estoy tan orgullosa!»",
+   {name:"Profesora Loti 🩷",es:"«Y aprendiste español en el camino, {nombre}, palabra a palabra. ¡Estoy tan orgullosa!»",
     en:"And you learned Spanish along the way, word by word. I'm so proud!"}
   ],showCredits);
 }
@@ -8166,7 +8509,8 @@ function showCredits(){
     toast("🎉 ¡Fiesta en La Granja!","The words are home. ¡Felicidades!");};
   openPanel('<div class="credits">'
    +'<div class="big">🎉 ¡FIN! · THE END 🎉</div>'
-   +"Pollito: ¡Atrápalos!<br>Una aventura de palabras<br><br>"
+   +"Pollito: ¡Atrápalos!<br>Una aventura de palabras<br>"
+   +(heroName()?"⭐ "+escHtml(heroName())+"<br>":"")+"<br>"
    +"★ Medallas: "+S.medallas.length+" / "+TOWNS.length+"<br>"
    +"🌽 Criaturas atrapadas: "+caughtN+" / "+DEX_ORDER.length+"<br>"
    +"🏡 Pueblos visitados: "+S.visited.length+" / "+TOWNS.length+"<br><br>"
@@ -8227,7 +8571,7 @@ function startAdventure(fresh){
       const returned=!!S.flags.silencioReturns;delete S.flags.silencioReturns;
       setTimeout(()=>dialogue([
         {name:"Profesora Loti 🩷",
-         es:"«¡Noticias, campeón/a! La niebla de El Silencio escondía dos pueblos enteros: El Jardín del Río 🌸 y La Montaña ⛰️, al sureste, después del volcán.»",
+         es:"«¡Noticias, {nombre}! La niebla de El Silencio escondía dos pueblos enteros: El Jardín del Río 🌸 y La Montaña ⛰️, al sureste, después del volcán.»",
          en:"News, champion! The Silence's mist was hiding two whole towns: the River Garden and the Mountain, southeast, past the volcano."},
         {name:"Profesora Loti 🩷",
          es:returned?"«Creíamos que El Silencio se fue… pero guardaba las palabras de las flores, el agua y el viento. Gana las dos medallas nuevas — ¡ocho en total! — y vuelve a casa.»"
@@ -8264,11 +8608,22 @@ function init(){
        +'<button class="bigbtn rose" id="btnNewYes">Sí, empezar de nuevo · Yes, start over</button>'
        +'<button class="bigbtn alt" onclick="closePanelToTitle()">No · No</button>',
        closePanelToTitle);   /* backdrop tap = "No" */
-      $("btnNewYes").onclick=()=>{try{localStorage.removeItem(SAVE_KEY)}catch(e){}
-        S=freshState();interior=null;burroPos=null;closePanelToTitle();startAdventure(true);};};
-    $("btnPlay").onclick=()=>startAdventure(false);
+      $("btnNewYes").onclick=()=>{const keep=S;
+        S=freshState();interior=null;burroPos=null;
+        showCreator({mode:"new",
+          onDone:()=>{try{localStorage.removeItem(SAVE_KEY)}catch(e){}
+            save();closePanel();startAdventure(true);},
+          onCancel:()=>{S=keep;closePanelToTitle();}});};};
+    $("btnPlay").onclick=()=>{
+      if(heroName()){startAdventure(false);return;}
+      showCreator({mode:"new",
+        onDone:()=>{closePanel();startAdventure(false);},
+        onCancel:()=>{closePanel();startAdventure(false);}});};
   }else{
-    $("btnPlay").onclick=()=>{S=freshState();interior=null;burroPos=null;startAdventure(true);};
+    $("btnPlay").onclick=()=>{S=freshState();interior=null;burroPos=null;
+      showCreator({mode:"new",
+        onDone:()=>{closePanel();startAdventure(true);},
+        onCancel:()=>closePanelToTitle()});};
   }
   $("btnHow").onclick=()=>{audioInit();showHelp(true);};
   document.addEventListener("pointerdown",()=>audioInit(),{once:true});
@@ -8283,7 +8638,8 @@ function init(){
       wanderers:npcs.filter(n=>n.kind==="wanderer").length,
       grass:tiles.reduce((a,t)=>a+(t===2?1:0),0),
       path:tiles.reduce((a,t)=>a+(t===1?1:0),0)}),
-    showTeam,showDex,showMap,interact,closePanel,decoList,
+    showTeam,showDex,showMap,interact,closePanel,decoList,showCreator,
+    hero:()=>S.hero,playerLook,drawPerson,
     questProps,questObjective,currentObjective,enterBuilding,exitInterior,
     talkTo,talkInteriorPerson,hutTalk,HUTS,GYM_TRAINERS,
     interior:()=>interior?{kind:interior.kind,town:interior.town,
