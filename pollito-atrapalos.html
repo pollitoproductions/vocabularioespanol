@@ -103,7 +103,7 @@ canvas.game{position:absolute;inset:0;width:100%;height:100%;display:block}
 #battle{position:absolute;inset:0;z-index:45;display:flex;flex-direction:column;background:#87ceeb}
 #battleScene{position:relative;flex:1;min-height:0}
 #battleCanvas{position:absolute;inset:0;width:100%;height:100%}
-.bcard{position:absolute;background:rgba(255,250,235,.96);border:3.5px solid #14524e;border-radius:16px;padding:7px 12px;width:min(250px,52vw);box-shadow:0 5px 14px rgba(0,0,0,.25);z-index:3}
+.bcard{position:absolute;background:rgba(255,250,235,.96);border:3.5px solid #14524e;border-radius:16px;padding:7px 12px;width:min(230px,46%);box-shadow:0 5px 14px rgba(0,0,0,.25);z-index:3}
 .bcard .nm{font-family:Fredoka;font-weight:700;font-size:17px;color:#14524e;line-height:1.1}
 .bcard .lv{float:right;font-family:Fredoka;font-weight:600;color:#e76f51;font-size:14px}
 .bcard .hpnum{font-size:11.5px;font-weight:900;color:#5b7a76;text-align:right}
@@ -3426,28 +3426,36 @@ function genWorld(){
   const wanderers=[
     ["La viajera Pía","El sendero es el camino bonito. ¡Hay hierba alta y un entrenador!",
      "The sendero is the pretty path. Tall grass and a trainer wait there!",
-     "¡El sendero tiene colores otra vez!"],
+     "¡El sendero tiene colores otra vez!",
+   "The sendero has colors again!"],
     ["El pescador Nilo","En el Lago Central, en el corazón de la isla, brillan objetos.",
      "At Lago Central, in the island's heart, items sparkle.",
-     "Los peces cantan en el lago. ¡Cantan!"],
+     "Los peces cantan en el lago. ¡Cantan!",
+   "The fish sing in the lake. They sing!"],
     ["La exploradora Uma","Los claros escondidos siempre tienen un objeto brillante.",
      "Hidden clearings always hide a sparkling item.",
-     "¡Este claro es mi favorito de todo el círculo!"],
+     "¡Este claro es mi favorito de todo el círculo!",
+   "This clearing is my favorite in the whole circle!"],
     ["El abuelo Ciro","La niebla cierra los pueblos lejanos. Sigue el orden del círculo.",
      "The mist closes faraway towns. Follow the circle's order.",
-     "La niebla se fue. El camino respira."],
+     "La niebla se fue. El camino respira.",
+   "The mist is gone. The road breathes."],
     ["La marinera Sol","¿Cansado? Toca el mapa y viaja a un pueblo visitado.",
      "Tired? Tap the map and travel to a visited town.",
-     "¡Viajar con palabras es lo mejor!"],
+     "¡Viajar con palabras es lo mejor!",
+   "Traveling with words is the best!"],
     ["El pastor Elián","La hierba alta guarda criaturas de cada pueblo. ¡Atrápalos!",
      "Tall grass hides each town's criaturas. Catch them all!",
-     "Mis ovejas bailan en la hierba alta."],
+     "Mis ovejas bailan en la hierba alta.",
+   "My sheep dance in the tall grass."],
     ["La jardinera Luz","El río lleva flores hasta La Montaña. Los patos conocen el camino.",
      "The river carries flowers to the Mountain. The ducks know the way.",
-     "¡El río canta y las flores bailan otra vez!"],
+     "¡El río canta y las flores bailan otra vez!",
+   "The river sings and the flowers dance again!"],
     ["El montañero Roque","En la cumbre, el viento dice tu nombre. Escucha…",
      "At the summit, the wind says your name. Listen…",
-     "El viento cuenta historias otra vez. ¡Qué bonito!"]];
+     "El viento cuenta historias otra vez. ¡Qué bonito!",
+   "The wind tells stories again. How beautiful!"]];
   /* clearing folk stand on dry land even when a spur ends by the river */
   const drySpot=(x,y)=>{
     if(canStand(x,y))return{x:x,y:y};
@@ -3460,7 +3468,7 @@ function genWorld(){
     if(i%2===0){const w=wanderers[(i/2)%wanderers.length];
       const p=drySpot(e.x+2.1,e.y+1.1);
       npcs.push({id:"wanderer-"+i,x:p.x,y:p.y,name:w[0],kind:"wanderer",
-        town:town.id,es:w[1],en:w[2],es2:w[3],
+        town:town.id,es:w[1],en:w[2],es2:w[3],en2:w[4],
         skin:skins[i%4],outfit:outfits[(i+2)%6],hat:i%4?"cap":"bun"});}
     else{const p=drySpot(e.x-2.1,e.y+1.1);
       npcs.push({id:"sign-spur-"+i,x:p.x,y:p.y,name:"Claro escondido",
@@ -7851,112 +7859,146 @@ function updateQuestWorld(dt){
 }
 
 /* ---------------- NPC dialogue & interaction ---------------- */
+/* vecino lines: [before ES, before EN, restored ES, restored EN] —
+   every Spanish line carries its English underneath, restored too */
 const NPC_LINES={
  granja:[["¡Buenos días! Las palabras de los colores están desapareciendo… el cielo ya no es ____.",
    "Good morning! The color words are disappearing… the sky is no longer ____ (blue).",
-   "¡El cielo es azul otra vez! Gracias por salvar las palabras."],
+   "¡El cielo es azul otra vez! Gracias por salvar las palabras.",
+   "The sky is blue again! Thank you for saving the words."],
   ["Mi oveja se llama Nube. Dice «beee» cuando tiene hambre.",
    "My sheep is named Nube (Cloud). She says 'beee' when she's hungry.",
-   "Nube está feliz. ¡La fiesta de La Granja es la mejor!"]],
+   "Nube está feliz. ¡La fiesta de La Granja es la mejor!",
+   "Nube is happy. The farm fiesta is the best!"]],
  desierto:[["Tengo sed. Quiero un vaso de ____ bien fría.",
    "I'm thirsty. I want a glass of nice cold ____ (water).",
-   "¡Agua! La palabra volvió, y el agua también. ¡Gracias!"],
+   "¡Agua! La palabra volvió, y el agua también. ¡Gracias!",
+   "Water! The word came back, and the water too. Thank you!"],
   ["El camello de Don Pedro cruza el desierto sin beber.",
    "Don Pedro's camel crosses the desert without drinking.",
-   "Y ahora el mercado huele a tacos otra vez."]],
+   "Y ahora el mercado huele a tacos otra vez.",
+   "And now the market smells like tacos again."]],
  selva:[["Escucha… los pájaros cantan, pero olvidé la palabra para el ____ que vuela.",
    "Listen… the birds sing, but I forgot the word for the flying ____ (bird).",
-   "¡Pájaro! Los pájaros cantan su nombre otra vez."],
+   "¡Pájaro! Los pájaros cantan su nombre otra vez.",
+   "Bird! The birds sing their name again."],
   ["El mono me robó el sombrero. ¡Qué mono tan travieso!",
    "The monkey stole my hat. What a naughty monkey!",
-   "El mono devolvió el sombrero. ¡Milagro de la selva!"]],
+   "El mono devolvió el sombrero. ¡Milagro de la selva!",
+   "The monkey returned the hat. A jungle miracle!"]],
  nieve:[["Hace mucho ____. Mi nariz es un cubito de hielo.",
    "It's very ____ (cold). My nose is an ice cube.",
-   "¡Frío! Sí, hace frío — ¡y puedo decirlo otra vez!"],
+   "¡Frío! Sí, hace frío — ¡y puedo decirlo otra vez!",
+   "Cold! Yes, it's cold — and I can say it again!"],
   ["El pingüino baila mejor que yo. Es verdad.",
    "The penguin dances better than me. It's true.",
-   "Ahora bailamos juntos: el pingüino y yo."]],
+   "Ahora bailamos juntos: el pingüino y yo.",
+   "Now we dance together: the penguin and I."]],
  playa:[["El mar me quitó el zapato. ¡Mi ____ está desnudo!",
    "The sea took my shoe. My ____ (foot) is naked!",
-   "¡Mi pie! La palabra volvió… el zapato, no."],
+   "¡Mi pie! La palabra volvió… el zapato, no.",
+   "My foot! The word came back… the shoe didn't."],
   ["La tortuga marina tiene cien años y cuenta historias.",
    "The sea turtle is a hundred years old and tells stories.",
-   "La tortuga cuenta la historia de ti. ¡Eres famoso!"]],
+   "La tortuga cuenta la historia de ti. ¡Eres famoso!",
+   "The turtle tells the story of you. You're famous!"]],
  volcan:[["Quiero ____ como el águila, sobre la montaña.",
    "I want to ____ (fly) like the eagle, over the mountain.",
-   "¡Volar! Puedo decirlo, y soñarlo también."],
+   "¡Volar! Puedo decirlo, y soñarlo también.",
+   "Fly! I can say it, and dream it too."],
   ["El herrero hace campanas que suenan como canciones.",
    "The blacksmith makes bells that sound like songs.",
-   "Las campanas cantan tu nombre hoy."] ],
+   "Las campanas cantan tu nombre hoy.",
+   "The bells sing your name today."] ],
  jardin:[["Las ____ del jardín ya no tienen nombre… ni color.",
    "The garden ____ (flowers) have no name anymore… or color.",
-   "¡Flores! Las flores del jardín cantan con el río."],
+   "¡Flores! Las flores del jardín cantan con el río.",
+   "Flowers! The garden flowers sing with the river."],
   ["Mi pato se llama Río. Nada mejor que yo.",
    "My duck is named Río (River). He swims better than me.",
-   "Río y yo nadamos juntos otra vez. ¡Cuac!"]],
+   "Río y yo nadamos juntos otra vez. ¡Cuac!",
+   "Río and I swim together again. Quack!"]],
  montana:[["El ____ de la cumbre ya no canta… está callado.",
    "The summit ____ (wind) doesn't sing anymore… it's quiet.",
-   "¡Viento! El viento canta otra vez en la cumbre."],
+   "¡Viento! El viento canta otra vez en la cumbre.",
+   "Wind! The wind sings again at the summit."],
   ["Mi burro lleva flores de la montaña al jardín.",
    "My donkey carries mountain flowers to the garden.",
-   "El burro está feliz. ¡La montaña habla otra vez!"]]};
+   "El burro está feliz. ¡La montaña habla otra vez!",
+   "The donkey is happy. The mountain speaks again!"]]};
 /* slots 2-3: the outer-casa vecinos, who teach the bigger map */
 NPC_LINES.granja.push(
  ["El Camino del Lago va al norte. ¡Hay hierba alta y objetos brillantes!",
   "The lake path goes north. Tall grass and sparkling items!",
-  "El lago canta otra vez. ¡Qué bonito!"],
+  "El lago canta otra vez. ¡Qué bonito!",
+   "The lake sings again. How beautiful!"],
  ["Mi gallina pone huevos azules. Bueno… casi azules.",
   "My hen lays blue eggs. Well… almost blue.",
-  "¡Huevos azules de verdad! La granja es feliz."]);
+  "¡Huevos azules de verdad! La granja es feliz.",
+   "Real blue eggs! The farm is happy."]);
 NPC_LINES.desierto.push(
  ["El oasis está al noreste. El agua es dulce y fría.",
   "The oasis is northeast. The water is sweet and cold.",
-  "El oasis brilla como un espejo azul."],
+  "El oasis brilla como un espejo azul.",
+   "The oasis shines like a blue mirror."],
  ["Vendo sombreros para camellos. ¡Son muy elegantes!",
   "I sell hats for camels. They are very elegant!",
-  "Todos los camellos tienen sombrero nuevo."]);
+  "Todos los camellos tienen sombrero nuevo.",
+   "All the camels have new hats."]);
 NPC_LINES.selva.push(
  ["La poza de la selva está al noreste. ¡Hay capibaras!",
   "The jungle pond is northeast. There are capybaras!",
-  "Las capibaras nadan y cantan. ¡Fiesta!"],
+  "Las capibaras nadan y cantan. ¡Fiesta!",
+   "The capybaras swim and sing. Fiesta!"],
  ["Una rana me enseñó a saltar. Casi vuelo.",
   "A frog taught me to jump. I almost fly.",
-  "¡Ahora salto como una rana feliz!"]);
+  "¡Ahora salto como una rana feliz!",
+   "Now I jump like a happy frog!"]);
 NPC_LINES.nieve.push(
  ["El lago helado está al noroeste. Los pingüinos patinan allí.",
   "The frozen lake is northwest. Penguins skate there.",
-  "El hielo canta bajo mis pies. ¡Qué bonito!"],
+  "El hielo canta bajo mis pies. ¡Qué bonito!",
+   "The ice sings under my feet. How beautiful!"],
  ["Hago chocolate caliente para todo el pueblo.",
   "I make hot chocolate for the whole town.",
-  "¡Chocolate para todos! La nieve es dulce."]);
+  "¡Chocolate para todos! La nieve es dulce.",
+   "Chocolate for everyone! The snow is sweet."]);
 NPC_LINES.playa.push(
  ["La bahía está al noreste. El agua abraza la playa.",
   "The bay is northeast. The water hugs the beach.",
-  "Las olas cantan otra vez. ¡Escucha!"],
+  "Las olas cantan otra vez. ¡Escucha!",
+   "The waves sing again. Listen!"],
  ["Un cangrejo me robó el sándwich. ¡Qué travieso!",
   "A crab stole my sandwich. How naughty!",
-  "El cangrejo comparte su sándwich conmigo."]);
+  "El cangrejo comparte su sándwich conmigo.",
+   "The crab shares its sandwich with me."]);
 NPC_LINES.volcan.push(
  ["El mirador está al sureste. Se ve todo el círculo.",
   "The lookout is southeast. You can see the whole circle.",
-  "Desde el mirador, el mundo tiene colores."],
+  "Desde el mirador, el mundo tiene colores.",
+   "From the lookout, the world has colors."],
  ["Forjo campanas pequeñas que suenan como pájaros.",
   "I forge little bells that sound like birds.",
-  "Mis campanas cantan con los pájaros."]);
+  "Mis campanas cantan con los pájaros.",
+   "My bells sing with the birds."]);
 NPC_LINES.jardin.push(
  ["El río está al este. ¡Hay patos y capibaras!",
   "The river is east. There are ducks and capybaras!",
-  "El río brilla como una cinta azul."],
+  "El río brilla como una cinta azul.",
+   "The river shines like a blue ribbon."],
  ["Planto flores para las abejas y las mariposas.",
   "I plant flowers for the bees and butterflies.",
-  "¡Las mariposas bailan sobre mis flores!"]);
+  "¡Las mariposas bailan sobre mis flores!",
+   "The butterflies dance over my flowers!"]);
 NPC_LINES.montana.push(
  ["La cumbre está al norte. Los buitres vuelan en círculos.",
   "The summit is north. Vultures fly in circles.",
-  "Desde la cumbre se ve todo el círculo, con colores."],
+  "Desde la cumbre se ve todo el círculo, con colores.",
+   "From the summit you can see the whole circle, in color."],
  ["El lago de la montaña está al oeste. El agua es fría y dulce.",
   "The mountain lake is west. The water is cold and sweet.",
-  "El lago canta con el viento. ¡Escucha!"]);
+  "El lago canta con el viento. ¡Escucha!",
+   "The lake sings with the wind. Listen!"]);
 function townRestored(townId){return S.medallas.includes(townId)}
 
 /* ---------------- Inspect: ¡Mirar! ----------------
@@ -8336,9 +8378,9 @@ function talkTo(n){
       ()=>{save();updateHUD()});
     return;}
   if(n.kind==="sign"){dialogue([{name:"🪧 Letrero · Sign — "+n.name,es:"«"+n.es+"»",en:n.en}]);return;}
-  if(n.kind==="wanderer"){const restored=townRestored(n.town);
-    dialogue([{name:n.name,es:"«"+(restored&&n.es2?n.es2:n.es)+"»",
-      en:restored?"":n.en}]);return;}
+  if(n.kind==="wanderer"){const use2=townRestored(n.town)&&n.es2;
+    dialogue([{name:n.name,es:"«"+(use2?n.es2:n.es)+"»",
+      en:use2?(n.en2||n.en):n.en}]);return;}
   if(n.kind==="silencio"){silencioDialogue();return;}
   if(n.kind==="guardian"){guardianTalk(n);return;}
   if(n.kind==="trainer"){
@@ -8353,7 +8395,8 @@ function talkTo(n){
   if(questTalk(n))return;
   const lines=NPC_LINES[n.town][n.slot];
   const restored=townRestored(n.town);
-  dialogue([{name:n.name,es:"«"+(restored?lines[2]:lines[0])+"»",en:restored?"":lines[1]}]);
+  dialogue([{name:n.name,es:"«"+(restored?lines[2]:lines[0])+"»",
+    en:restored?(lines[3]||lines[1]):lines[1]}]);
 }
 function guardianTalk(n){
   const town=townById(n.town);
@@ -9017,7 +9060,21 @@ function startBattle(cfg){
     "The Silence attacks with stolen words…");
   else battleMsg("<b>"+B.name+"</b> envía a <b>"+sp.name+"</b>!",
     B.name+" sends out "+sp.name+"!");
-  setTimeout(()=>{if(B&&!B.over){B.busy=false;showActions()}},1150);
+  /* Intro, Pokémon-style: you run in, throw the maíz ball, your
+     criatura pops out on its platform, and you walk off-screen —
+     the battle proper is criatura vs. criatura, trainer gone.
+     drawBattle choreographs it from B.startT; these timers only
+     add the throw sound and the pop sparkle. Reduced motion skips
+     straight to the battle. */
+  const battle=B,rm=reducedMotion();
+  if(!rm){
+    setTimeout(()=>{if(B===battle&&!B.over)sfx("throw")},380);
+    setTimeout(()=>{if(B===battle&&!B.over){
+      const bs=$("battleScene"),L=battleLayout(bs.clientWidth,bs.clientHeight);
+      burst(L.pcx,L.pcy,"#ffd94d",18,"star");ringFx(L.pcx,L.pcy+L.pSize*0.2,"#ffd94d");
+    }},700);
+  }
+  setTimeout(()=>{if(B===battle&&!B.over){B.busy=false;showActions()}},rm?300:1250);
 }
 function renderBattleCards(){
   if(!B)return;
@@ -9131,6 +9188,7 @@ function floater(text,x,y,color){if(B)B.floaters.push({text,x,y,color:color||"#e
    knockback and typed burst → settle back home */
 async function animateHit(who,dmg,mult,moveType){
   const bs=$("battleScene"),W=bs.clientWidth,H=bs.clientHeight;
+  const L=battleLayout(W,H);
   const atkEnemy=who==="enemy",dir=atkEnemy?1:-1;
   const col=(TYPES[moveType]||{}).c||"#ffffff";
   const shape=TYPE_SHAPE[moveType]||"dot";
@@ -9140,18 +9198,18 @@ async function animateHit(who,dmg,mult,moveType){
   await tweenBattle(rm?60:160,p=>setAtk(-dir*30*easeOut(p),0));       /* windup */
   let trailN=0;
   await tweenBattle(rm?80:190,p=>{const e=p*p;                        /* lunge */
-    setAtk(lerp(-dir*30,dir*W*0.15,e),-Math.sin(p*Math.PI)*H*0.045);
-    if(!rm&&trailN++%2===0&&B){const ax=atkEnemy?W*0.28+B.pOff:W*0.70+B.eOff;
-      const ay=atkEnemy?H*0.66+B.pLift:H*0.36+B.eLift;
+    setAtk(lerp(-dir*30,dir*W*0.15,e),-Math.sin(p*Math.PI)*H*0.075);
+    if(!rm&&trailN++%2===0&&B){const ax=atkEnemy?L.pcx+B.pOff:L.ecx+B.eOff;
+      const ay=atkEnemy?L.pcy+B.pLift:L.ecy+B.eLift;
       B.particles.push({x:ax,y:ay+rnd(-26,26),vx:-dir*rnd(30,90),vy:rnd(-14,14),
         life:rnd(0.25,0.45),t:0,color:col,r:rnd(3,6),shape,rot:rnd(0,6.28),vr:rnd(-6,6)});}});
   if(atkEnemy)B.eFlash=1;else B.pFlash=1;
   if(!rm){if(atkEnemy)B.eShake=1;else B.pShake=1;}
-  const tx=atkEnemy?W*0.72:W*0.28,ty=atkEnemy?H*0.34:H*0.62;
+  const tx=atkEnemy?L.ecx:L.pcx,ty=atkEnemy?L.ecy:L.pcy;
   burst(tx,ty,mult>1?"#ffd94d":col,mult>1?28:17,shape);
   burst(tx,ty,"#ffffff",7,"dot");
   ringFx(tx,ty,col);
-  floater("-"+dmg,tx,atkEnemy?H*0.2:H*0.46,mult>1?"#f2600c":"#e63946");
+  floater("-"+dmg,tx,ty-(atkEnemy?L.eSize:L.pSize)*0.62,mult>1?"#f2600c":"#e63946");
   sfx("hit");
   const atkFrom=dir*W*0.15;
   await tweenBattle(rm?90:400,p=>{const e=easeOut(p);                 /* settle */
@@ -9199,14 +9257,16 @@ async function enemyFainted(){
   battleMsg("<b>"+SP[e.sp].name+"</b> se desmayó. ¡Bien hecho!",
     SP[e.sp].name+" fainted. Well done!");
   const bs=$("battleScene");
-  burst(bs.clientWidth*0.72,bs.clientHeight*0.3,"#ffd94d",12,"star");
+  {const L=battleLayout(bs.clientWidth,bs.clientHeight);
+   burst(L.ecx,L.ecy,"#ffd94d",12,"star");}
   await tweenBattle(reducedMotion()?150:700,p=>{B.eDrop=easeInOut(p)});
   const upsBefore=B.xpQueue.length;
   awardXp(e);
   if(B.xpQueue.length>upsBefore){           /* level-up sparkle, right away */
-    burst(bs.clientWidth*0.28,bs.clientHeight*0.6,"#ffd94d",26,"star");
-    ringFx(bs.clientWidth*0.28,bs.clientHeight*0.62,"#ffd94d");
-    floater("⭐ ¡Nivel!",bs.clientWidth*0.28,bs.clientHeight*0.44,"#f2a007");
+    {const L=battleLayout(bs.clientWidth,bs.clientHeight);
+     burst(L.pcx,L.pcy,"#ffd94d",26,"star");
+     ringFx(L.pcx,L.pcy+L.pSize*0.2,"#ffd94d");
+     floater("⭐ ¡Nivel!",L.pcx,L.pcy-L.pSize*0.62,"#f2a007");}
     sfx("level");await sleep(650);}
   else await sleep(350);
   B.eDrop=0;
@@ -9313,8 +9373,9 @@ function requestReviveAd(p){
     B.pDrop=0;
     save();renderBattleCards();sfx("heal");
     const bs=$("battleScene");
-    burst(bs.clientWidth*0.28,bs.clientHeight*0.6,"#ffd94d",26,"star");
-    ringFx(bs.clientWidth*0.28,bs.clientHeight*0.62,"#ffd94d");
+    {const L=battleLayout(bs.clientWidth,bs.clientHeight);
+     burst(L.pcx,L.pcy,"#ffd94d",26,"star");
+     ringFx(L.pcx,L.pcy+L.pSize*0.2,"#ffd94d");}
     battleMsg("✨ ¡<b>Todo tu equipo</b> revivió con toda su salud!",
       "Your whole team revived at full health! ¡Vamos, "+name+"!");
     await sleep(1200);
@@ -9378,7 +9439,8 @@ async function playerFainted(){
   const p=activeMon();sfx("faint");
   battleMsg("<b>"+SP[p.sp].name+"</b> se desmayó…",SP[p.sp].name+" fainted…");
   const bs=$("battleScene");
-  burst(bs.clientWidth*0.28,bs.clientHeight*0.58,"#b8c8d8",10,"star");
+  {const L=battleLayout(bs.clientWidth,bs.clientHeight);
+   burst(L.pcx,L.pcy,"#b8c8d8",10,"star");}
   await tweenBattle(reducedMotion()?150:700,p2=>{B.pDrop=easeInOut(p2)});
   await sleep(350);
   /* pDrop stays 1 while the switch menu / revive offer is up; it
@@ -9449,13 +9511,15 @@ async function tryCatch(){
   const bs=$("battleScene");
   B.ball={t:0,phase:"throw",wob:0,wobStart:0};
   await sleep(750);                                   /* the arc */
-  burst(bs.clientWidth*0.70,bs.clientHeight*0.38,"#ffe98a",10,"star");
+  {const L=battleLayout(bs.clientWidth,bs.clientHeight);
+   burst(L.ecx,L.ecy,"#ffe98a",10,"star");}
   B.ball.phase="suck";sfx("throw");
   await tweenBattle(reducedMotion()?120:420,p=>{      /* shrink into the ball */
     B.catchShrink=easeInOut(p);
     if(B&&p<1){const a=p*9;
-      B.particles.push({x:bs.clientWidth*0.70+Math.cos(a)*46*(1-p),
-        y:bs.clientHeight*0.38+Math.sin(a)*30*(1-p),vx:0,vy:-24,
+      const L=battleLayout(bs.clientWidth,bs.clientHeight);
+      B.particles.push({x:L.ecx+Math.cos(a)*46*(1-p),
+        y:L.ecy+Math.sin(a)*30*(1-p),vx:0,vy:-24,
         life:0.35,t:0,color:"#ffd94d",r:3.6,shape:"star",rot:a,vr:6});}});
   const f=e.hp/maxHp(e);
   const chance=clamp(0.5+(1-f)*0.55,0,0.96);
@@ -9466,8 +9530,9 @@ async function tryCatch(){
     if(!caught&&i===1)break;}
   if(caught){
     B.ball.phase="caught";sfx("catch");
-    burst(bs.clientWidth*0.72,bs.clientHeight*0.44,"#ffd94d",30,"star");
-    ringFx(bs.clientWidth*0.72,bs.clientHeight*0.47,"#ffd94d");
+    {const L=battleLayout(bs.clientWidth,bs.clientHeight);
+     burst(L.ecx,L.ecy,"#ffd94d",30,"star");
+     ringFx(L.ecx,bs.clientHeight*0.5,"#ffd94d");}
     S.caught[e.sp]=(S.caught[e.sp]||0)+1;
     const toTeam=S.team.length<6;
     const newM={sp:e.sp,lv:e.lv,xp:0,hp:Math.max(1,e.hp)};
@@ -9475,8 +9540,9 @@ async function tryCatch(){
     const upsBefore=B.xpQueue.length;
     awardXp(e);save();
     if(B.xpQueue.length>upsBefore){
-      burst(bs.clientWidth*0.28,bs.clientHeight*0.6,"#ffd94d",22,"star");
-      floater("⭐ ¡Nivel!",bs.clientWidth*0.28,bs.clientHeight*0.44,"#f2a007");}
+      {const L=battleLayout(bs.clientWidth,bs.clientHeight);
+       burst(L.pcx,L.pcy,"#ffd94d",22,"star");
+       floater("⭐ ¡Nivel!",L.pcx,L.pcy-L.pSize*0.62,"#f2a007");}}
     battleMsg("¡<b>"+SP[e.sp].name+"</b> atrapado! 🌽🎉 "
       +(toTeam?"¡Bienvenido a tu equipo!":"Va a La Granja (equipo lleno)."),
       "Caught "+SP[e.sp].name+" ("+SP[e.sp].gloss+")! "
@@ -9487,7 +9553,8 @@ async function tryCatch(){
     battleMsg("¡<b>"+SP[e.sp].name+"</b> escapó de la bola! Debilítalo más.",
       SP[e.sp].name+" broke free! Weaken it more.");
     sfx("bad");
-    burst(bs.clientWidth*0.72,bs.clientHeight*0.42,"#f5a623",14,"shard");
+    {const L=battleLayout(bs.clientWidth,bs.clientHeight);
+     burst(L.ecx,L.ecy,"#f5a623",14,"shard");}
     /* pop back out with a little overshoot */
     await tweenBattle(reducedMotion()?120:380,p=>{
       B.catchShrink=1-easeOut(p)-Math.sin(p*Math.PI)*0.14;});
@@ -9506,7 +9573,8 @@ async function tryFlee(){
       :"¡Escapaste! ¡Corre, corre! 🏃",
       p.lv>e.lv?SP[p.sp].name+" out-levels it — easy escape!":"You got away!");
     const bs=$("battleScene");
-    burst(bs.clientWidth*0.24,bs.clientHeight*0.8,"#e8dcc0",14,"dot");
+    {const L=battleLayout(bs.clientWidth,bs.clientHeight);
+     burst(L.pcx,bs.clientHeight*0.84,"#e8dcc0",14,"dot");}
     await tweenBattle(reducedMotion()?120:560,p2=>{B.pFlee=easeInOut(p2)});
     endBattle();
   }else{
@@ -9746,7 +9814,38 @@ function drawBattleAmbient(ctx,W,H,biome){
     ctx.fillStyle=conf[0];ell(ctx,x,y,r,r);ctx.fill();ctx.globalAlpha=1;
   }
 }
-function drawBattleScenery(ctx,W,H,biome){
+/* One layout for the whole battle scene, every size. The trainer
+   is NOT part of it: you appear only for the intro throw, then
+   walk off-screen, so your criatura owns the lower-left platform
+   outright. Each criatura is centered on its own platform and the
+   whole sprite (half-width ≈ 0.58×size, tails included) is kept
+   clear of its stats card — the player card bottom-right, the
+   enemy card top-left, both min(230px,46%) wide in the CSS — in
+   portrait and landscape alike, shrinking a touch only when a
+   narrow scene leaves no other way. Feet sit on the platforms:
+   platform centers are H*0.87 (yours) and H*0.52 (theirs). */
+function battleLayout(W,H){
+  const u=Math.min(W,H);
+  const cardW=Math.min(230,W*0.46);
+  let pSize=clamp(u*0.44,112,252);
+  const pCardLeft=W-10-cardW;
+  let pcx=Math.min(W*0.30,pCardLeft-8-pSize*0.58);
+  pcx=Math.max(pcx,pSize*0.58+6);
+  if(pcx+pSize*0.58>pCardLeft-8){
+    pSize=Math.max(92,(pCardLeft-14)/1.16);pcx=pSize*0.58+6;}
+  let eSize=clamp(u*0.38,100,224);
+  const eCardRight=10+cardW;
+  let ecx=Math.max(W*0.70,eCardRight+8+eSize*0.58);
+  if(ecx+eSize*0.58>W-6){
+    eSize=Math.max(88,(W-eCardRight-20)/1.16);
+    ecx=eCardRight+8+eSize*0.58;}
+  const htp=clamp(u*0.26,64,140);
+  return{pSize:pSize,eSize:eSize,htp:htp,
+    hx:clamp(W*0.16,htp*0.55,W*0.22),hy:H*0.87-htp*0.42,
+    pcx:pcx,pcy:H*0.87-pSize*0.48,
+    ecx:ecx,ecy:H*0.52-eSize*0.48};
+}
+function drawBattleScenery(ctx,W,H,biome,L){
   const bg=BIOME_BG[biome]||BIOME_BG.granja,A=BIOME_ART[biome]||BIOME_ART.granja;
   const hz=H*0.46,u=Math.min(W,H),t=gameT;
   /* sky */
@@ -9958,9 +10057,12 @@ function drawBattleScenery(ctx,W,H,biome){
         [ux-u*0.02-u*0.085+i*u*0.034,uy-u*0.055],
         [ux-u*0.02-u*0.051+i*u*0.034,uy-u*0.055]]);ctx.fill();}}
   drawBattleAmbient(ctx,W,H,biome);
-  /* ---- the two platforms: far one smaller and higher = depth ---- */
-  drawBattlePlatform(ctx,W*0.72,H*0.52,W*0.2,H*0.052,biome);
-  drawBattlePlatform(ctx,W*0.28,H*0.87,W*0.25,H*0.06,biome);
+  /* ---- the two platforms: far one smaller and higher = depth,
+     each centered under its criatura (battleLayout) ---- */
+  drawBattlePlatform(ctx,L?L.ecx:W*0.72,H*0.52,
+    L?L.eSize*0.62:W*0.2,clamp(H*0.05,15,30),biome);
+  drawBattlePlatform(ctx,L?L.pcx:W*0.28,H*0.87,
+    L?L.pSize*0.62:W*0.25,clamp(H*0.055,17,34),biome);
 }
 /* foreground fringe over your criatura's feet, on the unfiltered
    overlay — gray while the pueblo is gray, like everything else
@@ -9989,6 +10091,21 @@ function drawBattleFringe(fctx,W,H,biome){
       fctx.fillStyle=lastGray?"#a8aea8":A.flower[i%A.flower.length];
       ell(fctx,gx,H-u*0.055,3.6,3.6);fctx.fill();}}
 }
+/* the maíz ball itself, shared by the intro throw (your criatura
+   comes out of it) and the catch throw (the wild one goes in) */
+function drawMaizBall(fctx,bx,by,r,rot){
+  fctx.save();fctx.translate(bx,by);fctx.rotate(rot);
+  fctx.fillStyle=grad(fctx,0,0,r,"#ffe98a","#f5a623");
+  ell(fctx,0,0,r,r);fctx.fill();
+  fctx.strokeStyle="#b07a1e";fctx.lineWidth=2.4;
+  for(let i=-2;i<=2;i++){fctx.beginPath();fctx.moveTo(i*r*0.36,-r*0.92);
+    fctx.quadraticCurveTo(i*r*0.5,0,i*r*0.36,r*0.92);fctx.stroke();}
+  fctx.fillStyle="#3fae4a";
+  fctx.beginPath();fctx.moveTo(0,-r);fctx.quadraticCurveTo(r*0.7,-r*1.5,r*0.25,-r*0.7);
+  fctx.quadraticCurveTo(0,-r*0.85,-r*0.3,-r*0.7);
+  fctx.quadraticCurveTo(-r*0.6,-r*1.4,0,-r);fctx.fill();
+  fctx.restore();
+}
 /* battle scene drawing */
 function drawBattle(){
   if(!B)return;
@@ -10005,16 +10122,20 @@ function drawBattle(){
   if(c.width!==bw||c.height!==bh){c.width=bw;c.height=bh;}
   if(fx.width!==bw||fx.height!==bh){fx.width=bw;fx.height=bh;}
   ctx.setTransform(DPR,0,0,DPR,0,0);
-  drawBattleScenery(ctx,W,H,B.biome);
+  const L=battleLayout(W,H);
+  drawBattleScenery(ctx,W,H,B.biome,L);
   const rm=reducedMotion();
-  /* entrances: enemy bounds in from the right, your criatura from
-     the left; a fresh enemy mid-battle re-enters the same way */
+  /* entrances: the enemy bounds in from the right (a fresh enemy
+     mid-battle re-enters the same way); your criatura pops out of
+     the intro ball at bt≈0.7 — see the trainer choreography below */
+  const bt=gameT-B.startT;
   const eIn=rm?1:easeOut(clamp((gameT-B.eEnterT)/0.55,0,1));
-  const pIn=rm?1:easeOut(clamp((gameT-B.startT)/0.55,0,1));
+  const pPop=rm?1:clamp((bt-0.7)/0.28,0,1);
+  const pPopScale=pPop<=0?0:pPop>=1?1:
+    1+2.70158*Math.pow(pPop-1,3)+1.70158*Math.pow(pPop-1,2);
   const eShakeX=rm?0:Math.sin(gameT*72)*11*B.eShake;
   const pShakeX=rm?0:Math.sin(gameT*72+2)*11*B.pShake;
-  const eSize=clamp(Math.min(W,H)*0.38,100,224);
-  const pSize=clamp(Math.min(W,H)*0.44,112,252);
+  const eSize=L.eSize,pSize=L.pSize;
   /* enemy: entrance slide, lunge/knockback offsets, hit shake and
      flash, faint sink-and-fade, catch shrink into the ball */
   if(B.catchShrink<1){
@@ -10022,8 +10143,8 @@ function drawBattle(){
     if(B.eFlash)ctx.filter="brightness(2.2)";
     ctx.globalAlpha=(1-B.eDrop*0.62)*(1-B.catchShrink*0.25);
     drawCreature(ctx,B.enemy.sp,
-      W*0.70+B.eOff+eShakeX+(1-eIn)*W*0.34,
-      H*0.36+B.eLift+B.eDrop*H*0.055-Math.sin(eIn*Math.PI)*H*0.03,
+      L.ecx+B.eOff+eShakeX+(1-eIn)*W*0.34,
+      L.ecy+B.eLift+B.eDrop*H*0.055-Math.sin(eIn*Math.PI)*H*0.03,
       eSize,{t:gameT,flip:true,phase:2,
         scale:(1-B.eDrop*0.16)*(1-B.catchShrink),
         rot:B.eDrop*0.16});
@@ -10032,44 +10153,67 @@ function drawBattle(){
   /* player creature, ball, particles & floaters live on the unfiltered
      overlay: your side keeps its color, damage feedback stays readable */
   fctx.setTransform(DPR,0,0,DPR,0,0);fctx.clearRect(0,0,W,H);
-  /* player creature (back-ish, bigger): same animation vocabulary,
-     plus the flee dash off the left edge */
-  fctx.save();
-  if(B.pFlash)fctx.filter="brightness(2.2)";
-  fctx.globalAlpha=1-B.pDrop*0.62;
-  drawCreature(fctx,activeMon().sp,
-    W*0.28+B.pOff+pShakeX-(1-pIn)*W*0.3-B.pFlee*W*0.5,
-    H*0.68+B.pLift+B.pDrop*H*0.055-Math.sin(pIn*Math.PI)*H*0.03
-      -Math.abs(Math.sin(B.pFlee*Math.PI*3))*H*0.02*B.pFlee,
-    pSize,{t:gameT,scale:1-B.pDrop*0.16,rot:-B.pDrop*0.16});
-  fctx.restore();
-  /* you, standing with your criatura (and running with it) */
-  {const htp=clamp(Math.min(W,H)*0.17,50,96);
-   const hx=W*0.09-(1-pIn)*W*0.14-B.pFlee*W*0.42,
-     hy=H*0.82+Math.sin(gameT*2.6)*1.6
-       -Math.abs(Math.sin(B.pFlee*Math.PI*4))*H*0.025*B.pFlee;
-   drawPerson(fctx,hx,hy,htp,playerLook({dir:B.pFlee>0.05?"left":"right",phase:1}),gameT);
-   if(heroName()){fctx.font="700 "+clamp(htp*0.24,12,20)+"px Fredoka,sans-serif";
-     fctx.textAlign="center";
-     const tw=fctx.measureText(heroName()).width+16;
-     fctx.fillStyle="rgba(255,250,235,.94)";
-     rr(fctx,hx-tw/2,hy-htp*1.62,tw,htp*0.34,htp*0.17);fctx.fill();
-     fctx.strokeStyle="#14524e";fctx.lineWidth=2.2;fctx.stroke();
-     fctx.fillStyle="#14524e";fctx.fillText(heroName(),hx,hy-htp*1.62+htp*0.25);}}
+  /* The trainer, intro only (Pokémon-style): run in from the left
+     (0–0.35s), throw the ball (0.38s), then turn and walk back
+     off-screen (0.75–1.25s). After that you are GONE for the
+     whole battle — drawn behind your criatura while leaving, so
+     you never cover it, and reduced motion skips you entirely. */
+  if(!rm&&bt<1.25){
+    const htp=L.htp;
+    let hx,dir="right",walking=false;
+    if(bt<0.35){hx=lerp(-htp*0.75,L.hx,easeOut(bt/0.35));walking=true;}
+    else if(bt<0.75){hx=L.hx;}
+    else{hx=lerp(L.hx,-htp*0.8,easeInOut((bt-0.75)/0.5));
+      dir="left";walking=true;}
+    const hy=L.hy+Math.sin(gameT*2.6)*1.6;
+    drawPerson(fctx,hx,hy,htp,playerLook({dir:dir,phase:1,
+      walking:walking}),gameT);
+    if(heroName()&&bt<0.75){fctx.font="700 "+clamp(htp*0.24,12,20)+"px Fredoka,sans-serif";
+      fctx.textAlign="center";
+      const tw=fctx.measureText(heroName()).width+16;
+      if(hx-tw/2>3){
+        fctx.fillStyle="rgba(255,250,235,.94)";
+        rr(fctx,hx-tw/2,hy-htp*1.62,tw,htp*0.34,htp*0.17);fctx.fill();
+        fctx.strokeStyle="#14524e";fctx.lineWidth=2.2;fctx.stroke();
+        fctx.fillStyle="#14524e";fctx.fillText(heroName(),hx,hy-htp*1.62+htp*0.25);}}
+    /* the intro ball, arcing from your hand to your platform */
+    if(bt>=0.38&&bt<0.72){
+      const t=clamp((bt-0.38)/0.34,0,1);
+      drawMaizBall(fctx,
+        lerp(L.hx+htp*0.34,L.pcx,easeOut(t)),
+        lerp(L.hy-htp*0.58,L.pcy+pSize*0.22,t)-Math.sin(t*Math.PI)*H*0.13,
+        clamp(Math.min(W,H)*0.038,13,24),bt*9);
+    }
+  }
+  /* player creature (back-ish, bigger), centered on its platform:
+     pops out of the intro ball, then the usual animation
+     vocabulary, plus the flee dash off the left edge */
+  if(pPopScale>0){
+    fctx.save();
+    if(B.pFlash)fctx.filter="brightness(2.2)";
+    fctx.globalAlpha=1-B.pDrop*0.62;
+    drawCreature(fctx,activeMon().sp,
+      L.pcx+B.pOff+pShakeX-B.pFlee*W*0.55,
+      L.pcy+B.pLift+B.pDrop*H*0.055
+        -Math.abs(Math.sin(B.pFlee*Math.PI*3))*H*0.02*B.pFlee,
+      pSize,{t:gameT,scale:(1-B.pDrop*0.16)*pPopScale,rot:-B.pDrop*0.16});
+    fctx.restore();
+  }
   drawBattleFringe(fctx,W,H,B.biome);
-  /* maíz ball: arcs from your hand, hovers while the criatura
-     shrinks in, then rocks on the platform with each wobble */
+  /* maíz ball: arcs in from off-screen left (you throw it from
+     where you stepped out), hovers while the criatura shrinks
+     in, then rocks on the platform with each wobble */
   if(B.ball){
     const bl=B.ball;bl.t+=1/60;
     const r=clamp(Math.min(W,H)*0.045,16,30);
     let bx,by,rot;
     if(bl.phase==="throw"){const t=clamp(bl.t/0.75,0,1);
-      bx=lerp(W*0.13,W*0.70,easeOut(t));
-      by=lerp(H*0.66,H*0.38,t)-Math.sin(t*Math.PI)*H*0.26;
+      bx=lerp(-r,L.ecx,easeOut(t));
+      by=lerp(L.hy-L.htp*0.55,L.ecy,t)-Math.sin(t*Math.PI)*H*0.26;
       rot=bl.t*9;}
-    else if(bl.phase==="suck"){bx=W*0.70;by=H*0.38+Math.sin(gameT*10)*3;
+    else if(bl.phase==="suck"){bx=L.ecx;by=L.ecy+Math.sin(gameT*10)*3;
       rot=Math.sin(gameT*6)*0.3;}
-    else{bx=W*0.72;by=H*0.485;
+    else{bx=L.ecx;by=H*0.485;
       const wt=gameT-(bl.wobStart||0);
       rot=bl.phase==="wobble"
         ?Math.sin(wt*10)*(bl.wob%2?0.55:-0.55)*Math.exp(-wt*2.6)
@@ -10078,17 +10222,7 @@ function drawBattle(){
     const hgt=clamp(1-(H*0.52-by)/(H*0.4),0.25,1);
     fctx.fillStyle="rgba(18,38,30,"+(0.32*hgt)+")";
     ell(fctx,bx,H*0.525,r*1.15*hgt,r*0.34*hgt);fctx.fill();
-    fctx.save();fctx.translate(bx,by);fctx.rotate(rot);
-    fctx.fillStyle=grad(fctx,0,0,r,"#ffe98a","#f5a623");
-    ell(fctx,0,0,r,r);fctx.fill();
-    fctx.strokeStyle="#b07a1e";fctx.lineWidth=2.4;
-    for(let i=-2;i<=2;i++){fctx.beginPath();fctx.moveTo(i*r*0.36,-r*0.92);
-      fctx.quadraticCurveTo(i*r*0.5,0,i*r*0.36,r*0.92);fctx.stroke();}
-    fctx.fillStyle="#3fae4a";
-    fctx.beginPath();fctx.moveTo(0,-r);fctx.quadraticCurveTo(r*0.7,-r*1.5,r*0.25,-r*0.7);
-    fctx.quadraticCurveTo(0,-r*0.85,-r*0.3,-r*0.7);
-    fctx.quadraticCurveTo(-r*0.6,-r*1.4,0,-r);fctx.fill();
-    fctx.restore();
+    drawMaizBall(fctx,bx,by,r,rot);
     if(bl.phase==="wobble"&&gameT-(bl.wobStart||0)<0.3){
       fctx.fillStyle="#ffd94d";
       starPath(fctx,bx+r*0.9,by-r*1.1,7);fctx.fill();}
