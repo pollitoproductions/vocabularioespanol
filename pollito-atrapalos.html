@@ -7217,7 +7217,7 @@ function interiorFacing(){
     consider({kind:"prop",label:pr.es,verbEs:"Mirar",verbEn:"Look",icon:"🔎",
       run:()=>inspectSay(pr)},pr.x+pr.w/2,pr.y+pr.h/2,2.0,-0.6);
   /* no exit label at all: the door mat art is the sign, and walking
-     south through it leaves — like Pokémon */
+     south through it leaves */
   cands.push({kind:"room",label:"la sala",verbEs:"Mirar",verbEn:"Look",icon:"🔎",score:9,
     run:()=>inspectSay({icon:"🏠",es:"la sala",en:"the room",
       bodyEs:"Estás dentro. El tapete marca la puerta.",
@@ -9060,7 +9060,7 @@ function startBattle(cfg){
     "The Silence attacks with stolen words…");
   else battleMsg("<b>"+B.name+"</b> envía a <b>"+sp.name+"</b>!",
     B.name+" sends out "+sp.name+"!");
-  /* Intro, Pokémon-style: you run in, throw the maíz ball, your
+  /* Intro: you run in, throw the maíz ball, your
      criatura pops out on its platform, and you walk off-screen —
      the battle proper is criatura vs. criatura, trainer gone.
      drawBattle choreographs it from B.startT; these timers only
@@ -10153,7 +10153,7 @@ function drawBattle(){
   /* player creature, ball, particles & floaters live on the unfiltered
      overlay: your side keeps its color, damage feedback stays readable */
   fctx.setTransform(DPR,0,0,DPR,0,0);fctx.clearRect(0,0,W,H);
-  /* The trainer, intro only (Pokémon-style): run in from the left
+  /* The trainer, intro only: run in from the left
      (0–0.35s), throw the ball (0.38s), then turn and walk back
      off-screen (0.75–1.25s). After that you are GONE for the
      whole battle — drawn behind your criatura while leaving, so
