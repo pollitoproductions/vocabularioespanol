@@ -4662,8 +4662,21 @@ function showMap(){
 
   const c=$("mapCanvas"),ctx=c.getContext("2d");
   const W=660,H=470,SC=1.5;
-  const mx=x=>92+(x-40)*2.31,my=y=>78+(y-34)*2.09;   /* world doubled; painting unchanged */
-  const pos={};TOWNS.forEach(t=>pos[t.id]=[mx(t.x),my(t.y)]);
+  /* Illustrated layout: the eight pueblos sit evenly (45 degrees apart)
+     on an ellipse around Lago Central, in ring order from La Granja at
+     the bottom -- a stylized map, not world coordinates, so the
+     bottom-right cluster the expansion created is spread around the
+     island. */
+  const pos={granja:[330,378],desierto:[169,337],selva:[102,238],
+    nieve:[169,139],playa:[330,98],volcan:[491,139],jardin:[558,238],
+    montana:[491,337]};
+  /* player pin: blend the pueblo anchors by world distance, so standing
+     in a pueblo pins exactly there and roads blend between neighbors */
+  function mapPin(){
+    let sx=0,sy=0,sw=0;
+    for(const t of TOWNS){const d=Math.hypot(t.x-S.px,t.y-S.py);
+      const w=1/Math.pow(d+6,3);sx+=pos[t.id][0]*w;sy+=pos[t.id][1]*w;sw+=w;}
+    return[sx/sw,sy/sw];}
   const isVisited=id=>S.visited.includes(id),isWon=id=>S.medallas.includes(id);
   const prand=i=>{const v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v);};
 
@@ -4774,100 +4787,103 @@ function showMap(){
     g.beginPath();g.arc(x,y,9+prand(i)*8,Math.PI*1.15,Math.PI*1.85);g.stroke();}
   /* faraway islet + whale */
   E(g,40,44,30,11,"#f7e3ae");palm(g,36,44,0.72,false);
-  E(g,150,450,34,13,"#33526b");TRI(g,178,446,198,430,196,454,"#33526b");
-  E(g,136,444,5,4,"#ffffff");
+  E(g,95,452,32,12,"#33526b");TRI(g,121,448,140,434,138,456,"#33526b");
+  E(g,82,446,5,4,"#ffffff");
   /* island */
   blob(g,330,246,314,208,"rgba(10,70,90,.35)",1.2);
   blob(g,330,238,314,208,"#f7e3ae",1.2);
   blob(g,330,234,294,190,"#86cc67",2.6);
   blob(g,335,228,158,108,"#79c765",4.1);               /* central meadow */
-  /* biome terrain */
-  blob(g,252,92,150,74,"#eef7fb",0.7);                  /* nieve */
-  blob(g,252,100,132,60,"#dceef7",3.3);
-  blob(g,468,108,138,80,"#f7e3ae",1.9);                 /* playa sand */
-  const bay=g.createRadialGradient(520,52,10,520,58,160);
+  /* biome terrain -- one region per pueblo, centered on its anchor */
+  blob(g,175,120,140,72,"#eef7fb",0.7);                  /* nieve */
+  blob(g,175,128,122,58,"#dceef7",3.3);
+  blob(g,330,92,150,66,"#f7e3ae",1.9);                   /* playa sand */
+  const bay=g.createRadialGradient(330,30,10,330,38,170);
   bay.addColorStop(0,"#7fe3ea");bay.addColorStop(1,"#25b3c9");
-  E(g,525,56,158,68,bay);
+  E(g,330,38,172,54,bay);
   g.strokeStyle="rgba(255,255,255,.85)";g.lineWidth=4;
-  g.beginPath();g.ellipse(525,56,150,62,0,Math.PI*0.12,Math.PI*0.88);g.stroke();
-  blob(g,118,168,108,112,"#2f9e5f",5.2);                /* selva */
-  blob(g,104,150,82,84,"#27854e",2.2);
-  blob(g,138,328,128,96,"#f2cf8b",0.4);                 /* desierto */
-  blob(g,120,344,102,74,"#eec27c",3.8);
-  blob(g,562,262,108,118,"#7a5560",1.5);                /* volcán rock */
-  blob(g,576,282,84,92,"#6b4a52",4.4);
-  /* granja patchwork fields */
-  g.save();blobPath(g,350,362,156,84,2.9);g.clip();
-  g.fillStyle="#8fce62";g.fillRect(180,268,340,190);
-  g.translate(350,362);g.rotate(-0.05);
+  g.beginPath();g.ellipse(330,38,164,48,0,Math.PI*0.08,Math.PI*0.92);g.stroke();
+  blob(g,108,238,96,104,"#2f9e5f",5.2);                  /* selva */
+  blob(g,96,226,76,84,"#27854e",2.2);
+  blob(g,160,345,118,88,"#f2cf8b",0.4);                  /* desierto */
+  blob(g,148,358,96,68,"#eec27c",3.8);
+  /* granja patchwork fields (bottom center) */
+  g.save();blobPath(g,330,382,140,72,2.9);g.clip();
+  g.fillStyle="#8fce62";g.fillRect(185,305,290,155);
+  g.translate(330,382);g.rotate(-0.04);
   const fieldCols=["#f2d06b","#6fbf5a","#a8d97c","#e8b84b","#57b85e","#c98a5e"];
   for(let r=0;r<4;r++)for(let col=0;col<5;col++){
     g.fillStyle=fieldCols[(r*5+col*2)%fieldCols.length];
-    g.fillRect(-170+col*68,-92+r*46,66,44);
+    g.fillRect(-150+col*60,-80+r*40,58,38);
     g.strokeStyle="rgba(90,60,20,.28)";g.lineWidth=2;
-    for(let k=1;k<5;k++){g.beginPath();g.moveTo(-170+col*68+4,-92+r*46+k*9);
-      g.lineTo(-170+col*68+62,-92+r*46+k*9);g.stroke();}}
+    for(let k=1;k<5;k++){g.beginPath();g.moveTo(-150+col*60+4,-80+r*40+k*8);
+      g.lineTo(-150+col*60+54,-80+r*40+k*8);g.stroke();}}
   g.restore();
+  /* volcan rock + cone (top right) */
+  blob(g,500,150,104,96,"#7a5560",1.5);
+  blob(g,512,166,84,78,"#6b4a52",4.4);
+  const cone=g.createLinearGradient(0,58,0,205);
+  cone.addColorStop(0,"#8a5f6b");cone.addColorStop(1,"#4a3542");
+  g.beginPath();g.moveTo(505,58);
+  g.quadraticCurveTo(538,128,572,202);g.lineTo(438,202);
+  g.quadraticCurveTo(472,130,505,58);g.closePath();
+  g.fillStyle=cone;g.fill();
+  [[482,105,468,168],[528,102,544,170],[505,112,504,176]].forEach(s2=>
+    Q(g,s2[0],s2[1],(s2[0]+s2[2])/2+7,(s2[1]+s2[3])/2,s2[2],s2[3],7,"rgba(40,26,34,.4)"));
+  Q(g,498,68,486,118,474,168,7,"#f2600c");Q(g,498,68,486,118,474,168,3,"#ffd94d");
+  Q(g,514,68,526,120,538,166,6,"#f2600c");Q(g,514,68,526,120,538,166,2.6,"#ffd94d");
+  E(g,505,60,24,9.5,"#3a2a33");E(g,505,59,16,6,"#f2600c");E(g,505,58,8.5,3.4,"#ffd94d");
+  E(g,566,200,24,10,"#f2600c");E(g,566,198,15,6.5,"#ffb703");E(g,562,197,6,2.8,"#fff3b0");
+  blob(g,552,248,96,92,"#3fae6a",3.7);                  /* jardin del rio */
+  blob(g,544,256,78,74,"#4fbf7a",1.4);
+  blob(g,488,345,104,70,"#8a9a7d",2.2);                 /* la montana */
+  blob(g,482,352,84,54,"#99aa8a",4.6);
+  /* mountain peaks with snow caps, behind the town */
+  [[420,362,462,292,504,362],[462,366,505,306,548,366],[382,366,420,312,458,366]]
+  .forEach(pk=>{TRI(g,pk[0],pk[1],pk[2],pk[3],pk[4],pk[5],"#6f8062");
+    TRI(g,pk[2]-13,pk[3]+22,pk[2],pk[3],pk[2]+13,pk[3]+22,"#ffffff");});
+  /* el Rio de las Flores down the garden's east side */
+  Q(g,618,172,636,252,604,342,17,"#f7e3ae");Q(g,618,172,636,252,604,342,11,"#57c4d6");
+  Q(g,618,172,636,252,604,342,4,"rgba(255,255,255,.55)");
+  flowers(g,30,478,182,612,318,820);
   /* desierto dunes + oasis */
-  [[70,300,44],[150,282,52],[205,330,40],[88,368,48],[180,392,44]].forEach(d=>{
+  [[78,318,42],[150,300,48],[205,352,38],[92,384,44],[188,398,40]].forEach(d=>{
     g.strokeStyle="rgba(199,138,62,.65)";g.lineWidth=5;g.lineCap="round";
     g.beginPath();g.arc(d[0],d[1],d[2],Math.PI*1.12,Math.PI*1.72);g.stroke();
     g.strokeStyle="rgba(255,240,200,.8)";g.lineWidth=3;
     g.beginPath();g.arc(d[0],d[1]-4,d[2]-8,Math.PI*1.18,Math.PI*1.66);g.stroke();});
-  E(g,182,300,30,13,"#f7e3ae");E(g,182,298,24,10,"#39c2d7");
-  E(g,176,296,8,3,"rgba(255,255,255,.7)");
+  E(g,232,294,28,12,"#f7e3ae");E(g,232,292,22,9,"#39c2d7");
+  E(g,226,290,7,2.6,"rgba(255,255,255,.7)");
   /* nieve frozen pond + sparkle */
-  E(g,186,134,38,16,"#bfeaf7");E(g,186,132,30,11,"#d8f3fb");
-  LN(g,162,132,182,128,2,"#8fc9de");LN(g,186,138,210,130,2,"#8fc9de");
-  for(let i=0;i<40;i++)E(g,130+prand(300+i*2)*250,34+prand(301+i*2)*112,1.8,1.8,"rgba(255,255,255,.95)");
+  E(g,128,184,34,14,"#bfeaf7");E(g,128,182,27,10,"#d8f3fb");
+  LN(g,106,182,124,178,2,"#8fc9de");LN(g,130,188,152,180,2,"#8fc9de");
+  for(let i=0;i<40;i++)E(g,70+prand(300+i*2)*220,36+prand(301+i*2)*104,1.8,1.8,"rgba(255,255,255,.95)");
   /* selva pond + waterfall rocks */
-  E(g,170,204,36,16,"#39c2d7");E(g,162,200,13,5,"rgba(255,255,255,.65)");
-  rock(g,140,152,1.15,"#7a9a8c");rock(g,162,156,0.9,"#6b8a7c");
-  RR(g,144,150,15,42,7,"#7fd4e8");
-  /* volcán cone, crater, lava */
-  const cone=g.createLinearGradient(0,140,0,272);
-  cone.addColorStop(0,"#8a5f6b");cone.addColorStop(1,"#4a3542");
-  g.beginPath();g.moveTo(588,140);
-  g.quadraticCurveTo(622,196,654,270);g.lineTo(492,270);
-  g.quadraticCurveTo(540,198,588,140);g.closePath();
-  g.fillStyle=cone;g.fill();
-  [[560,190,545,238],[606,186,624,240],[588,196,586,246]].forEach(s=>
-    Q(g,s[0],s[1],(s[0]+s[2])/2+7,(s[1]+s[3])/2,s[2],s[3],7,"rgba(40,26,34,.4)"));
-  Q(g,580,152,566,196,552,240,7,"#f2600c");Q(g,580,152,566,196,552,240,3,"#ffd94d");
-  Q(g,598,152,612,198,626,238,6,"#f2600c");Q(g,598,152,612,198,626,238,2.6,"#ffd94d");
-  E(g,588,142,25,10,"#3a2a33");E(g,588,141,17,6.5,"#f2600c");E(g,588,140,9,3.6,"#ffd94d");
-  E(g,614,296,27,11,"#f2600c");E(g,614,294,17,7,"#ffb703");E(g,610,293,7,3,"#fff3b0");
-  blob(g,549,366,105,72,"#3fae6a",3.7);                 /* jardín del río */
-  blob(g,540,374,86,56,"#4fbf7a",1.4);
-  blob(g,452,404,100,62,"#8a9a7d",2.2);                 /* la montaña */
-  blob(g,446,410,80,48,"#99aa8a",4.6);
-  /* mountain peaks with snow caps, behind the town */
-  [[404,414,452,344,500,414],[452,418,500,362,548,418],[356,418,404,366,452,418]]
-  .forEach(pk=>{TRI(g,pk[0],pk[1],pk[2],pk[3],pk[4],pk[5],"#6f8062");
-    TRI(g,pk[2]-13,pk[3]+22,pk[2],pk[3],pk[2]+13,pk[3]+22,"#ffffff");});
-  /* el Río de las Flores down the garden's east side */
-  Q(g,618,292,632,360,606,434,17,"#f7e3ae");Q(g,618,292,632,360,606,434,11,"#57c4d6");
-  Q(g,618,292,632,360,606,434,4,"rgba(255,255,255,.55)");
-  flowers(g,30,462,316,612,428,820);
+  E(g,170,250,34,15,"#39c2d7");E(g,162,246,12,4.5,"rgba(255,255,255,.65)");
+  rock(g,146,206,1.1,"#7a9a8c");rock(g,166,210,0.85,"#6b8a7c");
+  RR(g,150,204,14,38,7,"#7fd4e8");
   /* central lake + rivers */
-  Q(g,288,112,302,158,318,196,17,"#f7e3ae");Q(g,288,112,302,158,318,196,11,"#57c4d6");
-  Q(g,386,208,428,178,452,132,15,"#f7e3ae");Q(g,386,208,428,178,452,132,9,"#57c4d6");
-  Q(g,272,220,222,212,196,205,14,"#f7e3ae");Q(g,272,220,222,212,196,205,8,"#57c4d6");
+  Q(g,248,152,282,188,316,212,17,"#f7e3ae");Q(g,248,152,282,188,316,212,11,"#57c4d6");
+  Q(g,330,108,320,158,328,204,15,"#f7e3ae");Q(g,330,108,320,158,328,204,9,"#57c4d6");
+  Q(g,198,246,238,240,270,234,14,"#f7e3ae");Q(g,198,246,238,240,270,234,8,"#57c4d6");
+  Q(g,502,240,448,234,398,232,14,"#f7e3ae");Q(g,502,240,448,234,398,232,8,"#57c4d6");
   E(g,330,226,66,37,"#f7e3ae");
   const lake=g.createRadialGradient(312,208,8,330,226,70);
   lake.addColorStop(0,"#8fe3ea");lake.addColorStop(1,"#25a8c9");
   E(g,330,224,60,33,lake);
-  [[298,238],[356,210],[368,234]].forEach(p=>{E(g,p[0],p[1],10,5,"#3fae4a");
-    E(g,p[0]+2,p[1]-3,3.4,3.4,"#ffafcc");});
+  [[298,238],[356,210],[368,234]].forEach(p2=>{E(g,p2[0],p2[1],10,5,"#3fae4a");
+    E(g,p2[0]+2,p2[1]-3,3.4,3.4,"#ffafcc");});
   tufts(g,10,268,196,392,252,700,"#2ea84f");
   /* hills + center forest */
-  E(g,368,138,52,24,"#6fbf5a");E(g,300,150,40,19,"#79c765");
-  tree(g,356,140,0.9);tree(g,392,148,0.75);tree(g,288,158,0.7);
-  tree(g,262,282,0.85);tree(g,398,288,0.8);tree(g,330,306,0.65);
-  flowers(g,26,240,262,430,330,500);flowers(g,16,250,140,430,190,560);
+  E(g,272,168,44,20,"#6fbf5a");E(g,392,168,46,21,"#79c765");
+  tree(g,252,180,0.8);tree(g,410,182,0.75);tree(g,356,178,0.7);
+  tree(g,262,284,0.85);tree(g,398,286,0.8);
+  flowers(g,26,245,262,420,322,500);flowers(g,16,250,150,420,196,560);
 
   /* ---------- winding paths (the ring road) ---------- */
-  const CTRL=[[228,400],[46,238],[144,80],[358,56],[580,166],[620,308],[502,430],[398,438]];
+  const CTRL=TOWNS.map((t,i)=>{const a=pos[t.id],b=pos[TOWNS[(i+1)%TOWNS.length].id];
+    const mxp=(a[0]+b[0])/2,myp=(a[1]+b[1])/2;
+    return[330+(mxp-330)*1.24,238+(myp-238)*1.24];});
   const quad=(a,cp,b,t)=>{const u=1-t;return[u*u*a[0]+2*u*t*cp[0]+t*t*b[0],
     u*u*a[1]+2*u*t*cp[1]+t*t*b[1]];};
   for(let i=0;i<TOWNS.length;i++){const a=pos[TOWNS[i].id],b=pos[TOWNS[(i+1)%TOWNS.length].id],cp=CTRL[i];
@@ -4888,42 +4904,41 @@ function showMap(){
 
   /* ---------- biome dressing ---------- */
   /* selva canopy */
-  [[52,104,1.05],[86,82,0.9],[140,92,0.95],[44,168,1],[58,222,0.9],[128,248,0.85],
-   [176,128,0.8],[196,176,0.75]].forEach((p,i)=>
-    tree(g,p[0],p[1],p[2],["#1d6b3a","#27854e","#2f9e5f"]));
-  Q(g,70,96,58,140,72,178,3.4,"rgba(29,107,58,.75)");
-  Q(g,150,88,164,128,152,166,3.4,"rgba(29,107,58,.75)");
-  flowers(g,20,36,110,210,262,620);
+  [[48,182,1],[70,294,0.9],[148,302,0.8],[162,176,0.75],[40,240,0.85]].forEach(p2=>
+    tree(g,p2[0],p2[1],p2[2],["#1d6b3a","#27854e","#2f9e5f"]));
+  Q(g,58,190,48,228,60,262,3.4,"rgba(29,107,58,.75)");
+  Q(g,150,184,162,214,152,244,3.4,"rgba(29,107,58,.75)");
+  flowers(g,20,36,176,196,316,620);
   /* nieve pines */
-  [[150,86,0.95],[182,64,0.8],[330,66,0.9],[356,96,0.8],[140,122,0.75],[368,128,0.7]]
-    .forEach(p=>pine(g,p[0],p[1],p[2]));
+  [[92,98,0.9],[140,74,0.75],[238,86,0.85],[264,120,0.7],[76,134,0.7]]
+    .forEach(p2=>pine(g,p2[0],p2[1],p2[2]));
   /* desierto cacti + rocks */
-  cactus(g,64,262,1);cactus(g,222,292,0.85);cactus(g,96,404,0.8);
-  rock(g,238,352,1,"#c98a5e");rock(g,52,338,0.85,"#c98a5e");
-  palm(g,206,302,0.9,true);palm(g,160,292,0.7,false);
+  cactus(g,68,320,1);cactus(g,240,332,0.8);cactus(g,94,402,0.75);
+  rock(g,252,372,0.9,"#c98a5e");rock(g,54,356,0.8,"#c98a5e");
+  palm(g,214,298,0.85,true);palm(g,250,290,0.65,false);
   /* playa palms, umbrella, dock */
-  palm(g,396,128,0.95,false);palm(g,500,118,0.8,true);
-  LN(g,422,146,414,118,4,"#7a4a26");
-  TRI(g,388,122,414,104,440,122,"#ff8fab");TRI(g,402,114,414,104,426,114,"#fff7e8");
-  g.save();g.translate(448,152);g.rotate(0.35);RR(g,-16,-7,32,14,3,"#57c4d6");
+  palm(g,246,114,0.9,false);palm(g,410,116,0.75,true);
+  LN(g,274,132,266,106,4,"#7a4a26");
+  TRI(g,240,110,266,92,292,110,"#ff8fab");TRI(g,254,102,266,92,278,102,"#fff7e8");
+  g.save();g.translate(386,134);g.rotate(-0.3);RR(g,-16,-7,32,14,3,"#57c4d6");
   RR(g,-16,-2,32,4,2,"#ffffff");g.restore();
-  [[470,168],[492,176],[436,176]].forEach(p=>{E(g,p[0],p[1],5,4,"#ffb3c6");
-    E(g,p[0],p[1],2,1.6,"#fff7e8");});
-  for(let i=0;i<4;i++)RR(g,496+i*10,134+i*3,12,7,2,"#a9744f");
+  [[300,140],[362,142],[330,146]].forEach(p2=>{E(g,p2[0],p2[1],5,4,"#ffb3c6");
+    E(g,p2[0],p2[1],2,1.6,"#fff7e8");});
+  for(let i=0;i<4;i++)RR(g,414+i*11,72-i*4,12,7,2,"#a9744f");
   /* granja fence + hay */
-  for(let i=0;i<6;i++)LN(g,238+i*17,424,238+i*17,408,4,"#a9744f");
-  LN(g,232,416,330,416,3.4,"#a9744f");
-  E(g,452,388,15,12,"#f2d06b");E(g,452,388,8,6,"#e8b84b");
-  E(g,238,366,13,10,"#f2d06b");E(g,238,366,7,5,"#e8b84b");
-  tufts(g,14,220,330,480,430,760,"#57b85e");
-  /* volcán rocks */
-  rock(g,500,330,1.05,"#5e4450");rock(g,636,340,0.9,"#5e4450");rock(g,522,206,0.8,"#5e4450");
-  /* jardín trees + montana pines */
-  tree(g,486,338,0.9,["#1d7a44","#2a9e5f","#3fbf6a"]);
-  tree(g,592,332,0.8,["#1d7a44","#2a9e5f","#3fbf6a"]);
-  tree(g,500,404,0.75,["#1d7a44","#2a9e5f","#3fbf6a"]);
-  pine(g,398,398,0.85);pine(g,512,404,0.8);pine(g,430,432,0.7);
-  rock(g,540,428,0.85,"#7d8f70");
+  for(let i=0;i<6;i++)LN(g,226+i*17,426,226+i*17,410,4,"#a9744f");
+  LN(g,220,418,318,418,3.4,"#a9744f");
+  E(g,432,414,15,12,"#f2d06b");E(g,432,414,8,6,"#e8b84b");
+  E(g,240,374,13,10,"#f2d06b");E(g,240,374,7,5,"#e8b84b");
+  tufts(g,14,220,330,440,430,760,"#57b85e");
+  /* volcan rocks */
+  rock(g,442,208,1,"#5e4450");rock(g,584,218,0.85,"#5e4450");rock(g,462,112,0.75,"#5e4450");
+  /* jardin trees + montana pines */
+  tree(g,496,202,0.85,["#1d7a44","#2a9e5f","#3fbf6a"]);
+  tree(g,602,208,0.75,["#1d7a44","#2a9e5f","#3fbf6a"]);
+  tree(g,502,296,0.7,["#1d7a44","#2a9e5f","#3fbf6a"]);
+  pine(g,418,356,0.8);pine(g,564,356,0.75);pine(g,446,394,0.65);
+  rock(g,578,408,0.8,"#7d8f70");
 
   /* ---------- towns: plaza, landmark, houses ---------- */
   function bunting(x,y){Q(g,x-44,y-40,x,y-24,x+44,y-40,2.4,"rgba(90,60,20,.65)");
@@ -4932,61 +4947,61 @@ function showMap(){
       const p=quad([x-44,y-40],[x,y-24],[x+44,y-40],t);
       TRI(g,p[0]-6,p[1],p[0]+6,p[1],p[0],p[1]+11,cols[i%cols.length]);}}
   TOWNS.forEach(t=>{const p=pos[t.id],x=p[0],y=p[1],vis=isVisited(t.id);
-    E(g,x,y+20,60,21,"rgba(242,220,176,.92)");
+    E(g,x,y+20,54,20,"rgba(242,220,176,.92)");
     g.strokeStyle="rgba(185,141,85,.8)";g.lineWidth=2.6;
-    g.beginPath();g.ellipse(x,y+20,60,21,0,0,Math.PI*2);g.stroke();
+    g.beginPath();g.ellipse(x,y+20,54,20,0,0,Math.PI*2);g.stroke();
     if(vis){g.strokeStyle="rgba(255,183,3,.75)";g.lineWidth=3.4;
-      g.beginPath();g.ellipse(x,y+16,66,26,0,0,Math.PI*2);g.stroke();}
+      g.beginPath();g.ellipse(x,y+16,60,25,0,0,Math.PI*2);g.stroke();}
     const flag=vis?t.color:null;
     if(t.id==="granja"){
-      barn(g,x-58,y+2);
-      house(g,x-4,y+12,46,"#fff7e8","#e63946",{sign:"✚",flag:flag});
-      house(g,x+40,y+14,38,"#ffe8d6",t.roof,{});
+      barn(g,x-52,y+2);
+      house(g,x-2,y+12,46,"#fff7e8","#e63946",{sign:"✚",flag:flag});
+      house(g,x+38,y+14,38,"#ffe8d6",t.roof,{});
       /* windmill tower (blades animate) */
-      TRI(g,x+56,y+4,x+66,y-50,x+76,y+4,"#e8dcc8");
-      RR(g,x+60,y-18,12,22,3,"#a9744f");
+      TRI(g,x+52,y+4,x+62,y-50,x+72,y+4,"#e8dcc8");
+      RR(g,x+56,y-18,12,22,3,"#a9744f");
     }else if(t.id==="desierto"){
-      house(g,x-30,y+8,50,"#f2d8ae",t.roof,{flat:true,flag:flag});
-      house(g,x+26,y+12,42,"#fff7e8","#e63946",{flat:true,sign:"✚"});
+      house(g,x-28,y+8,50,"#f2d8ae",t.roof,{flat:true,flag:flag});
+      house(g,x+24,y+12,42,"#fff7e8","#e63946",{flat:true,sign:"✚"});
       stall(g,x-2,y-22);
     }else if(t.id==="selva"){
-      tree(g,x-36,y+2,1.5,["#1d6b3a","#27854e","#2f9e5f"]);
-      house(g,x-36,y-26,40,"#c98a5e","#8a5a2b",{flag:flag});
-      LN(g,x-36,y-4,x-36,y+16,3,"#7a4a26");
-      for(let i=0;i<4;i++)LN(g,x-44,y+2+i*5,x-28,y+2+i*5,2.6,"#a9744f");
-      house(g,x+24,y+14,44,"#fff3d6",t.roof,{sign:"✚"});
-      house(g,x+58,y-2,34,"#e8f6ff",t.color,{});
+      tree(g,x-32,y+2,1.5,["#1d6b3a","#27854e","#2f9e5f"]);
+      house(g,x-32,y-26,40,"#c98a5e","#8a5a2b",{flag:flag});
+      LN(g,x-32,y-4,x-32,y+16,3,"#7a4a26");
+      for(let i=0;i<4;i++)LN(g,x-40,y+2+i*5,x-24,y+2+i*5,2.6,"#a9744f");
+      house(g,x+22,y+14,44,"#fff3d6",t.roof,{sign:"✚"});
+      house(g,x+54,y-2,34,"#e8f6ff",t.color,{});
     }else if(t.id==="nieve"){
-      house(g,x-32,y+12,46,"#c98a5e",t.roof,{snow:true,flag:flag});
+      house(g,x-24,y+12,46,"#c98a5e",t.roof,{snow:true,flag:flag});
       house(g,x+20,y+14,44,"#fff7e8","#e63946",{snow:true,sign:"✚"});
-      igloo(g,x+64,y+8);
+      igloo(g,x-74,y+10);
       /* snowman */
-      E(g,x-58,y+46,13,11,"#ffffff");E(g,x-58,y+30,9,8,"#ffffff");
-      TRI(g,x-58,y+30,x-44,y+33,x-58,y+35,"#f2600c");
-      E(g,x-61,y+28,1.8,1.8,"#263238");E(g,x-55,y+28,1.8,1.8,"#263238");
-      LN(g,x-66,y+40,x-78,y+32,3,"#7a4a26");RR(g,x-66,y+35,16,6,3,"#e63946");
+      E(g,x+58,y+44,13,11,"#ffffff");E(g,x+58,y+28,9,8,"#ffffff");
+      TRI(g,x+58,y+28,x+72,y+31,x+58,y+33,"#f2600c");
+      E(g,x+55,y+26,1.8,1.8,"#263238");E(g,x+61,y+26,1.8,1.8,"#263238");
+      LN(g,x+50,y+38,x+38,y+30,3,"#7a4a26");RR(g,x+50,y+33,16,6,3,"#e63946");
     }else if(t.id==="playa"){
-      house(g,x-36,y+14,44,"#fff7e8",t.roof,{flag:flag});
-      house(g,x+12,y+16,44,"#ffffff","#e63946",{sign:"✚"});
-      lighthouse(g,x+78,y+4);
+      house(g,x-32,y+14,44,"#fff7e8",t.roof,{flag:flag});
+      house(g,x+10,y+16,44,"#ffffff","#e63946",{sign:"✚"});
+      lighthouse(g,x+72,y+6);
     }else if(t.id==="volcan"){
       house(g,x-32,y+16,46,"#c9b8ae",t.roof,{flag:flag});
-      house(g,x+26,y+18,44,"#d8c8bc","#3a2a33",{sign:"✚"});
-      RR(g,x+40,y-34,13,34,3,"#6b5a52");E(g,x+46,y-36,8,5,"#57463f");
+      house(g,x+24,y+18,44,"#d8c8bc","#3a2a33",{sign:"✚"});
+      RR(g,x+38,y-34,13,34,3,"#6b5a52");E(g,x+44,y-36,8,5,"#57463f");
       E(g,x+6,y+22,10,6,"#4a4a55");RR(g,x-2,y+8,16,7,3,"#6b6b78");
     }else if(t.id==="jardin"){
-      house(g,x-34,y+14,44,"#fff7e8",t.roof,{flag:flag});
-      house(g,x+14,y+16,44,"#ffffff","#e63946",{sign:"✚"});
+      house(g,x-32,y+14,44,"#fff7e8",t.roof,{flag:flag});
+      house(g,x+12,y+16,44,"#ffffff","#e63946",{sign:"✚"});
       /* flower arch over the plaza */
       Q(g,x-30,y+18,x,y-26,x+30,y+18,4.4,"#2a8a52");
       [[-24,-2],[-12,-14],[0,-19],[12,-14],[24,-2]].forEach((f,i)=>
         E(g,x+f[0],y+f[1],5,5,["#ff5d8f","#ffd94d","#c77dff","#ff8fab","#ffffff"][i]));
     }else if(t.id==="montana"){
-      house(g,x-34,y+14,46,"#e8dcc8",t.roof,{snow:true,flag:flag});
-      house(g,x+18,y+16,44,"#fff7e8","#e63946",{snow:true,sign:"✚"});
+      house(g,x-32,y+14,46,"#e8dcc8",t.roof,{snow:true,flag:flag});
+      house(g,x+16,y+16,44,"#fff7e8","#e63946",{snow:true,sign:"✚"});
       /* wind flag on a pole */
-      LN(g,x+52,y+16,x+52,y-30,3.4,"#6f4525");
-      TRI(g,x+52,y-30,x+76,y-23,x+52,y-16,t.color);
+      LN(g,x+48,y+16,x+48,y-30,3.4,"#6f4525");
+      TRI(g,x+48,y-30,x+72,y-23,x+48,y-16,t.color);
     }
     if(vis)bunting(x,y);
     else{/* El Silencio's mist over unvisited towns */
@@ -4998,15 +5013,15 @@ function showMap(){
 
   /* ---------- criatura cameos in their habitats ---------- */
   const cameo=(id,x,y,size,flip)=>drawCreature(g,id,x,y,size,{still:true,flip:!!flip});
-  cameo("vaca",258,404,48);cameo("oveja",432,404,40,true);
-  cameo("camello",178,356,54);cameo("escorpion",74,290,36);
-  cameo("mono",62,112,42);cameo("tucan",178,98,42,true);
-  cameo("capibara",170,202,46);
-  cameo("pinguino",156,148,40);cameo("zorroNieve",306,132,48);
-  cameo("flamenco",390,82,44);cameo("cangrejo",506,160,38,true);
-  cameo("leonito",504,304,44);cameo("murcielago",624,274,38,true);
-  cameo("pato",612,392,42,true);cameo("capibara",560,428,42);
-  cameo("burro",512,420,44,true);cameo("reno",392,428,40);
+  cameo("vaca",258,406,48);cameo("oveja",398,398,40,true);
+  cameo("camello",108,382,52);cameo("escorpion",88,298,34);
+  cameo("mono",60,168,40);cameo("tucan",190,215,40,true);
+  cameo("capibara",188,242,44);
+  cameo("pinguino",98,152,38);cameo("zorroNieve",268,150,46);
+  cameo("flamenco",238,64,42);cameo("cangrejo",424,88,36,true);
+  cameo("leonito",448,212,42);cameo("murcielago",545,198,36,true);
+  cameo("pato",612,330,40,true);cameo("capibara",520,320,40);
+  cameo("burro",428,378,42,true);cameo("reno",556,384,38);
 
   /* compass rose */
   E(g,48,428,25,25,"rgba(255,250,235,.94)");
@@ -5023,10 +5038,10 @@ function showMap(){
      island stays black-and-white. Labels, badges and the player pin
      are drawn later in color (UI). */
   (function grayscaleStolenRegions(){
-    const REGIONS={granja:[350,362,160,88],desierto:[132,330,128,94],
-      selva:[116,170,110,110],nieve:[250,94,150,74],
-      playa:[472,104,142,84],volcan:[566,258,106,114],
-      jardin:[549,366,105,72],montana:[452,404,100,62]};
+    const REGIONS={granja:[330,382,140,72],desierto:[160,345,118,88],
+      selva:[108,238,96,104],nieve:[175,120,140,72],
+      playa:[330,92,150,66],volcan:[500,150,104,96],
+      jardin:[552,248,96,92],montana:[488,345,104,70]};
     const won=TOWNS.filter(t=>isWon(t.id)).map(t=>REGIONS[t.id]);
     const img=g.getImageData(0,0,base.width,base.height),d=img.data;
     for(let py=0;py<base.height;py++){
@@ -5054,22 +5069,22 @@ function showMap(){
   })();
 
   /* ---------- labels + medalla badges (drawn over animation) ---------- */
-  const LABEL_OFF={granja:[0,58],desierto:[16,60],selva:[14,60],
-    nieve:[0,-52],playa:[0,-60],volcan:[0,60],jardin:[0,58],montana:[0,52]};
-  const BADGE_OFF={granja:[-54,-52],desierto:[46,-42],selva:[46,-44],
-    nieve:[50,-34],playa:[-50,-38],volcan:[-48,-46],jardin:[52,-46],montana:[-52,-44]};
+  const LABEL_OFF={granja:[0,56],desierto:[0,56],selva:[8,56],
+    nieve:[0,-54],playa:[0,-56],volcan:[0,-54],jardin:[-8,56],montana:[0,56]};
+  const BADGE_OFF={granja:[-64,-48],desierto:[-56,-46],selva:[56,-52],
+    nieve:[64,24],playa:[-66,-28],volcan:[-64,24],jardin:[52,-52],montana:[-58,-46]};
   function drawLabels(gg){
     TOWNS.forEach(t=>{const p=pos[t.id],vis=isVisited(t.id),won=isWon(t.id);
       const lx=p[0]+LABEL_OFF[t.id][0],ly=p[1]+LABEL_OFF[t.id][1];
       const label=vis?t.name.replace(" de Pollito",""):"¿ ? ?";
-      gg.font="700 16px Fredoka,sans-serif";gg.textAlign="center";
+      gg.font="700 17.5px Fredoka,sans-serif";gg.textAlign="center";
       const tw=gg.measureText(label).width+20;
-      gg.fillStyle="rgba(20,50,40,.28)";rr(gg,lx-tw/2,ly-11,tw,25,12);gg.fill();
+      gg.fillStyle="rgba(20,50,40,.28)";rr(gg,lx-tw/2,ly-12,tw,27,13);gg.fill();
       gg.fillStyle=vis?"rgba(255,250,235,.96)":"rgba(227,232,224,.94)";
-      rr(gg,lx-tw/2,ly-13,tw,25,12);gg.fill();
+      rr(gg,lx-tw/2,ly-14,tw,27,13);gg.fill();
       gg.strokeStyle=vis?t.roof:"#8a9a94";gg.lineWidth=2.4;
-      rr(gg,lx-tw/2,ly-13,tw,25,12);gg.stroke();
-      gg.fillStyle=vis?"#14524e":"#5b7a76";gg.fillText(label,lx,ly+4);
+      rr(gg,lx-tw/2,ly-14,tw,27,13);gg.stroke();
+      gg.fillStyle=vis?"#14524e":"#5b7a76";gg.fillText(label,lx,ly+5);
       const bx=p[0]+BADGE_OFF[t.id][0],by=p[1]+BADGE_OFF[t.id][1];
       E(gg,bx,by+2,16,16,"rgba(20,50,40,.3)");
       E(gg,bx,by,16,16,won?"#ffb703":vis?"#fff7e8":"#5b6b72");
@@ -5095,13 +5110,13 @@ function showMap(){
       ctx.globalAlpha=0.25+0.4*Math.abs(Math.sin(t*1.8+i*1.7));
       LN(ctx,x-6,y,x+6,y,2.6,"#ffffff");ctx.globalAlpha=1;}
     /* playa waves rolling in */
-    for(let i=0;i<3;i++){const r=104+((t*13+i*22)%44);
-      ctx.strokeStyle="rgba(255,255,255,"+(0.75-((t*13+i*22)%44)/70)+")";
+    for(let i=0;i<3;i++){const r=96+((t*13+i*22)%40);
+      ctx.strokeStyle="rgba(255,255,255,"+(0.75-((t*13+i*22)%40)/64)+")";
       ctx.lineWidth=3.2;ctx.beginPath();
-      ctx.ellipse(525,56,r,r*0.42,0,Math.PI*0.14,Math.PI*0.86);ctx.stroke();}
+      ctx.ellipse(330,38,r,r*0.3,0,Math.PI*0.1,Math.PI*0.9);ctx.stroke();}
     /* waterfall streaks */
-    for(let i=0;i<3;i++){const y=152+((t*52+i*15)%36);
-      LN(ctx,147+i*5,y,147+i*5,y+11,2.8,"rgba(255,255,255,.85)");}
+    for(let i=0;i<3;i++){const y=206+((t*52+i*15)%28);
+      LN(ctx,153+i*5,y,153+i*5,y+10,2.8,"rgba(255,255,255,.85)");}
     /* lake ripples + Profesora Loti the ajolote */
     const rip=(t*16)%26;
     ctx.strokeStyle="rgba(255,255,255,"+(0.7-rip/42)+")";ctx.lineWidth=2.6;
@@ -5110,32 +5125,32 @@ function showMap(){
     /* capibara paddling at the playa */
     const rip2=(t*13+9)%22;
     ctx.strokeStyle="rgba(255,255,255,"+(0.65-rip2/38)+")";ctx.lineWidth=2.4;
-    ctx.beginPath();ctx.ellipse(428,168,14+rip2,(14+rip2)*0.4,0,0,Math.PI*2);ctx.stroke();
-    if(isWon("playa"))drawCreature(ctx,"capibara",428,156,46,{t:t,phase:2});
+    ctx.beginPath();ctx.ellipse(262,50,14+rip2,(14+rip2)*0.4,0,0,Math.PI*2);ctx.stroke();
+    if(isWon("playa"))drawCreature(ctx,"capibara",262,40,44,{t:t,phase:2});
     /* snowfall over Pueblo Nieve */
     ctx.fillStyle="rgba(255,255,255,.92)";
-    for(let i=0;i<42;i++){const sx=128+prand(1500+i*2)*252;
-      const sy=22+((prand(1501+i*2)*128+t*(16+prand(i)*14))%128);
+    for(let i=0;i<42;i++){const sx=64+prand(1500+i*2)*224;
+      const sy=28+((prand(1501+i*2)*118+t*(16+prand(i)*14))%118);
       E(ctx,sx+Math.sin(t*1.6+i)*5,sy,2.1,2.1,"rgba(255,255,255,.92)");}
     /* volcano smoke + lava glow */
     for(let i=0;i<6;i++){const cy2=(t*0.13+i/6)%1;
-      const px2=588+cy2*40+Math.sin(t*0.9+i*2)*5,py2=136-cy2*76,r=8+cy2*21;
+      const px2=505+cy2*36+Math.sin(t*0.9+i*2)*5,py2=54-cy2*38,r=7+cy2*18;
       E(ctx,px2,py2,r,r*0.72,"rgba(235,238,240,"+(0.42*(1-cy2))+")");}
     const lavaGlow=isWon("volcan")?"255,183,3":"190,190,190";
-    E(ctx,588,141,15,6,"rgba("+lavaGlow+","+(0.3+0.25*Math.sin(t*3.2))+")");
-    E(ctx,614,295,13,5,"rgba("+lavaGlow+","+(0.3+0.25*Math.sin(t*2.6+2))+")");
+    E(ctx,505,59,14,5.5,"rgba("+lavaGlow+","+(0.3+0.25*Math.sin(t*3.2))+")");
+    E(ctx,566,199,12,5,"rgba("+lavaGlow+","+(0.3+0.25*Math.sin(t*2.6+2))+")");
     /* águila circling the crater */
     const aa=t*0.45;
-    if(isWon("volcan"))drawCreature(ctx,"aguila",588+Math.cos(aa)*60,148+Math.sin(aa)*30,44,
+    if(isWon("volcan"))drawCreature(ctx,"aguila",505+Math.cos(aa)*54,72+Math.sin(aa)*24,44,
       {t:t,flip:Math.sin(aa)>0,phase:1});
     /* windmill blades */
-    const hx=pos.granja[0]+66,hy=pos.granja[1]-50;
+    const hx=pos.granja[0]+62,hy=pos.granja[1]-50;
     for(let i=0;i<4;i++){const a=t*0.9+i*Math.PI/2;
       LN(ctx,hx,hy,hx+Math.cos(a)*30,hy+Math.sin(a)*30,4.6,"#fff7e8");
       E(ctx,hx+Math.cos(a)*27,hy+Math.sin(a)*27,7,4.4,isWon("granja")?"#e76f51":"#9a9a9a",a);}
     E(ctx,hx,hy,5,5,"#7a4a26");
     /* sailboat bobbing by the dock */
-    ctx.save();ctx.translate(586,98+Math.sin(t*1.7)*2.4);
+    ctx.save();ctx.translate(452,32+Math.sin(t*1.7)*2.2);
     ctx.rotate(Math.sin(t*1.7)*0.06);
     const boat=isWon("playa");
     TRI(ctx,-17,6,17,6,11,16,boat?"#8a5a2b":"#6e6e6e");TRI(ctx,-17,6,-11,16,11,16,boat?"#a9744f":"#8a8a8a");
@@ -5144,23 +5159,23 @@ function showMap(){
     ctx.restore();
     /* whale spout */
     for(let i=0;i<5;i++){const cy3=(t*0.7+i/5)%1;
-      E(ctx,136+(i-2)*3*cy3,438-cy3*22,2.4,3.4,
+      E(ctx,95+(i-2)*3*cy3,446-cy3*20,2.4,3.4,
         "rgba(255,255,255,"+(0.75*(1-cy3))+")");}
     /* butterflies + abeja on her rounds */
-    if(isWon("selva"))butterfly(152+Math.sin(t*0.7)*44,148+Math.cos(t*1.05)*26,t,["#b565d8","#ff8fab"]);
-    if(isWon("granja"))butterfly(300+Math.cos(t*0.55)*58,332+Math.sin(t*0.9)*17,t+2,["#57c4d6","#ffd94d"]);
-    if(isWon("jardin"))butterfly(549+Math.sin(t*0.8)*52,330+Math.cos(t*1.1)*18,t+4,["#ff5d8f","#ffd94d"]);
+    if(isWon("selva"))butterfly(118+Math.sin(t*0.7)*40,214+Math.cos(t*1.05)*24,t,["#b565d8","#ff8fab"]);
+    if(isWon("granja"))butterfly(330+Math.cos(t*0.55)*56,348+Math.sin(t*0.9)*16,t+2,["#57c4d6","#ffd94d"]);
+    if(isWon("jardin"))butterfly(552+Math.sin(t*0.8)*48,212+Math.cos(t*1.1)*18,t+4,["#ff5d8f","#ffd94d"]);
     const va=t*0.4;
-    if(isWon("montana"))drawCreature(ctx,"buitre",452+Math.cos(va)*54,352+Math.sin(va)*20,42,
+    if(isWon("montana"))drawCreature(ctx,"buitre",491+Math.cos(va)*50,298+Math.sin(va)*18,42,
       {t:t,flip:Math.sin(va)>0,phase:3});
     const ba=t*1.35;
-    if(isWon("granja"))drawCreature(ctx,"abeja",368+Math.cos(ba)*50,348+Math.sin(ba)*19,32,
+    if(isWon("granja"))drawCreature(ctx,"abeja",330+Math.cos(ba)*52,352+Math.sin(ba)*18,32,
       {t:t,flip:Math.sin(ba)>0,phase:4});
     /* zorro de nieve dreaming */
     const zz=(t*0.45)%1;
     ctx.font="700 "+(13+zz*7)+"px Fredoka,sans-serif";ctx.textAlign="center";
     ctx.fillStyle=(isWon("nieve")?"rgba(42,122,158,":"rgba(110,110,110,")+(0.9-zz*0.8)+")";
-    ctx.fillText("z",332+zz*8,112-zz*26);
+    ctx.fillText("z",278+zz*8,126-zz*24);
     /* drifting clouds */
     [[0.10,30,1,11],[0.45,52,0.75,8],[0.72,24,0.9,13],[0.28,66,0.6,7]].forEach(cl=>{
       const cx=((cl[0]+t*cl[3]/900)%1.24)*W-80;
@@ -5168,7 +5183,8 @@ function showMap(){
       cloud(ctx,cx,cl[1],cl[2],0.88);});
     drawLabels(ctx);
     /* player pin: your lead criatura, bouncing where you stand */
-    const px=clamp(mx(S.px),34,W-34),py=clamp(my(S.py),44,H-16);
+    const pin=mapPin();
+    const px=clamp(pin[0],54,W-54),py=clamp(pin[1],90,H-14);
     const bounce=Math.abs(Math.sin(t*3.4))*7;
     E(ctx,px,py+3,13,4.5,"rgba(20,50,40,.3)");
     TRI(ctx,px-10,py-24-bounce,px+10,py-24-bounce,px,py-2-bounce,"#e63946");
@@ -5203,7 +5219,7 @@ function showMap(){
   c.addEventListener("click",ev=>{
     const r=c.getBoundingClientRect();
     const x=(ev.clientX-r.left)/r.width*W,y=(ev.clientY-r.top)/r.height*H;
-    let best=null,bd=64;
+    let best=null,bd=68;
     TOWNS.forEach(t=>{const p=pos[t.id],d=Math.hypot(p[0]-x,p[1]-y);
       if(d<bd){bd=d;best=t;}});
     if(!best)return;
