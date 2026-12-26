@@ -276,7 +276,7 @@ window.__pollitoAtrapalosStartAd = function(done) {
   finish();
 };
 </script>
-<meta name="description" content="Pollito: ¡Atrápalos! — explora 8 pueblos, atrapa 75 criaturas y salva las palabras. Catch 'em in Spanish: explore 8 pueblos, catch 75 criaturas, and save the words." /><meta property="og:title" content="Pollito: ¡Atrápalos!" /><meta property="og:description" content="Explora 8 pueblos · Atrapa 75 criaturas · Salva las palabras — a Spanish creature-collecting adventure." /><meta property="og:image" content="https://images.weserv.nl/?url=pollitoproductions.github.io%2Fvocabularioespanol%2Fpollito-atrapalos-og-keyart.svg&w=1200&h=630&fit=cover&output=jpg" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta name="twitter:card" content="summary_large_image" /><meta name="twitter:image" content="https://images.weserv.nl/?url=pollitoproductions.github.io%2Fvocabularioespanol%2Fpollito-atrapalos-og-keyart.svg&w=1200&h=630&fit=cover&output=jpg" /><meta name="author" content="Brant Fuller" /><meta name="copyright" content="© 2026 Brant Fuller" /></head>
+<meta name="description" content="Pollito: ¡Atrápalos! — explora 8 pueblos, atrapa 78 criaturas y salva las palabras. Catch 'em in Spanish: explore 8 pueblos, catch 78 criaturas, and save the words." /><meta property="og:title" content="Pollito: ¡Atrápalos!" /><meta property="og:description" content="Explora 8 pueblos · Atrapa 78 criaturas · Salva las palabras — a Spanish creature-collecting adventure." /><meta property="og:image" content="https://images.weserv.nl/?url=pollitoproductions.github.io%2Fvocabularioespanol%2Fpollito-atrapalos-og-keyart.svg&w=1200&h=630&fit=cover&output=jpg" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta name="twitter:card" content="summary_large_image" /><meta name="twitter:image" content="https://images.weserv.nl/?url=pollitoproductions.github.io%2Fvocabularioespanol%2Fpollito-atrapalos-og-keyart.svg&w=1200&h=630&fit=cover&output=jpg" /><meta name="author" content="Brant Fuller" /><meta name="copyright" content="© 2026 Brant Fuller" /></head>
 <body>
 <div id="wrap">
   <canvas id="world" class="game"></canvas>
@@ -332,7 +332,7 @@ window.__pollitoAtrapalosStartAd = function(done) {
       <button class="bigbtn alt hidden" id="btnContinue">Continuar · Continue</button>
       <button class="bigbtn alt" id="btnHow">¿Cómo se juega? · How to play</button>
     </div>
-    <div id="titleFoot">Explora 8 pueblos · Atrapa 75 criaturas · Salva las palabras<br>© 2026 Brant Fuller</div>
+    <div id="titleFoot">Explora 8 pueblos · Atrapa 78 criaturas · Salva las palabras<br>© 2026 Brant Fuller</div>
   </div>
 </div>
 <script>
@@ -462,6 +462,12 @@ def("dragon","Dragón","the dragon","dra-GON","Fuego","Aire",88,92,72,74,"dragon
 def("fenix","Fénix","the phoenix","FE-neeks","Fuego","Luz",74,88,58,90,"phoenix",["#f2600c","#ffd94d","#e63946","#ffb703"],null,0,"Cuando canta, el cielo se pone dorado.");
 def("capullo","Capullo","the cocoon","ka-POO-yo","Planta",null,52,42,66,30,"cocoon",["#c9e88a","#f2f7c8","#3fae4a","#7a9a3d"],"mariposa",16,"Duerme en su camita verde y sueña con alas.");
 def("ballena","Ballena","the whale","ba-YE-na","Agua",null,98,78,80,48,"whale",["#3a7ca5","#d8f0fa","#57c4d6","#1d4e6b"],null,0,"Canta canciones grandes bajo el mar.");
+/* ---- Cabaña epics: three big criaturas that live only in the
+   wilderness huts (76-78). They join you for helping the hut folk;
+   they are in no tall-grass roster anywhere. ---- */
+def("quetzal","Quetzal","the quetzal","ket-SAL","Aire","Planta",86,84,68,96,"quetzal",["#12b76a","#d8f7c8","#e63946","#0b6b4f"],null,0,"Su cola verde es más larga que su cuerpo. Su canto devuelve las palabras a la selva.");
+def("salamandra","Salamandra","the fire salamander","sa-la-MAN-dra","Fuego","Tierra",92,90,78,62,"salamandra",["#2b2b33","#ffe98a","#ffb703","#f2600c"],null,0,"Duerme en las brasas de la fragua y sueña con chiles.");
+def("condor","Cóndor","the condor","KON-dor","Aire","Luz",90,88,72,98,"condor",["#3a3a44","#ffffff","#ff8fab","#1d1d24"],null,0,"El rey del viento. Desde la cumbre ve los ocho pueblos.");
 const DEX_ORDER=Object.keys(SP);
 
 /* ---------------- Question engine ----------------
@@ -1344,7 +1350,8 @@ function freshState(){return{
   px:TOWNS[0].x+0.5,py:TOWNS[0].y+3.5,dir:"down",
   team:[newMon("pollito",6)],box:[],balls:12,potions:3,semillas:60,
   medallas:[],visited:["granja"],seen:{pollito:1},caught:{pollito:1},
-  flags:{expansion8:1},trainers:{},items:{},lastCentro:"granja",muted:false,started:false};}
+  flags:{expansion8:1},trainers:{},items:{},lastCentro:"granja",muted:false,started:false,
+  quests:{},qdata:{},inside:null};}
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
 /* World v2 quadrupled the map (150x110 -> 300x220 tiles, pueblos twice
    as far apart). An old save keeps team/medallas/Registro/items exactly;
@@ -1404,6 +1411,14 @@ function loadSave(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return 
   parsed.box=(parsed.box||[]).filter(m=>SP[m.sp]);
   const isOldWorld=parsed.worldV!==2;
   const d=Object.assign(freshState(),parsed);
+  /* Pueblo quests + interiors: an old save keeps every medalla; a
+     pueblo already won counts its quest done and its gym trainers
+     beaten, so nobody is sent backwards. The pueblo in progress
+     asks for its story first — that is the new road to the leader. */
+  d.quests=d.quests||{};d.qdata=d.qdata||{};
+  (d.medallas||[]).forEach(id=>{d.quests[id]=9;
+    for(let i=0;i<3;i++)d.trainers["gym-"+id+"-"+i]=1;});
+  if(d.inside&&(!d.inside.kind||typeof d.px!=="number"))d.inside=null;
   if(isOldWorld)migrateSave(d);
   migrateExpansion(d);
   return d}catch(e){return null}}
@@ -1504,7 +1519,8 @@ const ART_SCALE={pollito:.8,gallito:.94,gallo:1.06,rana:.9,sapo:1.06,gato:.9,pum
  oso:1.1,osoPolar:1.1,flamenco:1.02,iguana:1.02,tucan:1,lobo:1.06,escorpion:.98,sombra:1.08,
  capibara:1.06,pato:.94,burro:1.06,lagarto:.94,buitre:1.02,raton:.84,perezoso:1,armadillo:.96,
  guacamayo:1,arana:.92,reno:1.06,foca:.96,morsa:1.08,pulpo:1,estrella:.92,gaviota:.94,
- delfin:1.04,dragon:1.1,fenix:1.06,capullo:.88,ballena:1.12};
+ delfin:1.04,dragon:1.1,fenix:1.06,capullo:.88,ballena:1.12,
+ quetzal:1.14,salamandra:1.14,condor:1.16};
 function drawCreature(ctx,spId,cx,cy,size,opts){
   opts=opts||{};const sp=SP[spId];if(!sp)return;const t=opts.t||0;
   const bob=opts.still?0:Math.sin(t*3+(opts.phase||0))*size*0.028;
@@ -1515,8 +1531,8 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
   if(opts.flip)ctx.scale(-1,1);
   if(opts.alpha!==undefined)ctx.globalAlpha=opts.alpha;
   /* ground shadow (width/height follow the posture) */
-  const wide=["sapo","tortuga","tortugon","cangrejo","capibara","gorila","oso","osoPolar","vaca","jabali","iguana","culebra","serpiente","zorroNieve","armadillo","morsa","ballena","lagarto","capullo"].includes(spId);
-  const floaty=["sombra","abeja","reina","mariposa","murcielago","buitre","guacamayo","gaviota","dragon","fenix"].includes(spId);
+  const wide=["sapo","tortuga","tortugon","cangrejo","capibara","gorila","oso","osoPolar","vaca","jabali","iguana","culebra","serpiente","zorroNieve","armadillo","morsa","ballena","lagarto","capullo","salamandra"].includes(spId);
+  const floaty=["sombra","abeja","reina","mariposa","murcielago","buitre","guacamayo","gaviota","dragon","fenix","quetzal","condor"].includes(spId);
   ctx.fillStyle="rgba(20,50,40,.26)";
   ell(ctx,0,(floaty?54:48)*s,(wide?42:floaty?24:33)*s,(floaty?6:8)*s);ctx.fill();
   ctx.scale(1,squash);
@@ -2791,6 +2807,45 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     dot(-47,-46,3.4,"rgba(90,180,230,.9)");dot(-15,-46,3.4,"rgba(90,180,230,.9)");
     hi(-20,-16,14,6);
     break;}
+  case "quetzal":{ /* emerald bird, scarlet belly, tail longer than body */
+    Q(6,26,16,52,10,74,7,detail);Q(14,24,26,48,24,68,6,body);Q(-2,28,2,54,-4,70,6,"#57cc5e");
+    LN(-34,44,40,40,8,"#7a4a26");E(34,36,10,5,"#3fae4a",-.5);E(-32,40,9,4.6,"#3fae4a",.4);
+    EO(0,8,26,31,BG(0,2,42));E(-6,16,16,22,accent);
+    E(16,8,13,24,AG(16,2,30),-.32);Q(10,-6,19,8,15,24,3.4,detail);
+    LN(-8,37,-10,44,5,"#f2a007");LN(6,37,6,44,5,"#f2a007");
+    EO(-8,-26,20,18,BG(-10,-30,28));
+    Q(-14,-40,-24,-54,-34,-56,5,detail);Q(-6,-43,-12,-58,-22,-62,5,body);
+    dot(-34,-56,4,"#57cc5e");dot(-22,-62,4,"#57cc5e");
+    P([[-24,-30],[-40,-24],[-24,-17]],"#f2a007");
+    eye(-13,-28,5.6);cheek(-2,-17);hi(-14,-36);
+    break;}
+  case "salamandra":{ /* black fire-salamander, yellow spots, ember crest */
+    Q(28,30,54,34,58,10,11,body);Q(30,34,52,40,54,20,6,D);
+    [[-30,42],[-12,46],[14,46],[30,42]].forEach(f=>{LN(f[0],30,f[0],f[1],9,body);
+      E(f[0],f[1]+2,8,4.4,accent);});
+    EO(0,18,40,25,BG(0,12,48));E(0,30,26,13,belly);
+    [[-26,8],[-8,2],[12,4],[28,12],[-16,20],[6,18],[22,24],[-32,22]].forEach(p=>
+      E(p[0],p[1],6.4,5,accent));
+    for(let i=0;i<5;i++){const fx=-24+i*12;
+      P([[fx-5,2],[fx,-12-Math.sin(t*6+i)*2.4],[fx+5,2]],detail);}
+    EO(-34,6,19,15,BG(-36,2,28));
+    E(-42,2,5,4,accent);E(-28,-2,4.4,3.6,accent);
+    eye(-40,2,5.4);smile(-46,10,6,detail);cheek(-26,12);
+    dot(-50,8,2.2,detail);hi(-14,2,12,5);
+    break;}
+  case "condor":{ /* huge dark wings, white collar, pink head */
+    E(-38,-2,26,15,BG(-42,-6,36),-.55);E(38,-2,26,15,BG(42,-6,36),.55);
+    [[-58,8],[-50,16],[-40,22]].forEach(p=>LN(p[0],p[1]-14,p[0]-6,p[1]+8,6,detail));
+    [[58,8],[50,16],[40,22]].forEach(p=>LN(p[0],p[1]-14,p[0]+6,p[1]+8,6,detail));
+    P([[-14,34],[14,34],[20,56],[-20,56]],detail);
+    LN(-10,38,-12,47,5,"#f2a007");LN(10,38,12,47,5,"#f2a007");
+    E(-13,48,8,4,"#f2a007");E(13,48,8,4,"#f2a007");
+    EO(0,14,27,30,BG(0,8,42));E(0,24,16,19,"#4a4a55");
+    E(0,-12,19,11,belly); /* white collar ruff */
+    EO(0,-26,15,16,G(0,-30,24,"#ffc2d1",accent));
+    P([[-7,-20],[7,-20],[0,-8]],"#f7e3c3");P([[-4,-13],[4,-13],[0,-6]],detail);
+    eye(-6,-29,4.8);eye(6,-29,4.8);cheek(-11,-20);cheek(11,-20);hi(-6,-38,8,4);
+    break;}
   default:{
     EO(0,16,30,32,BG(0,10,42));EO(0,-22,24,22,BG(0,-26,32));
     eye(-10,-24,6);eye(10,-24,6);smile(0,-16,7);cheek(-18,-15);cheek(18,-15);
@@ -2939,6 +2994,10 @@ function genWorld(){
       stampPath(base.x,base.y,end.x,end.y,1.25,0.7);
       spurEnds.push({x:end.x,y:end.y,route:i});
     });}
+  /* senderos to the three wilderness cabañas */
+  stampPath(44,110,42,98,1.25,0.7);
+  stampPath(222,80,232,94,1.25,0.7);
+  stampPath(217,181,211,179,1.25,0.7);
   /* Camino del Lago: north from La Granja to the island's heart */
   stampPath(TOWNS[0].x,TOWNS[0].y-4,150,121,1.6,1.4);
   stampPath(162,114,178,126,1.25,0.7);   /* east-shore clearing */
@@ -2997,6 +3056,13 @@ function genWorld(){
     buildings.push({x:t.x-13,y:t.y+outerCasaY[ti],w:4,h:3,kind:"casa",town:t.id,label:"",color:"#fff0d6",roof:t.roof});
     buildings.push({x:t.x+10,y:t.y+outerCasaYE[ti],w:4,h:3,kind:"casa",town:t.id,label:"",color:"#e6f7ee",roof:t.color});
   });
+  /* the three cabañas: small wood huts off the senderos */
+  buildings.push({x:40,y:94,w:4,h:3,kind:"cabana",town:"selva",hut:"quetzal",
+    label:"CABAÑA",color:"#c98a5e",roof:"#5e7a36"});
+  buildings.push({x:230,y:92,w:4,h:3,kind:"cabana",town:"volcan",hut:"salamandra",
+    label:"CABAÑA",color:"#a9744f",roof:"#7a3b2a"});
+  buildings.push({x:209,y:175,w:4,h:3,kind:"cabana",town:"montana",hut:"condor",
+    label:"CABAÑA",color:"#b8a88a",roof:"#4a5a44"});
   const inBuilding=(x,y,pad)=>buildings.some(b=>x>=b.x-(pad||0)&&x<b.x+b.w+(pad||0)&&y>=b.y-(pad||0)&&y<b.y+b.h+(pad||0));
   const addDeco=(x,y,kind)=>{x=Math.round(x);y=Math.round(y);
     if(x<1||y<1||x>=MW-1||y>=MH-1||deco.has(x+","+y))return;
@@ -3057,8 +3123,7 @@ function genWorld(){
   const vecinoC=["Tomás","Valeria","Bruno","Clara","Andrés","Paola","Celia","Roque"];
   const vecinoD=["Lucía","Emilio","Renata","Felipe","Irene","Simón","Luz","Nico"];
   TOWNS.forEach((t,ti)=>{
-    npcs.push({id:"guardian-"+t.id,x:t.x+5.5,y:t.y-0.4,name:t.guardian,kind:"guardian",town:t.id,
-      skin:skins[ti%4],outfit:t.color,hat:"star"});
+    /* guardians wait inside the gimnasio, behind their trainers */
     npcs.push({id:"npc-"+t.id+"-a",x:t.x-6.2,y:t.y+0.2,name:["Abuela Rosa","Don Pedro","Luna","Mateo","Carmen","Iker","Marisol","Andrés"][ti],
       kind:"npc",town:t.id,skin:skins[(ti+1)%4],outfit:outfits[ti%6],hat:ti%2?"cap":"bun",slot:0});
     npcs.push({id:"npc-"+t.id+"-b",x:t.x+1.5,y:t.y+1.8,name:["Sofía","Diego","Valentina","Hugo","Alma","Renata","Violeta","Gonzalo"][ti],
@@ -3245,10 +3310,12 @@ let VW=0,VH=0,DPR=1,mode="title",gameT=0;
 let lastGray=null,grayOverlayUntil=0,colorHoldTown=null,confetti=[];
 function currentRegionId(){
   if(mode==="battle"&&typeof B!=="undefined"&&B)return B.town||B.biome;
+  if(typeof interior!=="undefined"&&interior)return interior.town;
   return nearestTown(S.px,S.py).id;
 }
 function isWorldGray(){
   if(mode==="title")return false;
+  if(typeof interior!=="undefined"&&interior&&mode!=="battle")return false;
   const id=currentRegionId();
   if(colorHoldTown===id)return true;   /* hold gray until the victory moment */
   return !S.medallas.includes(id);
@@ -3272,8 +3339,9 @@ function celebrateColorReturn(){
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if(reduced)return;
   const cols=["#ff5d8f","#ffd94d","#2ec4b6","#57c4d6","#c77dff","#ff9e5e","#57cc5e"];
+  const cx0=interior?interior.rx:S.px,cy0=interior?interior.ry:S.py;
   for(let i=0;i<90;i++)confetti.push({
-    x:S.px+rnd(-3.4,3.4),y:S.py-rnd(2.2,4.6),
+    x:cx0+rnd(-3.4,3.4),y:cy0-rnd(2.2,4.6),
     vx:rnd(-0.7,0.7),vy:rnd(0.7,1.7),r:rnd(3,6.5),
     rot:rnd(0,6.28),vr:rnd(-4,4),col:choice(cols),t0:gameT,life:rnd(1.8,2.8)});
 }
@@ -3296,6 +3364,7 @@ let mistPuffs=[],lastMistMsg=0;const gateDissolve={};
 function allowedTownIdx(){return S.flags.completed?TOWNS.length-1:Math.min(TOWNS.length-1,S.medallas.length+1)}
 function gateActive(gt){return gt.destIdx>allowedTownIdx()}
 function regionBlocked(x,y){
+  if(typeof interior!=="undefined"&&interior)return false;
   if(S.flags.completed)return false;
   return TOWNS.indexOf(nearestTown(x,y))>allowedTownIdx();
 }
@@ -4308,6 +4377,7 @@ function eraseOccluders(ctx,ex,feetY,tp){
   ctx.restore();
 }
 function drawWorld(){
+  if(interior){drawInterior();return;}
   const ctx=wctx;ctx.setTransform(DPR,0,0,DPR,0,0);
   const tp=tilePx();
   const targetCamX=clamp(S.px*tp-VW/2,0,Math.max(0,MW*tp-VW));
@@ -4366,7 +4436,7 @@ function drawWorld(){
         ctx.fillStyle="rgba(255,250,235,.92)";
         rr(ctx,n.x*tp-camX-tw/2,n.y*tp-camY-tp*1.62,tw,tp*0.44,tp*0.2);ctx.fill();
         ctx.fillStyle="#14524e";ctx.fillText(label,n.x*tp-camX,n.y*tp-camY-tp*1.62+tp*0.33);}
-      if(!misted&&((n.kind==="trainer"&&!S.trainers[n.id])||n.kind==="silencio")){
+      if(!misted&&((n.kind==="trainer"&&!S.trainers[n.id])||n.kind==="silencio"||questMarkerFor(n))){
         ctx.fillStyle="#e63946";ctx.font="700 "+tp*0.6+"px Fredoka,sans-serif";ctx.textAlign="center";
         ctx.fillText("!",n.x*tp-camX,n.y*tp-camY-tp*1.75+Math.sin(gameT*5)*3);}
     }});});
@@ -4377,6 +4447,23 @@ function drawWorld(){
   if(lead){const f=followerDraw;
     ents.push({y:f.y+0.35,fn:()=>drawCreature(ctx,lead.sp,f.x*tp-camX,f.y*tp-camY,tp*0.92,
       {t:gameT,flip:followerFlip})});}
+  /* quest sparkles/props + the escorted burro */
+  questProps().forEach(q=>{
+    if(q.x<x0-2||q.x>x1+2||q.y<y0-2||q.y>y1+2)return;
+    ents.push({y:q.y+0.3,fn:()=>{
+      const sx=q.x*tp-camX,sy=q.y*tp-camY;
+      ctx.fillStyle="rgba(255,217,77,"+(0.35+0.2*Math.sin(gameT*4+q.x))+")";
+      ell(ctx,sx,sy-tp*0.1,tp*0.55,tp*0.55);ctx.fill();
+      if(q.draw)q.draw(ctx,sx,sy,tp);
+      else{ctx.font=(tp*0.55)+"px serif";ctx.textAlign="center";
+        ctx.textBaseline="middle";ctx.fillText(q.icon,sx,sy-tp*0.15);
+        ctx.textBaseline="alphabetic";}
+      ctx.fillStyle="#e63946";ctx.font="700 "+tp*0.55+"px Fredoka,sans-serif";
+      ctx.textAlign="center";
+      ctx.fillText("!",sx+tp*0.42,sy-tp*0.72+Math.sin(gameT*5)*3);}});});
+  if(S.qdata.burro&&burroPos&&qStage("montana")===1)
+    ents.push({y:burroPos.y+0.35,fn:()=>drawCreature(ctx,"burro",
+      burroPos.x*tp-camX,burroPos.y*tp-camY,tp*1.0,{t:gameT})});
   /* town signpost at the plaza (tap it and Pollito walks over to read) */
   TOWNS.forEach(t=>{if(t.x<x0-2||t.x>x1+2||t.y<y0-2||t.y>y1+2)return;
     ents.push({y:t.y+0.9,fn:()=>{const gx=(t.x+0.5)*tp-camX,gy=(t.y+0.5)*tp-camY;
@@ -4429,7 +4516,7 @@ function drawWorld(){
     heroEnts.sort((a,b)=>a.y-b.y).forEach(e=>{e.fn();eraseOccluders(octx,e.x,e.y,tp);});}
   /* objective arrow (guidance stays in color) */
   const obj=currentObjective();
-  if(obj&&obj.x!==undefined&&mode==="world"){
+  if(obj&&obj.x!==undefined&&!obj.inside&&mode==="world"){
     const sx=obj.x*tp-camX,sy=obj.y*tp-camY;
     octx.save();
     if(sx>-40&&sx<VW+40&&sy>-40&&sy<VH+40){
@@ -4468,21 +4555,39 @@ function drawWorld(){
 function currentObjective(){
   if(!S.flags.introDone)return{x:TOWNS[0].x-2.5,y:TOWNS[0].y-1.2,
     es:"Habla con la <b>Profesora Loti</b>",en:"Talk to Professor Loti"};
-  if(!S.flags.rivalDone)return{x:TOWNS[0].x+5.5,y:TOWNS[0].y-0.4,
-    es:"Lucha con <b>Roco</b>, tu rival, y gana la Medalla Semilla",en:"Battle Roco, your rival, for the Seed Medal"};
-  for(let i=1;i<TOWNS.length;i++){const t=TOWNS[i];
-    if(!S.medallas.includes(t.id))return{x:t.x+5.5,y:t.y-0.4,
-      es:"Viaja a <b>"+t.name+"</b> y gana la "+t.medalla+" de "+t.guardian,
-      en:"Travel to "+t.en+" and win the medal from "+t.guardian};}
+  for(const t of TOWNS){
+    if(S.medallas.includes(t.id))continue;
+    if(!questDone(t.id)){
+      const q=questObjective(t);
+      if(q)return q;}
+    const gym={x:t.x+5.5,y:t.y-0.4};
+    if(interior&&interior.kind==="gimnasio"&&interior.town===t.id){
+      const left=interior.people.find(p=>p.kind==="gymTrainer"&&!S.trainers[p.id]);
+      if(left)return{x:left.x,y:left.y,inside:true,
+        es:"Lucha con <b>"+left.name+"</b>, entrenador/a del gimnasio",
+        en:"Battle gym trainer "+left.name};
+      const g=interior.people.find(p=>p.kind==="guardian");
+      return{x:g.x,y:g.y,inside:true,
+        es:"¡Lucha con <b>"+t.guardian+"</b> por la "+t.medalla+"!",
+        en:"Battle "+t.guardian+" for the medal!"};}
+    if(gymTrainersLeft(t.id)>0)return{x:gym.x,y:gym.y,
+      es:"Entra al <b>gimnasio</b> de "+t.name+" y lucha con sus entrenadores",
+      en:"Enter the "+t.en+" gym and battle its trainers"};
+    return{x:gym.x,y:gym.y,
+      es:"Entra al gimnasio y lucha con <b>"+t.guardian+"</b> por la "+t.medalla,
+      en:"Enter the gym and battle "+t.guardian+" for the medal"};}
   if(!S.flags.completed)return{x:TOWNS[0].x+0.5,y:TOWNS[0].y-1.6,
     es:"¡Vuelve a casa! <b>El Silencio</b> espera en La Granja…",en:"Return home! The Silence waits at the farm…"};
   return{es:"¡Fiesta en La Granja! Atrapa todas las criaturas del Registro 🎉",
     en:"Fiesta at the farm! Catch every creature in the Registro"};
 }
 function updateHUD(){
-  const t=nearestTown(S.px,S.py);
-  const near=Math.hypot(t.x-S.px,t.y-S.py)<12;
-  $("townPill").textContent=near?("🏡 "+t.name):"🛤️ El camino · The road";
+  const t=interior?townById(interior.town):nearestTown(S.px,S.py);
+  const near=interior||Math.hypot(t.x-S.px,t.y-S.py)<12;
+  $("townPill").textContent=interior
+    ?({centro:"✚ Centro",gimnasio:"★ Gimnasio",casa:"🏠 Casa",cabana:"🏚️ Cabaña"}[interior.kind]
+      +" · "+t.name)
+    :near?("🏡 "+t.name):"🛤️ El camino · The road";
   $("medalRow").textContent=TOWNS.map(tw=>S.medallas.includes(tw.id)?"★":"☆").join(" ");
   const o=currentObjective();
   $("objective").innerHTML="🎯 "+o.es+'<span class="en">'+o.en+"</span>";
@@ -4577,6 +4682,7 @@ function showTeam(){
    Pollito's line and El Silencio belong to La Granja */
 const HAB={};TOWNS.forEach(tw=>tw.enc.forEach(id=>{(HAB[id]=HAB[id]||[]).push(tw)}));
 function habitatsOf(id){
+  if(HUT_OF_SPECIES[id])return[townById(HUT_OF_SPECIES[id])];
   if(HAB[id])return HAB[id];
   for(const k in SP)if(SP[k].evo===id||SP[k].altEvo===id)return habitatsOf(k);
   return[TOWNS[0]];}
@@ -4612,7 +4718,9 @@ function showDex(filter){
 function showDexDetail(id,filter){
   const sp=SP[id],seen=S.seen[id];
   let html='<button class="closeX" onclick="closePanel()">✕</button>';
-  if(!seen){html+="<h2>¿ ? ?</h2><div class=\"sub\">Todavía no has visto esta criatura. ¡Busca en la hierba alta!<br>You haven't seen this one yet — search the tall grass!</div>"
+  if(!seen){html+="<h2>¿ ? ?</h2><div class=\"sub\">"+(HUT_OF_SPECIES[id]
+      ?"Una cabaña escondida guarda este secreto… Ayuda a su gente y esta criatura única se unirá a ti.<br>A hidden hut keeps this secret… Help its folk and this unique criatura joins you."
+      :"Todavía no has visto esta criatura. ¡Busca en la hierba alta!<br>You haven't seen this one yet — search the tall grass!")+"</div>";
     +'<div style="text-align:center" id="dexArt"></div>'
     +'<button class="bigbtn alt" onclick="showDex(\''+(filter||"todos")+'\')">← Volver · Back</button>';
     openPanel(html);$("dexArt").appendChild(creatureCanvas(id,170,true));return;}
@@ -4625,8 +4733,11 @@ function showDexDetail(id,filter){
       +(sp.altEvo?"</b> o <b>"+SP[sp.altEvo].name:"")
       +"</b> en el nivel "+sp.evoLv+"<br><span style='color:#7a9691'>Evolves into "+SP[sp.evo].name
       +(sp.altEvo?" or "+SP[sp.altEvo].name:"")+" at level "+sp.evoLv+"</span></p>":"")
-   +'<p style="font-weight:800;text-align:center;color:#5b7a76">🏡 Vive cerca de · Lives near: '
-   +habitatsOf(id).map(tw=>tw.name).join(" · ")+"</p>"
+   +(HUT_OF_SPECIES[id]
+     ?'<p style="font-weight:800;text-align:center;color:#5b7a76">🏚️ Vive en una cabaña escondida cerca de '
+       +townById(HUT_OF_SPECIES[id]).name+"<br>Lives in a hidden hut — help the hut folk and it joins you.</p>"
+     :'<p style="font-weight:800;text-align:center;color:#5b7a76">🏡 Vive cerca de · Lives near: '
+       +habitatsOf(id).map(tw=>tw.name).join(" · ")+"</p>")
    +'<button class="bigbtn" id="dexHear">🔊 Oír el nombre · Hear it</button>'
    +'<button class="bigbtn alt" onclick="showDex(\''+(filter||"todos")+'\')">← Volver · Back</button>';
   openPanel(html);$("dexArt").appendChild(creatureCanvas(id,180));
@@ -4639,8 +4750,9 @@ function showMap(){
      waves, snowfall, volcano smoke and wandering criaturas.
      Animation stops when the panel closes (or never starts under
      prefers-reduced-motion). No assets — everything is canvas. */
-  const nearest=nearestTown(S.px,S.py);
-  const currentId=Math.hypot(nearest.x-S.px,nearest.y-S.py)<10?nearest.id:null;
+  const nearest=interior?townById(interior.town):nearestTown(S.px,S.py);
+  const currentId=interior?interior.town
+    :Math.hypot(nearest.x-S.px,nearest.y-S.py)<10?nearest.id:null;
   let html='<button class="closeX" onclick="closePanel()">✕</button>'
    +'<div class="mapHead"><h2>El mapa <span class="en">· The map</span></h2>'
    +'<div class="sub">Ocho pueblos en un círculo. Sal de casa… y vuelve a casa.'
@@ -4651,6 +4763,8 @@ function showMap(){
    +'<div class="mapSide"><div class="mapLegend">★ Medalla ganada · ☆ por ganar · 🔒 sin visitar<br>'
    +'🌈 Color = palabras salvadas · gris = El Silencio las robó<br>'
    +'🛤️ Senderos y claros esconden objetos · Side paths hide items<br>'
+   +'🏚️ Cabañas escondidas guardan criaturas únicas · Hidden huts hold unique criaturas<br>'
+   +'❗ Ayuda a cada pueblo para abrir su gimnasio · Help each town to open its gym<br>'
    +'Toca un pueblo visitado en el mapa para viajar. <span style="opacity:.8">Tap a visited town to fast-travel.</span></div>'
    +'<div class="mapTravel">';
   TOWNS.forEach(t=>{const ok=S.visited.includes(t.id),won=S.medallas.includes(t.id);
@@ -4673,6 +4787,7 @@ function showMap(){
   /* player pin: blend the pueblo anchors by world distance, so standing
      in a pueblo pins exactly there and roads blend between neighbors */
   function mapPin(){
+    if(interior)return pos[interior.town];
     let sx=0,sy=0,sw=0;
     for(const t of TOWNS){const d=Math.hypot(t.x-S.px,t.y-S.py);
       const w=1/Math.pow(d+6,3);sx+=pos[t.id][0]*w;sy+=pos[t.id][1]*w;sw+=w;}
@@ -5093,7 +5208,16 @@ function showMap(){
       gg.font="700 19px Fredoka,sans-serif";
       gg.fillStyle=won?"#ffffff":vis?"#b8c4bf":"#e3e8e0";
       gg.fillText(won||vis?"★":"🔒",bx,by+(won||vis?7:6));
-    });}
+      if(vis&&!won&&!questDone(t.id)){
+        gg.fillStyle="#e63946";gg.font="700 22px Fredoka,sans-serif";
+        gg.fillText("!",p[0]+52,p[1]-34);}
+    });
+    /* cabañas between pueblos */
+    [["selva","desierto"],["volcan","playa"],["montana","jardin"]].forEach(pair=>{
+      const a=pos[pair[0]],b=pos[pair[1]];
+      const hx=(a[0]+b[0])/2,hy=(a[1]+b[1])/2;
+      gg.font="20px serif";gg.textAlign="center";
+      gg.fillText("🏚️",hx,hy+7);});}
 
   /* ---------- animated layer ---------- */
   function butterfly(x,y,t,cols){const flap=Math.sin(t*16)*0.7;
@@ -5211,6 +5335,8 @@ function showMap(){
 
   /* ---------- fast travel: buttons + tapping the map ---------- */
   function travelTo(t){
+    interior=null;S.inside=null;
+    if(S.qdata.burro){S.qdata.burro=false;burroPos=null;}
     S.px=t.x+0.5;S.py=t.y+1.4;S.dir="down";followerTrail=[];camX=0;camY=0;
     cancelControls();closePanel();save();sfx("good");
     toast("🏡 "+t.name,t.en+" — ¡bienvenido!");updateHUD();}
@@ -5238,13 +5364,15 @@ function showHelp(fromTitle){
    +"⚔️ En batalla, tus ataques son <b>palabras en español</b>. Responde bien y el ataque es ¡súper fuerte!<br>"
    +"⭐ Ataque débil (★) = pregunta fácil, con <b>cognados</b>. Ataque fuerte (★★★★) = pregunta difícil. ¡Tú eliges el riesgo!<br>"
    +"🌽 Para <b>atrapar</b>, responde la pregunta y lanza una bola de maíz. Debilita primero a la criatura.<br>"
-   +"✚ Cura a tu equipo gratis en el <b>Centro</b> de cada pueblo.<br>"
+   +"✚ Cura a tu equipo gratis en el <b>Centro</b> de cada pueblo. ¡Entra por la puerta! Las casas también se pueden visitar.<br>"
+   +"❗ Cada pueblo tiene un <b>problema</b>: huevos perdidos, un mono ladrón, campanas calladas… Ayuda a su gente (busca el <b>!</b>) y el <b>gimnasio</b> se abrirá. Dentro te esperan <b>entrenadores</b> antes del guardián.<br>"
+   +"🏚️ En los senderos hay <b>cabañas escondidas</b>. Su gente guarda criaturas grandes que no viven en ningún otro lugar. Ayúdalos y se unirán a ti.<br>"
    +"★ Gana las <b>8 medallas</b> de los guardianes de los ocho pueblos. Cada medalla devuelve palabras robadas por <b>El Silencio</b>.<br>"
    +"🌈 Sin medalla, un pueblo está en <b>blanco y negro</b> y su música suena apagada. Gana la medalla y el <b>color y la música</b> vuelven. 🌫️ La niebla de El Silencio cierra los caminos a pueblos demasiado lejanos: sigue el orden del círculo.<br>"
    +"🏡 Al final… <b>vuelve a casa</b>. El círculo se cierra.<br><br>"
    +'<span style="color:#5b7a76">Drag anywhere to move (the floating joystick appears under your thumb), or use arrows/WASD. Tap a person, sign, door, sparkling item, tree, or the water and Pollito walks over to talk, enter, or tell you what it is in Spanish and English — tapping empty ground does nothing. Up close, face something and press the action button (or E): it changes with what you face — Talk, Read, Enter, Pick up, or Look. Tall grass hides wild criaturas. Every road has a pretty sendero and hidden clearings with items and trainers, and Lago Central sits in the island\'s heart — explore! '
    +"Tap outside any text box or menu to close it. Your battle moves are Spanish words — answer right for a super attack! Answer to throw a maíz ball and catch. "
-   +"Heal free at each Centro. Win 8 medals to restore the words El Silencio stole. A town without its medal is black-and-white with muffled music — win it and color and music return. The Silence's mist blocks roads to towns too far ahead, so follow the circle… then come home.</span></div>"
+   +"Heal free at each Centro — go in the door! Houses are visitable too. Every town has a problem: lost eggs, a thief monkey, silent bells… Help its people (look for the !) and the gym opens; inside, trainers guard the guardian. Hidden huts on the paths keep big criaturas found nowhere else — help the hut folk and they join you. Win 8 medals to restore the words El Silencio stole. A town without its medal is black-and-white with muffled music — win it and color and music return. The Silence's mist blocks roads to towns too far ahead, so follow the circle… then come home.</span></div>"
    +'<button class="bigbtn" onclick="'+(fromTitle?"closePanelToTitle()":"closePanel()")+'">¡Entendido! · Got it!</button>',
    fromTitle?closePanelToTitle:null);
 }
@@ -5275,7 +5403,7 @@ function showPause(){
      +'<button class="bigbtn alt" onclick="showPause()">No, ¡seguir! · No, keep playing</button>',
      ()=>showPause());   /* backdrop tap = "No" */
     $("btnRestartYes").onclick=()=>{try{localStorage.removeItem(SAVE_KEY)}catch(e){}
-      S=freshState();followerTrail=[];camX=0;camY=0;closePanel();startAdventure(true);};};
+      S=freshState();interior=null;burroPos=null;followerTrail=[];camX=0;camY=0;closePanel();startAdventure(true);};};
 }
 function showCentro(town){
   S.lastCentro=town.id;
@@ -5312,6 +5440,892 @@ $("btnTeam").addEventListener("click",()=>{audioInit();sfx("blip");showTeam()});
 $("btnDex").addEventListener("click",()=>{audioInit();sfx("blip");showDex()});
 $("btnMap").addEventListener("click",()=>{audioInit();sfx("blip");showMap()});
 $("btnPause").addEventListener("click",()=>{audioInit();sfx("blip");showPause()});
+
+/* ---------------- Interiors, pueblo quests & cabañas ----------------
+   Every pueblo has its own story to solve before its gimnasio opens:
+   no copy-paste errand — huevos de colores at home, carrying oasis
+   water in the desert, chasing a hat-thief mono in the selva, hot
+   chocolate ingredients in the nieve, a lost shoe in the playa,
+   memory bells at the volcán, a flower bouquet in the jardín, and
+   escorting a burro up La Montaña. Three pueblos route through a
+   wilderness cabaña whose folk keep a big criatura found nowhere
+   else. Inside the gimnasio, trainers guard the guardian; Centros
+   and casas are enterable rooms too. Interiors reuse the world
+   coordinates: S.px/S.py are room-local while S.inside is set, and
+   the save remembers the room, so a reload wakes you indoors. */
+let interior=null;            /* {kind,town,hut,rx,ry,W,H,people,props} */
+let burroPos=null;
+const HUTS={
+ quetzal:{town:"selva",person:"Doña Alba",sp:"quetzal",lv:15,x:42,y:97.6,
+   skin:"#8a5a3b",outfit:"#2ea84f",hat:"bun"},
+ salamandra:{town:"volcan",person:"El ermitaño Tomás",sp:"salamandra",lv:28,x:232,y:95.6,
+   skin:"#c98a5e",outfit:"#8a4a5e",hat:"cap"},
+ condor:{town:"montana",person:"Don Aurelio",sp:"condor",lv:36,x:211,y:178.6,
+   skin:"#f2c49b",outfit:"#7a8a5e",hat:"cap"}};
+const HUT_OF_SPECIES={quetzal:"selva",salamandra:"volcan",condor:"montana"};
+const GYM_TRAINERS={
+ granja:[["Paco",[["conejo",5],["abeja",5]]]],
+ desierto:[["Lupe",[["iguana",9],["raton",9]]],["Bruno",[["culebra",10],["conejo",10]]]],
+ selva:[["Mila",[["rana",13],["mariposa",14]]],["Óscar",[["mono",14],["culebra",15]]]],
+ nieve:[["Inés",[["conejo",18],["buho",19]]],["Félix",[["llama",19],["pinguino",20]]]],
+ playa:[["Cora",[["cangrejo",22],["pez",22]]],["Alma",[["flamenco",23],["gaviota",23]]],
+        ["Renzo",[["tortuga",24],["foca",24]]]],
+ volcan:[["Celia",[["murcielago",27],["escorpion",27]]],["Darío",[["jabali",28],["aguila",28]]],
+        ["Vera",[["caballo",29],["coyote",29]]]],
+ jardin:[["Santi",[["pato",31],["abeja",31]]],["Lola",[["rana",32],["mariposa",32]]],
+        ["Marco",[["capibara",33],["ajolote",33]]]],
+ montana:[["Nora",[["burro",35],["lagarto",35]]],["Alba",[["buitre",36],["llama",36]]],
+        ["Rubén",[["lobo",37],["aguila",37]]]]};
+const NURSE={granja:"Enfermera Rosa",desierto:"Enfermera Sol",selva:"Enfermera Luna",
+ nieve:"Enfermera Nieve",playa:"Enfermera Marina",volcan:"Enfermero Brasa",
+ jardin:"Enfermera Flora",montana:"Enfermera Cumbre"};
+
+function qStage(id){return S.quests[id]||0}
+function questDone(id){return qStage(id)>=9||S.medallas.includes(id)}
+function qSet(id,n){S.quests[id]=n;save();updateHUD();}
+function gymTrainersLeft(townId){
+  return GYM_TRAINERS[townId].filter((t,i)=>!S.trainers["gym-"+townId+"-"+i]).length;}
+function askChoice(name,es,en,choices,cb){
+  openPanel("<h2>"+name+"</h2><div class='sub' style='font-size:16.5px'>"+es
+    +"<br><span style='color:#7a9691'>"+en+"</span></div>"
+    +choices.map((c,i)=>'<button class="bigbtn'+(i?" alt":"")+'" data-choice="'+i+'">'
+      +c+"</button>").join(""),
+    ()=>closePanel());
+  $("panelBox").querySelectorAll("[data-choice]").forEach(b=>
+    b.onclick=()=>{const i=+b.dataset.choice;closePanel();cb(i);});
+}
+function giveEpic(spId,lv,cb){
+  const sp=SP[spId];
+  S.seen[spId]=1;S.caught[spId]=(S.caught[spId]||0)+1;
+  const toTeam=S.team.length<6;
+  (toTeam?S.team:S.box).push(newMon(spId,lv));
+  save();sfx("medal");
+  openPanel('<h2 style="text-align:center">🌟 ¡'+sp.name+" se une a ti! 🌟</h2>"
+    +'<div class="sub" style="text-align:center">'+sp.gloss+" · Nv. "+lv
+    +" · "+typeBadge(sp.type)+(sp.type2?" "+typeBadge(sp.type2):"")
+    +"<br>«"+sp.desc+"»<br>"
+    +(toTeam?"¡Bienvenido a tu equipo! · Welcome to your team!"
+           :"Va a La Granja (equipo lleno). · Sent to the farm (team full).")
+    +"</div><div style='text-align:center' id='epicArt'></div>"
+    +'<button class="bigbtn" id="epicOk">¡Increíble! · Amazing!</button>',
+    ()=>{closePanel();if(cb)cb();});
+  $("epicArt").appendChild(creatureCanvas(spId,210));
+  $("epicOk").onclick=()=>{closePanel();updateHUD();if(cb)cb();};
+}
+
+/* ---------- quest world props (sparkles, mono, bells, beds…) ---------- */
+function questProps(){
+  const out=[];const T=id=>townById(id);
+  const add=(x,y,icon,label,verbEs,verbEn,run,draw)=>out.push(
+    {x:x,y:y,icon:icon,label:label,verbEs:verbEs,verbEn:verbEn,run:run,draw:draw});
+  /* Granja: tres huevos de colores */
+  if(qStage("granja")===1){const t=T("granja");
+    [["rojo","red","#e63946",-9,-2],["azul","blue","#1d8fd1",9.5,0.5],
+     ["amarillo","yellow","#ffd94d",-4,7.5]].forEach(e=>{
+      if((S.qdata.eggs||[]).includes(e[0]))return;
+      add(t.x+e[3],t.y+e[4],"🥚","un huevo escondido","Mirar","Look",()=>{
+        const cols=shuffle([["rojo","red"],["azul","blue"],["amarillo","yellow"],
+          ["verde","green"]]).slice(0,3);
+        if(!cols.some(c=>c[0]===e[0]))cols[0]=[e[0],e[1]];
+        askChoice("🥚 El huevo · The egg",
+          "¡Un huevo de la gallina de Abuela Rosa! ¿De qué color es?",
+          "One of Abuela Rosa's hen's eggs! What color is it?",
+          cols.map(c=>c[0]+" · "+c[1]),i=>{
+            if(cols[i][0]===e[0]){
+              S.qdata.eggs=(S.qdata.eggs||[]).concat(e[0]);sfx("good");
+              const n=S.qdata.eggs.length;
+              dialogue([{name:"🥚 ¡Huevo "+e[0]+"!",
+                es:"¡Sí! Es el huevo "+e[0]+". ("+n+" de 3)"
+                  +(n>=3?" ¡Ya tienes los tres! Vuelve con Abuela Rosa.":""),
+                en:"Yes! The "+e[1]+" egg. ("+n+" of 3)"
+                  +(n>=3?" That's all three! Back to Abuela Rosa.":"")}],
+                ()=>{if(n>=3)qSet("granja",2);else{save();updateHUD();}});
+            }else dialogue([{name:"🥚 El huevo",
+              es:"Mmm… no. Mira bien el color. ¡Inténtalo otra vez!",
+              en:"Hmm… no. Look at the color again. Try once more!"}]);
+          });},
+        (ctx,sx,sy,tp)=>{ctx.fillStyle=e[2];
+          ell(ctx,sx,sy-tp*0.18,tp*0.24,tp*0.32);ctx.fill();
+          ctx.fillStyle="rgba(255,255,255,.55)";
+          ell(ctx,sx-tp*0.08,sy-tp*0.3,tp*0.07,tp*0.1);ctx.fill();});
+    });}
+  /* Desierto: llenar la cantimplora en el oasis */
+  if(qStage("desierto")===1)
+    add(73.6,135.8,"💧","el agua del oasis","Llenar","Fill",()=>{
+      qSet("desierto",2);sfx("heal");
+      dialogue([{name:"💧 El oasis · The oasis",
+        es:"Llenas la cantimplora. ¡Agua dulce y fría! Ahora vuelve con Don Pedro… y cuidado: si una criatura salvaje te ataca, el agua se derrama.",
+        en:"You fill the canteen. Sweet, cold water! Back to Don Pedro… careful: a wild battle will spill it."}]);
+    });
+  /* Selva: el mono ladrón salta de árbol en árbol */
+  if(qStage("selva")===1){const t=T("selva");
+    const spots=[[-9.5,-3],[10,-3],[-6,7]];
+    const i=Math.min(2,S.qdata.mono||0),p=spots[i];
+    add(t.x+p[0],t.y+p[1],"🐒","el mono con el sombrero","Atrapar","Catch",()=>{
+      const n=(S.qdata.mono||0)+1;S.qdata.mono=n;sfx("blip");
+      if(n<3)dialogue([{name:"🐒 El mono · The monkey",
+        es:"«¡Ji, ji!» El mono salta a otro árbol con el sombrero del Capitán. ¡Síguelo!",
+        en:"'Hee hee!' The monkey hops to another tree with the Captain's hat. Follow it!"}],
+        ()=>{save();updateHUD();});
+      else{qSet("selva",2);
+        dialogue([{name:"🐒 El mono · The monkey",
+          es:"¡Casi! El mono corre por el sendero del sur… hacia una cabaña escondida entre los árboles. El sombrero va con él.",
+          en:"So close! The monkey runs down the south path… toward a hidden hut in the trees. The hat goes with it."}],
+          ()=>toast("🏚️ Sigue al mono al sur","Follow the monkey south to the cabaña"));}
+    },(ctx,sx,sy,tp)=>drawCreature(ctx,"mono",sx,sy,tp*0.95,{t:gameT,phase:2}));}
+  /* Playa: buscar el zapato en la arena */
+  if(qStage("playa")===1){const t=T("playa");
+    [[-9,7,"lejos"],["",0,0],[10,7,"cerca"]].forEach((p,i)=>{
+      const px=i===1?t.x:t.x+p[0],py=t.y+(i===1?8.5:p[1]);
+      if((S.qdata.dug||[]).includes(i))return;
+      add(px,py,"🏖️","un montón de arena","Cavar","Dig",()=>{
+        if(i===1){qSet("playa",2);sfx("good");
+          dialogue([{name:"👟 ¡El zapato! · The shoe!",
+            es:"¡Aquí está! El zapato de Alma, lleno de arena y con un cangrejo dormido dentro. Llévalo de vuelta.",
+            en:"Here it is! Alma's shoe, full of sand, with a sleepy crab inside. Take it back."}]);}
+        else{S.qdata.dug=(S.qdata.dug||[]).concat(i);sfx("blip");
+          dialogue([{name:"🏖️ La arena · The sand",
+            es:"Solo conchas y arena… El zapato está más "+p[2]+".",
+            en:"Only shells and sand… The shoe is "+(p[2]==="cerca"?"closer than you think":"farther away")+"."}],
+            ()=>{save();updateHUD();});}
+      },(ctx,sx,sy,tp)=>{ctx.fillStyle="#f2dfae";
+        ell(ctx,sx,sy+tp*0.16,tp*0.5,tp*0.26);ctx.fill();
+        ctx.font=(tp*0.4)+"px serif";ctx.textAlign="center";
+        ctx.fillText("🐚",sx,sy-tp*0.05);});
+    });}
+  /* Volcán: las tres campanas, en orden */
+  if(qStage("volcan")===1){const t=T("volcan");
+    [["grande","big",-9.5,0],["pequeña","small",10,0.5],
+     ["mediana","medium",-0.5,-6.8]].forEach(b=>{
+      add(t.x+b[2],t.y+b[3],"🔔","la campana "+b[0],"Tocar","Ring",()=>{
+        const order=["grande","pequeña","mediana"];
+        const prog=S.qdata.bells||0;
+        if(b[0]===order[prog]){S.qdata.bells=prog+1;sfx("medal");
+          if(prog+1>=3){qSet("volcan",2);
+            dialogue([{name:"🔔 ¡Din, don, dan!",
+              es:"¡Las tres campanas cantan! Grande, pequeña, mediana. Todo el pueblo escucha… y el volcán también.",
+              en:"All three bells sing! Big, small, medium. The whole town hears… and so does the volcano."}],
+              ()=>toast("🔔 Habla con Iker","Talk to Iker by the gym"));}
+          else dialogue([{name:"🔔 La campana "+b[0],
+            es:"¡Din! ("+(prog+1)+" de 3) ¿Cuál sigue?",
+            en:"Ding! ("+(prog+1)+" of 3) Which is next?"}],
+            ()=>{save();updateHUD();});
+        }else{S.qdata.bells=0;sfx("bad");
+          dialogue([{name:"🔔 La campana "+b[0],
+            es:"«¡Don!» No… ese no es el orden. Empieza otra vez: grande, pequeña, mediana.",
+            en:"'Dong!' No… that's not the order. Start again: big, small, medium."}],
+            ()=>{save();updateHUD();});}
+      },(ctx,sx,sy,tp)=>{
+        ctx.fillStyle="#7a4a26";rr(ctx,sx-tp*0.07,sy-tp*0.75,tp*0.14,tp*0.95,tp*0.05);ctx.fill();
+        ctx.fillStyle="#a9744f";rr(ctx,sx-tp*0.55,sy-tp*0.85,tp*1.1,tp*0.16,tp*0.07);ctx.fill();
+        ctx.fillStyle="#ffb703";ell(ctx,sx,sy-tp*0.42,tp*0.3,tp*0.34);ctx.fill();
+        ctx.fillStyle="#c47f02";ell(ctx,sx,sy-tp*0.12,tp*0.34,tp*0.12);ctx.fill();});
+    });}
+  /* Jardín: el ramo de Doña Flora, flor a flor */
+  if(qStage("jardin")===1){const t=T("jardin");
+    const want=[["roja","red","#e63946"],["amarilla","yellow","#ffd94d"],
+                ["morada","purple","#b565d8"]];
+    [["roja","red","#e63946",-9,6.5],["azul","blue","#1d8fd1",-3,7.5],
+     ["amarilla","yellow","#ffd94d",4,7.5],["morada","purple","#b565d8",10,6.5]
+    ].forEach(b=>{
+      add(t.x+b[3],t.y+b[4],"🌸","las flores "+(b[0]==="azul"?"azules":b[0]+"s"),"Mirar","Look",()=>{
+        const n=S.qdata.flowers||0,w=want[n];
+        if(w&&b[0]===w[0]){S.qdata.flowers=n+1;sfx("good");
+          if(n+1>=3){qSet("jardin",2);
+            dialogue([{name:"💐 ¡El ramo! · The bouquet!",
+              es:"Roja, amarilla y morada. ¡El ramo de Doña Flora está completo! Llévalo a Marisol.",
+              en:"Red, yellow, and purple. Doña Flora's bouquet is complete! Take it to Marisol."}]);}
+          else dialogue([{name:"🌸 La flor "+b[0],
+            es:"¡Sí! Una flor "+b[0]+" para el ramo. ("+(n+1)+" de 3) Ahora busca una flor "+want[n+1][0]+".",
+            en:"Yes! A "+b[1]+" flower for the bouquet. ("+(n+1)+" of 3) Now find a "+want[n+1][1]+" flower."}],
+            ()=>{save();updateHUD();});
+        }else dialogue([{name:"🌸 Las flores "+(b[0]==="azul"?"azules":b[0]+"s"),
+          es:"Estas flores son "+(b[0]==="azul"?"azules":b[0]+"s")+". Marisol pidió una flor "+(w?w[0]:"")+". ¡Sigue buscando!",
+          en:"These flowers are "+b[1]+". Marisol asked for a "+(w?w[1]:"")+" flower. Keep looking!"}]);
+      },(ctx,sx,sy,tp)=>{
+        ctx.fillStyle="#2f9e5f";ell(ctx,sx,sy+tp*0.14,tp*0.55,tp*0.3);ctx.fill();
+        for(let i=0;i<7;i++){const a=i/7*Math.PI*2;
+          ctx.fillStyle=b[2];
+          ell(ctx,sx+Math.cos(a)*tp*0.34,sy+Math.sin(a)*tp*0.16,tp*0.13,tp*0.13);ctx.fill();
+          ctx.fillStyle="#fff3b0";
+          ell(ctx,sx+Math.cos(a)*tp*0.34,sy+Math.sin(a)*tp*0.16,tp*0.05,tp*0.05);ctx.fill();}});
+    });}
+  /* Montaña: el burro de Gonzalo espera (antes de seguirte) */
+  if(qStage("montana")===1&&!S.qdata.burro){const t=T("montana");
+    add(t.x+10.5,t.y+8,"🫏","el burro de Gonzalo","Mirar","Look",()=>{
+      dialogue([{name:"🫏 El burro · The donkey",
+        es:"El burro te mira con ojos pacientes. Habla con Gonzalo para que te siga hasta la cabaña.",
+        en:"The donkey looks at you with patient eyes. Talk to Gonzalo so it follows you to the hut."}]);},
+      (ctx,sx,sy,tp)=>drawCreature(ctx,"burro",sx,sy,tp*1.0,{t:gameT}));}
+  return out;
+}
+function questMarkerFor(n){
+  /* red ! over whoever holds the current story beat */
+  if(n.kind!=="npc")return false;
+  const st=qStage(n.town);
+  const giver={granja:0,desierto:0,selva:0,nieve:0,playa:1,volcan:0,jardin:0,montana:0};
+  if(st===0&&n.slot===giver[n.town])return true;
+  if(n.town==="granja"&&st===2&&n.slot===0)return true;
+  if(n.town==="desierto"&&st===2&&n.slot===0)return true;
+  if(n.town==="selva"&&st===3&&n.slot===1)return true;
+  if(n.town==="nieve"&&st===1&&n.slot>0&&
+     !(S.qdata.ing||[]).includes(n.slot))return true;
+  if(n.town==="nieve"&&st===2&&n.slot===0)return true;
+  if(n.town==="playa"&&st===2&&n.slot===1)return true;
+  if(n.town==="volcan"&&st===2&&n.slot===0)return true;
+  if(n.town==="jardin"&&st===2&&n.slot===0)return true;
+  if(n.town==="montana"&&st===1&&n.slot===3&&!S.qdata.burro)return true;
+  return false;
+}
+
+/* ---------- quest dialogue with the vecinos ---------- */
+function questTalk(n){
+  const id=n.town,st=qStage(id);
+  const say=(name,es,en,cb)=>dialogue([{name:name,es:"«"+es+"»",en:en}],cb);
+  if(id==="granja"&&n.slot===0){
+    if(st===0){qSet(id,1);S.qdata.eggs=[];
+      say(n.name,"¡Ay, mi niño/a! La gallina escondió tres huevos de colores por la granja: uno rojo, uno azul y uno amarillo. Roco no lucha sin desayuno… ¡y el gimnasio está cerrado hasta que aparezcan!",
+        "Oh, my child! The hen hid three colored eggs around the farm: red, blue, and yellow. Roco won't battle without breakfast… and the gym stays closed until they turn up!",
+        ()=>toast("🥚 Busca 3 huevos de colores","Find 3 colored eggs around the farm"));
+      return true;}
+    if(st===1){say(n.name,"Los huevos brillan por la granja: rojo, azul y amarillo. Llevas "+(S.qdata.eggs||[]).length+" de 3.",
+      "The eggs sparkle around the farm: red, blue, yellow. You have "+(S.qdata.eggs||[]).length+" of 3.");return true;}
+    if(st===2){qSet(id,9);S.balls+=4;save();
+      dialogue([
+        {name:n.name,es:"«¡Los tres huevos! Rojo, azul y amarillo. Toma 4 bolas de maíz, campeón/a.»",
+         en:"All three eggs! Red, blue, and yellow. Take 4 maíz balls, champion."},
+        {name:"★ El gimnasio",es:"El gimnasio de La Granja está abierto. Roco te espera dentro… ¡pero primero su entrenador Paco!",
+         en:"The farm gym is open. Roco waits inside… but first his trainer Paco!"}],
+        ()=>toast("★ ¡Gimnasio abierto!","The gym is open — Roco waits inside"));
+      return true;}
+  }
+  if(id==="desierto"&&n.slot===0){
+    if(st===0){qSet(id,1);
+      say(n.name,"Tengo sed, viajero… y Doña Sol cerró el gimnasio: sin agua para el pueblo, no hay lucha. Toma mi cantimplora y llénala en el oasis, al noreste. ¡Pero cuidado con las criaturas salvajes: si luchas, el agua se derrama!",
+        "I'm thirsty, traveler… and Doña Sol closed the gym: no water for the town, no battle. Take my canteen and fill it at the oasis, northeast. Careful with wild criaturas: a battle spills the water!",
+        ()=>toast("💧 Llena la cantimplora en el oasis","Fill the canteen at the oasis (northeast)"));
+      return true;}
+    if(st===1){say(n.name,"El oasis está al noreste, con palmeras. Llena la cantimplora y vuelve sin luchar.",
+      "The oasis is northeast, with palm trees. Fill the canteen and come back without battling.");return true;}
+    if(st===2){qSet(id,9);S.potions+=2;save();
+      dialogue([
+        {name:n.name,es:"«¡Agua dulce y fría! Toma 2 jugos de mango. El pueblo bebe otra vez.»",
+         en:"Sweet, cold water! Take 2 mango juices. The town drinks again."},
+        {name:"★ El gimnasio",es:"Doña Sol abrió el gimnasio. Sus entrenadores te esperan dentro.",
+         en:"Doña Sol opened the gym. Her trainers wait inside."}],
+        ()=>toast("★ ¡Gimnasio abierto!","The gym is open"));
+      return true;}
+  }
+  if(id==="selva"&&n.slot===0){
+    if(st===0){qSet(id,1);S.qdata.mono=0;
+      say(n.name,"¡El mono le robó el sombrero al Capitán Tucán! Sin sombrero no hay lucha, dice. El mono salta por los árboles del pueblo. ¡Atrápalo… o síguelo!",
+        "The monkey stole Captain Toucan's hat! No hat, no battle, he says. The monkey hops through the town trees. Catch it… or follow it!",
+        ()=>toast("🐒 Sigue al mono","Follow the monkey through the trees"));
+      return true;}
+    if(st===1){say(n.name,"El mono está en los árboles, con el sombrero. ¡Ji, ji! Escucha su risa.",
+      "The monkey is in the trees, with the hat. Hee hee! Listen for its laugh.");return true;}
+    if(st>=2&&st<9){say(n.name,"El mono corrió hacia la cabaña del sur. Doña Alba vive allí… y algo verde y grande canta con ella.",
+      "The monkey ran to the south hut. Doña Alba lives there… and something big and green sings with her.");return true;}
+  }
+  if(id==="selva"&&n.slot===1&&st===3){
+    qSet(id,4);sfx("good");
+    say(n.name,"¿Miel para el quetzal de Doña Alba? ¡Claro! Mis abejas hacen la mejor miel de la selva. Toma, llévala a la cabaña.",
+      "Honey for Doña Alba's quetzal? Of course! My bees make the jungle's best honey. Take it to the hut.",
+      ()=>toast("🍯 Lleva la miel a la cabaña","Take the honey to the hut"));
+    return true;
+  }
+  if(id==="nieve"&&n.slot===0){
+    if(st===0){qSet(id,1);S.qdata.ing=[];
+      say(n.name,"La Abuela Invierno tiene frío y el gimnasio está cerrado: sin chocolate caliente no hay lucha. Necesito leche, chocolate y azúcar. Pregunta a Hugo, a Celia y a Simón.",
+        "Grandma Winter is cold and the gym is closed: no hot chocolate, no battle. I need milk, chocolate, and sugar. Ask Hugo, Celia, and Simón.",
+        ()=>toast("☕ Busca leche, chocolate y azúcar","Find milk, chocolate, and sugar"));
+      return true;}
+    if(st===1){say(n.name,"Llevas "+(S.qdata.ing||[]).length+" de 3 ingredientes. Hugo tiene la leche, Celia el chocolate y Simón el azúcar.",
+      "You have "+(S.qdata.ing||[]).length+" of 3 ingredients. Hugo has milk, Celia chocolate, Simón sugar.");return true;}
+    if(st===2){qSet(id,9);S.potions+=2;save();
+      dialogue([
+        {name:n.name,es:"«¡Leche, chocolate y azúcar! El chocolate de la Abuela ya huele en todo el pueblo. Toma 2 jugos.»",
+         en:"Milk, chocolate, and sugar! Grandma's hot chocolate already smells through the town. Take 2 juices."},
+        {name:"★ El gimnasio",es:"La Abuela Invierno abrió el gimnasio, calientita y feliz.",
+         en:"Grandma Winter opened the gym, warm and happy."}],
+        ()=>toast("★ ¡Gimnasio abierto!","The gym is open"));
+      return true;}
+  }
+  if(id==="nieve"&&st===1&&n.slot>0){
+    const items={1:["la leche","the milk","Hace mucho ____ hoy. ¿Frío o calor?",
+      "It's very ____ today. Cold or hot?",["frío · cold","calor · hot","sol · sun"],0],
+      2:["el chocolate","the chocolate","La ____ cae del cielo, blanca y suave.",
+      "The ____ falls from the sky, white and soft.",["lluvia · rain","nieve · snow","arena · sand"],1],
+      3:["el azúcar","the sugar","El chocolate está ____, como el fuego.",
+      "The chocolate is ____, like fire.",["frío · cold","caliente · hot","azul · blue"],1]};
+    const it=items[n.slot];
+    if((S.qdata.ing||[]).includes(n.slot)){
+      say(n.name,"Ya tienes "+it[0]+". ¡Corre con Mateo!","You already have "+it[1]+". Run to Mateo!");
+      return true;}
+    dialogue([{name:n.name,es:"«¿"+it[0]+" para la Abuela? ¡Claro! Pero primero dime: "+it[2]+"»",
+      en:it[1]+" for Grandma? Of course! But first tell me: "+it[3]}],
+      ()=>askChoice(n.name,it[2],it[3],it[4],i=>{
+        if(i===it[5]){S.qdata.ing=(S.qdata.ing||[]).concat(n.slot);sfx("good");
+          const done=S.qdata.ing.length>=3;
+          if(done)qSet(id,2);else{save();updateHUD();}
+          say(n.name,"¡Muy bien! Toma "+it[0]+". ("+S.qdata.ing.length+" de 3)"
+            +(done?" ¡Ya tienes todo! Vuelve con Mateo.":""),
+            "Very good! Take "+it[1]+". ("+S.qdata.ing.length+" of 3)"
+            +(done?" That's everything! Back to Mateo.":""));}
+        else say(n.name,"Mmm, no. Piensa en el clima de Pueblo Nieve… ¡Inténtalo otra vez!",
+          "Hmm, no. Think about Snow Town weather… Try again!");
+      }));
+    return true;
+  }
+  if(id==="playa"&&n.slot===1){
+    if(st===0){qSet(id,1);S.qdata.dug=[];
+      say(n.name,"¡El mar me quitó el zapato otra vez! Marina cerró el gimnasio hasta que aparezca. Está enterrado en la arena, al sur del pueblo. ¡Cava en los montones de arena!",
+        "The sea took my shoe again! Marina closed the gym until it turns up. It's buried in the sand, south of town. Dig in the sand piles!",
+        ()=>toast("👟 Cava en la arena del sur","Dig in the sand piles south of town"));
+      return true;}
+    if(st===1){say(n.name,"El zapato está en un montón de arena, al sur. Cerca… lejos… ¡cava!",
+      "The shoe is in a sand pile, to the south. Near… far… dig!");return true;}
+    if(st===2){qSet(id,9);S.balls+=5;save();
+      dialogue([
+        {name:n.name,es:"«¡Mi zapato! Y un cangrejo dormido. Toma 5 bolas de maíz.»",
+         en:"My shoe! And a sleepy crab. Take 5 maíz balls."},
+        {name:"★ El gimnasio",es:"Marina abrió el gimnasio. Sus tres entrenadores te esperan dentro.",
+         en:"Marina opened the gym. Her three trainers wait inside."}],
+        ()=>toast("★ ¡Gimnasio abierto!","The gym is open"));
+      return true;}
+  }
+  if(id==="volcan"&&n.slot===0){
+    if(st===0){qSet(id,1);S.qdata.bells=0;
+      say(n.name,"El Herrero Brasa cerró el gimnasio: la fragua está fría y las campanas calladas. Toca las tres campanas del pueblo en orden: grande, pequeña, mediana. ¡Escucha bien!",
+        "Brasa the blacksmith closed the gym: the forge is cold and the bells are silent. Ring the town's three bells in order: big, small, medium. Listen well!",
+        ()=>toast("🔔 Grande, pequeña, mediana","Ring: big, small, medium"));
+      return true;}
+    if(st===1){say(n.name,"Grande, pequeña, mediana. Ese es el orden de las campanas.",
+      "Big, small, medium. That's the bells' order.");return true;}
+    if(st===2){qSet(id,3);
+      say(n.name,"¡Las campanas cantan! Pero la fragua sigue fría… El ermitaño Tomás vive en la cabaña del noroeste, con una salamandra de fuego. Su brasa puede encender la fragua. ¡Ve a verlo!",
+        "The bells sing! But the forge is still cold… Tomás the hermit lives in the northwest hut, with a fire salamander. Its ember can light the forge. Go see him!",
+        ()=>toast("🏚️ La cabaña del noroeste","The hut northwest of town"));
+      return true;}
+    if(st===3){say(n.name,"La cabaña del ermitaño está al noroeste, por el sendero. La salamandra adora los chiles…",
+      "The hermit's hut is northwest, up the path. The salamander loves chiles…");return true;}
+  }
+  if(id==="jardin"&&n.slot===0){
+    if(st===0){qSet(id,1);S.qdata.flowers=0;
+      say(n.name,"Doña Flora cerró el gimnasio: sin flores no hay fiesta, y sin fiesta no hay lucha. Haz un ramo conmigo: primero una flor roja, después una amarilla y al final una morada. Los canteros están al sur.",
+        "Doña Flora closed the gym: no flowers, no fiesta, and no fiesta, no battle. Make a bouquet with me: first a red flower, then yellow, then purple. The flower beds are south.",
+        ()=>toast("💐 Roja, amarilla, morada","Red, then yellow, then purple"));
+      return true;}
+    if(st===1){const want=["roja","amarilla","morada"][S.qdata.flowers||0];
+      say(n.name,"Ahora busca una flor "+want+" en los canteros del sur.",
+        "Now find a "+({roja:"red",amarilla:"yellow",morada:"purple"}[want])+" flower in the south beds.");
+      return true;}
+    if(st===2){qSet(id,9);S.semillas+=60;save();
+      dialogue([
+        {name:n.name,es:"«¡Qué ramo tan bonito! Roja, amarilla y morada. Toma 60 semillas.»",
+         en:"What a pretty bouquet! Red, yellow, and purple. Take 60 seeds."},
+        {name:"★ El gimnasio",es:"Doña Flora abrió el gimnasio. ¡Que empiece la fiesta… y la lucha!",
+         en:"Doña Flora opened the gym. Let the fiesta… and the battle begin!"}],
+        ()=>toast("★ ¡Gimnasio abierto!","The gym is open"));
+      return true;}
+  }
+  if(id==="montana"&&n.slot===0){
+    if(st===0){qSet(id,1);
+      say(n.name,"Don Aurelio, el montañero, se lastimó la pierna en su cabaña del oeste. Doña Cumbre cerró el gimnasio hasta que alguien lo ayude. El burro de Gonzalo puede llevarlo… habla con Gonzalo, al este.",
+        "Don Aurelio the mountaineer hurt his leg at his hut to the west. Doña Cumbre closed the gym until someone helps him. Gonzalo's donkey can carry him… talk to Gonzalo, to the east.",
+        ()=>toast("🫏 Habla con Gonzalo (este)","Talk to Gonzalo in the east"));
+      return true;}
+    if(st===1){say(n.name,S.qdata.burro
+        ?"El burro te sigue. Llévalo a la cabaña del oeste, por el sendero."
+        :"Gonzalo está al este, con su burro. El burro es fuerte y paciente.",
+      S.qdata.burro?"The donkey follows you. Lead it to the west hut, up the path."
+        :"Gonzalo is east, with his donkey. The donkey is strong and patient.");
+      return true;}
+    if(st===2){say(n.name,"¿El burro ya está en la cabaña? Entra y ayuda a Don Aurelio.",
+      "Is the donkey at the hut? Go in and help Don Aurelio.");return true;}
+  }
+  if(id==="montana"&&n.slot===3&&st===1){
+    if(!S.qdata.burro){S.qdata.burro=true;burroPos={x:townById(id).x+10.5,y:townById(id).y+8};
+      save();updateHUD();sfx("good");
+      say(n.name,"¿Mi burro para Don Aurelio? ¡Claro! Es fuerte y paciente. Te sigue hasta la cabaña del oeste. ¡Camina despacio y no lo pierdas!",
+        "My donkey for Don Aurelio? Of course! Strong and patient. It follows you to the west hut. Walk slowly and don't lose it!",
+        ()=>toast("🫏 Lleva el burro a la cabaña (oeste)","Lead the donkey west to the hut"));
+    }else say(n.name,"El burro te sigue. La cabaña está al oeste, por el sendero.",
+      "The donkey follows you. The hut is west, up the path.");
+    return true;
+  }
+  return false;
+}
+
+/* ---------- hut folk: help them, earn the epic ---------- */
+function hutTalk(hutId){
+  const hut=HUTS[hutId],sp=SP[hut.sp];
+  const say=(lines,cb)=>dialogue(lines,cb);
+  if(hutId==="quetzal"){
+    const st=qStage("selva");
+    if(st===2){qSet("selva",3);
+      say([{name:hut.person,es:"«¿Buscas un sombrero? El mono lo dejó aquí. Pero mi quetzal está triste: El Silencio le robó su canto y no quiere comer. Solo la miel de Valentina, en el pueblo, puede ayudarlo.»",
+        en:"Looking for a hat? The monkey left it here. But my quetzal is sad: The Silence stole its song and it won't eat. Only Valentina's honey, in town, can help."},
+       {name:"🌟 "+sp.name,es:"El quetzal te mira con ojos grandes y tristes. Su cola verde toca el suelo.",
+        en:"The quetzal looks at you with big sad eyes. Its green tail touches the floor."}],
+       ()=>toast("🍯 Pide miel a Valentina","Ask Valentina in town for honey"));
+      return;}
+    if(st===3){say([{name:hut.person,es:"«Valentina está en Pueblo Selva. Su miel es dulce como una canción.»",
+      en:"Valentina is in Jungle Town. Her honey is sweet as a song."}]);return;}
+    if(st===4){qSet("selva",9);
+      say([{name:hut.person,es:"«¡La miel! Mira… el quetzal come. Y escucha: ¡canta! Su canto devuelve las palabras a la selva.»",
+        en:"The honey! Look… the quetzal eats. And listen: it sings! Its song returns the words to the jungle."},
+       {name:"🌟 "+sp.name,es:"El quetzal vuela en círculos sobre ti y se posa en tu hombro. ¡Quiere viajar contigo! Y el sombrero del Capitán… también es tuyo para llevar.",
+        en:"The quetzal circles above you and lands on your shoulder. It wants to travel with you! And the Captain's hat… yours to carry too."}],
+       ()=>giveEpic("quetzal",hut.lv,()=>{
+         dialogue([{name:"★ El gimnasio",es:"El Capitán Tucán oyó el canto del quetzal. El gimnasio de la selva está abierto.",
+           en:"Captain Toucan heard the quetzal's song. The jungle gym is open."}],
+           ()=>toast("★ ¡Gimnasio abierto!","The gym is open"));}));
+      return;}
+    say([{name:hut.person,es:"«El quetzal canta otra vez. Gracias, campeón/a de las palabras.»",
+      en:"The quetzal sings again. Thank you, word champion."}]);return;
+  }
+  if(hutId==="salamandra"){
+    const st=qStage("volcan");
+    if(st<3){say([{name:hut.person,es:"«Shhh… la salamandra duerme en las brasas. Vuelve cuando las campanas del pueblo canten.»",
+      en:"Shhh… the salamander sleeps in the embers. Come back when the town bells sing."}]);return;}
+    if(st===3){
+      say([{name:hut.person,es:"«¿Una brasa para la fragua de Brasa? Mi salamandra puede darla… pero tiene hambre. ¿Qué come una salamandra de fuego?»",
+        en:"An ember for Brasa's forge? My salamander can give it… but she's hungry. What does a fire salamander eat?"}],
+       ()=>askChoice("🌶️ ¿Qué come? · What does she eat?",
+         "La salamandra te mira. ¿Qué le das de comer?",
+         "The salamander looks at you. What do you feed her?",
+         ["un chile · a chile pepper","un helado · an ice cream","una ensalada · a salad"],i=>{
+           if(i===0){qSet("volcan",9);
+             say([{name:"🌟 "+sp.name,es:"¡Ñam! La salamandra come el chile y escupe una brasa dorada. Después te sigue, feliz. ¡Quiere viajar contigo!",
+               en:"Yum! The salamander eats the chile and spits a golden ember. Then she follows you, happy. She wants to travel with you!"}],
+              ()=>giveEpic("salamandra",hut.lv,()=>{
+                dialogue([{name:"★ El gimnasio",es:"La fragua de Brasa arde otra vez. El gimnasio del volcán está abierto.",
+                  en:"Brasa's forge burns again. The volcano gym is open."}],
+                  ()=>toast("★ ¡Gimnasio abierto!","The gym is open"));}));
+           }else say([{name:hut.person,es:"«Ja, ja… no. Piensa: fuego, volcán, picante… ¡Inténtalo otra vez!»",
+             en:"Ha, ha… no. Think: fire, volcano, spicy… Try again!"}]);
+         }));
+      return;}
+    say([{name:hut.person,es:"«La fragua canta y las campanas también. Buen trabajo, viajero.»",
+      en:"The forge sings and the bells too. Good work, traveler."}]);return;
+  }
+  if(hutId==="condor"){
+    const st=qStage("montana");
+    if(st<2){say([{name:hut.person,es:"«Ay, mi pierna… No puedo bajar a La Montaña. Si un burro fuerte viniera por mí…»",
+      en:"Oh, my leg… I can't get down to the Mountain. If a strong donkey came for me…"}]);return;}
+    if(st===2){qSet("montana",9);S.qdata.burro=false;save();
+      say([{name:hut.person,es:"«¡El burro de Gonzalo! Gracias, campeón/a. Ahora puedo bajar al pueblo. Doña Cumbre sabrá que ayudaste.»",
+        en:"Gonzalo's donkey! Thank you, champion. Now I can get down to town. Doña Cumbre will know you helped."},
+       {name:"🌟 "+sp.name,es:"El cóndor baja del techo de la cabaña y abre sus alas enormes. El viento canta. ¡Quiere viajar contigo!",
+        en:"The condor drops from the hut roof and spreads its enormous wings. The wind sings. It wants to travel with you!"}],
+       ()=>giveEpic("condor",hut.lv,()=>{
+         dialogue([{name:"★ El gimnasio",es:"Doña Cumbre abrió el gimnasio de La Montaña. El viento te espera dentro.",
+           en:"Doña Cumbre opened the Mountain gym. The wind waits inside."}],
+           ()=>toast("★ ¡Gimnasio abierto!","The gym is open"));}));
+      return;}
+    say([{name:hut.person,es:"«Mi pierna está mejor. El cóndor te cuida desde el cielo.»",
+      en:"My leg is better. The condor watches over you from the sky."}]);return;
+  }
+}
+
+/* ---------- quest objective (arrow + HUD text) ---------- */
+function questObjective(town){
+  const id=town.id,st=qStage(id),t=town;
+  const npcPos=slot=>{const n=npcs.find(x=>x.town===id&&x.slot===slot);
+    return n?{x:n.x,y:n.y}:{x:t.x,y:t.y};};
+  const O=(pos,es,en,inside)=>({x:pos.x,y:pos.y,es:es,en:en,inside:!!inside});
+  if(id==="granja"){
+    if(st===0)return O(npcPos(0),"Habla con <b>Abuela Rosa</b> en La Granja","Talk to Abuela Rosa at the farm");
+    if(st===1)return O({x:t.x,y:t.y},"Busca los <b>3 huevos de colores</b> ("+(S.qdata.eggs||[]).length+"/3)","Find the 3 colored eggs");
+    if(st===2)return O(npcPos(0),"Lleva los huevos a <b>Abuela Rosa</b>","Take the eggs to Abuela Rosa");}
+  if(id==="desierto"){
+    if(st===0)return O(npcPos(0),"Habla con <b>Don Pedro</b> en Pueblo Desierto","Talk to Don Pedro in Desert Town");
+    if(st===1)return O({x:73.6,y:135.8},"Llena la cantimplora en el <b>oasis</b> (noreste)","Fill the canteen at the oasis (northeast)");
+    if(st===2)return O(npcPos(0),"Lleva el agua a <b>Don Pedro</b> — ¡sin luchar!","Carry the water to Don Pedro — no battling!");}
+  if(id==="selva"){
+    if(st===0)return O(npcPos(0),"Habla con <b>Luna</b> en Pueblo Selva","Talk to Luna in Jungle Town");
+    if(st===1){const p=questProps().find(q=>q.icon==="🐒");
+      return O(p||{x:t.x,y:t.y},"Sigue al <b>mono</b> del sombrero","Follow the hat-thief monkey");}
+    if(st===2)return O({x:HUTS.quetzal.x,y:HUTS.quetzal.y},"Sigue al mono a la <b>cabaña</b> del sur","Follow the monkey to the south hut");
+    if(st===3)return O(npcPos(1),"Pide <b>miel</b> a Valentina en el pueblo","Ask Valentina in town for honey");
+    if(st===4)return O({x:HUTS.quetzal.x,y:HUTS.quetzal.y},"Lleva la miel a <b>Doña Alba</b> en la cabaña","Take the honey to Doña Alba at the hut");}
+  if(id==="nieve"){
+    if(st===0)return O(npcPos(0),"Habla con <b>Mateo</b> en Pueblo Nieve","Talk to Mateo in Snow Town");
+    if(st===1)return O({x:t.x,y:t.y},"Busca <b>leche, chocolate y azúcar</b> ("+(S.qdata.ing||[]).length+"/3)","Find milk, chocolate, and sugar");
+    if(st===2)return O(npcPos(0),"Lleva los ingredientes a <b>Mateo</b>","Take the ingredients to Mateo");}
+  if(id==="playa"){
+    if(st===0)return O(npcPos(1),"Habla con <b>Alma</b> en Pueblo Playa","Talk to Alma in Beach Town");
+    if(st===1)return O({x:t.x,y:t.y+8},"Cava en la <b>arena</b> y busca el zapato de Alma","Dig in the sand for Alma's shoe");
+    if(st===2)return O(npcPos(1),"Lleva el zapato a <b>Alma</b>","Take the shoe to Alma");}
+  if(id==="volcan"){
+    if(st===0)return O(npcPos(0),"Habla con <b>Iker</b> en Pueblo Volcán","Talk to Iker in Volcano Town");
+    if(st===1)return O({x:t.x,y:t.y},"Toca las campanas: <b>grande, pequeña, mediana</b>","Ring the bells: big, small, medium");
+    if(st===2)return O(npcPos(0),"Habla con <b>Iker</b> otra vez","Talk to Iker again");
+    if(st===3)return O({x:HUTS.salamandra.x,y:HUTS.salamandra.y},"Visita la <b>cabaña</b> del ermitaño (noroeste)","Visit the hermit's hut (northwest)");}
+  if(id==="jardin"){
+    if(st===0)return O(npcPos(0),"Habla con <b>Marisol</b> en El Jardín del Río","Talk to Marisol in the River Garden");
+    if(st===1){const want=["roja","amarilla","morada"][S.qdata.flowers||0];
+      return O({x:t.x,y:t.y+7},"Busca una flor <b>"+want+"</b> para el ramo","Find a "+({roja:"red",amarilla:"yellow",morada:"purple"}[want])+" flower");}
+    if(st===2)return O(npcPos(0),"Lleva el ramo a <b>Marisol</b>","Take the bouquet to Marisol");}
+  if(id==="montana"){
+    if(st===0)return O(npcPos(0),"Habla con <b>Andrés</b> en La Montaña","Talk to Andrés on the Mountain");
+    if(st===1&&!S.qdata.burro)return O(npcPos(3),"Habla con <b>Gonzalo</b> y su burro (este)","Talk to Gonzalo and his donkey (east)");
+    if(st===1)return O({x:HUTS.condor.x,y:HUTS.condor.y},"Lleva el <b>burro</b> a la cabaña del oeste","Lead the donkey west to the hut");
+    if(st===2)return O({x:HUTS.condor.x,y:HUTS.condor.y},"Entra a la <b>cabaña</b> y ayuda a Don Aurelio","Enter the hut and help Don Aurelio");}
+  return null;
+}
+
+/* ---------- interiors ---------- */
+const ROOM_SIZES={centro:[13,9],gimnasio:[13,11],casa:[11,8],cabana:[11,8]};
+function buildInterior(kind,townId,hutId){
+  const town=townById(townId),[W,H]=ROOM_SIZES[kind];
+  const skins=["#f2c49b","#c98a5e","#8a5a3b","#ffe0bd"];
+  const people=[],props=[];
+  const prop=(x,y,w,h,icon,es,en,bodyEs,bodyEn,draw)=>props.push(
+    {x:x,y:y,w:w,h:h,icon:icon,es:es,en:en,bodyEs:bodyEs,bodyEn:bodyEn,draw:draw});
+  if(kind==="centro"){
+    people.push({id:"nurse",kind:"nurse",name:NURSE[townId],town:townId,
+      x:W/2,y:2.1,skin:skins[TOWNS.indexOf(town)%4],outfit:"#e63946",hat:"bun"});
+    const patient=npcs.find(n=>n.town===townId&&n.slot===1);
+    people.push({id:"patient",kind:"patient",name:patient?patient.name:"Un vecino",
+      town:townId,x:2.6,y:5.6,skin:"#ffe0bd",outfit:town.color,hat:"cap"});
+    prop(W/2-2.2,2.7,4.4,0.9,"✚","el mostrador","the counter",
+      "Es el mostrador del Centro. Habla con la enfermera para curar a tu equipo y comprar bolas y jugos.",
+      "It's the Centro counter. Talk to the nurse to heal your team and buy balls and juices.","counter");
+    prop(1.2,3.4,2.2,1.1,"🛏️","la cama","the bed",
+      "Una cama suave para criaturas cansadas. Huele a sopa y a canciones.",
+      "A soft bed for tired criaturas. It smells of soup and songs.","bed");
+    prop(W-3.4,3.4,2.2,1.1,"🛏️","la cama","the bed",
+      "Otra cama. Una criatura duerme y sueña con palabras.",
+      "Another bed. A criatura sleeps and dreams of words.","bed");
+    prop(W-1.8,6.4,1,1,"🪴","la planta","the plant",
+      "Una planta verde y feliz. Las plantas también escuchan palabras.",
+      "A green, happy plant. Plants listen to words too.","plant");
+    prop(1.2,6.4,1.6,1,"🍲","la sopa","the soup",
+      "Sopa caliente para todos. En el Centro siempre hay sopa.",
+      "Hot soup for everyone. At the Centro there is always soup.","pot");
+  }else if(kind==="gimnasio"){
+    const ti=TOWNS.indexOf(town);
+    people.push({id:"guardian-"+townId,kind:"guardian",name:town.guardian,
+      town:townId,x:W/2,y:2.2,skin:skins[ti%4],outfit:town.color,hat:"star"});
+    const spots=[[3.2,5.2],[W-3.2,6.6],[W/2,8.2]];
+    GYM_TRAINERS[townId].forEach((tr,i)=>{
+      people.push({id:"gym-"+townId+"-"+i,kind:"gymTrainer",name:tr[0],
+        town:townId,team:tr[1],x:spots[i][0],y:spots[i][1],
+        skin:skins[(ti+i+1)%4],outfit:["#2a9d8f","#6a6fd8","#ef476f"][i%3],hat:"cap"});});
+    prop(1.1,2.6,1.8,1,"🏆","los trofeos","the trophies",
+      "Trofeos de campeones de palabras. Tu nombre puede estar aquí un día.",
+      "Word-champion trophies. Your name could be here one day.","trophy");
+    prop(W-2.9,2.6,1.8,1,"★","la "+town.medalla,"the medal",
+      S.medallas.includes(townId)
+        ?"Tu "+town.medalla+" brilla en la pared. ¡La ganaste tú!"
+        :"La "+town.medalla+" espera en la pared. Gana a los entrenadores y después al guardián.",
+      S.medallas.includes(townId)?"Your medal shines on the wall. You won it!"
+        :"The medal waits on the wall. Beat the trainers, then the guardian.","medal");
+    prop(1.2,7.6,1.4,1,"🪴","la planta","the plant",
+      "Una planta del gimnasio. Crece fuerte, como tus palabras.",
+      "A gym plant. It grows strong, like your words.","plant");
+    prop(W-2.6,8.8,1.4,1,"🧃","los jugos","the juices",
+      "Jugos de mango para después de la lucha. ¡Qué rico!",
+      "Mango juices for after the battle. Yum!","pot");
+  }else if(kind==="casa"){
+    const resident=npcs.find(n=>n.town===townId&&n.slot===2);
+    people.push({id:"resident",kind:"resident",
+      name:resident?resident.name:"Una vecina",town:townId,
+      x:W/2+1.6,y:3.4,skin:"#c98a5e",outfit:town.color,hat:"bun"});
+    prop(W/2-2.4,3.2,2.6,1.2,"🍲","la mesa","the table",
+      "La mesa de la casa. Hay sopa, pan y palabras bonitas.",
+      "The house table. There is soup, bread, and kind words.","table");
+    prop(1.2,2.8,2.2,1.1,"🛏️","la cama","the bed",
+      "Una cama con una manta de colores. Aquí duerme la familia.",
+      "A bed with a colorful blanket. The family sleeps here.","bed");
+    prop(W-2.8,6.2,1.2,1,"🪴","la planta","the plant",
+      "Una planta junto a la ventana. Mira el pueblo todo el día.",
+      "A plant by the window. It watches the town all day.","plant");
+    prop(1.4,6,1.6,1,"🖼️","el cuadro","the picture",
+      "Un cuadro del pueblo, con todos sus colores. El arte también es una palabra.",
+      "A picture of the town, with all its colors. Art is a word too.","picture");
+  }else if(kind==="cabana"){
+    const hut=HUTS[hutId];
+    people.push({id:"hut-"+hutId,kind:"hutPerson",name:hut.person,hut:hutId,
+      town:townId,x:W/2-1.8,y:3.6,skin:hut.skin,outfit:hut.outfit,hat:hut.hat});
+    prop(1.2,2.8,1.8,1.2,"🔥","la chimenea","the fireplace",
+      "La chimenea calienta la cabaña. El fuego canta bajito: «crac, crac».",
+      "The fireplace warms the hut. The fire sings softly: 'crack, crack'.","fire");
+    prop(W/2+0.4,5.8,2.4,1.1,"🍲","la mesa","the table",
+      "Una mesa de madera con té caliente y pan. En la cabaña siempre hay té.",
+      "A wooden table with hot tea and bread. At the hut there is always tea.","table");
+    prop(W-3.2,2.8,2.2,1.1,"🛏️","la cama","the bed",
+      "Una cama pequeña bajo la ventana. Desde aquí se ven las estrellas.",
+      "A small bed under the window. From here you can see the stars.","bed");
+  }
+  return{kind:kind,town:townId,hut:hutId||null,W:W,H:H,people:people,props:props};
+}
+function enterInterior(b){
+  const town=townById(b.town);
+  if(b.kind==="gimnasio"&&!questDone(b.town)){
+    const obj=questObjective(town);
+    dialogue([{name:"🔒 Gimnasio · Gym — "+town.name,
+      es:"El gimnasio está cerrado. "+(obj?obj.es.replace(/<[^>]+>/g,""):"Ayuda al pueblo primero")+".",
+      en:"The gym is closed. Help the town first: "+(obj?obj.en:"")+"."}]);
+    return;}
+  cancelControls();
+  interior=buildInterior(b.kind,b.town,b.hut);
+  interior.rx=b.x+b.w/2;interior.ry=b.y+b.h+0.55;
+  S.inside={kind:b.kind,town:b.town,hut:b.hut||null,rx:interior.rx,ry:interior.ry};
+  if(b.kind==="centro")S.lastCentro=b.town;
+  S.px=interior.W/2;S.py=interior.H-0.7;S.dir="up";
+  followerTrail=[];followerPos=null;camX=0;camY=0;
+  sfx(b.kind==="centro"?"heal":"blip");save();updateHUD();
+  const names={centro:"Centro ✚",gimnasio:"Gimnasio ★",casa:"Una casa",cabana:"La cabaña"};
+  toast(names[b.kind]+" — "+town.name,
+    b.kind==="gimnasio"?"Beat the trainers, then the guardian!":"You're inside. The door is south.");
+}
+function exitInterior(){
+  if(!interior)return;
+  cancelControls();
+  S.px=interior.rx;S.py=interior.ry;S.dir="down";
+  interior=null;S.inside=null;
+  followerTrail=[];followerPos=null;camX=0;camY=0;
+  sfx("blip");save();updateHUD();
+}
+function restoreInterior(){
+  if(!S.inside)return;
+  interior=buildInterior(S.inside.kind,S.inside.town,S.inside.hut);
+  interior.rx=S.inside.rx;interior.ry=S.inside.ry;
+  if(S.px<0.5||S.px>interior.W-0.5||S.py<1||S.py>interior.H){
+    S.px=interior.W/2;S.py=interior.H-0.7;}
+  followerTrail=[];followerPos=null;
+}
+function interiorSolid(x,y){
+  if(!interior)return false;
+  const r=0.3;
+  if(x<0.65||x>interior.W-0.65||y<1.75)return true;
+  if(y>interior.H-0.25&&Math.abs(x-interior.W/2)>0.85)return true;
+  for(const p of interior.props)
+    if(x+r>p.x&&x-r<p.x+p.w&&y+r>p.y&&y-r<p.y+p.h)return true;
+  return false;
+}
+function interiorView(){
+  const tp=clamp(Math.min(VW/(interior.W+1.6),VH/(interior.H+3.2)),30,76);
+  return{tp:tp,ox:(VW-interior.W*tp)/2,oy:(VH-interior.H*tp)/2+tp*0.4};
+}
+function talkInteriorPerson(p){
+  const town=townById(p.town);
+  if(p.kind==="nurse"){showCentro(town);return;}
+  if(p.kind==="patient"){
+    dialogue([{name:p.name,es:"«Mi criatura está mejor. La sopa del Centro cura todo.»",
+      en:"My criatura is better. Centro soup heals everything."}]);return;}
+  if(p.kind==="resident"){
+    const lines=[["¡Hola! ¿Quieres sopa? Siempre hay sopa.","Hi! Want soup? There's always soup."],
+      ["Mi gato duerme en el techo. Es el rey de la casa.","My cat sleeps on the roof. He's the king of the house."],
+      ["Las palabras vuelven poco a poco, ¿verdad?","The words are coming back little by little, right?"],
+      ["Dicen que El Silencio odia las canciones.","They say The Silence hates songs."]];
+    const l=lines[Math.abs(Math.floor(interior.rx*7+interior.ry))%lines.length];
+    dialogue([{name:p.name,es:"«"+l[0]+"»",en:l[1]}]);return;}
+  if(p.kind==="hutPerson"){hutTalk(p.hut);return;}
+  if(p.kind==="gymTrainer"){
+    if(S.trainers[p.id]){
+      dialogue([{name:p.name,es:"«¡Buena lucha! El guardián te espera al fondo.»",
+        en:"Good battle! The guardian waits at the back."}]);return;}
+    dialogue([{name:p.name,
+      es:"«¡Hola! Soy "+p.name+", entrenador/a del gimnasio de "+town.name+". Para llegar a "+town.guardian+", primero luchas conmigo. ¡Mis criaturas saben muchas palabras!»",
+      en:"Hi! I'm "+p.name+", a gym trainer in "+town.en+". To reach "+town.guardian+", you battle me first!"}],
+      ()=>startBattle({kind:"trainer",name:p.name,biome:town.biome,npcId:p.id,
+        team:p.team.map(t=>newMon(t[0],t[1]))}));
+    return;}
+  if(p.kind==="guardian"){
+    const left=gymTrainersLeft(p.town);
+    if(left>0&&!S.medallas.includes(p.town)){
+      dialogue([{name:town.guardian,
+        es:"«Bienvenido/a a mi gimnasio. Pero primero: mis entrenadores. Te quedan "+left+". ¡Muéstrame tus palabras!»",
+        en:"Welcome to my gym. But first: my trainers. "+left+" to go. Show me your words!"}]);
+      return;}
+    guardianTalk(p);return;}
+}
+function interiorFacing(){
+  const vec={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}}[S.dir]||{x:0,y:1};
+  const cands=[];
+  const consider=(cand,x,y,maxD,priority)=>{
+    const dx=x-S.px,dy=y-S.py,d=Math.hypot(dx,dy);
+    if(d>maxD)return;
+    const dot=d<0.001?1:(dx*vec.x+dy*vec.y)/d;
+    if(d>0.85&&dot<0.3)return;
+    cand.score=d-dot*0.55-(priority||0);cands.push(cand);};
+  for(const p of interior.people)
+    consider({kind:"npc",label:p.name,verbEs:"Hablar",verbEn:"Talk",icon:"💬",
+      run:()=>talkInteriorPerson(p)},p.x,p.y,2.1,0.85);
+  const hutSp=interior.kind==="cabana"?HUTS[interior.hut].sp:null;
+  if(hutSp&&!S.caught[hutSp])
+    consider({kind:"epic",label:SP[hutSp].name,verbEs:"Mirar",verbEn:"Look",icon:"🌟",
+      run:()=>inspectSay({icon:"🌟",es:SP[hutSp].name,en:SP[hutSp].gloss,
+        bodyEs:"Es "+SP[hutSp].name+". "+SP[hutSp].desc+" Ayuda a "+HUTS[interior.hut].person+" y quizás viaje contigo.",
+        bodyEn:"It's "+SP[hutSp].name+". Help "+HUTS[interior.hut].person+" and it may travel with you."})},
+      interior.W-2.2,4.6,2.1,0.25);
+  for(const pr of interior.props)
+    consider({kind:"prop",label:pr.es,verbEs:"Mirar",verbEn:"Look",icon:"🔎",
+      run:()=>inspectSay(pr)},pr.x+pr.w/2,pr.y+pr.h/2,2.0,-0.6);
+  consider({kind:"door",label:"la puerta",verbEs:"Salir",verbEn:"Leave",icon:"🚪",
+    run:()=>exitInterior()},interior.W/2,interior.H+0.2,2.0,0.35);
+  cands.push({kind:"room",label:"la sala",verbEs:"Mirar",verbEn:"Look",icon:"🔎",score:9,
+    run:()=>inspectSay({icon:"🏠",es:"la sala",en:"the room",
+      bodyEs:"Estás dentro. La puerta para salir está al sur.",
+      bodyEn:"You're inside. The door out is to the south."})});
+  cands.sort((a,b)=>a.score-b.score);
+  return cands[0];
+}
+function drawInterior(){
+  const ctx=wctx;ctx.setTransform(DPR,0,0,DPR,0,0);
+  const town=townById(interior.town),{tp,ox,oy}=interiorView();
+  const W=interior.W,H=interior.H;
+  /* dark surround + floor */
+  ctx.fillStyle="#241d33";ctx.fillRect(0,0,VW,VH);
+  const floorCols={centro:["#fdf3e3","#f7e3c3"],gimnasio:["#f7e8d0","#eed9b8"],
+    casa:["#f3e2c8","#e8d0ac"],cabana:["#d8b88a","#c9a876"]}[interior.kind];
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    ctx.fillStyle=floorCols[(x+y)%2];
+    ctx.fillRect(ox+x*tp,oy+y*tp,tp+1,tp+1);}
+  if(interior.kind==="cabana"){ /* wood planks */
+    ctx.strokeStyle="rgba(122,74,38,.35)";ctx.lineWidth=2;
+    for(let y=1;y<H;y++){ctx.beginPath();ctx.moveTo(ox,oy+y*tp);
+      ctx.lineTo(ox+W*tp,oy+y*tp);ctx.stroke();}}
+  /* rug / gym court */
+  ctx.fillStyle=interior.kind==="gimnasio"?town.color+"55":"rgba(231,111,81,.35)";
+  ell(ctx,ox+W*tp/2,oy+H*tp*0.58,W*tp*0.3,H*tp*0.3);ctx.fill();
+  if(interior.kind==="gimnasio"){
+    ctx.strokeStyle="rgba(255,255,255,.8)";ctx.lineWidth=3;
+    ell(ctx,ox+W*tp/2,oy+H*tp*0.58,W*tp*0.3,H*tp*0.3);ctx.stroke();
+    ctx.font=(tp*0.9)+"px serif";ctx.textAlign="center";
+    ctx.fillText("★",ox+W*tp/2,oy+H*tp*0.58+tp*0.32);}
+  /* back wall with windows + sign */
+  const wallH=tp*1.7;
+  const wg=ctx.createLinearGradient(0,oy-wallH,0,oy+tp*0.4);
+  wg.addColorStop(0,shade(town.color,40));wg.addColorStop(1,"#fff7e8");
+  ctx.fillStyle=interior.kind==="cabana"?"#a9744f":wg;
+  ctx.fillRect(ox-tp*0.3,oy-wallH,W*tp+tp*0.6,wallH+tp*0.35);
+  ctx.fillStyle="rgba(90,60,30,.25)";
+  ctx.fillRect(ox-tp*0.3,oy+tp*0.28,W*tp+tp*0.6,tp*0.09);
+  [1.6,W-1.6].forEach(wx=>{
+    ctx.fillStyle="#bfeaf7";rr(ctx,ox+(wx-0.55)*tp,oy-wallH+tp*0.32,tp*1.1,tp*1.05,tp*0.14);ctx.fill();
+    ctx.strokeStyle="#7a4a26";ctx.lineWidth=3;ctx.stroke();
+    ctx.beginPath();ctx.moveTo(ox+wx*tp,oy-wallH+tp*0.32);
+    ctx.lineTo(ox+wx*tp,oy-wallH+tp*1.37);ctx.stroke();});
+  const sign={centro:"CENTRO ✚",gimnasio:"GIMNASIO ★ "+town.name.toUpperCase(),
+    casa:town.name.toUpperCase(),cabana:"LA CABAÑA"}[interior.kind];
+  ctx.font="700 "+Math.max(13,tp*0.42)+"px Fredoka,sans-serif";ctx.textAlign="center";
+  const sw=ctx.measureText(sign).width+26;
+  ctx.fillStyle=interior.kind==="centro"?"#e63946":town.roof;
+  rr(ctx,ox+W*tp/2-sw/2,oy-wallH+tp*0.3,sw,tp*0.62,tp*0.2);ctx.fill();
+  ctx.fillStyle="#fff7df";ctx.fillText(sign,ox+W*tp/2,oy-wallH+tp*0.74);
+  /* side walls */
+  ctx.fillStyle="rgba(60,40,25,.35)";
+  ctx.fillRect(ox-tp*0.3,oy-tp*0.3,tp*0.3,H*tp+tp*0.6);
+  ctx.fillRect(ox+W*tp,oy-tp*0.3,tp*0.3,H*tp+tp*0.6);
+  /* door mat at the south door */
+  ctx.fillStyle="#7a4a26";
+  rr(ctx,ox+(W/2-0.62)*tp,oy+(H-0.42)*tp,tp*1.24,tp*0.5,tp*0.12);ctx.fill();
+  ctx.fillStyle="#ffd94d";ctx.font="700 "+Math.max(11,tp*0.3)+"px Fredoka,sans-serif";
+  ctx.fillText("SALIDA ↓",ox+W*tp/2,oy+(H-0.08)*tp);
+  /* entities sorted by feet */
+  const ents=[];
+  for(const pr of interior.props)
+    ents.push({y:pr.y+pr.h,fn:()=>{
+      const sx=ox+pr.x*tp,sy=oy+pr.y*tp,w=pr.w*tp,h=pr.h*tp;
+      ctx.fillStyle="rgba(20,50,40,.18)";
+      ell(ctx,sx+w/2,sy+h,w*0.52,tp*0.14);ctx.fill();
+      if(pr.draw==="counter"||pr.draw==="table"){
+        ctx.fillStyle="#a9744f";rr(ctx,sx,sy,w,h,tp*0.12);ctx.fill();
+        ctx.fillStyle="#c98a5e";rr(ctx,sx,sy,w,h*0.4,tp*0.12);ctx.fill();
+        ctx.font=(tp*0.5)+"px serif";ctx.textAlign="center";
+        ctx.fillText(pr.icon,sx+w/2,sy+h*0.72);
+      }else if(pr.draw==="bed"){
+        ctx.fillStyle="#fff7e8";rr(ctx,sx,sy,w,h,tp*0.14);ctx.fill();
+        ctx.fillStyle=town.color;rr(ctx,sx,sy+h*0.42,w,h*0.58,tp*0.14);ctx.fill();
+        ctx.fillStyle="#ffffff";rr(ctx,sx+tp*0.12,sy+tp*0.1,w*0.34,h*0.34,tp*0.1);ctx.fill();
+      }else if(pr.draw==="fire"){
+        ctx.fillStyle="#6b5a52";rr(ctx,sx,sy-tp*0.5,w,h+tp*0.5,tp*0.12);ctx.fill();
+        ctx.fillStyle="#3a2a33";rr(ctx,sx+w*0.22,sy+h*0.25,w*0.56,h*0.7,tp*0.2);ctx.fill();
+        const fl=1+Math.sin(gameT*9)*0.16;
+        ctx.fillStyle="#f2600c";ell(ctx,sx+w/2,sy+h*0.72,tp*0.3*fl,tp*0.42*fl);ctx.fill();
+        ctx.fillStyle="#ffd94d";ell(ctx,sx+w/2,sy+h*0.8,tp*0.17*fl,tp*0.26*fl);ctx.fill();
+      }else if(pr.draw==="trophy"||pr.draw==="medal"||pr.draw==="picture"){
+        ctx.fillStyle="#7a4a26";rr(ctx,sx,sy,w,h,tp*0.1);ctx.fill();
+        ctx.fillStyle="#fff7e8";rr(ctx,sx+tp*0.1,sy+tp*0.1,w-tp*0.2,h-tp*0.2,tp*0.08);ctx.fill();
+        ctx.font=(tp*0.55)+"px serif";ctx.textAlign="center";
+        ctx.fillText(pr.icon,sx+w/2,sy+h*0.72);
+      }else{
+        ctx.font=(tp*0.72)+"px serif";ctx.textAlign="center";
+        ctx.fillText(pr.icon,sx+w/2,sy+h*0.78);
+      }}});
+  if(interior.kind==="cabana"){
+    const hut=HUTS[interior.hut];
+    if(!S.caught[hut.sp])
+      ents.push({y:5.1,fn:()=>drawCreature(ctx,hut.sp,
+        ox+(W-2.2)*tp,oy+4.6*tp,tp*1.65,{t:gameT,phase:1})});
+  }
+  if(interior.kind==="centro")
+    ents.push({y:4.6,fn:()=>drawCreature(ctx,"rana",
+      ox+2.3*tp,oy+3.9*tp,tp*0.72,{t:gameT,still:true})});
+  for(const p of interior.people)
+    ents.push({y:p.y+0.42,fn:()=>{
+      drawPerson(ctx,ox+p.x*tp,oy+p.y*tp,tp,
+        {skin:p.skin,outfit:p.outfit,hat:p.hat,phase:p.x,
+         dir:S.px<p.x?"left":"right"},gameT);
+      ctx.font="700 "+Math.max(11,tp*0.3)+"px Fredoka,sans-serif";ctx.textAlign="center";
+      const label=(p.kind==="guardian"?"★ ":"")+p.name;
+      const tw=ctx.measureText(label).width+14;
+      ctx.fillStyle="rgba(255,250,235,.92)";
+      rr(ctx,ox+p.x*tp-tw/2,oy+p.y*tp-tp*1.62,tw,tp*0.44,tp*0.2);ctx.fill();
+      ctx.fillStyle="#14524e";ctx.fillText(label,ox+p.x*tp,oy+p.y*tp-tp*1.62+tp*0.33);
+      if((p.kind==="gymTrainer"&&!S.trainers[p.id])||
+         (p.kind==="guardian"&&!S.medallas.includes(p.town)&&gymTrainersLeft(p.town)===0)||
+         (p.kind==="hutPerson"&&!S.caught[HUTS[p.hut].sp])){
+        ctx.fillStyle="#e63946";ctx.font="700 "+tp*0.6+"px Fredoka,sans-serif";
+        ctx.fillText("!",ox+p.x*tp,oy+p.y*tp-tp*1.78+Math.sin(gameT*5)*3);}
+    }});
+  const lead=S.team.find(m=>m.hp>0)||S.team[0];
+  if(lead&&followerPos)
+    ents.push({y:followerPos.y+0.35,fn:()=>drawCreature(ctx,lead.sp,
+      ox+followerPos.x*tp,oy+followerPos.y*tp,tp*0.92,{t:gameT,flip:followerFlip})});
+  ents.push({y:S.py+0.42,fn:()=>drawPerson(ctx,ox+S.px*tp,oy+S.py*tp,tp,
+    {skin:"#f2c49b",outfit:"#0e7c86",hat:"cap",capColor:"#ffb703",dir:S.dir,
+     walking:playerMoving,backpack:S.dir==="up",pants:"#33526b"},gameT)});
+  ents.forEach((e,i)=>e.i=i);
+  ents.sort((a,b)=>(a.y-b.y)||(a.i-b.i)).forEach(e=>e.fn());
+  /* hero layer: objective arrow inside the room */
+  const octx=hctx;octx.setTransform(DPR,0,0,DPR,0,0);octx.clearRect(0,0,VW,VH);
+  const obj=currentObjective();
+  if(obj&&obj.inside&&mode==="world"){
+    const sx=ox+obj.x*tp,sy=oy+obj.y*tp,bounce=Math.sin(gameT*4)*7;
+    octx.fillStyle="#ffd94d";octx.strokeStyle="#14524e";octx.lineWidth=3;
+    octx.beginPath();octx.moveTo(sx,sy-tp*1.5+bounce);
+    octx.lineTo(sx-tp*0.3,sy-tp*2.05+bounce);octx.lineTo(sx+tp*0.3,sy-tp*2.05+bounce);
+    octx.closePath();octx.fill();octx.stroke();}
+  if(encounterFlash>0){ctx.fillStyle="rgba(255,255,255,"+encounterFlash+")";
+    ctx.fillRect(0,0,VW,VH);}
+}
+/* burro escort + arrival, ticked from the main loop */
+function updateQuestWorld(dt){
+  if(interior||mode!=="world")return;
+  if(S.qdata.burro&&qStage("montana")===1){
+    if(!burroPos)burroPos={x:S.px+1.5,y:S.py+1};
+    const back={up:[0,1],down:[0,-1],left:[1,0],right:[-1,0]}[S.dir]||[0,1];
+    const gx=S.px+back[0]*2.1,gy=S.py+back[1]*2.1;
+    const dx=gx-burroPos.x,dy=gy-burroPos.y,d=Math.hypot(dx,dy);
+    if(d>0.25){const sp=Math.min(d,5.2*dt);
+      const nx=burroPos.x+dx/d*sp,ny=burroPos.y+dy/d*sp;
+      if(canStand(nx,ny)){burroPos.x=nx;burroPos.y=ny;}
+      else if(canStand(nx,burroPos.y))burroPos.x=nx;
+      else if(canStand(burroPos.x,ny))burroPos.y=ny;}
+    if(Math.hypot(S.px-HUTS.condor.x,S.py-HUTS.condor.y)<3.4){
+      qSet("montana",2);sfx("medal");
+      dialogue([{name:"🫏 El burro · The donkey",
+        es:"¡Llegaste a la cabaña con el burro! Don Aurelio te espera dentro.",
+        en:"You reached the hut with the donkey! Don Aurelio waits inside."}]);
+    }
+  }
+}
 
 /* ---------------- NPC dialogue & interaction ---------------- */
 const NPC_LINES={
@@ -5582,8 +6596,10 @@ function buildingInfo(b,probe){
   const town=townById(b.town);
   const atDoor=probe&&Math.abs(probe.x-(b.x+b.w/2))<0.62&&probe.y>b.y+b.h-1.35;
   if(atDoor){
-    const what=b.kind==="centro"?"del Centro":b.kind==="gimnasio"?"del gimnasio":"de la casa";
-    const whatEn=b.kind==="centro"?"the Center door":b.kind==="gimnasio"?"the gym door":"the house door";
+    const what=b.kind==="centro"?"del Centro":b.kind==="gimnasio"?"del gimnasio":
+      b.kind==="cabana"?"de la cabaña":"de la casa";
+    const whatEn=b.kind==="centro"?"the Center door":b.kind==="gimnasio"?"the gym door":
+      b.kind==="cabana"?"the hut door":"the house door";
     return{icon:"🚪",es:"la puerta "+what,en:whatEn,
       bodyEs:"Es la puerta "+what+" de "+town.name+". Acércate y toca ¡Entrar! para pasar.",
       bodyEn:"It's "+whatEn+" in "+town.en+". Step closer and tap Enter to go in."};}
@@ -5591,8 +6607,16 @@ function buildingInfo(b,probe){
     bodyEs:"Es el Centro de "+town.name+". Aquí curan a tus criaturas gratis, con sopa y canciones. La puerta está al frente.",
     bodyEn:"It's the Center in "+town.en+". They heal your criaturas here for free, with soup and songs. The door is at the front."};
   if(b.kind==="gimnasio")return{icon:"★",es:"el gimnasio",en:"the gym",
-    bodyEs:"Es el gimnasio de "+town.name+". El guardián "+town.guardian+" guarda la "+town.medalla+" aquí.",
-    bodyEn:"It's the gym in "+town.en+". Guardian "+town.guardian+" guards the "+town.medalla+" here."};
+    bodyEs:questDone(b.town)
+      ?"Es el gimnasio de "+town.name+". Dentro, los entrenadores guardan a "+town.guardian+" y la "+town.medalla+". ¡Entra por la puerta!"
+      :"Es el gimnasio de "+town.name+", pero está cerrado. Ayuda primero al pueblo y "+town.guardian+" abrirá la puerta.",
+    bodyEn:questDone(b.town)
+      ?"It's the gym in "+town.en+". Inside, trainers guard "+town.guardian+" and the medal. Go in the door!"
+      :"It's the gym in "+town.en+", but it's closed. Help the town first and "+town.guardian+" will open the door."};
+  if(b.kind==="cabana"){const hut=HUTS[b.hut];
+    return{icon:"🏚️",es:"la cabaña",en:"the hut",
+      bodyEs:"Es la cabaña de "+hut.person+", lejos del pueblo. Algo grande y especial vive aquí… Toca la puerta para entrar.",
+      bodyEn:"It's "+hut.person+"'s hut, far from town. Something big and special lives here… Knock to enter."};}
   return{icon:"🏠",es:"la casa",en:"the house",
     bodyEs:"Es una casa de "+town.name+". Alguien vive aquí… y siempre hay sopa. Toca la puerta para saludar.",
     bodyEn:"It's a house in "+town.en+". Someone lives here… and there is always soup. Knock on the door to say hello."};
@@ -5634,6 +6658,7 @@ function followerInfo(){
    and how squarely they sit in front of you, so a tree you face beats
    a person behind you, and a person in front beats the grass. */
 function facingTarget(){
+  if(interior)return interiorFacing();
   const vec={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}}[S.dir]
     ||{x:0,y:1};
   const cands=[];
@@ -5651,6 +6676,10 @@ function facingTarget(){
       verbEs:sign?"Leer":"Hablar",verbEn:sign?"Read":"Talk",
       icon:sign?"🪧":"💬",run:()=>talkTo(n)},
       n.x,n.y,1.9,sign?0.38:0.3,0.85,0.32);}
+  for(const q of questProps()){
+    if(mistBlockedAt(q.x,q.y))continue;
+    consider({kind:"quest",label:q.label,verbEs:q.verbEs,verbEn:q.verbEn,
+      icon:q.icon,run:q.run},q.x,q.y,1.9,0.42,0.85,0.3);}
   for(const it of items){
     if(S.items[it.id]||mistBlockedAt(it.x,it.y))continue;
     consider({kind:"item",label:itemInfo(it).es,
@@ -5762,22 +6791,7 @@ function townSignTalk(t){
   dialogue([{name:"🪧 Letrero · Sign — "+t.name,es:"«"+t.sign+"»",en:t.en+" — guardian: "+t.guardian
     +(townRestored(t.id)?" · ★ "+t.medalla+" ganada":" · Medalla: "+t.medalla)}]);
 }
-function enterBuilding(b){
-  const town=townById(b.town);
-  if(b.kind==="centro"){sfx("heal");showCentro(town);return;}
-  if(b.kind==="gimnasio"){
-    dialogue([{name:"★ Gimnasio · Gym — "+town.name,
-      es:townRestored(b.town)?"Tu medalla brilla en la pared. ¡"+town.medalla+"!"
-        :"El guardián "+town.guardian+" te espera fuera. ¡Habla con él/ella!",
-      en:townRestored(b.town)?"Your medal shines on the wall."
-        :"Guardian "+town.guardian+" waits outside. Go talk!"}]);return;}
-  const lines=[["¡Hola! ¿Quieres sopa? Siempre hay sopa.","Hi! Want soup? There's always soup."],
-    ["Mi gato duerme en el techo. Es el rey de la casa.","My cat sleeps on the roof. He's the king of the house."],
-    ["Las palabras vuelven poco a poco, ¿verdad?","The words are coming back little by little, right?"],
-    ["Dicen que El Silencio odia las canciones.","They say The Silence hates songs."]];
-  const l=choice(lines);
-  dialogue([{name:"🏠 Una casa · A house — "+town.name,es:"«"+l[0]+"»",en:l[1]}]);
-}
+function enterBuilding(b){enterInterior(b);}
 function talkTo(n){
   /* nobody battles or chats across El Silencio's mist */
   if(mistBlockedAt(n.x,n.y)){unreachableToast({x:n.x,y:n.y});return;}
@@ -5807,6 +6821,7 @@ function talkTo(n){
         team:n.team.map(t=>newMon(t[0],scaledLv(t[1]))),
         npcId:n.id,biome:nearestTown(S.px,S.py).biome}));
     return;}
+  if(questTalk(n))return;
   const lines=NPC_LINES[n.town][n.slot];
   const restored=townRestored(n.town);
   dialogue([{name:n.name,es:"«"+(restored?lines[2]:lines[0])+"»",en:restored?"":lines[1]}]);
@@ -6065,6 +7080,24 @@ function buildWalkPlan(c){
   return null;
 }
 function startWalkTo(c){
+  if(interior){
+    let face,action,range=1.25;
+    if(c.kind==="inNpc"){face={x:c.p.x,y:c.p.y};action=()=>talkInteriorPerson(c.p);}
+    else if(c.kind==="inProp"){face={x:c.pr.x+c.pr.w/2,y:c.pr.y+c.pr.h/2};
+      action=()=>inspectSay(c.pr);range=1.6;}
+    else{face={x:interior.W/2,y:interior.H+0.2};action=()=>exitInterior();range=1.1;}
+    let goal=null,gd=1e9;
+    for(const g of ringPoints(face.x,face.y,range-0.15,10,0)){
+      if(interiorSolid(g.x,g.y))continue;
+      if(interior.people.some(p=>Math.hypot(p.x-g.x,p.y-g.y)<0.62))continue;
+      const d=Math.hypot(g.x-S.px,g.y-S.py);if(d<gd){gd=d;goal=g;}}
+    if(!goal)goal={x:S.px,y:S.py};
+    walkPlan={kind:"interior",label:"",face:face,faceRange:range,action:action,
+      points:[goal],i:0,retry:null,replans:0,
+      deadline:performance.now()+6000,checkT:performance.now(),
+      checkX:S.px,checkY:S.py};
+    hideControlHint();sfx("blip");return;
+  }
   const plan=buildWalkPlan(c);
   if(!plan){unreachableToast(describeCandidate(c).face);return;}
   walkPlan=plan;hideControlHint();sfx("blip");
@@ -6082,7 +7115,8 @@ function failWalkPlan(){
   walkPlan=null;unreachableToast(plan.face);
 }
 function replanWalkPlan(){
-  const plan=walkPlan;if(!plan)return;
+  if(interior||!walkPlan||!walkPlan.retry){walkPlan=null;return;}
+  const plan=walkPlan;
   if(plan.replans>=2){failWalkPlan();return;}
   const next=plan.retry?plan.retry():null;
   if(next&&next.points.length){next.replans=plan.replans+1;walkPlan=next;}
@@ -6090,6 +7124,20 @@ function replanWalkPlan(){
 }
 /* generous tap targets: people first, then signs/items, then buildings */
 function tapInteractable(clientX,clientY){
+  if(interior){
+    const v=interiorView(),wx=(clientX-v.ox)/v.tp,wy=(clientY-v.oy)/v.tp;
+    let best=null;
+    const considerI=(cand,score)=>{if(!best||score<best.score)best={cand:cand,score:score};};
+    for(const p of interior.people){
+      const d=Math.hypot(wx-p.x,wy-(p.y-0.42));
+      if(d<1.15)considerI({kind:"inNpc",p:p},d);}
+    for(const pr of interior.props){
+      if(wx>=pr.x-0.2&&wx<=pr.x+pr.w+0.2&&wy>=pr.y-0.5&&wy<=pr.y+pr.h+0.3)
+        considerI({kind:"inProp",pr:pr},1.4);}
+    if(Math.abs(wx-interior.W/2)<1&&wy>interior.H-1.1)
+      considerI({kind:"inDoor"},1.2);
+    return best?best.cand:null;
+  }
   const tp=tilePx(),wx=(clientX+camX)/tp,wy=(clientY+camY)/tp;
   let best=null;
   const consider=(cand,score)=>{if(!best||score<best.score)best={cand:cand,score:score};};
@@ -6110,6 +7158,13 @@ function tapInteractable(clientX,clientY){
     const dx=(wx-(t.x+0.5))*tp,dy=(wy-(t.y+0.12))*tp;
     const score=(dx/(tp*0.82))**2+(dy/(tp*1.02))**2;
     if(score<=1||Math.hypot(dx,dy)<=42)consider({kind:"town",t:t},score);
+  }
+  for(const q of questProps()){
+    if(mistBlockedAt(q.x,q.y))continue;
+    const dx=(wx-q.x)*tp,dy=(wy-(q.y-0.15))*tp;
+    const score=(dx/Math.max(40,tp*0.85))**2+(dy/Math.max(40,tp*0.85))**2;
+    if(score<=1)consider({kind:"inspect",label:q.label,x:q.x,y:q.y,
+      faceRange:1.35,goals:ringPoints(q.x,q.y,0.95,8,0),action:q.run},score*0.8);
   }
   for(const it of items){
     if(S.items[it.id]||mistBlockedAt(it.x,it.y))continue;
@@ -6233,6 +7288,15 @@ function updatePlayer(dt){
   else S.dir=vy<0?"up":"down";
   const speed=(keys["shift"]?8.4:6.0)*dt;   /* longer roads, quicker feet */
   const nx=S.px+vx*speed,ny=S.py+vy*speed;
+  if(interior){
+    const personBlock=(x,y)=>interior.people.some(p=>Math.hypot(p.x-x,p.y-y)<0.62);
+    if(!interiorSolid(nx,S.py)&&!personBlock(nx,S.py))S.px=nx;
+    if(!interiorSolid(S.px,ny)&&!personBlock(S.px,ny))S.py=ny;
+    S.px=clamp(S.px,0.65,interior.W-0.65);
+    if(S.py>interior.H+0.15&&Math.abs(S.px-interior.W/2)<0.9){exitInterior();return;}
+    S.py=clamp(S.py,1.75,interior.H+0.15);
+    return;
+  }
   const npcBlock=(x,y)=>npcs.some(n=>npcVisible(n)&&Math.hypot(n.x-x,n.y-y)<0.62);
   /* mist frontier: blocks advancing too far ahead, never traps a save
      already beyond it (free movement until back in allowed land) */
@@ -6300,9 +7364,10 @@ function updateFollower(dt){
   if(Math.hypot(playerVel.x,playerVel.y)<0.4&&
      Math.hypot(nx-desired.x,ny-desired.y)>gap){nx=desired.x;ny=desired.y;}
   /* slide along walls instead of clipping through a house corner */
-  if(canStand(nx,ny)){followerPos.x=nx;followerPos.y=ny;}
-  else if(canStand(nx,followerPos.y))followerPos.x=nx;
-  else if(canStand(followerPos.x,ny))followerPos.y=ny;
+  const standOk=interior?(x,y)=>!interiorSolid(x,y):canStand;
+  if(standOk(nx,ny)){followerPos.x=nx;followerPos.y=ny;}
+  else if(standOk(nx,followerPos.y))followerPos.x=nx;
+  else if(standOk(followerPos.x,ny))followerPos.y=ny;
   if(vx<-0.5)followerFlip=true;else if(vx>0.5)followerFlip=false;
 }
 function collectItem(it,announce){
@@ -6321,6 +7386,7 @@ function collectItems(){
     if(Math.hypot(it.x-S.px,it.y-S.py)<0.8)collectItem(it,true);});
 }
 function onEnterTile(){
+  if(interior)return;
   const tx=Math.floor(S.px),ty=Math.floor(S.py);
   if(encounterCooldown>0)encounterCooldown--;
   collectItems();
@@ -6352,7 +7418,9 @@ function activeMon(){return S.team[B.activeIdx]}
    Attack power picks the tier (moveTier); catching scales with the
    wild criatura's level (catchTier). */
 async function startWildBattle(spId,lv,biome){
-  if(mode!=="world")return;
+  if(mode!=="world"||interior)return;
+  if(qStage("desierto")===2){qSet("desierto",1);
+    setTimeout(()=>toast("💧 ¡El agua se derramó!","The water spilled! Refill at the oasis."),900);}
   cancelControls();
   mode="transition";encounterFlash=1;sfx("encounter");
   await sleep(480);encounterFlash=0;
@@ -6820,6 +7888,7 @@ async function loseBattle(){
     "Your team fainted… The Centro will take care of you.");
   await sleep(1600);
   const town=townById(S.lastCentro)||TOWNS[0];
+  interior=null;S.inside=null;
   S.px=town.x-4.5;S.py=town.y-0.2;S.dir="down";
   S.team.forEach(m=>m.hp=maxHp(m));
   S.semillas=Math.max(0,S.semillas-Math.floor(S.semillas*0.1));
@@ -7044,12 +8113,12 @@ function introDialogue(){
     en:"'Peep, peep!' Pollito hops with joy. He wants to travel with you."},
    {name:"Profesora Loti 🩷",es:"«Toma 12 bolas de maíz 🌽 y el Registro. En la hierba alta, responde en español para atrapar criaturas.»",
     en:"Take 12 maíz balls and the Registro. In the tall grass, answer in Spanish to catch criaturas."},
-   {name:"Profesora Loti 🩷",es:"«Viaja por los ocho pueblos en círculo, gana las 8 medallas… y al final, vuelve a casa. Todo vuelve a casa.»",
-    en:"Travel the eight towns in a circle, win the 8 medals… and in the end, come home. Everything comes home."},
-   {name:"Profesora Loti 🩷",es:"«Primero, tu rival Roco te espera en la plaza. ¡A luchar, campeón/a de las palabras!»",
-    en:"First, your rival Roco waits in the plaza. Go battle, word champion!"}
+   {name:"Profesora Loti 🩷",es:"«Viaja por los ocho pueblos en círculo y gana las 8 medallas. Pero ojo: cada pueblo tiene un problema, y su gimnasio no abre hasta que ayudes a su gente. Dentro, los entrenadores guardan al guardián.»",
+    en:"Travel the eight towns in a circle and win the 8 medals. But careful: every town has a problem, and its gym won't open until you help its people. Inside, trainers guard the guardian."},
+   {name:"Profesora Loti 🩷",es:"«Primero, Abuela Rosa necesita tu ayuda aquí en la granja. Tu rival Roco te espera en el gimnasio… ¡cuando se abra! Busca el signo ¡!»",
+    en:"First, Abuela Rosa needs your help here at the farm. Your rival Roco waits in the gym… once it opens! Look for the ! sign."}
   ],()=>{S.flags.introDone=true;save();updateHUD();showControlHint();
-    toast("🎯 Habla con Roco ★","Talk to Roco in the plaza");});
+    toast("🎯 Habla con Abuela Rosa","Talk to Abuela Rosa at the farm");});
 }
 function silencioDialogue(){
   musicMode="sad";noteI=0;if(AC)nextNoteT=AC.currentTime+0.05;
@@ -7144,7 +8213,9 @@ function startAdventure(fresh){
   $("titleScr").classList.add("hidden");
   $("hud").classList.remove("hidden");$("joy").classList.remove("hidden");
   $("btnInteract").classList.remove("hidden");
-  mode="world";camX=0;camY=0;resize();updateHUD();
+  mode="world";camX=0;camY=0;resize();
+  if(fresh)interior=null;else restoreInterior();
+  updateHUD();
   if(fresh||!S.flags.introDone){
     S.px=TOWNS[0].x-2.5;S.py=TOWNS[0].y+1.6;S.dir="up";followerTrail=[];
     setTimeout(introDialogue,450);
@@ -7173,7 +8244,7 @@ function loop(now){
   updateColorState();
   if(mode==="title")drawTitle();
   else if(mode==="battle")drawBattle();
-  else{updatePlayer(dt);updateFollower(dt);
+  else{updatePlayer(dt);updateFollower(dt);updateQuestWorld(dt);
     if(now-lastLabelT>140){lastLabelT=now;updateInteractLabel();}
     drawWorld();}
 }
@@ -7191,10 +8262,10 @@ function init(){
        +'<button class="bigbtn alt" onclick="closePanelToTitle()">No · No</button>',
        closePanelToTitle);   /* backdrop tap = "No" */
       $("btnNewYes").onclick=()=>{try{localStorage.removeItem(SAVE_KEY)}catch(e){}
-        S=freshState();closePanelToTitle();startAdventure(true);};};
+        S=freshState();interior=null;burroPos=null;closePanelToTitle();startAdventure(true);};};
     $("btnPlay").onclick=()=>startAdventure(false);
   }else{
-    $("btnPlay").onclick=()=>{S=freshState();startAdventure(true);};
+    $("btnPlay").onclick=()=>{S=freshState();interior=null;burroPos=null;startAdventure(true);};
   }
   $("btnHow").onclick=()=>{audioInit();showHelp(true);};
   document.addEventListener("pointerdown",()=>audioInit(),{once:true});
@@ -7210,6 +8281,10 @@ function init(){
       grass:tiles.reduce((a,t)=>a+(t===2?1:0),0),
       path:tiles.reduce((a,t)=>a+(t===1?1:0),0)}),
     showTeam,showDex,showMap,interact,closePanel,decoList,
+    questProps,questObjective,currentObjective,enterBuilding,exitInterior,
+    talkTo,talkInteriorPerson,hutTalk,HUTS,GYM_TRAINERS,
+    interior:()=>interior?{kind:interior.kind,town:interior.town,
+      people:interior.people.map(p=>p.name)}:null,
     facing:()=>{const t=facingTarget();
       return{kind:t.kind,label:t.label,verb:t.verbEs,
         score:+t.score.toFixed(2)};},
