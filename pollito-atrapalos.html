@@ -3011,22 +3011,97 @@ function bladeShape(ctx,x,y,h,w,lean,col){ctx.fillStyle=col;ctx.beginPath();
   ctx.quadraticCurveTo(x-w*0.7+lean*0.35,y-h*0.6,x+lean,y-h);
   ctx.quadraticCurveTo(x+w*0.55+lean*0.45,y-h*0.52,x+w,y);
   ctx.closePath();ctx.fill()}
-/* Wind over the grass: a slow gust envelope and a shorter ripple, both
-   phased by tile position so the sway travels across a field in waves
-   instead of every tuft nodding in unison. Returns a tip lean in px. */
+/* Wind over the grass: layered gust envelopes and a shorter ripple,
+   all phased by tile position so the sway travels across a field in
+   waves — a gust visibly rolls through, calms, then rolls again —
+   instead of every tuft nodding in unison. Returns a tip lean in px.
+   windScale drops under prefers-reduced-motion (set each frame in
+   updateGrassInteraction), so the stronger sway stays gentle there. */
+let windScale=1;
 function windSway(x,y,t,tp){
-  const gust=0.72+0.28*Math.sin(t*0.85-x*0.22+y*0.14);
-  return (Math.sin(t*2.3-x*0.62-y*0.38)*0.78
-        + Math.sin(t*3.7-x*1.15+y*0.5)*0.22)*gust*tp*0.052}
-/* Blades part a little where Pollito brushes through them: strongest
-   while moving, a gentle lean-away when standing in the grass. */
-function brushBend(x,y,tp){
-  if(!S)return 0;
-  const dx=(x+0.5)-S.px,dy=(y+0.5)-S.py,d=Math.hypot(dx,dy);
-  if(d>1.6)return 0;
-  const k=(1.6-d)/1.6*(playerMoving?1:0.35);
-  return (dx<0?-1:1)*k*tp*0.085
-       + Math.sin(gameT*13+x*3.1+y*1.7)*k*tp*0.018}
+  const gust=Math.max(0.14,0.72+0.48*Math.sin(t*0.9-x*0.18+y*0.12)
+    +0.24*Math.sin(t*0.37+x*0.07-y*0.05));
+  return (Math.sin(t*2.7-x*0.62-y*0.38)*0.76
+        + Math.sin(t*4.6-x*1.2+y*0.55)*0.34)*gust*tp*0.088*windScale}
+/* Rustle memory: tiles a character has just pushed through keep
+   springing after they pass — pushed over, overshooting back, settling
+   over about a second — so a wake trails behind you in the field and
+   the grass keeps revealing and re-covering legs as it settles. */
+const grassRustle=new Map();   /* "x,y" -> {t0,dx,str} */
+function stirGrass(cx,cy,vx,vy){
+  const sp=Math.hypot(vx,vy);if(sp<0.4)return;
+  const str=clamp(sp/6,0.25,1);
+  for(let ty=Math.floor(cy)-1;ty<=Math.floor(cy)+1;ty++)
+    for(let tx=Math.floor(cx)-1;tx<=Math.floor(cx)+1;tx++){
+      if(tileAt(tx,ty)!==2)continue;
+      const d=Math.hypot(tx+0.5-cx,ty+0.5-cy);if(d>1.15)continue;
+      const k=(1.15-d)/1.15;if(k<=0)continue;
+      grassRustle.set(tx+","+ty,{t0:gameT,str:str*k,
+        dx:clamp(vx/6,-1,1)+(tx+0.5<cx?-0.35:0.35)});}}
+function rustleEntry(x,y){
+  const e=grassRustle.get(x+","+y);if(!e)return null;
+  if(gameT-e.t0>1.5){grassRustle.delete(x+","+y);return null;}
+  return e;}
+function rustleLean(x,y,tp){
+  const e=rustleEntry(x,y);if(!e)return 0;
+  const age=gameT-e.t0;
+  return e.dx*e.str*Math.exp(-age*2.8)*Math.cos(age*13)
+    *tp*0.13*(0.45+0.55*windScale)}
+/* Blades also dip while they are being pushed through, then spring
+   back up — the dip is what briefly reveals more of a sprite. */
+function grassSquash(x,y){
+  const e=rustleEntry(x,y);if(!e)return 0;
+  const age=gameT-e.t0;
+  return clamp(e.str*Math.exp(-age*3.2)*(0.65+0.35*Math.cos(age*13)),0,1)*0.22}
+/* One character's parting of the blades near a blade base (world
+   coords): blades lean away from the body — centre blades stay and
+   veil, side blades open a gap — plus a push along the direction of
+   travel and a fast flutter while brushing through. */
+function actorBend(bx,by,cx,cy,moveK,vx,tp){
+  const dx=bx-cx,dy=by-(cy+0.35),d=Math.hypot(dx,dy*0.8);
+  if(d>1.35)return 0;
+  let k=(1.35-d)/1.35;k=k*k*(3-2*k);
+  const away=clamp(dx/0.38,-1,1),push=clamp((vx||0)/6,-1,1);
+  return (away*0.17+push*0.1)*k*moveK*tp
+    +Math.sin(gameT*15+bx*4.7+by*2.3)*k*moveK*tp*0.035*(0.4+0.6*windScale)}
+let followerVel={x:0,y:0},burroVel={x:0,y:0};
+let prevFollowerGrass=null,prevBurroGrass=null;
+/* Blades part where any character brushes through them — Pollito, the
+   follower criatura, the escorted burro — strongest while moving, a
+   gentle lean-away when standing in the grass, on top of whatever
+   rustle wake the tile is still springing from. bladeX is the blade's
+   world x when known, so parting opens around the body per blade. */
+function brushBend(x,y,tp,bladeX){
+  let lean=rustleLean(x,y,tp);
+  if(!S)return lean;
+  const bx=bladeX===undefined?x+0.5:bladeX,by=y+0.92;
+  lean+=actorBend(bx,by,S.px,S.py,playerMoving?1:0.42,playerVel.x,tp);
+  if(followerPos)lean+=actorBend(bx,by,followerPos.x,followerPos.y,
+    Math.hypot(followerVel.x,followerVel.y)>0.6?0.9:0.4,followerVel.x,tp);
+  if(burroPos)lean+=actorBend(bx,by,burroPos.x,burroPos.y,
+    Math.hypot(burroVel.x,burroVel.y)>0.6?0.9:0.4,burroVel.x,tp);
+  return lean}
+/* Per-frame grass interaction: stir the tiles under moving feet so
+   they rustle and spring back, and track follower/burro velocity for
+   the parting above. Warps reset the trackers instead of stirring a
+   streak across the map. */
+function updateGrassInteraction(dt){
+  windScale=reducedMotion()?0.32:1;
+  if(!S||interior||dt<=0)return;
+  if(playerMoving)stirGrass(S.px,S.py,playerVel.x,playerVel.y);
+  const track=(pos,prev,setVel)=>{
+    if(!pos)return null;
+    if(prev&&Math.hypot(pos.x-prev.x,pos.y-prev.y)<=2){
+      const vx=(pos.x-prev.x)/dt,vy=(pos.y-prev.y)/dt;
+      setVel(vx,vy);stirGrass(pos.x,pos.y,vx,vy);}
+    else setVel(0,0);
+    return{x:pos.x,y:pos.y};};
+  prevFollowerGrass=track(followerPos,prevFollowerGrass,
+    (vx,vy)=>{followerVel={x:vx,y:vy};});
+  prevBurroGrass=track(burroPos,prevBurroGrass,
+    (vx,vy)=>{burroVel={x:vx,y:vy};});
+  if(grassRustle.size>160)
+    for(const [k,e] of grassRustle)if(gameT-e.t0>1.5)grassRustle.delete(k);}
 function nearestTown(x,y){let best=TOWNS[0],bd=1e9;for(const t of TOWNS){
   const d=(t.x-x)*(t.x-x)+(t.y-y)*(t.y-y);if(d<bd){bd=d;best=t}}return best}
 function tileAt(x,y){if(x<0||y<0||x>=MW||y>=MH)return 3;return tiles[y*MW+x]}
@@ -4814,10 +4889,12 @@ function paintTile(ctx,x,y,sx,sy,tp,town,t,nb,gt){
     ell(ctx,sx+tp*0.5,sy+tp*0.42,tp*0.36,tp*0.24);ctx.fill();ctx.globalAlpha=1;
     if(nU!==2){ctx.fillStyle=A.tall[0];
       for(let i=0;i<4;i++)ell(ctx,sx+tp*(0.16+i*0.23),sy+tp*0.1,tp*0.14,tp*0.09),ctx.fill();}
-    /* back/mid rows bake into the tile cache with a gentle lean; the
-       bright front row + seed heads paint live in drawGrassSway, so
-       the sway the eye follows moves every frame */
-    const sway=windSway(x,y,gt,tp)*0.8;
+    /* back/mid rows bake into the tile cache with a gentle lean (kept
+       small so the stronger live wind doesn't make the cached rows
+       jump when the layer repaints); the bright front row + seed
+       heads paint live in drawGrassSway, so the sway the eye follows
+       moves every frame */
+    const sway=windSway(x,y,gt,tp)*0.38;
     ctx.globalAlpha=0.88;
     for(let i=0;i<4;i++){ /* back row: darkest silhouettes */
       const bx=sx+tp*(0.16+i*0.23)+(thash(x,y,60+i)-0.5)*tp*0.12;
@@ -4886,29 +4963,32 @@ function drawGrassSway(ctx,tp,x0,x1,y0,y1){
     const wind=windSway(x,y,gameT,tp),brush=brushBend(x,y,tp);
     const town=nearestTown(x,y),A=BIOME_ART[town.biome],biome=town.biome;
     const h1=thash(x,y,1),h2=thash(x,y,2),h3=thash(x,y,3);
-    if(t===2){ /* tall grass front row: bright tips, seed heads */
-      const lean0=wind*1.5+brush;
+    if(t===2){ /* tall grass front row: bright tips, seed heads.
+       Per-blade parting (blade world x) so the row opens around a
+       body, and a height dip while the tile is being pushed through. */
+      const squash=1-grassSquash(x,y);
       for(let i=0;i<5;i++){
         const bx=sx+tp*(0.12+i*0.19)+(thash(x,y,90+i)-0.5)*tp*0.11;
         const by=sy+tp*(0.98+thash(x,y,120+i)*0.08);
-        const bh=tp*(0.42+thash(x,y,95+i)*0.24);
-        const lean=lean0+(thash(x,y,100+i)-0.5)*tp*0.34
-          +Math.sin(gameT*3.4+i*1.9+x*0.8)*tp*0.012;
+        const bh=tp*(0.42+thash(x,y,95+i)*0.24)*squash;
+        const lean=wind*1.6+brushBend(x,y,tp,x+(bx-sx)/tp)
+          +(thash(x,y,100+i)-0.5)*tp*0.34
+          +Math.sin(gameT*4.2+i*1.9+x*0.8)*tp*0.026*windScale;
         bladeShape(ctx,bx,by,bh,tp*0.09,lean,i%3===2?A.tall[0]:A.tall[2]);
         if(thash(x,y,105+i)>0.68){ctx.fillStyle=A.tall[3];ctx.globalAlpha=0.9;
           ell(ctx,bx+lean,by-bh,tp*0.04,tp*0.068);ctx.fill();ctx.globalAlpha=1;}}
     }else if(t===0){ /* ground blades, per biome */
-      const lean0=wind*1.1+brush*0.6;
+      const lean0=wind*1.25+brush*0.6;
       if(biome==="granja"||biome==="selva"||biome==="jardin"){
         if(h2<0.62)for(let i=0;i<3;i++){
           const bx=sx+tp*(0.2+h1*0.55)+(i-1)*tp*0.13;
           bladeShape(ctx,bx,sy+tp*(0.62+h3*0.3),tp*(0.18+thash(x,y,30+i)*0.12),tp*0.045,
-            lean0+(i-1)*tp*0.05+Math.sin(gameT*3.1+i*1.7+x)*tp*0.012,
+            lean0+(i-1)*tp*0.05+Math.sin(gameT*3.9+i*1.7+x)*tp*0.022*windScale,
             i===1?A.bladeL:A.blade);}
       }else if(biome==="playa"||biome==="desierto"){
         if(h2>0.8)for(let i=0;i<3;i++)
           bladeShape(ctx,sx+tp*(0.34+i*0.16),sy+tp*0.86,tp*0.24,tp*0.04,
-            lean0+Math.sin(gameT*3.1+i*1.7+x)*tp*0.012,i%2?A.blade:A.bladeL);
+            lean0+Math.sin(gameT*3.9+i*1.7+x)*tp*0.022*windScale,i%2?A.blade:A.bladeL);
       }else if(biome==="nieve"){
         if(h2>0.86)for(let i=0;i<3;i++)
           bladeShape(ctx,sx+tp*(0.36+i*0.15),sy+tp*0.88,tp*0.22,tp*0.04,
@@ -4916,16 +4996,107 @@ function drawGrassSway(ctx,tp,x0,x1,y0,y1){
       }else if(biome==="montana"){
         if(h2>0.72)for(let i=0;i<3;i++)
           bladeShape(ctx,sx+tp*(0.34+i*0.16),sy+tp*0.88,tp*0.24,tp*0.04,
-            lean0+Math.sin(gameT*3.1+i*1.7+x)*tp*0.012,i%2?A.blade:A.bladeL);
+            lean0+Math.sin(gameT*3.9+i*1.7+x)*tp*0.022*windScale,i%2?A.blade:A.bladeL);
       }
     }else{ /* path-edge fringe where the path meets grass below */
       const nD=tileAt(x,y+1);
       if(nD!==1&&nD!==5&&h2<0.7)for(let i=0;i<3;i++)
         bladeShape(ctx,sx+tp*(0.24+i*0.26),sy+tp*1.0,tp*0.2,tp*0.04,
-          wind*1.1+brush*0.6+Math.sin(gameT*3.1+i*1.7+x)*tp*0.012,A.blade);
+          wind*1.25+brush*0.6+Math.sin(gameT*3.9+i*1.7+x)*tp*0.022*windScale,A.blade);
     }
   }
 }
+/* Foreground veil blades for one tall-grass tile: a sparse tall row
+   whose tips reach about waist height on a character standing in the
+   tile (head and chest always clear, a criatura's head pokes out),
+   plus a shorter darker row that covers the feet. Narrow tapered
+   blades with gaps between them, so the veil is partial — and because
+   they ride the wind, part around bodies, dip while pushed through
+   and spring back after, the gaps keep opening and closing over the
+   sprite: more of the legs shows, then less, dynamically. The list is
+   shared by the world painter and the hero-layer eraser below, so
+   both cut exactly the same blades. */
+function veilBlades(x,y,tp){
+  const sx=x*tp-camX,sy=y*tp-camY;
+  const A=BIOME_ART[nearestTown(x,y).biome];
+  const wind=windSway(x,y,gameT,tp),squash=1-grassSquash(x,y);
+  const list=[];
+  for(let i=0;i<4;i++){ /* tall row: legs-to-waist tips */
+    const bx=sx+tp*(0.16+i*0.23)+(thash(x,y,130+i)-0.5)*tp*0.12;
+    list.push({bx:bx,by:sy+tp*(1.0+thash(x,y,140+i)*0.06),
+      bh:tp*(0.48+thash(x,y,135+i)*0.18)*squash,w:tp*0.062,
+      lean:wind*1.75+brushBend(x,y,tp,x+(bx-sx)/tp)
+        +(thash(x,y,145+i)-0.5)*tp*0.3
+        +Math.sin(gameT*4.4+i*2.1+x*0.9+y)*tp*0.028*windScale,
+      col:i%3===2?A.tall[0]:A.tall[2],
+      seed:thash(x,y,150+i)>0.72?A.tall[3]:null});}
+  for(let i=0;i<3;i++){ /* short row: feet and shins */
+    const bx=sx+tp*(0.27+i*0.24)+(thash(x,y,155+i)-0.5)*tp*0.1;
+    list.push({bx:bx,by:sy+tp*(1.02+thash(x,y,165+i)*0.05),
+      bh:tp*(0.3+thash(x,y,160+i)*0.13)*squash,w:tp*0.07,
+      lean:wind*1.35+brushBend(x,y,tp,x+(bx-sx)/tp)
+        +(thash(x,y,170+i)-0.5)*tp*0.26
+        +Math.sin(gameT*4.4+i*1.7+x+y*0.8)*tp*0.022*windScale,
+      col:i%2?A.tall[0]:A.tall[1],seed:null});}
+  return list;}
+function drawGrassVeilTile(ctx,x,y,tp){
+  ctx.globalAlpha=0.96;
+  for(const b of veilBlades(x,y,tp)){
+    bladeShape(ctx,b.bx,b.by,b.bh,b.w,b.lean,b.col);
+    if(b.seed){ctx.fillStyle=b.seed;ctx.globalAlpha=0.9;
+      ell(ctx,b.bx+b.lean,b.by-b.bh,tp*0.036,tp*0.062);ctx.fill();
+      ctx.globalAlpha=0.96;}}
+  ctx.globalAlpha=1;}
+/* Character-anchored veil: blades rooted at a character's own feet
+   whenever they stand in tall grass, tips reaching legs-to-waist
+   wherever they are inside the tile (the tile veil alone only reaches
+   the waist near a tile's centre). Strength fades in from the patch
+   edge by sampling the ground around the feet, side blades part
+   around the body, and the whole row rides the wind and dips while
+   pushed through — so the sprite is revealed more or less as the
+   grass moves, head and chest always clear, a criatura's head poking
+   out above the tips. Shared by the world painter and the hero-layer
+   eraser, like veilBlades. */
+function charVeilBlades(cx,feetY,tp){
+  const cy=feetY-0.4;
+  const samples=[[cx,cy+0.25],[cx-0.3,cy+0.15],[cx+0.3,cy+0.15],[cx,cy-0.05]];
+  let tall=0;for(const s of samples)
+    if(tileAt(Math.floor(s[0]),Math.floor(s[1]))===2)tall++;
+  if(!tall)return[];
+  const frac=tall/samples.length;
+  const tx=Math.floor(cx),ty=Math.floor(cy);
+  const A=BIOME_ART[nearestTown(cx,cy).biome];
+  const wind=windSway(tx,ty,gameT,tp);
+  const squash=(1-grassSquash(tx,ty)*0.7)*(0.72+0.28*frac);
+  const alpha=0.55+0.41*frac,sx=cx*tp-camX,by=feetY*tp-camY+tp*0.06;
+  const list=[];
+  const offs=[-0.34,-0.17,0,0.17,0.34];
+  for(let i=0;i<offs.length;i++){
+    const off=offs[i];
+    list.push({bx:sx+off*tp,by:by,
+      bh:tp*(0.5+thash(tx*3+i,ty*5,180+i)*0.13)*squash,w:tp*0.07,
+      lean:wind*1.6+brushBend(tx,ty,tp,cx+off)
+        +clamp(off/0.34,-1,1)*tp*0.045
+        +Math.sin(gameT*4.4+i*2.3+cx*1.7)*tp*0.026*windScale,
+      col:i%3===2?A.tall[0]:A.tall[2],alpha:alpha,
+      seed:thash(tx+i,ty,190+i)>0.74?A.tall[3]:null});}
+  const offs2=[-0.25,0,0.25];
+  for(let i=0;i<offs2.length;i++){
+    const off=offs2[i];
+    list.push({bx:sx+off*tp,by:by+tp*0.02,
+      bh:tp*(0.33+thash(tx*7+i,ty*3,195+i)*0.1)*squash,w:tp*0.078,
+      lean:wind*1.3+brushBend(tx,ty,tp,cx+off)
+        +clamp(off/0.3,-1,1)*tp*0.04
+        +Math.sin(gameT*4.4+i*1.9+cx*1.3)*tp*0.02*windScale,
+      col:i%2?A.tall[0]:A.tall[1],alpha:alpha,seed:null});}
+  return list;}
+function drawCharVeil(ctx,cx,feetY,tp){
+  for(const b of charVeilBlades(cx,feetY,tp)){
+    ctx.globalAlpha=b.alpha;
+    bladeShape(ctx,b.bx,b.by,b.bh,b.w,b.lean,b.col);
+    if(b.seed){ctx.fillStyle=b.seed;
+      ell(ctx,b.bx+b.lean,b.by-b.bh,tp*0.034,tp*0.06);ctx.fill();}}
+  ctx.globalAlpha=1;}
 /* Erase the parts of a full-color hero sprite that a nearer building,
    tree, lamp or person should hide. The gray world underneath already
    depth-sorts correctly; this makes the color hero layer obey the same
@@ -4952,6 +5123,27 @@ function eraseOccluders(ctx,ex,feetY,tp){
     rr(ctx,n.x*tp-camX-tp*0.38,n.y*tp-camY-tp*1.16,tp*0.76,tp*1.64,tp*0.3);ctx.fill();}
   ctx.restore();
 }
+/* The veil on the hero layer: while the world is grayscale, people
+   are redrawn in color on top — which would paint them over the
+   foreground grass. Cutting the same veil-blade shapes out of the
+   hero sprite lets the (gray) veiling blades underneath show
+   through, so legs-to-waist stay veiled and the head stays in color.
+   Only tiles whose base is nearer than the sprite's feet cut: grass
+   behind a character never veils them, matching the world depth. */
+function eraseGrassVeil(ctx,ex,feetY,tp,isChar){
+  ctx.save();ctx.globalCompositeOperation="destination-out";
+  for(let ty=Math.floor(feetY)-1;ty<=Math.floor(feetY);ty++)
+    for(let tx=Math.floor(ex)-1;tx<=Math.floor(ex)+1;tx++){
+      if(tileAt(tx,ty)!==2||ty+1<=feetY-0.05)continue;
+      for(const b of veilBlades(tx,ty,tp)){
+        bladeShape(ctx,b.bx,b.by,b.bh,b.w,b.lean,"#000");
+        if(b.seed){ctx.fillStyle="#000";
+          ell(ctx,b.bx+b.lean,b.by-b.bh,tp*0.036,tp*0.062);ctx.fill();}}}
+  if(isChar)for(const b of charVeilBlades(ex,feetY,tp)){
+    bladeShape(ctx,b.bx,b.by,b.bh,b.w,b.lean,"#000");
+    if(b.seed){ctx.fillStyle="#000";
+      ell(ctx,b.bx+b.lean,b.by-b.bh,tp*0.034,tp*0.06);ctx.fill();}}
+  ctx.restore();}
 /* ---- people & collectibles keep their color ----
    These three painters draw a person, a sparkling item and a quest
    prop. drawWorld uses them on the world canvas, and again on the
@@ -5092,6 +5284,14 @@ function drawWorld(){
   drawGrassSway(ctx,tp,x0,x1,y0,y1);
   /* entities sorted by y */
   const ents=[];
+  /* foreground veil: each tall-grass tile's front blades join the
+     depth sort at the tile's base line, so grass a character stands
+     in (or just north of) paints over their legs-to-waist, while
+     grass behind them paints first and never veils them */
+  for(let gy=y0;gy<=y1;gy++)for(let gx=x0;gx<=x1;gx++){
+    if(tileAt(gx,gy)!==2)continue;
+    const tx=gx,ty=gy;
+    ents.push({y:ty+1.02,fn:()=>drawGrassVeilTile(ctx,tx,ty,tp)});}
   for(const d of decoList){
     if(d.x>=x0-1&&d.x<=x1+1&&d.y>=y0-2&&d.y<=y1+1)
       ents.push({y:d.y+((d.kind==="flower"||d.kind==="tuft")?0.72:0.88),fn:()=>
@@ -5104,22 +5304,27 @@ function drawWorld(){
     ents.push({y:it.y+0.2,fn:()=>drawItemSprite(ctx,it,tp)});});
   npcs.forEach(n=>{if(!npcVisible(n))return;
     if(n.x<x0-2||n.x>x1+2||n.y<y0-2||n.y>y1+2)return;
-    ents.push({y:n.y+0.42,fn:()=>drawNpcSprite(ctx,n,tp)});});
+    ents.push({y:n.y+0.42,fn:()=>drawNpcSprite(ctx,n,tp)});
+    if(n.kind!=="sign")ents.push({y:n.y+0.45,
+      fn:()=>drawCharVeil(ctx,n.x,n.y+0.42,tp)});});
   /* follower = first healthy team member, a step behind you (its
      feet line sorts it against houses/trees/people like everyone) */
   const lead=S.team.find(m=>m.hp>0)||S.team[0];
   const followerDraw=lead?(followerPos||heelPoint()):null;
   if(lead){const f=followerDraw;
     ents.push({y:f.y+0.35,fn:()=>drawCreature(ctx,lead.sp,f.x*tp-camX,f.y*tp-camY,tp*0.92,
-      {t:gameT,flip:followerFlip})});}
+      {t:gameT,flip:followerFlip})});
+    ents.push({y:f.y+0.38,fn:()=>drawCharVeil(ctx,f.x,f.y+0.35,tp)});}
   /* quest sparkles/props + the escorted burro */
   const qprops=questProps();
   qprops.forEach(q=>{
     if(q.x<x0-2||q.x>x1+2||q.y<y0-2||q.y>y1+2)return;
     ents.push({y:q.y+0.3,fn:()=>drawQuestSprite(ctx,q,tp)});});
-  if(S.qdata.burro&&burroPos&&qStage("montana")===1)
+  if(S.qdata.burro&&burroPos&&qStage("montana")===1){
     ents.push({y:burroPos.y+0.35,fn:()=>drawCreature(ctx,"burro",
       burroPos.x*tp-camX,burroPos.y*tp-camY,tp*1.0,{t:gameT})});
+    ents.push({y:burroPos.y+0.38,
+      fn:()=>drawCharVeil(ctx,burroPos.x,burroPos.y+0.35,tp)});}
   /* town signpost at the plaza (tap it and Pollito walks over to read) */
   TOWNS.forEach(t=>{if(t.x<x0-2||t.x>x1+2||t.y<y0-2||t.y>y1+2)return;
     ents.push({y:t.y+0.9,fn:()=>{const gx=(t.x+0.5)*tp-camX,gy=(t.y+0.5)*tp-camY;
@@ -5136,6 +5341,8 @@ function drawWorld(){
   ents.push({y:S.py+0.42,fn:()=>drawPerson(ctx,S.px*tp-camX,S.py*tp-camY,tp,
     playerLook({dir:S.dir,
      walking:playerMoving,backpack:S.dir==="up"}),gameT)});
+  /* your own veil sorts a hair after you, before anything nearer */
+  ents.push({y:S.py+0.45,fn:()=>drawCharVeil(ctx,S.px,S.py+0.42,tp)});
   /* painter's depth: everything sorts by its feet/base line, so a
      player north of a house is painted before (behind) its roof and
      wall, and a player south of it paints over the doorstep */
@@ -5172,7 +5379,7 @@ function drawWorld(){
     npcs.forEach(n=>{if(!npcVisible(n))return;
       if(n.kind==="sign"||n.kind==="silencio")return;
       if(n.x<x0-2||n.x>x1+2||n.y<y0-2||n.y>y1+2)return;
-      heroEnts.push({x:n.x,y:n.y+0.42,fn:()=>drawNpcSprite(octx,n,tp)});});
+      heroEnts.push({x:n.x,y:n.y+0.42,char:true,fn:()=>drawNpcSprite(octx,n,tp)});});
     items.forEach(it=>{if(S.items[it.id])return;
       if(it.x<x0-2||it.x>x1+2||it.y<y0-2||it.y>y1+2)return;
       heroEnts.push({x:it.x,y:it.y+0.2,fn:()=>drawItemSprite(octx,it,tp)});});
@@ -5180,16 +5387,17 @@ function drawWorld(){
       if(q.x<x0-2||q.x>x1+2||q.y<y0-2||q.y>y1+2)return;
       heroEnts.push({x:q.x,y:q.y+0.3,fn:()=>drawQuestSprite(octx,q,tp)});});
     if(S.qdata.burro&&burroPos&&qStage("montana")===1)
-      heroEnts.push({x:burroPos.x,y:burroPos.y+0.35,fn:()=>drawCreature(octx,"burro",
+      heroEnts.push({x:burroPos.x,y:burroPos.y+0.35,char:true,fn:()=>drawCreature(octx,"burro",
         burroPos.x*tp-camX,burroPos.y*tp-camY,tp*1.0,{t:gameT})});
-    if(lead&&followerDraw)heroEnts.push({x:followerDraw.x,y:followerDraw.y+0.35,fn:()=>
+    if(lead&&followerDraw)heroEnts.push({x:followerDraw.x,y:followerDraw.y+0.35,char:true,fn:()=>
       drawCreature(octx,lead.sp,followerDraw.x*tp-camX,
         followerDraw.y*tp-camY,tp*0.92,{t:gameT,flip:followerFlip})});
-    heroEnts.push({x:S.px,y:S.py+0.42,fn:()=>
+    heroEnts.push({x:S.px,y:S.py+0.42,char:true,fn:()=>
       drawPerson(octx,S.px*tp-camX,S.py*tp-camY,tp,
         playerLook({dir:S.dir,
          walking:playerMoving,backpack:S.dir==="up"}),gameT)});
-    heroEnts.sort((a,b)=>a.y-b.y).forEach(e=>{e.fn();eraseOccluders(octx,e.x,e.y,tp);});}
+    heroEnts.sort((a,b)=>a.y-b.y).forEach(e=>{e.fn();
+      eraseOccluders(octx,e.x,e.y,tp);eraseGrassVeil(octx,e.x,e.y,tp,e.char);});}
   /* objective arrow (guidance stays in color) */
   const obj=currentObjective();
   if(obj&&obj.x!==undefined&&!obj.inside&&mode==="world"){
@@ -10408,6 +10616,7 @@ function loop(now){
   if(mode==="title")drawTitle();
   else if(mode==="battle")drawBattle();
   else{updatePlayer(dt);updateFollower(dt);updateQuestWorld(dt);
+    updateGrassInteraction(dt);
     if(now-lastLabelT>140){lastLabelT=now;updateInteractLabel();}
     drawWorld();}
 }
