@@ -7617,13 +7617,16 @@ function awardXp(defeated){
   save();
 }
 /* ---------------- Rewarded revive (public/app only) ----------------
-   Brant, Dec 25: once the player has caught a second criatura
-   (team >= 2), when one faints but the team is still mobile (not a
-   full wipe), offer an OPTIONAL rewarded ad to revive that criatura
-   at full health. Dismissible, never blocks: declining, a dismissed
-   or no-fill ad, a cancel, or a timeout all land on the normal
-   forced switch with no grant. The revive is granted ONLY on the
-   earned callback (native rewarded / H5 adViewed).
+   Brant, Dec 26: the revive ad is offered ONLY after the player's
+   LAST criatura faints (full team wipe) — never on an ordinary
+   faint while teammates are still standing (those go straight to
+   the forced switch). The offer revives the WHOLE team at full
+   health, and the battle continues against the same enemy with
+   the last criatura that fell still leading. Dismissible, never
+   blocks: declining, a dismissed or no-fill ad, a cancel, or a
+   timeout all land on the normal
+   blackout to the Centro with no grant. The revive is granted
+   ONLY on the earned callback (native rewarded / H5 adViewed).
    Availability is the class guard: the class copy ships with no
    PollitoApp bridge and no H5 adBreak, so the offer simply never
    appears there. Public web gets the injected H5 header (adBreak /
@@ -7643,8 +7646,7 @@ function reviveAdAvailable(){
 window.__pollitoReviveAdAvailable=reviveAdAvailable;
 function reviveAdOfferDue(p){
   if(!B||B.over||B.reviveOffered)return false;
-  if(S.team.length<2)return false;                 /* second criatura caught */
-  if(!S.team.some(m=>m.hp>0))return false;          /* still mobile, no wipe */
+  if(S.team.some(m=>m.hp>0))return false;           /* full wipe only */
   const last=(S.flags&&S.flags.reviveAdOfferAt)||0;
   if(Date.now()-last<REVIVE_AD_COOLDOWN_MS)return false;
   return reviveAdAvailable();
@@ -7653,16 +7655,16 @@ function showReviveOffer(p){
   const name=SP[p.sp].name;
   B.reviveOffered=true;
   S.flags=S.flags||{};S.flags.reviveAdOfferAt=Date.now();save();
-  battleMsg("💤 <b>"+name+"</b> se desmayó… ¿Quieres revivirlo con toda su salud? "
-    +"Mira un anuncio corto. Es opcional.",
-    name+" fainted… Watch a short ad to revive "+name
-    +" at full health? Optional — or choose another criatura.");
+  battleMsg("💤 ¡Tu equipo se desmayó! ¿Quieres revivir a <b>todo tu equipo</b> "
+    +"con toda su salud y seguir luchando? Mira un anuncio corto. Es opcional.",
+    "Your whole team fainted! Watch a short ad to revive your whole team "
+    +"at full health and keep battling? Optional — or rest at the Centro.");
   setBattleBtns(
     '<button class="abtn" id="baReviveAd" style="background:#ffe98a;grid-column:1/-1">'
-    +"🎬 Revivir a "+name+"<small>Watch ad · revive at full health</small></button>"
+    +"🎬 Revivir a todo mi equipo<small>Watch ad · whole team back at full health</small></button>"
     +'<button class="abtn" id="baReviveNo" style="background:#eee;grid-column:1/-1">'
-    +"No, gracias<small>No thanks · choose another criatura</small></button>");
-  $("baReviveNo").onclick=()=>{sfx("blip");showSwitch(true);};
+    +"No, gracias<small>No thanks · rest at the Centro</small></button>");
+  $("baReviveNo").onclick=()=>{sfx("blip");loseBattle();};
   $("baReviveAd").onclick=()=>requestReviveAd(p);
 }
 function requestReviveAd(p){
@@ -7670,10 +7672,10 @@ function requestReviveAd(p){
   let settled=false,timer=null;
   /* Duck the game audio under the ad; restored on any settle. */
   if(masterGain&&!S.muted)masterGain.gain.value=0;
-  battleMsg("🎬 Cargando anuncio…","Loading ad… "+name+" waits for you.");
+  battleMsg("🎬 Cargando anuncio…","Loading ad… your team waits for you.");
   setBattleBtns(
     '<button class="abtn" id="baReviveCancel" style="background:#eee;grid-column:1/-1">'
-    +"Cancelar<small>Cancel · continue without reviving</small></button>");
+    +"Cancelar<small>Cancel · rest at the Centro</small></button>");
   $("baReviveCancel").onclick=()=>fail("cancelled");
   function cleanup(){
     if(timer)clearTimeout(timer);
@@ -7690,11 +7692,12 @@ function requestReviveAd(p){
   async function grant(){
     if(settled)return;settled=true;cleanup();
     if(B!==battle||B.over)return;
-    p.hp=maxHp(p);save();renderBattleCards();sfx("heal");
+    S.team.forEach(m=>m.hp=maxHp(m));   /* whole team, full health */
+    save();renderBattleCards();sfx("heal");
     const bs=$("battleScene");
     burst(bs.clientWidth*0.28,bs.clientHeight*0.6,"#ffd94d",26);
-    battleMsg("✨ ¡<b>"+name+"</b> revivió con toda su salud!",
-      name+" revived at full health! ¡Vamos, "+name+"!");
+    battleMsg("✨ ¡<b>Todo tu equipo</b> revivió con toda su salud!",
+      "Your whole team revived at full health! ¡Vamos, "+name+"!");
     await sleep(1200);
     if(B!==battle||B.over)return;
     B.busy=false;showActions();
@@ -7703,14 +7706,14 @@ function requestReviveAd(p){
     if(settled)return;settled=true;cleanup();
     if(B!==battle||B.over)return;
     if(reason==="cancelled")
-      battleMsg("Sin problema. Elige otra criatura.",
-        "No problem — choose another criatura.");
+      battleMsg("Sin problema. El Centro te cuida. 💤",
+        "No problem — off to the Centro to rest.");
     else if(reason==="dismissed")
-      battleMsg("Anuncio cerrado antes de terminar. <b>"+name+"</b> sigue desmayado.",
-        "Ad closed early — "+name+" stays fainted.");
+      battleMsg("Anuncio cerrado antes de terminar. Tu equipo descansa en el Centro.",
+        "Ad closed early — your team rests at the Centro.");
     else
-      battleMsg("No hay anuncio ahora. <b>"+name+"</b> sigue desmayado.",
-        "No ad available right now — "+name+" stays fainted.");
+      battleMsg("No hay anuncio ahora. Tu equipo descansa en el Centro.",
+        "No ad available right now — your team rests at the Centro.");
     await sleep(1200);
     if(B!==battle||B.over)return;
     if(S.team.some(m=>m.hp>0))showSwitch(true);
@@ -7756,11 +7759,11 @@ async function playerFainted(){
   const p=activeMon();B.pDrop=1;sfx("faint");
   battleMsg("<b>"+SP[p.sp].name+"</b> se desmayó…",SP[p.sp].name+" fainted…");
   await sleep(1050);B.pDrop=0;
-  if(S.team.some(m=>m.hp>0)){
-    if(reviveAdOfferDue(p))showReviveOffer(p);
-    else showSwitch(true);
-    return;
-  }
+  if(S.team.some(m=>m.hp>0)){showSwitch(true);return;}
+  /* Full wipe: the one moment the rewarded revive may be offered.
+     No ad bridge (class copy) or cooldown active → straight to
+     the normal blackout. */
+  if(reviveAdOfferDue(p)){showReviveOffer(p);return;}
   await loseBattle();
 }
 function showSwitch(forced){
