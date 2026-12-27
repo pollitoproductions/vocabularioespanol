@@ -1206,6 +1206,50 @@ function skirtGeometry(sideSign,depth){
   geo.setIndex(idx);geo.computeVertexNormals();
   return geo;
 }
+/* pollito-kart-grounded-decals-v1: a painted strip that follows the
+   actual road surface -- sample-by-sample along the track and across
+   the banking + crown -- instead of a flat plane. The old flat planes
+   (finish line, boost pads) ignored bank, so one side buried itself in
+   the road and the other floated above it. UV v runs 0 at the back
+   edge to 1 at the front edge, so canvas-top artwork points forward. */
+function roadDecalGeometry(centerIdx,halfW,halfLen,lift,cols){
+  var ds=TRACK_LEN/N;
+  var rows=Math.max(2,Math.round(halfLen*2/ds));
+  cols=cols||20;
+  var pos=[],uv=[],idx=[];
+  for(var r=0;r<=rows;r++){
+    var along=-halfLen+(r/rows)*halfLen*2;
+    var fi=centerIdx+along/ds;
+    var i0=((Math.floor(fi)%N)+N)%N,i1=(i0+1)%N,f=fi-Math.floor(fi);
+    var a=samples[i0],b=samples[i1];
+    var px=a.pos.x+(b.pos.x-a.pos.x)*f,
+        py=a.pos.y+(b.pos.y-a.pos.y)*f,
+        pz=a.pos.z+(b.pos.z-a.pos.z)*f;
+    var lx=a.left.x+(b.left.x-a.left.x)*f,
+        lz=a.left.z+(b.left.z-a.left.z)*f;
+    var ll=Math.sqrt(lx*lx+lz*lz)||1;lx/=ll;lz/=ll;
+    var bank=(a.bank||0)+((b.bank||0)-(a.bank||0))*f;
+    for(var c=0;c<=cols;c++){
+      var w=-halfW+(c/cols)*halfW*2;
+      var ratio=clamp(w/HALF_W,-1,1);
+      var crown=0.16*(1-ratio*ratio);
+      var over=Math.max(0,Math.abs(w)-HALF_W);
+      pos.push(px+lx*w,
+               py-Math.sin(bank)*w+0.32+crown-over*0.22+(lift||0.09),
+               pz+lz*w);
+      uv.push(c/cols,r/rows);
+    }
+  }
+  for(var rr=0;rr<rows;rr++)for(var cc=0;cc<cols;cc++){
+    var v0=rr*(cols+1)+cc,v1=v0+cols+1;
+    idx.push(v0,v1,v0+1,v1,v1+1,v0+1);
+  }
+  var geo=new THREE.BufferGeometry();
+  geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
+  geo.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));
+  geo.setIndex(idx);geo.computeVertexNormals();
+  return geo;
+}
 function instanced(geo,material,mats,colors,shadow){
   if(!mats.length)return null;
   var m=new THREE.InstancedMesh(geo,material,mats.length);
@@ -1390,17 +1434,21 @@ function buildWorld(def){
       new THREE.MeshStandardMaterial({map:dTex,roughness:1}));
     dirt.receiveShadow=true;worldGroup.add(dirt);
   }
-  /* start line */
-  var s0=samples[START_IDX];
-  var chkTex=canvasTex(256,64,function(g,w,h){
-    for(var y=0;y<4;y++)for(var x=0;x<16;x++){g.fillStyle=(x+y)%2?"#111":"#fff";g.fillRect(x*16,y*16,16,16);}
+  /* start/finish line: grounded strip hugging the banked road,
+     stretched rail to rail (TRACK_W + the 1.3 to each guard rail) */
+  var chkTex=canvasTex(512,64,function(g,w,h){
+    var cw=w/24,ch=h/3;
+    for(var y=0;y<3;y++)for(var x=0;x<24;x++){
+      g.fillStyle=(x+y)%2?"#111":"#fff";
+      g.fillRect(Math.floor(x*cw),Math.floor(y*ch),Math.ceil(cw),Math.ceil(ch));
+    }
   });
-  var startLine=new THREE.Mesh(new THREE.PlaneGeometry(TRACK_W,9),
-    new THREE.MeshStandardMaterial({map:chkTex,roughness:0.8}));
-  startLine.rotation.order="YXZ";
-  startLine.rotation.y=Math.atan2(s0.tan.x,s0.tan.z);
-  startLine.rotation.x=-Math.PI/2-Math.asin(clamp(s0.tan.y,-1,1));
-  startLine.position.copy(s0.pos).y+=0.55;
+  chkTex.anisotropy=8;
+  var startLine=new THREE.Mesh(
+    roadDecalGeometry(START_IDX,HALF_W+1.3,5,0.09,36),
+    new THREE.MeshStandardMaterial({map:chkTex,roughness:0.8,
+      polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+  startLine.receiveShadow=true;
   worldGroup.add(startLine);
 
   /* support pillars where the road flies */
@@ -1463,12 +1511,21 @@ function buildWorld(def){
   (function(){
     var s=samples[START_IDX],yaw=Math.atan2(s.tan.x,s.tan.z);
     var arch=new THREE.Group();
-    var pilGeo=new THREE.CylinderGeometry(1.6,2,26,10);
     [1,-1].forEach(function(sd){
-      var p=new THREE.Mesh(pilGeo,mat(th.accent,0.5,0.2));
-      p.position.set(sd*(HALF_W+4),13,0);p.castShadow=true;arch.add(p);
+      /* grounded: each pillar runs from below the banked shoulder
+         apron at its own side up to the banner, with a footing plinth
+         sitting on that shoulder -- no floating or buried base */
+      var w=sd*(HALF_W+4);
+      var groundY=-Math.sin(s.bank||0)*w-0.55;
+      var topY=26,baseY=groundY-2.5;
+      var p=new THREE.Mesh(
+        new THREE.CylinderGeometry(1.6,2,topY-baseY,10),mat(th.accent,0.5,0.2));
+      p.position.set(w,(topY+baseY)/2,0);p.castShadow=true;arch.add(p);
+      var foot=new THREE.Mesh(
+        new THREE.CylinderGeometry(2.9,3.3,1.6,12),mat(0x39424e,0.7,0.25));
+      foot.position.set(w,groundY+0.35,0);foot.castShadow=true;arch.add(foot);
       var ball=new THREE.Mesh(new THREE.SphereGeometry(2.6,14,12),mat(0xffd23f,0.35,0.3));
-      ball.position.set(sd*(HALF_W+4),27.5,0);arch.add(ball);
+      ball.position.set(w,27.5,0);arch.add(ball);
     });
     var bannerTex=canvasTex(1024,150,function(g,w,h){
       g.fillStyle="#07332b";g.fillRect(0,0,w,h);
@@ -2069,28 +2126,45 @@ function buildPickups(def,rng){
     ramp.rotation.z=-(s.bank||0);
     ramp.castShadow=true;
     worldGroup.add(ramp);
-    /* launch trigger at the visual lip (+9 units), not ramp centre */
-    rampList.push({prog:progOf(Math.floor(u*N)%N)+9/(TRACK_LEN/N),lat:0,mesh:ramp});
+    /* launch trigger at the visual lip (+9 units), not ramp centre;
+       centerProg is the wedge footprint centre for collision */
+    rampList.push({prog:progOf(Math.floor(u*N)%N)+9/(TRACK_LEN/N),
+      centerProg:progOf(Math.floor(u*N)%N),lat:0,mesh:ramp});
   });
-  /* boost pads */
-  var padTex=canvasTex(160,110,function(g,w,h){
-    g.fillStyle="rgba(10,30,40,0.92)";g.fillRect(0,0,w,h);
-    g.fillStyle="#00ffcc";
+  /* boost pads: grounded strips hugging the banked road, painted
+     with two bold forward arrowheads. The arrows are drawn tall and
+     narrow (long in the direction of travel) so they still read as
+     arrows from the low chase camera instead of diagonal stripes;
+     canvas-top is the front edge, so the tips point the way you race. */
+  var padTex=canvasTex(256,256,function(g,w,h){
+    g.fillStyle="#06222e";g.fillRect(0,0,w,h);
+    g.strokeStyle="#00ffcc";g.lineWidth=10;g.strokeRect(7,7,w-14,h-14);
+    g.strokeStyle="rgba(255,255,255,0.85)";g.lineWidth=3;g.strokeRect(17,17,w-34,h-34);
     for(var i=0;i<2;i++){
-      var y=18+i*44;
-      g.beginPath();g.moveTo(18,y+30);g.lineTo(80,y);g.lineTo(142,y+30);g.lineTo(142,y+46);g.lineTo(80,y+16);g.lineTo(18,y+46);g.fill();
+      var tipY=26+i*118;
+      g.beginPath();
+      g.moveTo(w/2,tipY);            /* tip, pointing forward */
+      g.lineTo(w/2+74,tipY+76);      /* right wing */
+      g.lineTo(w/2+74,tipY+104);
+      g.lineTo(w/2,tipY+40);         /* inner notch */
+      g.lineTo(w/2-74,tipY+104);
+      g.lineTo(w/2-74,tipY+76);
+      g.closePath();
+      g.fillStyle="#00ffcc";g.fill();
+      g.strokeStyle="#ffffff";g.lineWidth=5;g.lineJoin="round";g.stroke();
     }
   });
+  padTex.anisotropy=8;
   def.pads.forEach(function(u){
-    var s=samples[Math.floor(u*N)%N];
-    var pad=new THREE.Mesh(new THREE.PlaneGeometry(27,16),
-      new THREE.MeshStandardMaterial({map:padTex,emissive:0x00ccaa,emissiveIntensity:0.9,emissiveMap:padTex,roughness:0.5}));
-    pad.rotation.order="YXZ";
-    pad.rotation.y=Math.atan2(s.tan.x,s.tan.z);
-    pad.rotation.x=-Math.PI/2-Math.asin(clamp(s.tan.y,-1,1));
-    pad.position.copy(s.pos);pad.position.y+=0.62;
+    var idx=Math.floor(u*N)%N;
+    var pad=new THREE.Mesh(
+      roadDecalGeometry(idx,15,16,0.1,20),
+      new THREE.MeshStandardMaterial({map:padTex,emissive:0x99ffee,emissiveIntensity:0.9,emissiveMap:padTex,roughness:0.5,
+        polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+    pad.receiveShadow=true;
     worldGroup.add(pad);
-    padList.push({prog:progOf(Math.floor(u*N)%N),mesh:pad});
+    /* boost triggers as the kart rolls onto the pad, not at its centre */
+    padList.push({prog:progOf(idx)-12/(TRACK_LEN/N),mesh:pad});
   });
   /* rolling hazards */
   [0.12,0.28,0.44,0.6,0.76,0.9].forEach(function(u,hi){
@@ -2789,7 +2863,7 @@ function respawnPlayer(reason){
   placeOnTrack(player,prog,0);
   var s=sampleAtProg(prog);
   player.vel.copy(s.tan).multiplyScalar(30);player.vel.y=0;
-  player.vy=0;player.grounded=true;player.spinTimer=0;player.invuln=1.6;
+  player.vy=0;player.grounded=true;player.spinTimer=0;player.invuln=1.6;player._onRamp=false;
   player.idx=idxOfProg(prog);
   player.progFloat=((prog%N)+N)%N;player.prevProgFloat=player.progFloat;
   player.totalProg=prog;
@@ -3217,9 +3291,65 @@ function updatePlayer(dt){
     }
   }
 
+  /* Ramp collision (pollito-kart-ramp-collision-v1): the jump wedge is
+     solid. Riding up its slope raises the ground under the kart (with
+     slope gravity, so a slow kart can stall and roll back); hitting a
+     vertical side or the back face pushes the kart out instead of
+     letting it ghost through -- the old launch-only trigger meant slow
+     karts drove straight through the mesh. Leaving the lip launches a
+     fast kart and drops a slow one off the edge. */
+  var onRamp=false,rampLipExit=false;
+  if(info.surface==="road"){
+    var dsR=TRACK_LEN/N;
+    rampList.forEach(function(r){
+      var a=wrapDelta(info.progFloat-r.centerProg)*dsR;
+      if(p._onRamp&&a>9.2&&a<14&&Math.abs(info.lat)<=16.4&&speedF>0)
+        rampLipExit=true;
+      if(Math.abs(a)>9.2||Math.abs(info.lat)>16.4)return;
+      var h=clamp((a+9)/18,0,1)*5;
+      var rampY=info.roadY+h;
+      if(p.pos.y>=rampY-1.4){
+        /* on (or landing on) the slope surface */
+        if(rampY>info.groundY)info.groundY=rampY;
+        if(h>0.4)onRamp=true;
+        if(p.grounded&&h>0.2){
+          var rsA=info.sample;
+          var alignR=fwd.x*rsA.tan.x+fwd.z*rsA.tan.z;
+          p.vel.addScaledVector(fwd,-22*alignR*dt);
+        }
+      }else{
+        /* vertical face: push out through the nearer exit */
+        var rs2=info.sample;
+        if(9.6-a<16.6-Math.abs(info.lat)){
+          var da=9.6-a;
+          p.pos.x+=rs2.tan.x*da;p.pos.z+=rs2.tan.z*da;
+          var vTan=p.vel.dot(rs2.tan);
+          if(vTan<0)p.vel.addScaledVector(rs2.tan,-vTan*1.1);
+        }else{
+          var sideSign=info.lat>=0?1:-1;
+          var dl=sideSign*16.6-info.lat;
+          p.pos.x+=rs2.left.x*dl;p.pos.z+=rs2.left.z*dl;
+          var vLat2=p.vel.dot(rs2.left);
+          if(vLat2*sideSign<0)p.vel.addScaledVector(rs2.left,-vLat2*1.1);
+          info.lat=sideSign*16.6;p.lat=info.lat;
+        }
+        p.vel.multiplyScalar(0.92);
+        if(Math.abs(speedF)>18)burst(p.pos,6,0xffd23f,6,5,0.35);
+      }
+    });
+  }
+
   var gravity=def.gravity||78;
   if(p.grounded){
-    if(info.groundY<p.pos.y-3.2){
+    if(p._onRamp&&!onRamp&&info.groundY<p.pos.y-2){
+      /* off the lip (or side) of a ramp: launch if fast, else drop */
+      p.grounded=false;p.airTime=0;
+      if(rampLipExit&&speedF>32){
+        var gfR=def.gravity?Math.sqrt(def.gravity/78):1;
+        p.vy=(15+Math.abs(speedF)*0.23)*gfR;
+        SFX.jump();toast("🚀 ¡Salto! Jump!",1100);
+      }else p.vy=0;
+    }else if(info.groundY<p.pos.y-3.2){
       /* crest, ramp lip, bridge edge: become airborne at any speed
          instead of snapping down the drop when slow */
       p.grounded=false;
@@ -3263,6 +3393,7 @@ function updatePlayer(dt){
       p.pos.y=info.groundY;p.grounded=true;p.vy=0;p.airTime=0;
     }
   }
+  p._onRamp=onRamp;
   if(def.skyTrack&&p.pos.y<info.roadY-52){
     respawnPlayer("☁️ ¡Ay! De vuelta a la pista · Back on track");
     return;
@@ -3618,6 +3749,21 @@ function updateAI(dt){
     ai.pos.y=roadYAt(sA,ai.lat);
     ai.heading=Math.atan2(sA.tan.x,sA.tan.z)+clamp((ai.latTarget-ai.lat)*0.012,-0.2,0.2);
     ai._sample=sA;
+    /* ramp collision: rivals ride up the wedge too, then fall off the
+       lip (the hop below adds the launch arc when they're fast) */
+    var rampH=0;
+    rampList.forEach(function(r){
+      var ra=wrapDelta(((ai.totalProg%N)+N)%N-r.centerProg)*ds;
+      if(Math.abs(ra)<=9.2&&Math.abs(ai.lat)<=16.4)
+        rampH=Math.max(rampH,clamp((ra+9)/18,0,1)*5);
+    });
+    if(rampH>0){ai._rampY=rampH;ai._rampVy=0;}
+    else if((ai._rampY||0)>0){
+      ai._rampVy=(ai._rampVy||0)-(curDef.gravity||78)*dt;
+      ai._rampY+=ai._rampVy*dt;
+      if(ai._rampY<0){ai._rampY=0;ai._rampVy=0;}
+    }
+    ai.pos.y+=ai._rampY||0;
     /* ramp hop */
     rampList.forEach(function(r){
       if(crossed(prevProg,ai.totalProg,r.prog)&&Math.abs(ai.lat)<13&&ai.speed>40)ai.hopT=0;
