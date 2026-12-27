@@ -3422,9 +3422,13 @@ function genWorld(){
       kind:"npc",town:t.id,skin:skins[(ti+1)%4],outfit:outfits[ti%6],hat:ti%2?"cap":"bun",slot:0});
     npcs.push({id:"npc-"+t.id+"-b",x:t.x+1.5,y:t.y+1.8,name:["Sofía","Diego","Valentina","Hugo","Alma","Renata","Violeta","Gonzalo"][ti],
       kind:"npc",town:t.id,skin:skins[(ti+2)%4],outfit:outfits[(ti+3)%6],hat:ti%2?"bun":"cap",slot:1});
-    npcs.push({id:"npc-"+t.id+"-c",x:t.x-11,y:t.y+outerCasaY[ti]+3.6,name:vecinoC[ti],
+    /* outer vecinos stand in their garden beside the gate, never on
+       the doorstep: the exit tile is the door center (x-11 / x+12),
+       and a vecino planted there sealed the player inside his
+       collision circle on the way out (Emilio, Pueblo Desierto) */
+    npcs.push({id:"npc-"+t.id+"-c",x:t.x-11.85,y:t.y+outerCasaY[ti]+3.6,name:vecinoC[ti],
       kind:"npc",town:t.id,skin:skins[(ti+3)%4],outfit:outfits[(ti+1)%6],hat:ti%2?"bun":"cap",slot:2});
-    npcs.push({id:"npc-"+t.id+"-d",x:t.x+12,y:t.y+outerCasaYE[ti]+3.6,name:vecinoD[ti],
+    npcs.push({id:"npc-"+t.id+"-d",x:t.x+12.85,y:t.y+outerCasaYE[ti]+3.6,name:vecinoD[ti],
       kind:"npc",town:t.id,skin:skins[ti%4],outfit:outfits[(ti+4)%6],hat:ti%2?"cap":"bun",slot:3});
   });
   /* route trainers: the original twelve keep their ids, spots and teams
@@ -7306,6 +7310,24 @@ function enterInterior(b){
 function exitInterior(){
   if(!interior)return;
   cancelControls();
+  /* nobody may seal a doorway: anyone standing on (or crowding) the
+     exit tile steps aside to the nearest clear spot before you
+     come out, so leaving a house can never trap you */
+  for(const n of npcs){
+    if(!npcVisible(n))continue;
+    if(Math.hypot(n.x-interior.rx,n.y-interior.ry)>=1.05)continue;
+    let best=null,bestD=1e9;
+    for(let r=1.1;r<=3.2&&!best;r+=0.35)
+      for(let k=0;k<16;k++){
+        const a=k/16*Math.PI*2,cx=interior.rx+Math.cos(a)*r,
+          cy=interior.ry+Math.sin(a)*r*0.8+0.3;
+        if(!canStand(cx,cy))continue;
+        if(buildings.some(b=>Math.hypot(b.x+b.w/2-cx,b.y+b.h+0.55-cy)<1.05))continue;
+        if(npcs.some(m=>m!==n&&npcVisible(m)&&Math.hypot(m.x-cx,m.y-cy)<0.9))continue;
+        const d=Math.hypot(cx-n.x,cy-n.y);
+        if(d<bestD){bestD=d;best={x:cx,y:cy};}}
+    if(best){n.x=best.x;n.y=best.y;}
+  }
   S.px=interior.rx;S.py=interior.ry;S.dir="down";
   interior=null;S.inside=null;
   followerTrail=[];followerPos=null;camX=0;camY=0;
@@ -8696,6 +8718,7 @@ function passableAt(x,y,ignoreNpc,npcR){
   if(!canStand(x,y))return false;
   const r=npcR||0.62;
   for(const n of npcs)if(n!==ignoreNpc&&npcVisible(n)&&
+    Math.hypot(n.x-S.px,n.y-S.py)>=0.62&& /* already overlapping them: path out, don't freeze */
     Math.hypot(n.x-x,n.y-y)<r)return false;
   if(!regionBlocked(S.px,S.py)&&regionBlocked(x,y))return false;
   return true;
@@ -8722,8 +8745,10 @@ function computeDistField(ignoreNpc,maxDist){
   const grid=getStaticGrid(),curBeyond=regionBlocked(S.px,S.py),allowed=allowedTownIdx();
   for(let i=0;i<MW*MH;i++)
     pass[i]=grid.solid[i]&&(curBeyond||grid.townIdx[i]<=allowed)?1:0;
-  for(const n of npcs){ /* people are solid circles, except the one tapped */
+  for(const n of npcs){ /* people are solid circles, except the one tapped
+       and anyone the player is already overlapping (path out, never trap) */
     if(n===ignoreNpc||!npcVisible(n))continue;
+    if(Math.hypot(n.x-S.px,n.y-S.py)<0.62)continue;
     for(let ty=Math.floor(n.y-1);ty<=Math.ceil(n.y+1);ty++)
       for(let tx=Math.floor(n.x-1);tx<=Math.ceil(n.x+1);tx++){
         if(tx<0||ty<0||tx>=MW||ty>=MH)continue;
@@ -9071,7 +9096,13 @@ function updatePlayer(dt){
   const startX=S.px,startY=S.py;
   const nx=S.px+vx*speed,ny=S.py+vy*speed;
   if(interior){
-    const personBlock=(x,y)=>interior.people.some(p=>Math.hypot(p.x-x,p.y-y)<0.62);
+    /* a person blocks you from walking into them, never from walking
+       away: if you somehow end up inside their circle (a doorway
+       spawn, a reload), any step that does not close the distance
+       is allowed, so nobody can ever trap you */
+    const personBlock=(x,y)=>interior.people.some(p=>{
+      const nd=Math.hypot(p.x-x,p.y-y);
+      return nd<0.62&&nd<Math.hypot(p.x-S.px,p.y-S.py)-0.001;});
     if(!interiorSolid(nx,S.py)&&!personBlock(nx,S.py))S.px=nx;
     if(!interiorSolid(S.px,ny)&&!personBlock(S.px,ny))S.py=ny;
     S.px=clamp(S.px,0.65,interior.W-0.65);
@@ -9079,7 +9110,12 @@ function updatePlayer(dt){
     S.py=clamp(S.py,1.75,interior.H+0.15);
     return;
   }
-  const npcBlock=(x,y)=>npcs.some(n=>npcVisible(n)&&Math.hypot(n.x-x,n.y-y)<0.62);
+  /* same rule outdoors: NPCs are solid to approach, but a step that
+     does not close the distance is always allowed — exiting a house
+     onto someone's toes (or reloading there) can never seal you in */
+  const npcBlock=(x,y)=>npcs.some(n=>{if(!npcVisible(n))return false;
+    const nd=Math.hypot(n.x-x,n.y-y);
+    return nd<0.62&&nd<Math.hypot(n.x-S.px,n.y-S.py)-0.001;});
   /* mist frontier: blocks advancing too far ahead, never traps a save
      already beyond it (free movement until back in allowed land) */
   const curBeyond=regionBlocked(S.px,S.py);
