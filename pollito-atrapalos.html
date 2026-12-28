@@ -6273,8 +6273,16 @@ function drawWorld(){
       glow.addColorStop(0,"rgba(255,214,120,"+(0.5*dayPh.dark)+")");
       glow.addColorStop(1,"rgba(255,214,120,0)");
       ctx.fillStyle=glow;ctx.fillRect(lx-tp*2.1,ly-tp*2.1,tp*4.2,tp*4.2);}
-    if(!reducedMotion())
-      for(let gy=y0;gy<=y1;gy+=2)for(let gx=x0;gx<=x1;gx+=2){
+    if(!reducedMotion()){
+      /* anchor the sampling grid to world parity, not to the camera:
+         stepping by 2 from x0/y0 flipped parity every tile walked,
+         hashing a whole new set of tiles, so every firefly popped
+         out and a new set popped in with each step. Even-aligned
+         starts (plus a margin past the screen edges, so they drift
+         in from off-screen) keep the same fireflies in the same
+         homes as you walk past them. */
+      for(let gy=(y0&~1)-2;gy<=y1+2;gy+=2)
+       for(let gx=(x0&~1)-2;gx<=x1+2;gx+=2){
         const hh=thash(gx,gy,121);if(hh>0.16)continue;
         const fx=(gx+0.5+Math.sin(gameT*0.7+hh*40)*0.8)*tp-camX;
         const fy=(gy+0.4+Math.cos(gameT*0.9+hh*31)*0.5)*tp-camY;
@@ -6282,7 +6290,7 @@ function drawWorld(){
         ctx.fillStyle="rgba(255,240,160,"+(dayPh.dark*tw*0.9)+")";
         ell(ctx,fx,fy,2.6,2.6);ctx.fill();
         ctx.fillStyle="rgba(255,240,160,"+(dayPh.dark*tw*0.22)+")";
-        ell(ctx,fx,fy,7,7);ctx.fill();}}
+        ell(ctx,fx,fy,7,7);ctx.fill();}}}
   /* ---- hero layer: always full color over the (maybe gray) world ---- */
   const octx=hctx;octx.setTransform(DPR,0,0,DPR,0,0);
   octx.clearRect(0,0,VW,VH);
