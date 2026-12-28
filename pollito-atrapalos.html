@@ -1967,6 +1967,7 @@ function freshState(){return{
   team:[newMon("pollito",6)],box:[],balls:12,potions:3,semillas:60,
   medallas:[],visited:["granja"],seen:{pollito:1},caught:{pollito:1},
   flags:{expansion8:1},trainers:{},items:{},lastCentro:"granja",muted:false,started:false,
+  dayNight:"auto",   /* "auto" = your real time · "day" · "night" (Pausa) */
   quests:{},qdata:{},inside:null,hero:defaultHero()};}
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
 /* World v3 quadruples the island again (300x220 -> 600x440 tiles,
@@ -4356,29 +4357,50 @@ function npcVisible(n){
 /* ---------------- Day & night, on your own clock ----------------
    The island keeps the player's local time (their time zone): dawn
    gold, bright day, dusk amber, then a blue night with fireflies
-   and lamp glow. Wall clocks indoors show the same real time. */
+   and lamp glow. Wall clocks indoors show the same real time.
+   Optional, from Pausa: S.dayNight is "auto" (your real time, the
+   default), "day" (always bright) or "night" (always fireflies).
+   The wall clocks and the HUD time stay real either way — only the
+   light is yours to choose. Switching crossfades gently. */
+function dayNightMode(){
+  return S&&(S.dayNight==="day"||S.dayNight==="night")?S.dayNight:"auto";}
+let shownDark=null,shownWarm=null,shownT=0;
 function localDayPhase(){
   const d=new Date();
   const h=d.getHours()+d.getMinutes()/60+d.getSeconds()/3600;
   const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
-  let dark;
-  if(h<5)dark=1;
-  else if(h<7.5)dark=1-smooth(5,7.5,h);
-  else if(h<17.5)dark=0;
-  else if(h<20.5)dark=smooth(17.5,20.5,h);
-  else dark=1;
-  const warm=Math.max(
-    h>4.5&&h<9?Math.sin((h-4.5)/4.5*Math.PI):0,
-    h>16&&h<21?Math.sin((h-16)/5*Math.PI):0);
-  const label=h<5?["la madrugada","the small hours","🌙"]
-    :h<7.5?["el amanecer","dawn","🌅"]
-    :h<12?["la mañana","morning","☀️"]
-    :h<14?["el mediodía","midday","☀️"]
-    :h<18?["la tarde","afternoon","🌤️"]
-    :h<20.5?["el atardecer","dusk","🌇"]
-    :["la noche","night","🌙"];
+  const dnMode=dayNightMode();
+  let dark,warm,label;
+  if(dnMode==="day"){dark=0;warm=0;label=["el día","daytime","☀️"];}
+  else if(dnMode==="night"){dark=1;warm=0;label=["la noche","night","🌙"];}
+  else{
+    if(h<5)dark=1;
+    else if(h<7.5)dark=1-smooth(5,7.5,h);
+    else if(h<17.5)dark=0;
+    else if(h<20.5)dark=smooth(17.5,20.5,h);
+    else dark=1;
+    warm=Math.max(
+      h>4.5&&h<9?Math.sin((h-4.5)/4.5*Math.PI):0,
+      h>16&&h<21?Math.sin((h-16)/5*Math.PI):0);
+    label=h<5?["la madrugada","the small hours","🌙"]
+      :h<7.5?["el amanecer","dawn","🌅"]
+      :h<12?["la mañana","morning","☀️"]
+      :h<14?["el mediodía","midday","☀️"]
+      :h<18?["la tarde","afternoon","🌤️"]
+      :h<20.5?["el atardecer","dusk","🌇"]
+      :["la noche","night","🌙"];}
+  /* ease the shown light toward its target so toggling in Pausa
+     fades like a real sunset instead of snapping */
+  const nowMs=performance.now();
+  if(shownDark===null){shownDark=dark;shownWarm=warm;}
+  else{
+    const step=Math.min(1,Math.max(0,nowMs-shownT)/900);
+    shownDark+=clamp(dark-shownDark,-step,step);
+    shownWarm+=clamp(warm-shownWarm,-step,step);}
+  shownT=nowMs;
   const hh=d.getHours(),mm=String(d.getMinutes()).padStart(2,"0");
-  return{h:h,dark:dark,warm:warm,label:label[0],en:label[1],icon:label[2],
+  return{h:h,dark:shownDark,warm:shownWarm,label:label[0],en:label[1],
+    icon:label[2],mode:dnMode,
     time:hh+":"+mm,hour:hh,minute:d.getMinutes(),second:d.getSeconds()};}
 function nightTint(ctx,w,h,scale){
   const ph=localDayPhase();
@@ -7291,7 +7313,7 @@ function showHelp(fromTitle){
    +"👆 Toca <b>fuera de un cuadro o menú</b> para cerrarlo.<br>"
    +"💬 <b>Toca a una persona</b>, un letrero, una puerta, un objeto brillante, un árbol o el agua y Pollito caminará hasta ahí para hablar, entrar o decirte qué es <b>en español y en inglés</b>. Tocar el suelo vacío no hace nada. De cerca, mira algo y toca el botón de acción (o E): cambia según lo que miras — <b>¡Hablar!</b>, <b>¡Leer!</b>, <b>¡Entrar!</b>, <b>¡Recoger!</b> o <b>¡Mirar!</b><br>"
    +"🌿 En la <b>hierba alta</b> viven criaturas salvajes. ¡Camina por ella!<br>"
-   +"🕐 La isla vive en <b>tu hora</b>: amanecer, día, atardecer y noche con luciérnagas. Los relojes de las casas marcan tu hora de verdad.<br>"
+   +"🕐 La isla vive en <b>tu hora</b>: amanecer, día, atardecer y noche con luciérnagas. Los relojes de las casas marcan tu hora de verdad. ¿Prefieres otra luz? En <b>Pausa</b> puedes elegir <b>siempre de día</b> o <b>siempre de noche</b>.<br>"
    +"🛤️ La isla es enorme y está cerrada por <b>setos, rocas y ríos</b>: busca los <b>pasos con flores</b>, cruza los ríos por los <b>puentes</b> o los <b>vados</b>, y bajo las montañas hay <b>túneles</b> con criaturas de la oscuridad. Cada camino tiene un <b>sendero</b> bonito y <b>claros escondidos</b>. En el centro está el <b>Lago Central</b>. ¡Explora!<br>"
    +"⚔️ En batalla, tus ataques son <b>palabras en español</b>. Responde bien y el ataque es ¡súper fuerte!<br>"
    +"⭐ Ataque débil (★) = pregunta fácil, con <b>cognados</b>. Ataque fuerte (★★★★) = pregunta difícil. ¡Tú eliges el riesgo! Hay <b>más de 1,000 preguntas distintas</b> entre los cuatro niveles.<br>"
@@ -7302,7 +7324,7 @@ function showHelp(fromTitle){
    +"★ Gana las <b>8 medallas</b> de los guardianes de los ocho pueblos. Cada medalla devuelve palabras robadas por <b>El Silencio</b>.<br>"
    +"🌈 Sin medalla, un pueblo está en <b>blanco y negro</b> y su música suena apagada — pero su <b>gente</b> y los <b>objetos brillantes</b> guardan su color. Gana la medalla y todo el <b>color y la música</b> vuelven. 🌫️ La niebla de El Silencio cierra los caminos a pueblos demasiado lejanos: sigue el orden del círculo.<br>"
    +"🏡 Al final… <b>vuelve a casa</b>. El círculo se cierra.<br><br>"
-   +'<span style="color:#5b7a76">Your character is yours: set your name and change your hair, skin and clothes in Pause or at any Centro. Drag anywhere to move (the floating joystick appears under your thumb), or use arrows/WASD. Tap a person, sign, door, sparkling item, tree, or the water and Pollito walks over to talk, enter, or tell you what it is in Spanish and English — tapping empty ground does nothing. Up close, face something and press the action button (or E): it changes with what you face — Talk, Read, Enter, Pick up, or Look. Tall grass hides wild criaturas. The island keeps your local time: dawn, day, dusk, and firefly night, and house clocks show your real time. The island is huge and closed in by hedges, rocks, and rivers: look for passes marked with flowers, cross rivers by bridges or fords, and tunnels under the mountains hide dark criaturas. Every road has a pretty sendero and hidden clearings, and Lago Central sits in the island\'s heart — explore! '
+   +'<span style="color:#5b7a76">Your character is yours: set your name and change your hair, skin and clothes in Pause or at any Centro. Drag anywhere to move (the floating joystick appears under your thumb), or use arrows/WASD. Tap a person, sign, door, sparkling item, tree, or the water and Pollito walks over to talk, enter, or tell you what it is in Spanish and English — tapping empty ground does nothing. Up close, face something and press the action button (or E): it changes with what you face — Talk, Read, Enter, Pick up, or Look. Tall grass hides wild criaturas. The island keeps your local time: dawn, day, dusk, and firefly night, and house clocks show your real time — or pick always day or always night in Pause. The island is huge and closed in by hedges, rocks, and rivers: look for passes marked with flowers, cross rivers by bridges or fords, and tunnels under the mountains hide dark criaturas. Every road has a pretty sendero and hidden clearings, and Lago Central sits in the island\'s heart — explore! '
    +"Tap outside any text box or menu to close it. Your battle moves are Spanish words — answer right for a super attack, with over 1,000 different questions across four difficulty levels. Answer to throw a maíz ball and catch. "
    +"Heal free at each Centro — walk into the door to enter, walk over the mat to leave. Houses are visitable too, and sometimes someone inside knows the town's secret. Every town has a problem: lost eggs, a thief monkey, silent bells… Help its people (look for the !), explore its whole territory — sometimes the clue is inside a house — and the gym opens; inside, trainers guard the guardian. Hidden huts on the paths keep big criaturas found nowhere else — help the hut folk and they join you. Win 8 medals to restore the words El Silencio stole. A town without its medal is black-and-white with muffled music — but its people and sparkling items keep their color. Win the medal and all the color and music return. The Silence's mist blocks roads to towns too far ahead, so follow the circle… then come home.</span></div>"
    +'<button class="bigbtn" onclick="'+(fromTitle?"closePanelToTitle()":"closePanel()")+'">¡Entendido! · Got it!</button>',
@@ -7311,12 +7333,16 @@ function showHelp(fromTitle){
 function closePanelToTitle(){$("overlay").classList.add("hidden");inputBlocked=false;
   panelDismiss=null;}
 function showPause(){
+  const dnLabel={auto:"🕐 Día y noche: tu hora · Day & night: your time",
+    day:"☀️ Siempre de día · Always day",
+    night:"🌙 Siempre de noche · Always night"}[dayNightMode()];
   openPanel('<button class="closeX" onclick="closePanel()">✕</button>'
    +'<h2>Pausa <span class="en">· Pause</span></h2>'+statLine()
    +'<button class="bigbtn" onclick="closePanel()">▶ Seguir jugando · Keep playing</button>'
    +'<div class="rowbtns"><button class="bigbtn alt" id="btnSound">'
    +(S.muted?"🔇 Sonido: NO":"🔊 Sonido: SÍ")+'</button>'
    +'<button class="bigbtn alt" id="btnFull">⛶ Pantalla completa</button></div>'
+   +'<button class="bigbtn alt" id="btnDayNight">'+dnLabel+'</button>'
    +'<button class="bigbtn alt" id="btnHero">🧑‍🎨 Mi personaje · My character</button>'
    +'<button class="bigbtn alt" onclick="showHelp(false)">¿Cómo se juega? · How to play</button>'
    +'<button class="bigbtn alt" id="btnSaveNow">💾 Guardar · Save</button>'
@@ -7328,6 +7354,9 @@ function showPause(){
   $("btnFull").onclick=()=>{try{const el=document.documentElement;
     if(document.fullscreenElement)document.exitFullscreen();
     else if(el.requestFullscreen)el.requestFullscreen();}catch(e){}};
+  $("btnDayNight").onclick=()=>{
+    S.dayNight={auto:"day",day:"night",night:"auto"}[dayNightMode()];
+    save();sfx("good");updateHUD();showPause();};
   $("btnSaveNow").onclick=()=>{save();sfx("good");toast("💾 ¡Guardado!","Saved!");};
   $("btnHero").onclick=()=>showCreator({mode:"edit",
     onDone:()=>{toast("✨ ¡Nuevo look, "+escHtml(heroName())+"!","New look, "+escHtml(heroName())+"!");showPause();},
@@ -7339,7 +7368,8 @@ function showPause(){
      +'<button class="bigbtn alt" onclick="showPause()">No, ¡seguir! · No, keep playing</button>',
      ()=>showPause());   /* backdrop tap = "No" */
     $("btnRestartYes").onclick=()=>{const keep=S;
-      S=freshState();interior=null;burroPos=null;followerTrail=[];camX=0;camY=0;
+      S=freshState();S.dayNight=keep.dayNight||"auto";   /* light choice survives */
+      interior=null;burroPos=null;followerTrail=[];camX=0;camY=0;
       showCreator({mode:"new",
         onDone:()=>{try{localStorage.removeItem(SAVE_KEY)}catch(e){}
           save();closePanel();startAdventure(true);},
@@ -11876,6 +11906,7 @@ function loop(now){
 function init(){
   genWorld();getStaticGrid();resize();
   const saved=loadSave();
+  if(saved&&saved.dayNight)S.dayNight=saved.dayNight;  /* title keeps your light */
   const hasSave=saved&&saved.flags&&saved.flags.introDone;
   if(hasSave){S=saved;
     $("btnPlay").textContent="▶ Continuar · Continue";
@@ -11887,7 +11918,8 @@ function init(){
        +'<button class="bigbtn alt" onclick="closePanelToTitle()">No · No</button>',
        closePanelToTitle);   /* backdrop tap = "No" */
       $("btnNewYes").onclick=()=>{const keep=S;
-        S=freshState();interior=null;burroPos=null;
+        S=freshState();S.dayNight=keep.dayNight||"auto";
+        interior=null;burroPos=null;
         showCreator({mode:"new",
           onDone:()=>{try{localStorage.removeItem(SAVE_KEY)}catch(e){}
             save();closePanel();startAdventure(true);},
@@ -11898,7 +11930,9 @@ function init(){
         onDone:()=>{closePanel();startAdventure(false);},
         onCancel:()=>{closePanel();startAdventure(false);}});};
   }else{
-    $("btnPlay").onclick=()=>{S=freshState();interior=null;burroPos=null;
+    $("btnPlay").onclick=()=>{S=freshState();
+      if(saved&&saved.dayNight)S.dayNight=saved.dayNight;
+      interior=null;burroPos=null;
       showCreator({mode:"new",
         onDone:()=>{closePanel();startAdventure(true);},
         onCancel:()=>closePanelToTitle()});};
@@ -11916,7 +11950,8 @@ function init(){
       wanderers:npcs.filter(n=>n.kind==="wanderer").length,
       grass:tiles.reduce((a,t)=>a+(t===2?1:0),0),
       path:tiles.reduce((a,t)=>a+(t===1?1:0),0)}),
-    showTeam,showDex,showMap,interact,closePanel,decoList,showCreator,
+    showTeam,showDex,showMap,interact,closePanel,decoList,showCreator,showPause,
+    dayNight:()=>({mode:dayNightMode(),phase:localDayPhase()}),
     hero:()=>S.hero,playerLook,drawPerson,
     questProps,questObjective,currentObjective,enterBuilding,exitInterior,CAVES,questSpotPoints,
     talkTo,talkInteriorPerson,hutTalk,HUTS,GYM_TRAINERS,
