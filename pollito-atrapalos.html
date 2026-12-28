@@ -34,6 +34,7 @@ canvas.game{position:absolute;inset:0;width:100%;height:100%;display:block}
 #hudBtns{display:flex;gap:6px;pointer-events:auto;flex-wrap:wrap;justify-content:flex-end}
 .hbtn{background:rgba(255,250,235,.95);border:3px solid #14524e;border-radius:14px;padding:5px 10px;font-family:Fredoka;font-weight:600;font-size:13px;color:#14524e;box-shadow:0 3px 0 rgba(20,82,78,.45);min-width:44px}
 .hbtn:active{transform:translateY(2px);box-shadow:none}
+#townPill{font-size:13.5px;padding:4px 11px}
 #medalRow{margin-top:5px;font-size:15px;letter-spacing:2px;text-shadow:0 1px 2px rgba(0,0,0,.4)}
 /* floating joystick + interact: the stick is visual only (pointer-events
    none) and appears wherever the thumb lands on the world; drag to move,
@@ -1329,36 +1330,36 @@ window.PollitoQ={pools:QPOOLS,draw:drawQuestion,moveTier:moveTier,
 
 /* ---------------- Towns & story ---------------- */
 const TOWNS=[
- {id:"granja",name:"La Granja de Pollito",en:"Pollito Farm",x:150,y:176,biome:"granja",color:"#e76f51",roof:"#c1442e",lv:3,
+ {id:"granja",name:"La Granja de Pollito",en:"Pollito Farm",x:300,y:352,biome:"granja",color:"#e76f51",roof:"#c1442e",lv:3,
   guardian:"Roco",gTitle:"tu rival",gType:"Fuego",medalla:"Medalla Semilla",cat:"colores",
   team:[["zorro",6]],enc:["conejo","abeja","oruga","cerdo","oveja","gato","rana","vaca","potro","pato","raton"],
   sign:"Aquí nació Pollito. ¡Todo empieza en casa!"},
- {id:"desierto",name:"Pueblo Desierto",en:"Desert Town",x:48,y:148,biome:"desierto",color:"#e8a33d",roof:"#b05c14",lv:8,
+ {id:"desierto",name:"Pueblo Desierto",en:"Desert Town",x:96,y:296,biome:"desierto",color:"#e8a33d",roof:"#b05c14",lv:8,
   guardian:"Doña Sol",gTitle:"guardiana del desierto",gType:"Tierra",medalla:"Medalla Sol",cat:"comida",
   team:[["camello",10],["escorpion",11],["coyote",12]],enc:["camello","escorpion","iguana","culebra","conejo","zorro","lagarto","buitre","raton"],
   sign:"El sol cocina tacos en las piedras."},
- {id:"selva",name:"Pueblo Selva",en:"Jungle Town",x:40,y:72,biome:"selva",color:"#2ea84f",roof:"#1d6b3a",lv:14,
+ {id:"selva",name:"Pueblo Selva",en:"Jungle Town",x:80,y:144,biome:"selva",color:"#2ea84f",roof:"#1d6b3a",lv:14,
   guardian:"Capitán Tucán",gTitle:"guardián de la selva",gType:"Planta",medalla:"Medalla Hoja",cat:"animales",
   team:[["mono",15],["tucan",16],["iguana",16],["gorila",18]],enc:["mono","tucan","iguana","mariposa","rana","culebra","ajolote","panda","capibara","perezoso","guacamayo"],
   sign:"La selva canta con mil pájaros."},
- {id:"nieve",name:"Pueblo Nieve",en:"Snow Town",x:108,y:34,biome:"nieve",color:"#57c4d6",roof:"#2a7a9e",lv:20,
+ {id:"nieve",name:"Pueblo Nieve",en:"Snow Town",x:216,y:68,biome:"nieve",color:"#57c4d6",roof:"#2a7a9e",lv:20,
   guardian:"Abuela Invierno",gTitle:"guardiana de la nieve",gType:"Hielo",medalla:"Medalla Nieve",cat:"clima",
   team:[["pinguino",20],["lobo",21],["osoPolar",23]],enc:["pinguino","lobo","conejo","buho","llama","oso","zorroNieve","osoPolar","reno","foca","morsa"],
   sign:"Aquí el chocolate siempre está caliente."},
- {id:"playa",name:"Pueblo Playa",en:"Beach Town",x:200,y:42,biome:"playa",color:"#1d8fd1",roof:"#146b9e",lv:25,
+ {id:"playa",name:"Pueblo Playa",en:"Beach Town",x:400,y:84,biome:"playa",color:"#1d8fd1",roof:"#146b9e",lv:25,
   guardian:"Marina",gTitle:"guardiana del mar",gType:"Agua",medalla:"Medalla Ola",cat:"cuerpo",
   team:[["cangrejo",24],["flamenco",25],["tortuga",26],["tiburon",28]],enc:["cangrejo","flamenco","pez","tortuga","capibara","pulpo","estrella","gaviota","delfin","foca"],
   sign:"El mar cuenta historias con olas."},
- {id:"volcan",name:"Pueblo Volcán",en:"Volcano Town",x:244,y:116,biome:"volcan",color:"#8a4a5e",roof:"#5e2a3a",lv:30,
+ {id:"volcan",name:"Pueblo Volcán",en:"Volcano Town",x:488,y:232,biome:"volcan",color:"#8a4a5e",roof:"#5e2a3a",lv:30,
   guardian:"El Herrero Brasa",gTitle:"guardián del volcán",gType:"Fuego",medalla:"Medalla Brasa",cat:"acciones",
   team:[["murcielago",29],["leon",30],["aguila",31],["coyote",32]],enc:["murcielago","leonito","aguila","escorpion","caballo","jabali","dragon","fenix","buitre"],
   sign:"La montaña respira fuego y sueños."},
- {id:"jardin",name:"El Jardín del Río",en:"River Garden",x:238,y:172,biome:"jardin",color:"#1f9e7a",roof:"#146b52",lv:33,
+ {id:"jardin",name:"El Jardín del Río",en:"River Garden",x:476,y:344,biome:"jardin",color:"#1f9e7a",roof:"#146b52",lv:33,
   guardian:"Doña Flora",gTitle:"guardiana del jardín del río",gType:"Planta",medalla:"Medalla Flor",cat:"flores",
   team:[["mariposa",34],["pato",34],["capibara",36],["sapo",37]],
   enc:["pato","capibara","rana","ajolote","mariposa","abeja","burro","arana","armadillo","perezoso"],
   sign:"El río canta y las flores bailan."},
- {id:"montana",name:"La Montaña",en:"The Mountain",x:196,y:190,biome:"montana",color:"#7a8a5e",roof:"#4a5a44",lv:37,
+ {id:"montana",name:"La Montaña",en:"The Mountain",x:392,y:380,biome:"montana",color:"#7a8a5e",roof:"#4a5a44",lv:37,
   guardian:"Doña Cumbre",gTitle:"guardiana de la montaña",gType:"Aire",medalla:"Medalla Viento",cat:"viento",
   team:[["burro",38],["buitre",39],["aguilaReal",40],["dragon",41]],
   enc:["burro","llama","caballo","aguila","buitre","carnero","oso","lobo","lagarto","dragon"],
@@ -1429,38 +1430,47 @@ function escHtml(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;")
   .replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 let S=null;
 function freshState(){return{
-  worldV:2,
+  worldV:3,
   px:TOWNS[0].x+0.5,py:TOWNS[0].y+3.5,dir:"down",
   team:[newMon("pollito",6)],box:[],balls:12,potions:3,semillas:60,
   medallas:[],visited:["granja"],seen:{pollito:1},caught:{pollito:1},
   flags:{expansion8:1},trainers:{},items:{},lastCentro:"granja",muted:false,started:false,
   quests:{},qdata:{},inside:null,hero:defaultHero()};}
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
-/* World v2 quadrupled the map (150x110 -> 300x220 tiles, pueblos twice
-   as far apart). An old save keeps team/medallas/Registro/items exactly;
-   only the player position moves: saved in a pueblo -> wake up on its
-   plaza; saved on the road -> same relative spot, coordinates doubled,
-   nudged to the nearest standable tile if the new terrain disagrees. */
-function migrateSave(d){
+/* World v3 quadruples the island again (300x220 -> 600x440 tiles,
+   pueblos twice as far apart, hedgerows/rivers/ridges between them,
+   tunnels under the ridges). An old save keeps team, medallas,
+   Registro, items and trainer wins exactly; only the player position
+   moves: saved in a pueblo -> wake up on its plaza; saved indoors ->
+   stay indoors, with the door's return spot moved to the new world;
+   saved on the road -> same relative spot, coordinates scaled,
+   nudged to the nearest standable tile if a hedge now grows there. */
+function migrateSave(d,fromV){
   d.flags=d.flags||{};
+  const factor=fromV===2?2:4;
   const home=townById(d.lastCentro)||TOWNS[0];
-  if(typeof d.px!=="number"||typeof d.py!=="number"||!isFinite(d.px)||!isFinite(d.py)){
+  if(d.inside&&d.inside.kind){
+    const b=buildings.find(x=>x.kind===d.inside.kind&&x.town===d.inside.town
+      &&(x.hut||null)===(d.inside.hut||null));
+    if(b){d.inside.rx=b.x+b.w/2;d.inside.ry=b.y+b.h+0.55;}
+    else{d.inside=null;d.px=home.x+0.5;d.py=home.y+1.4;d.dir="down";}
+  }else if(typeof d.px!=="number"||typeof d.py!=="number"||!isFinite(d.px)||!isFinite(d.py)){
     d.px=home.x+0.5;d.py=home.y+1.4;}
   else{
     let best=TOWNS[0],bd=1e9;
-    for(const t of TOWNS){const dist=Math.hypot(t.x/2-d.px,t.y/2-d.py);
+    for(const t of TOWNS){const dist=Math.hypot(t.x/factor-d.px,t.y/factor-d.py);
       if(dist<bd){bd=dist;best=t;}}
-    if(bd<12){d.px=best.x+0.5;d.py=best.y+1.4;}
-    else{d.px=clamp(d.px*2,1.5,MW-1.5);d.py=clamp(d.py*2,1.5,MH-1.5);
+    if(bd<24/factor){d.px=best.x+0.5;d.py=best.y+1.4;}
+    else{d.px=clamp(d.px*factor,1.5,MW-1.5);d.py=clamp(d.py*factor,1.5,MH-1.5);
       if(!canStand(d.px,d.py)){
         let found=false;
-        outer:for(let r=1;r<=16;r++)
+        outer:for(let r=1;r<=24;r++)
           for(let oy=-r;oy<=r;oy++)for(let ox=-r;ox<=r;ox++){
             if(Math.max(Math.abs(ox),Math.abs(oy))!==r)continue;
             if(canStand(d.px+ox,d.py+oy)){d.px+=ox;d.py+=oy;found=true;break outer;}}
         if(!found){d.px=home.x+0.5;d.py=home.y+1.4;}}}
   }
-  d.worldV=2;d.flags.migratedV2=1;
+  d.worldV=3;d.flags.migratedV3=1;delete d.flags.migratedV2;
 }
 /* Expansion to eight pueblos / 75 criaturas: an old save keeps its
    team, medallas, Registro, items and trainer wins exactly. The mist
@@ -1482,7 +1492,7 @@ function migrateExpansion(d){
   const allowed=d.flags.completed?TOWNS.length-1
     :Math.min(TOWNS.length-1,d.medallas.length+1);
   const idx=TOWNS.indexOf(nearestTown(d.px,d.py));
-  if(idx>allowed||!canStand(d.px,d.py)){
+  if(!d.inside&&(idx>allowed||!canStand(d.px,d.py))){
     const home=townById(d.lastCentro)||TOWNS[0];
     d.px=home.x+0.5;d.py=home.y+1.4;d.dir="down";}
   if(d.flags.introDone)d.flags.expansionNews=1;
@@ -1492,7 +1502,7 @@ function loadSave(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return 
   if(!parsed||!Array.isArray(parsed.team)||!parsed.team.length)return null;
   parsed.team=parsed.team.filter(m=>SP[m.sp]);
   parsed.box=(parsed.box||[]).filter(m=>SP[m.sp]);
-  const isOldWorld=parsed.worldV!==2;
+  const isOldWorld=parsed.worldV!==3;
   const d=Object.assign(freshState(),parsed);
   /* Pueblo quests + interiors: an old save keeps every medalla; a
      pueblo already won counts its quest done and its gym trainers
@@ -1502,7 +1512,7 @@ function loadSave(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return 
   (d.medallas||[]).forEach(id=>{d.quests[id]=9;
     for(let i=0;i<3;i++)d.trainers["gym-"+id+"-"+i]=1;});
   if(d.inside&&(!d.inside.kind||typeof d.px!=="number"))d.inside=null;
-  if(isOldWorld)migrateSave(d);
+  if(isOldWorld)migrateSave(d,parsed.worldV);
   migrateExpansion(d);
   return d}catch(e){return null}}
 S=freshState();
@@ -2958,11 +2968,26 @@ function creatureCanvas(spId,size,silhouette){
 }
 
 /* ---------------- World generation ---------------- */
-const MW=300,MH=220;   /* quadrupled area: 66,000 tiles (was 150x110) */
+const MW=600,MH=440;   /* quadrupled again: 264,000 tiles (was 300x220) */
 const tiles=new Uint8Array(MW*MH);       // 0 ground 1 path 2 tall 3 water 4 lava 5 plaza
 const tileRand=new Float32Array(MW*MH);
 const deco=new Map();                    // "x,y" -> kind (solid unless flower/tuft)
 const decoList=[];                       // same deco as a list, culled per-frame
+/* spatial buckets so drawing/interacting never scans the whole island */
+const decoBuckets=new Map();
+function rebuildDecoBuckets(){
+  decoBuckets.clear();
+  for(const d of decoList){
+    const k=Math.floor(d.x/16)+","+Math.floor(d.y/16);
+    if(!decoBuckets.has(k))decoBuckets.set(k,[]);
+    decoBuckets.get(k).push(d);}}
+function decoNear(x,y,r){
+  const out=[];
+  for(let by=Math.floor((y-r)/16);by<=Math.floor((y+r)/16);by++)
+    for(let bx=Math.floor((x-r)/16);bx<=Math.floor((x+r)/16);bx++){
+      const cell=decoBuckets.get(bx+","+by);
+      if(cell)for(const d of cell)out.push(d);}
+  return out;}
 const buildings=[],npcs=[],items=[];
 /* Rich biome palettes. Every layer is separated by VALUE as well as hue,
    so an unwon pueblo still reads beautifully in El Silencio's grayscale:
@@ -3112,7 +3137,7 @@ function stampEllipse(cx,cy,rx,ry,v,onlyGround){
     if(d<=1&&(!onlyGround||tileAt(x,y)===0))setTile(x,y,v);}}
 function stampPath(x0,y0,x1,y1,w,wobAmp){
   const dist=Math.hypot(x1-x0,y1-y0),steps=Math.ceil(dist*2);
-  const cycles=clamp(dist/24,2.5,7),amp=wobAmp===undefined?2.3:wobAmp;
+  const cycles=clamp(dist/30,3,9),amp=wobAmp===undefined?5.2:wobAmp;
   for(let i=0;i<=steps;i++){const t=i/steps;
     const wob=Math.sin(t*Math.PI*cycles+(x0+y0))*amp*Math.sin(t*Math.PI);
     const px=lerp(x0,x1,t)+(-(y1-y0)/dist)*wob;
@@ -3126,13 +3151,13 @@ function arcPoint(a,b,s){
   const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy);
   let px=-dy/L,py=dx/L;
   const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
-  if(px*(150-mx)+py*(110-my)<0){px=-px;py=-py;}
-  const t=lerp(0.22,0.78,s),off=15*Math.sin(s*Math.PI);
+  if(px*(300-mx)+py*(220-my)<0){px=-px;py=-py;}
+  const t=lerp(0.22,0.78,s),off=30*Math.sin(s*Math.PI);
   return{x:lerp(a.x,b.x,t)+px*off,y:lerp(a.y,b.y,t)+py*off,px:px,py:py};
 }
 function stampArc(a,b){
   for(let i=0;i<=90;i++){const p=arcPoint(a,b,i/90);
-    stampEllipse(p.x,p.y,1.35,1.35,1,false);}}
+    stampEllipse(p.x,p.y,1.5,1.5,1,false);}}
 /* Quest spots live out in each pueblo's territory — 15-28 tiles from
    the plaza, in different directions — so helping a pueblo means
    exploring its land, not circling the town square. Every spot's
@@ -3143,40 +3168,67 @@ function stampArc(a,b){
    current target, so the search is fair for Spanish 1 feet. */
 const QUEST_SPOTS={
  eggs:[
-  {color:"rojo",en:"red",hex:"#e63946",x:128.5,y:166.5,
+  {color:"rojo",en:"red",hex:"#e63946",x:256.5,y:332.5,
    clueEs:"al oeste, entre la hierba alta",clueEn:"west, in the tall grass"},
-  {color:"azul",en:"blue",hex:"#1d8fd1",x:144.5,y:152.5,
+  {color:"azul",en:"blue",hex:"#1d8fd1",x:288.5,y:304.5,
    clueEs:"al norte, junto al Camino del Lago",clueEn:"north, by the lake path"},
-  {color:"amarillo",en:"yellow",hex:"#ffd94d",x:164.5,y:190.5,
+  {color:"amarillo",en:"yellow",hex:"#ffd94d",x:328.5,y:380.5,
    clueEs:"al sureste, en el campo abierto",clueEn:"southeast, in the open field"}],
- mono:[{x:24.5,y:64.5,clueEs:"los árboles del oeste",clueEn:"the west trees"},
-       {x:56.5,y:62.5,clueEs:"los árboles del este",clueEn:"the east trees"},
-       {x:34.5,y:88.5,clueEs:"los árboles del sur",clueEn:"the south trees"}],
- dig:[{x:186.5,y:56.5,clueEs:"al suroeste",clueEn:"southwest"},
-      {x:218.5,y:40.5,clueEs:"al este, cerca de la bahía",clueEn:"east, near the bay",shoe:true},
-      {x:198.5,y:60.5,clueEs:"al sur",clueEn:"south"}],
+ mono:[{x:48.5,y:128.5,clueEs:"los árboles del oeste",clueEn:"the west trees"},
+       {x:112.5,y:124.5,clueEs:"los árboles del este",clueEn:"the east trees"},
+       {x:68.5,y:176.5,clueEs:"los árboles del sur",clueEn:"the south trees"}],
+ dig:[{x:372.5,y:112.5,clueEs:"al suroeste",clueEn:"southwest"},
+      {x:436.5,y:80.5,clueEs:"al este, cerca de la bahía",clueEn:"east, near the bay",shoe:true},
+      {x:396.5,y:120.5,clueEs:"al sur",clueEn:"south"}],
  bells:[
-  {name:"grande",en:"big",scale:1.28,x:226.5,y:106.5,
+  {name:"grande",en:"big",scale:1.28,x:452.5,y:212.5,
    clueEs:"al oeste",clueEn:"west"},
-  {name:"pequeña",en:"small",scale:0.72,x:262.5,y:124.5,
+  {name:"pequeña",en:"small",scale:0.72,x:524.5,y:248.5,
    clueEs:"al este",clueEn:"east"},
-  {name:"mediana",en:"medium",scale:1.0,x:240.5,y:134.5,
+  {name:"mediana",en:"medium",scale:1.0,x:480.5,y:268.5,
    clueEs:"al sur",clueEn:"south"}],
  flowers:[
-  {color:"roja",en:"red",hex:"#e63946",x:218.5,y:178.5,
+  {color:"roja",en:"red",hex:"#e63946",x:436.5,y:356.5,
    clueEs:"al oeste",clueEn:"west"},
-  {color:"azul",en:"blue",hex:"#1d8fd1",x:228.5,y:156.5,
+  {color:"azul",en:"blue",hex:"#1d8fd1",x:456.5,y:312.5,
    clueEs:"al norte",clueEn:"north"},
-  {color:"amarilla",en:"yellow",hex:"#ffd94d",x:252.5,y:178.5,
+  {color:"amarilla",en:"yellow",hex:"#ffd94d",x:504.5,y:356.5,
    clueEs:"al este, junto al río",clueEn:"east, by the river"},
-  {color:"morada",en:"purple",hex:"#b565d8",x:230.5,y:188.5,
+  {color:"morada",en:"purple",hex:"#b565d8",x:460.5,y:376.5,
    clueEs:"al sur",clueEn:"south"}],
- oasis:{x:73.6,y:135.8},
- burro:{x:208.5,y:202.5}};
+ oasis:{x:147.2,y:271.6},
+ burro:{x:416.5,y:404.5}};
 function questSpotPoints(){
   return QUEST_SPOTS.eggs.concat(QUEST_SPOTS.mono,QUEST_SPOTS.dig,
     QUEST_SPOTS.bells,QUEST_SPOTS.flowers,
     [QUEST_SPOTS.oasis,QUEST_SPOTS.burro]);}
+/* Cave tunnels through the ridges, the old way: a rock mouth on each
+   side of a territory border, a winding dark passage between them, a
+   trainer and a sparkling prize inside, and criaturas that live in
+   the dark. The mist still rules the far mouth — a tunnel never
+   smuggles you into a pueblo El Silencio has closed. */
+const CAVES=[
+ {id:"tunel-del-lago",name:"Túnel del Lago",en:"Lake Tunnel",
+  a:{town:"granja",x:222,y:336,px:214,py:330},
+  b:{town:"desierto",x:170,y:308,px:180,py:315},
+  trainer:"Bruno el minero",team:[["murcielago",9],["lagarto",10]],
+  wild:["murcielago","arana","lagarto"],item:{kind:"balls",amount:3}},
+ {id:"tunel-del-norte",name:"Túnel del Norte",en:"North Tunnel",
+  a:{town:"nieve",x:280,y:58,px:290,py:72},
+  b:{town:"playa",x:334,y:88,px:328,py:79},
+  trainer:"Irene la espeleóloga",team:[["buho",22],["murcielago",23]],
+  wild:["murcielago","buho","arana"],item:{kind:"potion",amount:1}},
+ {id:"tunel-del-volcan",name:"Túnel del Volcán",en:"Volcano Tunnel",
+  a:{town:"playa",x:426,y:142,px:420,py:134},
+  b:{town:"volcan",x:460,y:168,px:452,py:176},
+  trainer:"Darío el herrero",team:[["escorpion",29],["murcielago",30]],
+  wild:["murcielago","escorpion","lagarto"],item:{kind:"semillas",amount:60}},
+ {id:"tunel-de-la-montana",name:"Túnel de la Montaña",en:"Mountain Tunnel",
+  a:{town:"jardin",x:450,y:342,px:446,py:356},
+  b:{town:"montana",x:410,y:362,px:420,py:368},
+  trainer:"Roque el montañero",team:[["lagarto",36],["buho",37]],
+  wild:["murcielago","lagarto","arana"],item:{kind:"balls",amount:5}}];
+const caveById=id=>CAVES.find(c=>c.id===id);
 function genWorld(){
   seed=987654;
   /* mulberry32 for scatter placement: LCG pairs cluster on diagonals */
@@ -3197,68 +3249,99 @@ function genWorld(){
     const perp={x:-dy/L,y:dx/L};
     [0.3,0.7].forEach((tt,si)=>{
       const base={x:lerp(a.x,b.x,tt),y:lerp(a.y,b.y,tt)};
-      const inward=(perp.x*(150-base.x)+perp.y*(110-base.y))>0?1:-1;
-      let side=((i+si)%2?-1:1)*inward,len=13+((i*2+si)%3)*2;
+      const inward=(perp.x*(300-base.x)+perp.y*(220-base.y))>0?1:-1;
+      let side=((i+si)%2?-1:1)*inward,len=26+((i*2+si)%3)*4;
       const endAt=(sd,ln)=>({x:base.x+perp.x*sd*ln,y:base.y+perp.y*sd*ln});
       const okEnd=e=>e.x>8&&e.x<MW-8&&e.y>8&&e.y<MH-8&&
         [i,(i+1)%TOWNS.length].includes(TOWNS.indexOf(nearestTown(e.x,e.y)));
       let end=endAt(side,len);
       if(!okEnd(end)){side=-side;end=endAt(side,len);}
-      if(!okEnd(end)){len=9;end=endAt(side,len);}
-      stampPath(base.x,base.y,end.x,end.y,1.25,0.7);
+      if(!okEnd(end)){len=18;end=endAt(side,len);}
+      stampPath(base.x,base.y,end.x,end.y,1.4,1.2);
       spurEnds.push({x:end.x,y:end.y,route:i});
     });}
   /* senderos to the three wilderness cabañas */
-  stampPath(44,110,42,98,1.25,0.7);
-  stampPath(222,80,232,94,1.25,0.7);
-  stampPath(217,181,211,179,1.25,0.7);
+  stampPath(88,220,84,196,1.4,1.2);
+  stampPath(444,160,464,188,1.4,1.2);
+  stampPath(434,362,422,358,1.4,1.2);
+  /* short spurs from the roads to each tunnel mouth */
+  for(const cv of CAVES)for(const e of [cv.a,cv.b])
+    stampPath(e.px,e.py,e.x+2,e.y+3.6,1.4,0.8);
   /* Camino del Lago: north from La Granja to the island's heart */
-  stampPath(TOWNS[0].x,TOWNS[0].y-4,150,121,1.6,1.4);
-  stampPath(162,114,178,126,1.25,0.7);   /* east-shore clearing */
+  stampPath(TOWNS[0].x,TOWNS[0].y-4,300,242,1.9,2.6);
+  stampPath(324,228,356,252,1.4,1.2);   /* east-shore clearing */
   /* plazas (a little grander than before) */
   for(const t of TOWNS)for(let y=t.y-6;y<=t.y+6;y++)for(let x=t.x-10;x<=t.x+10;x++)
     if(Math.abs(x-t.x)<=9&&Math.abs(y-t.y)<=5)setTile(x,y,5);
   /* water & lava: the old landmarks, doubled, plus new ones per biome */
-  stampEllipse(150,110,15,10,3,false);          /* Lago Central */
-  stampEllipse(224,60,12,7,3,false);stampEllipse(72,102,9,6,3,false);
-  stampEllipse(172,196,8,5.5,3,false);stampEllipse(124,60,7,4.5,3,false);
-  stampEllipse(78,132,6,4,3,false);             /* oasis del desierto */
-  stampEllipse(66,88,6,4,3,false);              /* poza de la selva */
-  stampEllipse(84,58,7,4,3,false);              /* lago helado */
-  stampEllipse(228,30,9,5,3,false);             /* bahía de la playa */
-  stampEllipse(268,96,10,7,4,false);stampEllipse(224,136,7,5.5,4,false);
-  stampEllipse(282,140,6,4,4,false);
+  stampEllipse(300,220,30,20,3,false);          /* Lago Central */
+  stampEllipse(448,120,24,14,3,false);stampEllipse(144,204,18,12,3,false);
+  stampEllipse(344,392,16,11,3,false);stampEllipse(248,120,14,9,3,false);
+  stampEllipse(156,264,12,8,3,false);           /* oasis del desierto */
+  stampEllipse(132,176,12,8,3,false);           /* poza de la selva */
+  stampEllipse(168,116,14,8,3,false);           /* lago helado */
+  stampEllipse(456,60,18,10,3,false);           /* bahía de la playa */
+  stampEllipse(536,192,20,14,4,false);stampEllipse(448,272,14,11,4,false);
+  stampEllipse(564,280,12,8,4,false);
+  /* Rivers: real water barriers across the territories. Stamped
+     onlyGround, so every road and sendero that meets one crosses it
+     as a bridge; each river also has two shallow fords (vados) where
+     the water simply stops and flowers mark the crossing. */
+  const stampRiver=(pts,fords)=>{
+    let total=0;const segs=[];
+    for(let i=0;i<pts.length-1;i++){const L=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);
+      segs.push(L);total+=L;}
+    let done=0;
+    for(let i=0;i<pts.length-1;i++){
+      const steps=Math.ceil(segs[i]*1.6);
+      for(let k=0;k<=steps;k++){const t=k/steps;
+        const along=(done+segs[i]*t)/total;
+        if(fords.some(f=>Math.abs(along-f)<0.016))continue;
+        const rx=lerp(pts[i][0],pts[i+1][0],t),ry=lerp(pts[i][1],pts[i+1][1],t);
+        if(questSpotPoints().some(q=>Math.hypot(q.x-rx,q.y-ry)<7))continue;
+        if(TOWNS.some(tw=>Math.hypot(tw.x-rx,tw.y-ry)<30))continue;
+        /* water claims ground and tall grass, never a road or plaza:
+           where a path meets the river, the path is the bridge */
+        for(let oy=-3;oy<=3;oy++)for(let ox=-3;ox<=3;ox++){
+          if(ox*ox+oy*oy>8)continue;
+          const tt=tileAt(Math.round(rx)+ox,Math.round(ry)+oy);
+          if(tt===0||tt===2)setTile(Math.round(rx)+ox,Math.round(ry)+oy,3);}}
+      done+=segs[i];}};
+  stampRiver([[274,212],[224,232],[182,224],[150,206]],[0.38,0.74]);
+  stampRiver([[180,106],[250,94],[330,100],[410,108],[432,116]],[0.3,0.66]);
+  stampRiver([[308,242],[356,278],[414,292],[466,306],[516,330]],[0.34,0.7]);
+  stampRiver([[126,188],[112,224],[128,252],[146,258]],[0.45]);
   /* El Río de las Flores winds down the east side of El Jardín del
      Río. Stamped onlyGround so roads and the plaza keep their tiles —
      where the road crosses, it crosses as a bridge. */
   for(let i=0;i<=26;i++){const t=i/26;
-    const rx=258+Math.sin(t*Math.PI*2.2)*4+t*4,ry=138+t*66;
-    stampEllipse(rx,ry,3.1,3.4,3,true);}
-  stampEllipse(264,206,8,5,3,true);            /* poza del río */
+    const rx=516+Math.sin(t*Math.PI*2.2)*8+t*8,ry=276+t*132;
+    stampEllipse(rx,ry,6.2,6.8,3,true);}
+  stampEllipse(528,412,16,10,3,true);          /* poza del río */
   /* tall grass: along routes, senderos, spur clearings, town outskirts,
      the lake shore, and wild meadows scattered over the bigger island.
      Habitats are unchanged — nearest pueblo still picks the roster. */
   for(let i=0;i<TOWNS.length;i++){const a=TOWNS[i],b=TOWNS[(i+1)%TOWNS.length];
     const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy);
-    for(let k=0;k<20;k++){const t=0.06+k*0.047+srand()*0.02;
+    for(let k=0;k<34;k++){const t=0.04+k*0.028+srand()*0.014;
       const px=lerp(a.x,b.x,t),py=lerp(a.y,b.y,t);
-      const side=(k%2?1:-1)*(4.2+srand()*3);
-      stampEllipse(px-dy/L*side,py+dx/L*side,3.2+srand()*2.2,2.4+srand()*1.8,2,true);}
-    for(let k=0;k<9;k++){const p=arcPoint(a,b,0.08+k*0.105);
-      const side=(k%2?1:-1)*(3.6+srand()*2);
-      stampEllipse(p.x+p.px*side,p.y+p.py*side,2.9+srand()*1.6,2.2+srand()*1.3,2,true);}}
-  for(const e of spurEnds){stampEllipse(e.x,e.y,4.8,3.8,2,true);
-    stampEllipse(e.x,e.y,1.7,1.4,5,false);}
+      const side=(k%2?1:-1)*(6+srand()*5);
+      stampEllipse(px-dy/L*side,py+dx/L*side,4.6+srand()*3,3.4+srand()*2.4,2,true);}
+    for(let k=0;k<15;k++){const p=arcPoint(a,b,0.06+k*0.062);
+      const side=(k%2?1:-1)*(5+srand()*3.4);
+      stampEllipse(p.x+p.px*side,p.y+p.py*side,4.2+srand()*2.4,3.1+srand()*1.9,2,true);}}
+  for(const e of spurEnds){stampEllipse(e.x,e.y,7,5.5,2,true);
+    stampEllipse(e.x,e.y,2.2,1.8,5,false);}
   for(const t of TOWNS)
-    [[-16,8],[16,-8],[15,9],[-15,-9],[0,15],[2,-15]].forEach(o=>
-      stampEllipse(t.x+o[0],t.y+o[1],3.8,2.9,2,true));
+    [[-26,13],[26,-13],[24,15],[-24,-15],[0,24],[3,-24]].forEach(o=>
+      stampEllipse(t.x+o[0],t.y+o[1],5.5,4.2,2,true));
   for(let k=0;k<6;k++){const ang=k/6*Math.PI*2+0.5;
-    stampEllipse(150+Math.cos(ang)*20,110+Math.sin(ang)*15,3.6,2.7,2,true);}
-  stampEllipse(178,126,5,4,2,true);stampEllipse(178,126,1.7,1.4,5,false);
-  for(let k=0;k<44;k++){
-    const x=10+drand()*(MW-20),y=10+drand()*(MH-20);
-    if(Math.hypot(nearestTown(x,y).x-x,nearestTown(x,y).y-y)<19)continue;
-    stampEllipse(x,y,3+srand()*2.4,2.4+srand()*1.8,2,true);}
+    stampEllipse(300+Math.cos(ang)*40,220+Math.sin(ang)*30,5,3.8,2,true);}
+  stampEllipse(356,252,7,5.5,2,true);stampEllipse(356,252,2.2,1.8,5,false);
+  for(let k=0;k<150;k++){
+    const x=12+drand()*(MW-24),y=12+drand()*(MH-24);
+    if(Math.hypot(nearestTown(x,y).x-x,nearestTown(x,y).y-y)<30)continue;
+    stampEllipse(x,y,4.5+srand()*3,3.4+srand()*2.4,2,true);}
   /* buildings: Centro, gimnasio, three casas — plus two outer casas */
   const outerCasaY=[1,1,1,1,1,1,1,1],outerCasaYE=[1,6,1,6,1,1,1,6]; /* keep doors off the road */
   TOWNS.forEach((t,ti)=>{
@@ -3271,12 +3354,17 @@ function genWorld(){
     buildings.push({x:t.x+10,y:t.y+outerCasaYE[ti],w:4,h:3,kind:"casa",town:t.id,label:"",color:"#e6f7ee",roof:t.color});
   });
   /* the three cabañas: small wood huts off the senderos */
-  buildings.push({x:40,y:94,w:4,h:3,kind:"cabana",town:"selva",hut:"quetzal",
+  buildings.push({x:80,y:188,w:4,h:3,kind:"cabana",town:"selva",hut:"quetzal",
     label:"CABAÑA",color:"#c98a5e",roof:"#5e7a36"});
-  buildings.push({x:230,y:92,w:4,h:3,kind:"cabana",town:"volcan",hut:"salamandra",
+  buildings.push({x:460,y:184,w:4,h:3,kind:"cabana",town:"volcan",hut:"salamandra",
     label:"CABAÑA",color:"#a9744f",roof:"#7a3b2a"});
-  buildings.push({x:209,y:175,w:4,h:3,kind:"cabana",town:"montana",hut:"condor",
+  buildings.push({x:418,y:350,w:4,h:3,kind:"cabana",town:"montana",hut:"condor",
     label:"CABAÑA",color:"#b8a88a",roof:"#4a5a44"});
+  /* tunnel mouths: rock faces with a dark arch, one on each side */
+  for(const cv of CAVES)for(const e of [cv.a,cv.b])
+    buildings.push({x:e.x,y:e.y,w:4,h:3,kind:"cueva",town:e.town,cave:cv.id,
+      end:e===cv.a?"a":"b",
+      label:"TÚNEL",color:"#8a7a72",roof:"#5e5049"});
   const inBuilding=(x,y,pad)=>buildings.some(b=>x>=b.x-(pad||0)&&x<b.x+b.w+(pad||0)&&y>=b.y-(pad||0)&&y<b.y+b.h+(pad||0));
   const addDeco=(x,y,kind)=>{x=Math.round(x);y=Math.round(y);
     if(x<1||y<1||x>=MW-1||y>=MH-1||deco.has(x+","+y))return;
@@ -3350,40 +3438,40 @@ function genWorld(){
     addYard(X-8,Y-4,"garden");addYard(X+8,Y-4,"garden");
   });
   /* cabañas get the same courtesy: walkway, garden, fence */
-  stampStreet(42,97,42,99);stampStreet(232,95,232,96);
-  stampStreet(211,178,211,180);
-  [[40,97],[230,95],[209,178]]
-    .forEach(p=>addYard(p[0],p[1],"garden"));
-  [[40,98],[43,98],[230,96],[233,96],[209,179],[212,179]]
-    .forEach(p=>addYard(p[0],p[1],"fence"));
+  for(const b of buildings)if(b.kind==="cabana"){
+    stampStreet(b.x+2,b.y+3,b.x+2,b.y+5);
+    addYard(b.x,b.y+3,"garden");
+    addYard(b.x,b.y+4,"fence");addYard(b.x+3,b.y+4,"fence");}
   /* decoration at the old density over four times the land */
   const decoKinds={granja:["tree","tree","flower","tuft","rock"],desierto:["cactus","cactus","rock","tuft"],
     selva:["tree","tree","tree","flower","tuft"],nieve:["pine","pine","rock","tuft"],
     playa:["palm","palm","flower","rock","tuft"],volcan:["rock","rock","deadTree","tuft"],
     jardin:["tree","flower","flower","tuft","tree"],montana:["pine","pine","rock","tuft","rock"]};
-  for(let i=0;i<12000;i++){const x=Math.floor(drand()*MW),y=Math.floor(drand()*MH);
+  for(let i=0;i<48000;i++){const x=Math.floor(drand()*MW),y=Math.floor(drand()*MH);
     if(tileAt(x,y)!==0||inBuilding(x,y,1))continue;
-    const t=nearestTown(x,y);if(Math.hypot(t.x-x,t.y-y)<10)continue;
+    const t=nearestTown(x,y);if(Math.hypot(t.x-x,t.y-y)<11)continue;
     if(drand()<0.42)addDeco(x,y,choice(decoKinds[t.biome]));}
   /* landmark dressing: lake ring, oasis palms, pond trees, mirador rocks */
   const cluster=(cx,cy,kinds,n,rad)=>{for(let k=0;k<n;k++){
     const ang=k/n*Math.PI*2+cx*0.13;
     addDeco(cx+Math.cos(ang)*rad*(0.8+srand()*0.45),
             cy+Math.sin(ang)*rad*0.72*(0.8+srand()*0.45),kinds[k%kinds.length]);}};
-  cluster(150,110,["tree","flower","tree","tuft"],14,19);
-  cluster(78,132,["palm","palm","flower","tuft"],8,9);
-  cluster(66,88,["tree","tree","flower"],9,9.5);
-  cluster(84,58,["pine","pine","rock"],8,10);
-  cluster(228,30,["palm","flower","palm","rock"],8,12);
-  cluster(268,96,["rock","deadTree","rock"],8,13);
-  cluster(210,158,["rock","deadTree","tuft"],7,10);
-  cluster(150,196,["tree","flower","tuft"],8,12);
-  cluster(252,158,["tree","flower","flower","tuft"],9,10);   /* río norte */
-  cluster(250,192,["flower","tree","flower","tuft"],9,10);   /* río sur */
-  cluster(196,174,["rock","pine","rock","pine"],9,11);       /* cumbre */
-  cluster(172,196,["pine","rock","tuft"],7,10);              /* lago de la montaña */
+  cluster(300,220,["tree","flower","tree","tuft"],26,38);
+  cluster(156,264,["palm","palm","flower","tuft"],14,17);
+  cluster(132,176,["tree","tree","flower"],16,18);
+  cluster(168,116,["pine","pine","rock"],14,19);
+  cluster(456,60,["palm","flower","palm","rock"],14,22);
+  cluster(536,192,["rock","deadTree","rock"],14,24);
+  cluster(420,316,["rock","deadTree","tuft"],12,19);
+  cluster(300,392,["tree","flower","tuft"],14,22);
+  cluster(504,316,["tree","flower","flower","tuft"],16,19);  /* río norte */
+  cluster(500,384,["flower","tree","flower","tuft"],16,19);  /* río sur */
+  cluster(392,348,["rock","pine","rock","pine"],16,20);      /* cumbre */
+  cluster(344,392,["pine","rock","tuft"],12,19);             /* lago de la montaña */
+  cluster(448,120,["palm","flower","tuft"],12,26);
+  cluster(144,204,["tree","flower","tuft"],12,20);
   for(const e of spurEnds)cluster(e.x,e.y,
-    decoKinds[nearestTown(e.x,e.y).biome],5,6.4);
+    decoKinds[nearestTown(e.x,e.y).biome],8,9);
   /* no solid deco hugging a road, plaza or clearing — corridors stay
      walkable and spur clearings can never be pinched shut */
   for(let i=decoList.length-1;i>=0;i--){const d=decoList[i];
@@ -3411,6 +3499,104 @@ function genWorld(){
     [[-2,-6],[2,-6],[-4,6],[4,6],[-11,-2],[11,-2]].forEach((o,i)=>
       dress(t.x+o[0],t.y+o[1],i%2?"tuft":"flower"));
   });
+  /* ---- Natural barriers: the island is a labyrinth of living walls ----
+     Hedgerows, cactus walls, pine forests and rock ridges ring Lago
+     Central in three broken ellipses and spoke outward between the
+     pueblos, with short setos scattered through every territory.
+     Nothing here is a maze wall: every barrier is vegetation or stone
+     with collision, dressed in its biome. Roads, senderos and plazas
+     are never planted, so every path gates through; each ring and
+     spoke also has designed passes (pasos) at staggered places,
+     marked with flowers, so crossing the island means finding your
+     way — through a pass, over a bridge, or under a ridge by tunnel.
+     Barriers never seal a pueblo, a quest spot, a clearing or a
+     tunnel mouth, and no barrier forms a closed loop without a pass. */
+  const mazeGaps=[];
+  const barrierKinds={granja:["tree","tree","rock"],desierto:["cactus","rock","cactus"],
+    selva:["tree","tree","tree"],nieve:["pine","pine","rock"],
+    playa:["palm","rock","palm"],volcan:["rock","deadTree","rock"],
+    jardin:["tree","tree","flower"],montana:["rock","pine","rock"]};
+  const plantBarrier=(x,y,tx,ty,depth)=>{
+    const xi=Math.round(x),yi=Math.round(y);
+    if(xi<2||yi<2||xi>=MW-2||yi>=MH-2)return;
+    const tt=tileAt(xi,yi);
+    if(tt===1||tt===5||tt===3||tt===4)return;   /* roads gate through */
+    if(inBuilding(xi,yi,1))return;
+    const town=nearestTown(xi,yi);
+    if(Math.hypot(town.x-xi,town.y-yi)<24)return;
+    if(questSpotPoints().some(q=>Math.hypot(q.x-xi,q.y-yi)<3.6))return;
+    if(spurEnds.some(e=>Math.hypot(e.x-xi,e.y-yi)<4.5))return;
+    const existing=deco.get(xi+","+yi);
+    if(existing&&existing!=="flower"&&existing!=="tuft")return;
+    if(tt===2)setTile(xi,yi,0);
+    const kinds=barrierKinds[town.biome];
+    let kind=kinds[Math.floor(thash(xi,yi,77)*kinds.length)];
+    if(kind==="flower")kind="tree";
+    deco.set(xi+","+yi,kind);decoList.push({x:xi,y:yi,kind:kind});
+    /* mountain country gets a second rank: a real ridge, not a hedge */
+    if(!depth&&(town.biome==="montana"||town.biome==="volcan"||town.biome==="nieve")
+       &&thash(xi,yi,78)<0.55)
+      plantBarrier(x-ty,y+tx,tx,ty,1);
+  };
+  const CX=300,CY=220;
+  const rings=[[72,54,[-2.2,0.35,1.95]],[118,88,[-0.9,1.15,2.85]],
+               [164,122,[-1.75,0.75,2.3]]];
+  for(const [rx,ry,gapAngles] of rings){
+    const avg=(rx+ry)/2,steps=Math.ceil(Math.PI*2*avg/0.55);
+    for(const ga of gapAngles)
+      mazeGaps.push({x:CX+Math.cos(ga)*rx,y:CY+Math.sin(ga)*ry,
+        tx:-Math.sin(ga),ty:Math.cos(ga)});
+    for(let i=0;i<steps;i++){const a=i/steps*Math.PI*2;
+      const inGap=gapAngles.some(ga=>{
+        let d=Math.abs(a-ga)%(Math.PI*2);if(d>Math.PI)d=Math.PI*2-d;
+        return d<3.4/avg;});
+      if(inGap)continue;
+      plantBarrier(CX+Math.cos(a)*rx,CY+Math.sin(a)*ry,-Math.sin(a),Math.cos(a),0);}}
+  const townAngle=t=>Math.atan2((t.y-CY)/122,(t.x-CX)/164);
+  for(let i=0;i<TOWNS.length;i++){
+    let a0=townAngle(TOWNS[i]),a1=townAngle(TOWNS[(i+1)%TOWNS.length]);
+    while(a1<a0)a1+=Math.PI*2;
+    const a=(a0+a1)/2;
+    const gapRs=[0.60,0.90,1.16].map(r=>r+((i%3)-1)*0.07);
+    for(const gr of gapRs)
+      mazeGaps.push({x:CX+Math.cos(a)*164*gr,y:CY+Math.sin(a)*122*gr,
+        tx:Math.cos(a),ty:Math.sin(a)});
+    for(let r=0.40;r<=1.34;r+=0.55/140){
+      if(gapRs.some(gr=>Math.abs(r-gr)<0.03))continue;
+      plantBarrier(CX+Math.cos(a)*164*r,CY+Math.sin(a)*122*r,
+        Math.cos(a),Math.sin(a),0);}}
+  /* short setos through every territory: local weaving off the roads */
+  for(let n=0;n<110;n++){
+    const cx=24+drand()*(MW-48),cy=24+drand()*(MH-48);
+    const town=nearestTown(cx,cy);
+    if(Math.hypot(town.x-cx,town.y-cy)<36)continue;
+    if(questSpotPoints().some(q=>Math.hypot(q.x-cx,q.y-cy)<12))continue;
+    const ang=drand()*Math.PI,len=16+drand()*17;
+    const dx=Math.cos(ang),dy=Math.sin(ang);
+    const gapAt=(0.3+drand()*0.4)*len;
+    let bad=0,total=0;
+    for(let d=-len/2;d<=len/2;d+=1.1){total++;
+      const x=Math.round(cx+dx*d),y=Math.round(cy+dy*d),tt=tileAt(x,y);
+      if(tt===1||tt===5||tt===3||tt===4||inBuilding(x,y,1))bad++;}
+    if(bad>total*0.25)continue;
+    mazeGaps.push({x:cx+dx*(gapAt-len/2),y:cy+dy*(gapAt-len/2),tx:dx,ty:dy});
+    for(let d=-len/2;d<=len/2;d+=0.55){
+      if(Math.abs(d+len/2-gapAt)<2.3)continue;
+      plantBarrier(cx+dx*d,cy+dy*d,dx,dy,0);}}
+  /* tunnel mouths sit in a cliff face, not on a lawn */
+  for(const b of buildings)if(b.kind==="cueva"){
+    const cliffKind=nearestTown(b.x,b.y).biome==="nieve"?"pine":"rock";
+    for(let x=b.x-1;x<=b.x+4;x++)
+      if(tileAt(x,b.y-1)===0||tileAt(x,b.y-1)===2)addDeco(x,b.y-1,
+        thash(x,b.y,79)<0.3?"deadTree":cliffKind);
+    for(let y=b.y;y<=b.y+2;y++)for(const x of [b.x-1,b.x+4])
+      if(tileAt(x,y)===0||tileAt(x,y)===2)addDeco(x,y,cliffKind);}
+  /* reeds and flowers along every shore and riverbank */
+  for(let i=0;i<9000;i++){
+    const x=Math.floor(drand()*MW),y=Math.floor(drand()*MH);
+    if(tileAt(x,y)!==0||deco.has(x+","+y))continue;
+    if(tileAt(x+1,y)!==3&&tileAt(x-1,y)!==3&&tileAt(x,y+1)!==3&&tileAt(x,y-1)!==3)continue;
+    if(drand()<0.4)addDeco(x,y,drand()<0.55?"tuft":"flower");}
   /* NPCs: guardian + four vecinos per pueblo */
   const skins=["#f2c49b","#c98a5e","#8a5a3b","#ffe0bd"];
   const outfits=["#e76f51","#2a9d8f","#e9c46a","#6a6fd8","#ef476f","#118ab2"];
@@ -3435,7 +3621,7 @@ function genWorld(){
      (old saves stay honest); eighteen more join them — three per route,
      one of them waiting on the sendero. Thirty in all. */
   const placeTrainer=(id,name,team,lv,px,py,route,tn)=>{
-    outer:for(let r=0;r<6;r++)for(let oy=-r;oy<=r;oy++)for(let ox=-r;ox<=r;ox++){
+    outer:for(let r=0;r<14;r++)for(let oy=-r;oy<=r;oy++)for(let ox=-r;ox<=r;ox++){
       const cx=Math.floor(px)+ox,cy=Math.floor(py)+oy;
       if(tileAt(cx,cy)===1&&!inBuilding(cx,cy,0)){px=cx+0.5;py=cy+0.5;break outer}}
     lv=Math.min(lv,nearestTown(px,py).lv+7);
@@ -3453,7 +3639,7 @@ function genWorld(){
     [0.36,0.68].forEach(tt=>{
       let px=lerp(a.x,b.x,tt),py=lerp(a.y,b.y,tt);
       const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy);
-      px+=-dy/L*2.6;py+=dx/L*2.6;
+      px+=-dy/L*3.2;py+=dx/L*3.2;
       placeTrainer("trainer-"+tn,trainerNames[tn],trainerTeams[tn],
         Math.round(lerp(a.lv,b.lv,tt))+3,px,py,i,tn);
       tn++;});}
@@ -3473,7 +3659,7 @@ function genWorld(){
     [0.16,0.84].forEach(tt=>{
       placeTrainer("trainer-"+(12+en),extraNames[en],extraTeams[en],
         Math.round(lerp(a.lv,b.lv,tt))+3,
-        lerp(a.x,b.x,tt)-dy/L*2.6,lerp(a.y,b.y,tt)+dx/L*2.6,i,12+en);
+        lerp(a.x,b.x,tt)-dy/L*3.2,lerp(a.y,b.y,tt)+dx/L*3.2,i,12+en);
       en++;});
     /* Sendero trainers wait mid-arc, except Alba (route 1) and Nadia
        (route 5): at s=0.5 the mist boundary (nearest-pueblo line)
@@ -3482,18 +3668,22 @@ function genWorld(){
        pueblo's land (6+ tiles past the boundary) until it opens. */
     const arc=arcPoint(a,b,[0.5,0.64,0.5,0.5,0.5,0.36,0.5,0.3][i]);
     placeTrainer("trainer-"+(12+en),extraNames[en],extraTeams[en],
-      Math.round(lerp(a.lv,b.lv,0.5))+3,arc.x+arc.px*2.2,arc.y+arc.py*2.2,i,12+en);
+      Math.round(lerp(a.lv,b.lv,0.5))+3,arc.x+arc.px*2.6,arc.y+arc.py*2.6,i,12+en);
     en++;}
   /* sparkling items: the original fourteen (doubled spots, same ids),
      plus one in every spur clearing, on every sendero, and at the
      landmarks. Forty-one in all. */
-  const itemSpots=[[116,160],[80,132],[28,108],[68,52],[152,28],[184,68],[232,76],
-    [256,152],[192,148],[128,196],[60,176],[24,48],[168,100],[216,176]];
+  const itemSpots=[[232,320],[160,264],[56,216],[136,104],[304,56],[368,136],[464,152],
+    [512,304],[384,296],[256,392],[120,352],[48,96],[336,200],[432,352]];
   for(const e of spurEnds)itemSpots.push([Math.floor(e.x),Math.floor(e.y)]);
   for(let i=0;i<TOWNS.length;i++){const p=arcPoint(TOWNS[i],TOWNS[(i+1)%TOWNS.length],0.32);
-    itemSpots.push([Math.floor(p.x+p.px*3.2),Math.floor(p.y+p.py*3.2)]);}
-  itemSpots.push([144,123],[150,96],[166,100],[178,126],
-    [78,140],[70,94],[88,64],[228,40],[268,110]);
+    itemSpots.push([Math.floor(p.x+p.px*4),Math.floor(p.y+p.py*4)]);}
+  itemSpots.push([288,246],[300,192],[332,200],[356,252],
+    [156,280],[140,188],[176,128],[456,80],[536,220],
+    /* new prizes for the bigger, thornier island: by the fords,
+       inside the rings, and at the far ends of the territories */
+    [206,228],[282,98],[392,294],[118,238],[470,330],
+    [96,392],[540,96],[250,160],[360,150],[180,340]);
   itemSpots.forEach((p,i)=>{let[x,y]=p;
     if(!canStand(x+0.5,y+0.5)){
       outer:for(let r=1;r<=8;r++)for(let oy=-r;oy<=r;oy++)for(let ox=-r;ox<=r;ox++){
@@ -3503,16 +3693,16 @@ function genWorld(){
   /* wanderers in half the clearings, signposts in the other half —
      both teach the bigger map: senderos, mist, fast travel */
   const wanderers=[
-    ["La viajera Pía","El sendero es el camino bonito. ¡Hay hierba alta y un entrenador!",
-     "The sendero is the pretty path. Tall grass and a trainer wait there!",
+    ["La viajera Pía","Los setos y las rocas cierran el campo, pero siempre hay un paso con flores. ¡Y los túneles cruzan bajo las montañas!",
+     "Hedges and rocks close the fields, but there is always a pass marked with flowers. And tunnels cross under the mountains!",
      "¡El sendero tiene colores otra vez!",
    "The sendero has colors again!"],
     ["El pescador Nilo","En el Lago Central, en el corazón de la isla, brillan objetos.",
      "At Lago Central, in the island's heart, items sparkle.",
      "Los peces cantan en el lago. ¡Cantan!",
    "The fish sing in the lake. They sing!"],
-    ["La exploradora Uma","Los claros escondidos siempre tienen un objeto brillante.",
-     "Hidden clearings always hide a sparkling item.",
+    ["La exploradora Uma","Los ríos se cruzan por los puentes del camino… o por los vados con flores. Los claros escondidos guardan objetos brillantes.",
+     "Rivers are crossed by road bridges… or by fords marked with flowers. Hidden clearings keep sparkling items.",
      "¡Este claro es mi favorito de todo el círculo!",
    "This clearing is my favorite in the whole circle!"],
     ["El abuelo Ciro","La niebla cierra los pueblos lejanos. Sigue el orden del círculo.",
@@ -3556,26 +3746,35 @@ function genWorld(){
       en:"A hidden clearing near "+town.en+". Sparkling items live here."});}
   });
   /* landmark signposts */
-  [["Lago Central",147.5,122.5,"El corazón de la isla. El Camino del Lago vuelve a La Granja.",
+  [["Lago Central",294.5,244.5,"El corazón de la isla. El Camino del Lago vuelve a La Granja.",
     "The island's heart. The lake path leads back to La Granja."],
-   ["Oasis",75,139,"Agua dulce en el desierto. Los camellos descansan aquí.",
+   ["Oasis",150,278,"Agua dulce en el desierto. Los camellos descansan aquí.",
     "Sweet water in the desert. Camels rest here."],
-   ["Poza de la Selva",66,95,"La poza canta con ranas y capibaras.",
+   ["Poza de la Selva",132,190,"La poza canta con ranas y capibaras.",
     "The pond sings with frogs and capybaras."],
-   ["Lago Helado",84,65,"El hielo es un espejo. Los pingüinos patinan aquí.",
+   ["Lago Helado",168,130,"El hielo es un espejo. Los pingüinos patinan aquí.",
     "The ice is a mirror. Penguins skate here."],
-   ["Bahía",224,38,"La bahía abraza a Pueblo Playa. Huele a sal y a sol.",
+   ["Bahía",448,76,"La bahía abraza a Pueblo Playa. Huele a sal y a sol.",
     "The bay hugs Beach Town. It smells of salt and sun."],
-   ["Mirador del Volcán",264,108,"Desde aquí se ve todo el círculo de pueblos.",
+   ["Mirador del Volcán",528,216,"Desde aquí se ve todo el círculo de pueblos.",
     "From here you can see the whole circle of towns."],
-   ["Camino del Lago",153.5,150,"Al norte: el Lago Central. Al sur: La Granja, tu casa.",
+   ["Camino del Lago",306.5,300,"Al norte: el Lago Central. Al sur: La Granja, tu casa.",
     "North: Lago Central. South: La Granja, your home."],
-   ["Río de las Flores",252.5,183.5,"El río canta junto al jardín. Los patos y las capibaras nadan aquí.",
+   ["Río de las Flores",504.5,366.5,"El río canta junto al jardín. Los patos y las capibaras nadan aquí.",
     "The river sings beside the garden. Ducks and capybaras swim here."],
-   ["La Cumbre",190.5,199.5,"Desde la cumbre se ven los ocho pueblos del círculo.",
+   ["La Cumbre",380.5,398.5,"Desde la cumbre se ven los ocho pueblos del círculo.",
     "From the summit you can see all eight towns of the circle."]]
   .forEach((sg,i)=>npcs.push({id:"sign-"+i,x:sg[1],y:sg[2],name:sg[0],kind:"sign",
     town:nearestTown(sg[1],sg[2]).id,es:sg[3],en:sg[4]}));
+  /* a carved signpost at every tunnel mouth */
+  for(const cv of CAVES)for(const e of [cv.a,cv.b]){
+    const other=e===cv.a?cv.b:cv.a;
+    npcs.push({id:"sign-"+cv.id+"-"+e.town,x:e.x-1.6,y:e.y+4.3,
+      name:cv.name,kind:"sign",town:e.town,
+      es:"«"+cv.name+"». Bajo la montaña, hasta "+townById(other.town).name+
+        ". Lleva una criatura fuerte: en la oscuridad viven criaturas salvajes.",
+      en:cv.en+". Under the mountain to "+townById(other.town).en+
+        ". Bring a strong criatura: wild ones live in the dark."});}
   /* El Silencio waits at home for the finale */
   npcs.push({id:"silencio",x:TOWNS[0].x+0.5,y:TOWNS[0].y-1.6,name:"El Silencio",kind:"silencio",
     skin:"#3a3355",outfit:"#221d3a",hat:"hood"});
@@ -3594,6 +3793,18 @@ function genWorld(){
     if(d.kind==="flower"||d.kind==="tuft")continue;
     if(questSpotPoints().some(p=>Math.hypot(p.x-(d.x+0.5),p.y-(d.y+0.5))<1.8)){
       deco.delete(d.x+","+d.y);decoList.splice(i,1);}}
+  /* every designed pass stays open — no random tree plugs it — and
+     flowers mark its mouth so explorers learn to look for them */
+  for(let i=decoList.length-1;i>=0;i--){const d=decoList[i];
+    if(d.kind==="flower"||d.kind==="tuft")continue;
+    if(d.kind==="fence"||d.kind==="fenceV"||d.kind==="garden")continue;
+    if(mazeGaps.some(g=>Math.hypot(g.x-(d.x+0.5),g.y-(d.y+0.5))<1.7)){
+      deco.delete(d.x+","+d.y);decoList.splice(i,1);}}
+  for(const g of mazeGaps)for(const side of [-1,1]){
+    const fx=Math.round(g.x+g.tx*2.6*side),fy=Math.round(g.y+g.ty*2.6*side);
+    if((tileAt(fx,fy)===0||tileAt(fx,fy)===2)&&!deco.has(fx+","+fy))
+      addDeco(fx,fy,side<0?"flower":"tuft");}
+  rebuildDecoBuckets();
 }
 function isSolid(x,y){
   const tx=Math.floor(x),ty=Math.floor(y),t=tileAt(tx,ty);
@@ -3610,6 +3821,40 @@ function npcVisible(n){
   return true;
 }
 
+/* ---------------- Day & night, on your own clock ----------------
+   The island keeps the player's local time (their time zone): dawn
+   gold, bright day, dusk amber, then a blue night with fireflies
+   and lamp glow. Wall clocks indoors show the same real time. */
+function localDayPhase(){
+  const d=new Date();
+  const h=d.getHours()+d.getMinutes()/60+d.getSeconds()/3600;
+  const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+  let dark;
+  if(h<5)dark=1;
+  else if(h<7.5)dark=1-smooth(5,7.5,h);
+  else if(h<17.5)dark=0;
+  else if(h<20.5)dark=smooth(17.5,20.5,h);
+  else dark=1;
+  const warm=Math.max(
+    h>4.5&&h<9?Math.sin((h-4.5)/4.5*Math.PI):0,
+    h>16&&h<21?Math.sin((h-16)/5*Math.PI):0);
+  const label=h<5?["la madrugada","the small hours","🌙"]
+    :h<7.5?["el amanecer","dawn","🌅"]
+    :h<12?["la mañana","morning","☀️"]
+    :h<14?["el mediodía","midday","☀️"]
+    :h<18?["la tarde","afternoon","🌤️"]
+    :h<20.5?["el atardecer","dusk","🌇"]
+    :["la noche","night","🌙"];
+  const hh=d.getHours(),mm=String(d.getMinutes()).padStart(2,"0");
+  return{h:h,dark:dark,warm:warm,label:label[0],en:label[1],icon:label[2],
+    time:hh+":"+mm,hour:hh,minute:d.getMinutes(),second:d.getSeconds()};}
+function nightTint(ctx,w,h,scale){
+  const ph=localDayPhase();
+  if(ph.warm>0.02){ctx.fillStyle="rgba(255,140,60,"+(ph.warm*0.13*scale)+")";
+    ctx.fillRect(0,0,w,h);}
+  if(ph.dark>0.02){ctx.fillStyle="rgba(14,22,64,"+(ph.dark*0.42*scale)+")";
+    ctx.fillRect(0,0,w,h);}
+  return ph;}
 /* ---------------- World rendering ---------------- */
 const worldC=$("world"),wctx=worldC.getContext("2d");
 const heroC=$("heroLayer"),hctx=heroC.getContext("2d");
@@ -4090,6 +4335,58 @@ function paintBuilding(ctx,b,sx,sy,tp,t){
   const w=G.w,h=G.h,eaveY=G.eaveY,ridgeY=G.ridgeY;
   const seed=b.x*31+b.y*17;
   ctx.save();ctx.translate(sx,sy);
+  if(b.kind==="cueva"){
+    /* a tunnel mouth in a cliff face: layered rock, a dark arch,
+       crystals in the stone, lanterns and a carved sign */
+    ctx.fillStyle="rgba(20,50,40,.25)";
+    ell(ctx,w/2,h+tp*0.12,w*0.58,tp*0.22);ctx.fill();
+    const rockCols=["#6e5f5a","#7d6c66","#5e5049","#8a7a72"];
+    for(let row=0;row<4;row++)for(let i=0;i<5;i++){
+      const bx=w*(0.08+i*0.21)+((row%2)?tp*0.18:-tp*0.06);
+      const by=-tp*0.72+row*tp*0.92;
+      ctx.fillStyle=rockCols[(i+row)%4];
+      ell(ctx,bx,by,tp*0.62,tp*0.52);ctx.fill();
+      ctx.strokeStyle="rgba(40,30,28,.35)";ctx.lineWidth=2;ctx.stroke();
+      ctx.fillStyle="rgba(255,255,255,.13)";
+      ell(ctx,bx-tp*0.18,by-tp*0.18,tp*0.26,tp*0.15);ctx.fill();}
+    /* grass and flowers on the cliff top */
+    for(let i=0;i<7;i++){
+      const gx=w*(0.1+i*0.13);
+      bladeShape(ctx,gx,-tp*0.98,tp*(0.3+thash(seed,i,97)*0.18),tp*0.045,
+        (i-3)*tp*0.03,i%2?"#3fae4a":"#57cc5e");
+      if(i%2){ctx.fillStyle=i%4===1?"#ff8fab":"#ffd94d";
+        ell(ctx,gx+tp*0.08,-tp*1.24,tp*0.055,tp*0.055);ctx.fill();}}
+    /* the arch */
+    const ax=w/2;
+    ctx.fillStyle="#17121f";
+    ctx.beginPath();ctx.moveTo(ax-tp*0.78,h);
+    ctx.lineTo(ax-tp*0.78,h-tp*1.55);
+    ctx.arc(ax,h-tp*1.55,tp*0.78,Math.PI,0);
+    ctx.lineTo(ax+tp*0.78,h);ctx.closePath();ctx.fill();
+    ctx.fillStyle="rgba(155,231,255,.16)";
+    ell(ctx,ax,h-tp*1.15,tp*0.42,tp*0.62);ctx.fill();
+    ctx.strokeStyle="#4a3f3a";ctx.lineWidth=tp*0.1;ctx.stroke();
+    /* crystals glinting in the rock */
+    [[0.16,0.5],[0.84,0.35],[0.74,1.15]].forEach((q,i)=>{
+      ctx.fillStyle=["#9be7ff","#c77dff","#ff8fab"][i];
+      poly(ctx,[[w*q[0]-tp*0.09,h-tp*q[1]],[w*q[0],h-tp*q[1]-tp*0.3],
+        [w*q[0]+tp*0.09,h-tp*q[1]]]);ctx.fill();});
+    /* lanterns flanking the mouth */
+    [-1,1].forEach(d=>{
+      const lx=ax+d*tp*1.12;
+      ctx.fillStyle="rgba(255,201,92,.3)";
+      ell(ctx,lx,h-tp*0.85,tp*0.42,tp*0.42);ctx.fill();
+      ctx.fillStyle="#3a3355";rr(ctx,lx-tp*0.13,h-tp*1.05,tp*0.26,tp*0.36,tp*0.05);ctx.fill();
+      ctx.fillStyle="#ffd94d";ell(ctx,lx,h-tp*0.87,tp*0.08,tp*0.11);ctx.fill();
+      ctx.fillStyle="#5e5049";rr(ctx,lx-tp*0.05,h-tp*0.69,tp*0.1,tp*0.69,tp*0.03);ctx.fill();});
+    /* carved sign over the arch */
+    ctx.font="700 "+Math.max(11,tp*0.34)+"px Fredoka,sans-serif";
+    ctx.textAlign="center";ctx.textBaseline="alphabetic";
+    const tw2=ctx.measureText(b.label).width+22;
+    ctx.fillStyle="#3a3355";rr(ctx,w/2-tw2/2,-tp*0.52,tw2,tp*0.5,tp*0.16);ctx.fill();
+    ctx.strokeStyle="#ffd94d";ctx.lineWidth=2.4;ctx.stroke();
+    ctx.fillStyle="#fff7df";ctx.fillText(b.label,w/2,-tp*0.52+tp*0.37);
+    ctx.restore();return;}
   /* ground shadow spilling south-east + contact shadow */
   ctx.fillStyle="rgba(20,50,40,.18)";
   ell(ctx,w/2+tp*0.22,h+tp*0.16,w*0.58,tp*0.26);ctx.fill();
@@ -4391,6 +4688,7 @@ function drawBuilding(ctx,b,sx,sy,tp,t){
     buildingSprites.set(key,sp);
   }
   ctx.drawImage(sp,sx-sp._px,sy-sp._pt,sp._w,sp._h);
+  if(b.kind==="cueva")return;
   /* live chimney smoke */
   const G=buildingGeom(b,tp),seed=b.x*31+b.y*17;
   const chx=sx+G.w*0.72,chBaseY=sy+(G.flat?tp*0.3:G.ridgeY+tp*0.34),
@@ -4843,6 +5141,22 @@ function paintTile(ctx,x,y,sx,sy,tp,town,t,nb,gt){
        if(dy===0&&dx!==0&&dx!==1)rr(ctx,sx+tp*0.18,sy+tp*0.94,tp*0.64,tp*0.09,tp*0.04),ctx.fill();
        else if(dx===0&&dy!==0&&dy!==1)rr(ctx,sx+tp*0.94,sy+tp*0.18,tp*0.09,tp*0.64,tp*0.04),ctx.fill();}}
     /* path-edge grass fringe paints live in drawGrassSway */
+    /* where the road meets a river, it crosses as a wooden bridge */
+    if(nU===3||nD===3||nL===3||nR===3){
+      const horiz=nL===3||nR===3;
+      ctx.fillStyle="#a9744f";ctx.fillRect(sx,sy,tp+1,tp+1);
+      ctx.fillStyle="#c98a5e";
+      for(let i=0;i<3;i++)
+        if(horiz)ctx.fillRect(sx,sy+tp*(0.08+i*0.32),tp+1,tp*0.2);
+        else ctx.fillRect(sx+tp*(0.08+i*0.32),sy,tp*0.2,tp+1);
+      ctx.strokeStyle="rgba(84,52,28,.65)";ctx.lineWidth=2.2;
+      for(let i=1;i<3;i++){ctx.beginPath();
+        if(horiz){ctx.moveTo(sx,sy+tp*i/3);ctx.lineTo(sx+tp,sy+tp*i/3);}
+        else{ctx.moveTo(sx+tp*i/3,sy);ctx.lineTo(sx+tp*i/3,sy+tp);}
+        ctx.stroke();}
+      ctx.fillStyle="#7a4a26";
+      if(horiz){ctx.fillRect(sx,sy,tp+1,tp*0.09);ctx.fillRect(sx,sy+tp*0.91,tp+1,tp*0.09);}
+      else{ctx.fillRect(sx,sy,tp*0.09,tp+1);ctx.fillRect(sx+tp*0.91,sy,tp*0.09,tp+1);}}
   }else if(t===5){ /* plaza: cobblestones with grout + accent stones */
     ctx.fillStyle=A.plaza[0];ctx.fillRect(sx,sy,tp+1,tp+1);
     for(let cy2=0;cy2<2;cy2++)for(let cx2=0;cx2<2;cx2++){
@@ -5111,7 +5425,7 @@ function eraseOccluders(ctx,ex,feetY,tp){
   for(const b of buildings){
     if(b.y+b.h<=feetY+0.02||ex<b.x-1.1||ex>b.x+b.w+1.1)continue;
     poly(ctx,buildingOutline(b,tp,camX,camY));ctx.fill();}
-  for(const d of decoList){
+  for(const d of decoNear(ex,feetY,3)){
     if(d.kind==="flower"||d.kind==="tuft")continue;
     if(d.y+0.88<=feetY+0.02||Math.abs(ex-(d.x+0.5))>1.15||d.y>feetY+2.2)continue;
     const cx=(d.x+0.5)*tp-camX,cy=(d.y+0.55)*tp-camY;
@@ -5296,7 +5610,7 @@ function drawWorld(){
     if(tileAt(gx,gy)!==2)continue;
     const tx=gx,ty=gy;
     ents.push({y:ty+1.02,fn:()=>drawGrassVeilTile(ctx,tx,ty,tp)});}
-  for(const d of decoList){
+  for(const d of decoNear((x0+x1)/2,(y0+y1)/2,Math.max(x1-x0,y1-y0)/2+3)){
     if(d.x>=x0-1&&d.x<=x1+1&&d.y>=y0-2&&d.y<=y1+1)
       ents.push({y:d.y+((d.kind==="flower"||d.kind==="tuft")?0.72:0.88),fn:()=>
         drawDeco(ctx,d.kind,(d.x+0.5)*tp-camX,(d.y+0.55)*tp-camY,tp,gameT,
@@ -5358,6 +5672,27 @@ function drawWorld(){
   ctx.fillStyle=vg;ctx.fillRect(0,0,VW,VH);
   if(encounterFlash>0){ctx.fillStyle="rgba(255,255,255,"+encounterFlash+")";
     ctx.fillRect(0,0,VW,VH);}
+  /* day & night on the player's clock: dusk gold, blue night,
+     lamp halos and fireflies over the grass */
+  const dayPh=nightTint(ctx,VW,VH,1);
+  if(dayPh.dark>0.2){
+    for(const d of decoNear((x0+x1)/2,(y0+y1)/2,Math.max(x1-x0,y1-y0)/2+3)){
+      if(d.kind!=="lamp")continue;
+      const lx=(d.x+0.5)*tp-camX,ly=(d.y-0.35)*tp-camY;
+      const glow=ctx.createRadialGradient(lx,ly,2,lx,ly,tp*2.1);
+      glow.addColorStop(0,"rgba(255,214,120,"+(0.5*dayPh.dark)+")");
+      glow.addColorStop(1,"rgba(255,214,120,0)");
+      ctx.fillStyle=glow;ctx.fillRect(lx-tp*2.1,ly-tp*2.1,tp*4.2,tp*4.2);}
+    if(!reducedMotion())
+      for(let gy=y0;gy<=y1;gy+=2)for(let gx=x0;gx<=x1;gx+=2){
+        const hh=thash(gx,gy,121);if(hh>0.16)continue;
+        const fx=(gx+0.5+Math.sin(gameT*0.7+hh*40)*0.8)*tp-camX;
+        const fy=(gy+0.4+Math.cos(gameT*0.9+hh*31)*0.5)*tp-camY;
+        const tw=0.35+0.65*Math.abs(Math.sin(gameT*1.6+hh*50));
+        ctx.fillStyle="rgba(255,240,160,"+(dayPh.dark*tw*0.9)+")";
+        ell(ctx,fx,fy,2.6,2.6);ctx.fill();
+        ctx.fillStyle="rgba(255,240,160,"+(dayPh.dark*tw*0.22)+")";
+        ell(ctx,fx,fy,7,7);ctx.fill();}}
   /* ---- hero layer: always full color over the (maybe gray) world ---- */
   const octx=hctx;octx.setTransform(DPR,0,0,DPR,0,0);
   octx.clearRect(0,0,VW,VH);
@@ -5402,6 +5737,8 @@ function drawWorld(){
          walking:playerMoving,backpack:S.dir==="up"}),gameT)});
     heroEnts.sort((a,b)=>a.y-b.y).forEach(e=>{e.fn();
       eraseOccluders(octx,e.x,e.y,tp);eraseGrassVeil(octx,e.x,e.y,tp,e.char);});}
+  /* people share the night, a little more gently */
+  nightTint(octx,VW,VH,0.45);
   /* objective arrow (guidance stays in color) */
   const obj=currentObjective();
   if(obj&&obj.x!==undefined&&!obj.inside&&mode==="world"){
@@ -5472,10 +5809,14 @@ function currentObjective(){
 function updateHUD(){
   const t=interior?townById(interior.town):nearestTown(S.px,S.py);
   const near=interior||Math.hypot(t.x-S.px,t.y-S.py)<12;
-  $("townPill").textContent=interior
-    ?({centro:"✚ Centro",gimnasio:"★ Gimnasio",casa:"🏠 Casa",cabana:"🏚️ Cabaña"}[interior.kind]
-      +" · "+t.name)
-    :near?("🏡 "+t.name):"🛤️ El camino · The road";
+  const dayPh=localDayPhase();
+  $("townPill").textContent=(interior
+    ?(interior.kind==="casa"?"🏠 Casa"
+      :(interior.kind==="cueva"?"🕳️ "+caveById(interior.hut).name
+        :{centro:"✚ Centro",gimnasio:"★ Gimnasio",cabana:"🏚️ Cabaña"}[interior.kind])
+        +(interior.kind==="cueva"?"":" · "+t.name))
+    :near?("🏡 "+t.name):"🛤️ El camino · The road")
+    +"  "+dayPh.icon+" "+dayPh.time;
   $("medalRow").textContent=TOWNS.map(tw=>S.medallas.includes(tw.id)?"★":"☆").join(" ");
   const o=currentObjective();
   $("objective").innerHTML="🎯 "+o.es+'<span class="en">'+o.en+"</span>";
@@ -5657,6 +5998,8 @@ function showMap(){
    +'<div class="mapSide"><div class="mapLegend">★ Medalla ganada · ☆ por ganar · 🔒 sin visitar<br>'
    +'🌈 Color = palabras salvadas · gris = El Silencio las robó<br>'
    +'🛤️ Senderos y claros esconden objetos · Side paths hide items<br>'
+   +'🌿 Setos y rocas cierran el campo: busca pasos con flores · Hedges close the fields: find flower-marked passes<br>'
+   +'🕳️ Túneles bajo las montañas unen pueblos vecinos · Tunnels under the mountains join neighbor towns<br>'
    +'🏚️ Cabañas escondidas guardan criaturas únicas · Hidden huts hold unique criaturas<br>'
    +'❗ Ayuda a cada pueblo y su guardián te recibirá · Help each town and its guardian will receive you<br>'
    +'Toca un pueblo visitado en el mapa para viajar. <span style="opacity:.8">Tap a visited town to fast-travel.</span></div>'
@@ -6380,7 +6723,8 @@ function showHelp(fromTitle){
    +"👆 Toca <b>fuera de un cuadro o menú</b> para cerrarlo.<br>"
    +"💬 <b>Toca a una persona</b>, un letrero, una puerta, un objeto brillante, un árbol o el agua y Pollito caminará hasta ahí para hablar, entrar o decirte qué es <b>en español y en inglés</b>. Tocar el suelo vacío no hace nada. De cerca, mira algo y toca el botón de acción (o E): cambia según lo que miras — <b>¡Hablar!</b>, <b>¡Leer!</b>, <b>¡Entrar!</b>, <b>¡Recoger!</b> o <b>¡Mirar!</b><br>"
    +"🌿 En la <b>hierba alta</b> viven criaturas salvajes. ¡Camina por ella!<br>"
-   +"🛤️ Cada camino tiene un <b>sendero</b> bonito y <b>claros escondidos</b> con objetos y entrenadores. En el centro está el <b>Lago Central</b>. ¡Explora!<br>"
+   +"🕐 La isla vive en <b>tu hora</b>: amanecer, día, atardecer y noche con luciérnagas. Los relojes de las casas marcan tu hora de verdad.<br>"
+   +"🛤️ La isla es enorme y está cerrada por <b>setos, rocas y ríos</b>: busca los <b>pasos con flores</b>, cruza los ríos por los <b>puentes</b> o los <b>vados</b>, y bajo las montañas hay <b>túneles</b> con criaturas de la oscuridad. Cada camino tiene un <b>sendero</b> bonito y <b>claros escondidos</b>. En el centro está el <b>Lago Central</b>. ¡Explora!<br>"
    +"⚔️ En batalla, tus ataques son <b>palabras en español</b>. Responde bien y el ataque es ¡súper fuerte!<br>"
    +"⭐ Ataque débil (★) = pregunta fácil, con <b>cognados</b>. Ataque fuerte (★★★★) = pregunta difícil. ¡Tú eliges el riesgo!<br>"
    +"🌽 Para <b>atrapar</b>, responde la pregunta y lanza una bola de maíz. Debilita primero a la criatura.<br>"
@@ -6390,7 +6734,7 @@ function showHelp(fromTitle){
    +"★ Gana las <b>8 medallas</b> de los guardianes de los ocho pueblos. Cada medalla devuelve palabras robadas por <b>El Silencio</b>.<br>"
    +"🌈 Sin medalla, un pueblo está en <b>blanco y negro</b> y su música suena apagada — pero su <b>gente</b> y los <b>objetos brillantes</b> guardan su color. Gana la medalla y todo el <b>color y la música</b> vuelven. 🌫️ La niebla de El Silencio cierra los caminos a pueblos demasiado lejanos: sigue el orden del círculo.<br>"
    +"🏡 Al final… <b>vuelve a casa</b>. El círculo se cierra.<br><br>"
-   +'<span style="color:#5b7a76">Your character is yours: set your name and change your hair, skin and clothes in Pause or at any Centro. Drag anywhere to move (the floating joystick appears under your thumb), or use arrows/WASD. Tap a person, sign, door, sparkling item, tree, or the water and Pollito walks over to talk, enter, or tell you what it is in Spanish and English — tapping empty ground does nothing. Up close, face something and press the action button (or E): it changes with what you face — Talk, Read, Enter, Pick up, or Look. Tall grass hides wild criaturas. Every road has a pretty sendero and hidden clearings with items and trainers, and Lago Central sits in the island\'s heart — explore! '
+   +'<span style="color:#5b7a76">Your character is yours: set your name and change your hair, skin and clothes in Pause or at any Centro. Drag anywhere to move (the floating joystick appears under your thumb), or use arrows/WASD. Tap a person, sign, door, sparkling item, tree, or the water and Pollito walks over to talk, enter, or tell you what it is in Spanish and English — tapping empty ground does nothing. Up close, face something and press the action button (or E): it changes with what you face — Talk, Read, Enter, Pick up, or Look. Tall grass hides wild criaturas. The island keeps your local time: dawn, day, dusk, and firefly night, and house clocks show your real time. The island is huge and closed in by hedges, rocks, and rivers: look for passes marked with flowers, cross rivers by bridges or fords, and tunnels under the mountains hide dark criaturas. Every road has a pretty sendero and hidden clearings, and Lago Central sits in the island\'s heart — explore! '
    +"Tap outside any text box or menu to close it. Your battle moves are Spanish words — answer right for a super attack! Answer to throw a maíz ball and catch. "
    +"Heal free at each Centro — walk into the door to enter, walk over the mat to leave. Houses are visitable too, and sometimes someone inside knows the town's secret. Every town has a problem: lost eggs, a thief monkey, silent bells… Help its people (look for the !), explore its whole territory — sometimes the clue is inside a house — and the gym opens; inside, trainers guard the guardian. Hidden huts on the paths keep big criaturas found nowhere else — help the hut folk and they join you. Win 8 medals to restore the words El Silencio stole. A town without its medal is black-and-white with muffled music — but its people and sparkling items keep their color. Win the medal and all the color and music return. The Silence's mist blocks roads to towns too far ahead, so follow the circle… then come home.</span></div>"
    +'<button class="bigbtn" onclick="'+(fromTitle?"closePanelToTitle()":"closePanel()")+'">¡Entendido! · Got it!</button>',
@@ -6488,11 +6832,11 @@ $("btnPause").addEventListener("click",()=>{audioInit();sfx("blip");showPause()}
 let interior=null;            /* {kind,town,hut,rx,ry,W,H,people,props} */
 let burroPos=null;
 const HUTS={
- quetzal:{town:"selva",person:"Doña Alba",sp:"quetzal",lv:15,x:42,y:97.6,
+ quetzal:{town:"selva",person:"Doña Alba",sp:"quetzal",lv:15,x:82,y:191.6,
    skin:"#8a5a3b",outfit:"#2ea84f",hat:"bun"},
- salamandra:{town:"volcan",person:"El ermitaño Tomás",sp:"salamandra",lv:28,x:232,y:95.6,
+ salamandra:{town:"volcan",person:"El ermitaño Tomás",sp:"salamandra",lv:28,x:462,y:187.6,
    skin:"#c98a5e",outfit:"#8a4a5e",hat:"cap"},
- condor:{town:"montana",person:"Don Aurelio",sp:"condor",lv:36,x:211,y:178.6,
+ condor:{town:"montana",person:"Don Aurelio",sp:"condor",lv:36,x:420,y:353.6,
    skin:"#f2c49b",outfit:"#7a8a5e",hat:"cap"}};
 const HUT_OF_SPECIES={quetzal:"selva",salamandra:"volcan",condor:"montana"};
 const GYM_TRAINERS={
@@ -7128,7 +7472,7 @@ function questObjective(town){
 }
 
 /* ---------- interiors ---------- */
-const ROOM_SIZES={centro:[13,9],gimnasio:[13,11],casa:[11,8],cabana:[11,8]};
+const ROOM_SIZES={centro:[13,9],gimnasio:[13,11],casa:[11,8],cabana:[11,8],cueva:[13,22]};
 /* Some quests send you inside a casa to talk to someone who knows
    something: la tía Lupita saw the hen hide the eggs, la marinera
    Coral saw the crab drag Alma's shoe, la campanera Petra knows the
@@ -7284,6 +7628,47 @@ function buildInterior(kind,townId,hutId){
     prop(1.25,5.7,1.15,0.95,"🪑","la silla","the chair",
       "Una silla junto al fuego. El mejor lugar de la cabaña.",
       "A chair by the fire. The best seat in the hut.","chair");
+  }else if(kind==="cueva"){
+    const cv=caveById(hutId),flip=CAVES.indexOf(cv)%2===1;
+    /* winding passage: rock bars with alternating gaps, so the way
+       through zigzags like the old tunnels. South mouth at the
+       bottom, north mouth at the top. */
+    const bars=[[5,flip],[9,!flip],[13,flip],[17,!flip]];
+    for(const [by,gapRight] of bars)
+      prop(gapRight?0.4:4.6,by,gapRight?8.2:8.0,1.15,"🪨","la pared de roca","the rock wall",
+        "Es una pared de roca del túnel. El camino sigue por el hueco, al otro lado.",
+        "It's a rock wall in the tunnel. The way goes through the gap, on the other side.","rockwall");
+    people.push({id:"cave-"+cv.id,kind:"caveTrainer",name:cv.trainer,
+      town:townId,cave:cv.id,team:cv.team,
+      x:flip?3.4:W-3.4,y:11.2,skin:"#c98a5e",outfit:"#5e5049",hat:"cap"});
+    prop(1.1,19.6,1.7,1.1,"💎","los cristales","the crystals",
+      "Cristales de la cueva. Brillan con luz propia, como palabras dormidas.",
+      "Cave crystals. They shine with their own light, like sleeping words.","crystal");
+    prop(W-2.9,2.6,1.8,1.1,"💎","los cristales","the crystals",
+      "Más cristales, cerca de la salida norte. La luz del día los despierta.",
+      "More crystals, near the north exit. Daylight wakes them.","crystal");
+    prop(flip?W-3.1:1.2,7.2,2.0,1.25,"💧","el lago subterráneo","the underground lake",
+      "Un lago subterráneo, quieto y frío. Una gota cae: «plip… plip…».",
+      "An underground lake, still and cold. A drop falls: 'plip… plip…'.","pool");
+    prop(flip?1.3:W-2.6,15.2,1.4,1.5,"🪨","la estalagmita","the stalagmite",
+      "Es una estalagmita: la cueva la hizo gota a gota, durante mil años.",
+      "It's a stalagmite: the cave made it drop by drop, over a thousand years.","stalagmite");
+    prop(2.2,20.4,0.9,1.1,"🏮","la linterna","the lantern",
+      "Una linterna del túnel. Alguien cuida este camino oscuro.",
+      "A tunnel lantern. Someone looks after this dark road.","lantern");
+    prop(W-3.1,4.2,0.9,1.1,"🏮","la linterna","the lantern",
+      "Otra linterna. Su luz dice: «por aquí, viajero».",
+      "Another lantern. Its light says: 'this way, traveler'.","lantern");
+    prop(W/2-2.6,18.6,1.15,1.0,"🪧","el letrero del túnel","the tunnel sign",
+      "«"+cv.name+"». Al sur: "+townById(cv.a.town).name+". Al norte: "+
+        townById(cv.b.town).name+". En la oscuridad viven criaturas salvajes.",
+      cv.en+". South: "+townById(cv.a.town).en+". North: "+
+        townById(cv.b.town).en+". Wild criaturas live in the dark.","cavesign");
+    /* the sparkling prize, tucked in an alcove off the passage */
+    prop(flip?1.4:W-2.8,11.0,1.3,1.0,"✨","algo brillante","something sparkling",
+      "Algo brilla entre las rocas…","Something sparkles among the rocks…","caveitem");
+    props[props.length-1].item={id:"item-cave-"+cv.id,
+      kind:cv.item.kind,amount:cv.item.amount};
   }
   return{kind:kind,town:townId,hut:hutId||null,W:W,H:H,people:people,props:props};
 }
@@ -7296,6 +7681,22 @@ function enterInterior(b){
       en:gate.en+(obj?" Meanwhile: "+obj.en+".":"")}]);
     return;}
   cancelControls();
+  if(b.kind==="cueva"){
+    const cv=caveById(b.cave);
+    interior=buildInterior("cueva",b.town,b.cave);
+    interior.rx=cv.a.x+2;interior.ry=cv.a.y+3.55;      /* south mouth */
+    interior.rx2=cv.b.x+2;interior.ry2=cv.b.y+3.55;    /* north mouth */
+    S.inside={kind:"cueva",town:b.town,hut:b.cave,
+      rx:interior.rx,ry:interior.ry,rx2:interior.rx2,ry2:interior.ry2};
+    if(b.end==="a"){S.px=interior.W/2;S.py=interior.H-0.9;S.dir="up";}
+    else{S.px=interior.W/2;S.py=2.6;S.dir="down";}
+    followerTrail=[];followerPos=null;camX=0;camY=0;
+    encounterCooldown=Math.max(encounterCooldown,10);
+    sfx("blip");save();updateHUD();
+    toast("🕳️ "+cv.name+" — bajo la montaña",
+      cv.en+" — wild criaturas live in the dark. The far mouth is "+
+      (b.end==="a"?"north":"south")+".");
+    return;}
   interior=buildInterior(b.kind,b.town,b.hut);
   interior.rx=b.x+b.w/2;interior.ry=b.y+b.h+0.55;
   S.inside={kind:b.kind,town:b.town,hut:b.hut||null,rx:interior.rx,ry:interior.ry};
@@ -7307,20 +7708,34 @@ function enterInterior(b){
   toast(names[b.kind]+" — "+town.name,
     b.kind==="gimnasio"?"Beat the trainers, then the guardian!":null);
 }
-function exitInterior(){
+function exitInterior(which){
   if(!interior)return;
+  const dest=(interior.kind==="cueva"&&which==="norte")
+    ?{x:interior.rx2,y:interior.ry2}:{x:interior.rx,y:interior.ry};
+  /* the mist rules the far mouth too: a tunnel never smuggles you
+     into a pueblo El Silencio has closed */
+  if(interior.kind==="cueva"&&!S.flags.completed&&
+     TOWNS.indexOf(nearestTown(dest.x,dest.y))>allowedTownIdx()){
+    const req=nextMedallaTown();
+    S.py=which==="norte"?2.8:interior.H-1.8;S.dir=which==="norte"?"down":"up";
+    dialogue([{name:"🌫️ La niebla · The mist",
+      es:"La niebla de El Silencio llena la salida del túnel… Gana la "+
+        req.medalla+" de "+req.name+" primero.",
+      en:"The Silence's mist fills the tunnel exit… Win the "+
+        req.medalla+" ("+req.en+") first."}]);
+    return;}
   cancelControls();
   /* nobody may seal a doorway: anyone standing on (or crowding) the
      exit tile steps aside to the nearest clear spot before you
      come out, so leaving a house can never trap you */
   for(const n of npcs){
     if(!npcVisible(n))continue;
-    if(Math.hypot(n.x-interior.rx,n.y-interior.ry)>=1.05)continue;
+    if(Math.hypot(n.x-dest.x,n.y-dest.y)>=1.05)continue;
     let best=null,bestD=1e9;
     for(let r=1.1;r<=3.2&&!best;r+=0.35)
       for(let k=0;k<16;k++){
-        const a=k/16*Math.PI*2,cx=interior.rx+Math.cos(a)*r,
-          cy=interior.ry+Math.sin(a)*r*0.8+0.3;
+        const a=k/16*Math.PI*2,cx=dest.x+Math.cos(a)*r,
+          cy=dest.y+Math.sin(a)*r*0.8+0.3;
         if(!canStand(cx,cy))continue;
         if(buildings.some(b=>Math.hypot(b.x+b.w/2-cx,b.y+b.h+0.55-cy)<1.05))continue;
         if(npcs.some(m=>m!==n&&npcVisible(m)&&Math.hypot(m.x-cx,m.y-cy)<0.9))continue;
@@ -7328,8 +7743,12 @@ function exitInterior(){
         if(d<bestD){bestD=d;best={x:cx,y:cy};}}
     if(best){n.x=best.x;n.y=best.y;}
   }
-  S.px=interior.rx;S.py=interior.ry;S.dir="down";
+  const wasCave=interior.kind==="cueva";
+  S.px=dest.x;S.py=dest.y;S.dir="down";
   interior=null;S.inside=null;
+  if(wasCave&&S.qdata.burro&&qStage("montana")===1)
+    burroPos=canStand(dest.x+1.7,dest.y+0.5)
+      ?{x:dest.x+1.7,y:dest.y+0.5}:{x:dest.x,y:dest.y+1.2};
   followerTrail=[];followerPos=null;camX=0;camY=0;
   sfx("blip");save();updateHUD();
 }
@@ -7337,6 +7756,7 @@ function restoreInterior(){
   if(!S.inside)return;
   interior=buildInterior(S.inside.kind,S.inside.town,S.inside.hut);
   interior.rx=S.inside.rx;interior.ry=S.inside.ry;
+  interior.rx2=S.inside.rx2;interior.ry2=S.inside.ry2;
   if(S.px<0.5||S.px>interior.W-0.5||S.py<1||S.py>interior.H){
     S.px=interior.W/2;S.py=interior.H-0.7;}
   followerTrail=[];followerPos=null;
@@ -7344,13 +7764,20 @@ function restoreInterior(){
 function interiorSolid(x,y){
   if(!interior)return false;
   const r=0.3;
-  if(x<0.65||x>interior.W-0.65||y<1.75)return true;
+  if(x<0.65||x>interior.W-0.65)return true;
+  if(y<1.75&&!(interior.kind==="cueva"&&Math.abs(x-interior.W/2)<0.85&&y>0.85))
+    return true;
   if(y>interior.H-0.25&&Math.abs(x-interior.W/2)>0.85)return true;
   for(const p of interior.props)
     if(x+r>p.x&&x-r<p.x+p.w&&y+r>p.y&&y-r<p.y+p.h)return true;
   return false;
 }
 function interiorView(){
+  if(interior.kind==="cueva"){
+    /* the tunnel is taller than the screen: the camera follows you */
+    const tp=clamp(Math.min(VW/(interior.W+1.6),VH/12.5),30,64);
+    const oy=clamp(VH/2-S.py*tp,VH-(interior.H+0.8)*tp,tp*1.9);
+    return{tp:tp,ox:(VW-interior.W*tp)/2,oy:oy};}
   const tp=clamp(Math.min(VW/(interior.W+1.6),VH/(interior.H+3.2)),30,76);
   return{tp:tp,ox:(VW-interior.W*tp)/2,oy:(VH-interior.H*tp)/2+tp*0.4};
 }
@@ -7405,6 +7832,18 @@ function talkInteriorPerson(p){
     dialogue([{name:p.name,es:"«"+l[0]+"»",en:l[1]}]);return;}
   if(p.kind==="casaQuest"){casaQuestTalk(p);return;}
   if(p.kind==="hutPerson"){hutTalk(p.hut);return;}
+  if(p.kind==="caveTrainer"){
+    const cv=caveById(p.cave);
+    if(S.trainers[p.id]){
+      dialogue([{name:p.name,
+        es:"«El túnel es tuyo, viajero. Los cristales cantan bajito… ¿los oyes?»",
+        en:"The tunnel is yours, traveler. The crystals sing softly… can you hear them?"}]);return;}
+    dialogue([{name:p.name,
+      es:"«¡Alto! Soy "+p.name+", y cuido el "+cv.name+". Para pasar bajo la montaña, primero luchas conmigo. ¡En la oscuridad, las palabras brillan más!»",
+      en:"Stop! I'm "+p.name+", keeper of the "+cv.en+". To pass under the mountain, you battle me first!"}],
+      ()=>startBattle({kind:"trainer",name:p.name,biome:town.biome,npcId:p.id,
+        team:p.team.map(t=>newMon(t[0],t[1]))}));
+    return;}
   if(p.kind==="gymTrainer"){
     if(S.trainers[p.id]){
       dialogue([{name:p.name,es:"«¡Buena lucha! El guardián te espera al fondo.»",
@@ -7445,7 +7884,8 @@ function interiorFacing(){
       interior.W-2.2,4.6,2.1,0.25);
   for(const pr of interior.props)
     consider({kind:"prop",label:pr.es,verbEs:"Mirar",verbEn:"Look",icon:"🔎",
-      run:()=>inspectSay(pr)},pr.x+pr.w/2,pr.y+pr.h/2,2.0,-0.6);
+      run:pr.item?()=>inspectItem(pr.item):()=>inspectSay(pr)},
+      pr.x+pr.w/2,pr.y+pr.h/2,2.0,-0.6);
   /* no exit label at all: the door mat art is the sign, and walking
      south through it leaves */
   cands.push({kind:"room",label:"la sala",verbEs:"Mirar",verbEn:"Look",icon:"🔎",score:9,
@@ -7853,6 +8293,78 @@ function paintInteriorProp(ctx,pr,sx,sy,w,h,tp,town){
       ctx.fillStyle="#fff7df";starPath(ctx,cx+tp*0.2,base-tp*1.03,tp*0.1);ctx.fill();
     }
     break;}
+  case "rockwall":{
+    /* a jagged rock bar: layered boulders with crystal glints */
+    const n=Math.max(3,Math.round(w/(tp*0.85)));
+    for(let i=0;i<n;i++){
+      const bx=sx+w*(i+0.5)/n,br=w/n*0.62;
+      const bh=h*(0.82+thash(i,Math.round(sy),91)*0.35);
+      ctx.fillStyle=i%2?"#6e5f5a":"#7d6c66";
+      ell(ctx,bx,base-bh*0.42,br,bh*0.55);ctx.fill();
+      ctx.strokeStyle="rgba(40,30,28,.4)";ctx.lineWidth=2;ctx.stroke();
+      ctx.fillStyle="rgba(255,255,255,.16)";
+      ell(ctx,bx-br*0.3,base-bh*0.68,br*0.42,bh*0.2);ctx.fill();
+      if(thash(i,Math.round(sx),92)>0.62){
+        ctx.fillStyle="#9be7ff";
+        poly(ctx,[[bx,base-bh*0.95],[bx+tp*0.09,base-bh*0.6],[bx-tp*0.09,base-bh*0.6]]);
+        ctx.fill();}}
+    break;}
+  case "stalagmite":{
+    ctx.fillStyle="#7d6c66";
+    poly(ctx,[[sx,base],[cx,base-h],[sx+w,base]]);ctx.fill();
+    ctx.strokeStyle="rgba(40,30,28,.4)";ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle="rgba(255,255,255,.18)";
+    poly(ctx,[[cx-tp*0.06,base-h*0.92],[cx,base-h],[cx+tp*0.1,base-h*0.4],
+      [cx-tp*0.02,base-h*0.42]]);ctx.fill();
+    ctx.fillStyle="#9be7ff";ell(ctx,cx,base-h-tp*0.05,tp*0.05,tp*0.08);ctx.fill();
+    break;}
+  case "crystal":{
+    const cols=["#9be7ff","#c77dff","#ff8fab"];
+    for(let i=0;i<5;i++){
+      const bx=sx+w*(0.14+i*0.18),bh=h*(0.55+thash(i,Math.round(sx),93)*0.55);
+      ctx.fillStyle=cols[i%3];
+      poly(ctx,[[bx-tp*0.13,base],[bx,base-bh],[bx+tp*0.13,base]]);ctx.fill();
+      ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=1.8;ctx.stroke();
+      ctx.fillStyle="rgba(255,255,255,.75)";
+      ell(ctx,bx-tp*0.03,base-bh*0.72,tp*0.035,tp*0.09);ctx.fill();}
+    ctx.fillStyle="rgba(155,231,255,"+(0.16+0.1*Math.sin(gameT*2.6+sx))+")";
+    ell(ctx,cx,base-h*0.45,w*0.55,h*0.5);ctx.fill();
+    break;}
+  case "pool":{
+    ctx.fillStyle="#1d5f7a";ell(ctx,cx,base-h*0.42,w*0.52,h*0.46);ctx.fill();
+    ctx.fillStyle="#2a9db8";ell(ctx,cx,base-h*0.48,w*0.44,h*0.36);ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,.65)";ctx.lineWidth=2;
+    const rip=(gameT*0.5+sx*0.01)%1;
+    ell(ctx,cx,base-h*0.48,w*0.12+rip*w*0.26,h*0.1+rip*h*0.2);ctx.stroke();
+    ctx.fillStyle="rgba(255,255,255,.8)";
+    ell(ctx,cx-w*0.2,base-h*0.58,tp*0.09,tp*0.035);ctx.fill();
+    break;}
+  case "lantern":{
+    ctx.fillStyle="rgba(255,201,92,"+(0.2+0.06*Math.sin(gameT*7+sx))+")";
+    ell(ctx,cx,base-h*0.62,tp*0.85,tp*0.85);ctx.fill();
+    box(cx-tp*0.05,base-h*0.55,tp*0.1,h*0.55,woodD,tp*0.03);
+    box(cx-tp*0.17,base-h,tp*0.34,tp*0.42,"#3a3355",tp*0.05);
+    ctx.fillStyle="#ffd94d";
+    ell(ctx,cx,base-h+tp*0.21,tp*0.1,tp*0.14);ctx.fill();
+    ctx.fillStyle="#fff3b0";ell(ctx,cx,base-h+tp*0.21,tp*0.05,tp*0.08);ctx.fill();
+    break;}
+  case "cavesign":{
+    box(cx-tp*0.06,base-h*0.6,tp*0.12,h*0.6,woodD,tp*0.03);
+    box(sx,sy,w,h*0.52,wood,tp*0.08);
+    ctx.fillStyle="#fff7df";ctx.font="700 "+tp*0.34+"px Fredoka,sans-serif";
+    ctx.textAlign="center";ctx.fillText("🕳️",cx,sy+h*0.4);
+    break;}
+  case "caveitem":{
+    ctx.fillStyle="#6e5f5a";
+    ell(ctx,cx-tp*0.24,base-tp*0.16,tp*0.3,tp*0.2);ctx.fill();
+    ell(ctx,cx+tp*0.26,base-tp*0.13,tp*0.26,tp*0.17);ctx.fill();
+    if(!(pr.item&&S.items[pr.item.id])){
+      const bob2=Math.sin(gameT*4+sx)*tp*0.05;
+      ctx.fillStyle="rgba(255,217,77,.35)";
+      ell(ctx,cx,base-h*0.55+bob2,tp*0.42,tp*0.42);ctx.fill();
+      ctx.font=tp*0.62+"px serif";ctx.textAlign="center";
+      ctx.fillText("✨",cx,base-h*0.38+bob2);}
+    break;}
   default:{
     box(sx,sy,w,h,woodL,tp*0.1);
     break;}
@@ -7865,10 +8377,24 @@ function drawInterior(){
   /* dark surround + floor */
   ctx.fillStyle="#241d33";ctx.fillRect(0,0,VW,VH);
   const floorCols={centro:["#fdf3e3","#f7e3c3"],gimnasio:["#f7e8d0","#eed9b8"],
-    casa:["#f3e2c8","#e8d0ac"],cabana:["#d8b88a","#c9a876"]}[interior.kind];
+    casa:["#f3e2c8","#e8d0ac"],cabana:["#d8b88a","#c9a876"],
+    cueva:["#5e5049","#54463f"]}[interior.kind];
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
     ctx.fillStyle=floorCols[(x+y)%2];
     ctx.fillRect(ox+x*tp,oy+y*tp,tp+1,tp+1);}
+  if(interior.kind==="cueva"){
+    /* worn stone: pebbles, cracks, and a paler trodden way */
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+      const hh=thash(x,y,95);
+      if(hh>0.55){ctx.fillStyle=hh>0.82?"rgba(255,240,220,.14)":"rgba(0,0,0,.18)";
+        ell(ctx,ox+(x+0.25+hh*0.5)*tp,oy+(y+0.3+((hh*7)%0.5))*tp,tp*0.09,tp*0.055);
+        ctx.fill();}
+      if(hh<0.14){ctx.strokeStyle="rgba(0,0,0,.3)";ctx.lineWidth=1.8;
+        ctx.beginPath();ctx.moveTo(ox+(x+0.2)*tp,oy+(y+0.7)*tp);
+        ctx.lineTo(ox+(x+0.55)*tp,oy+(y+0.45)*tp);
+        ctx.lineTo(ox+(x+0.85)*tp,oy+(y+0.62)*tp);ctx.stroke();}}
+    ctx.fillStyle="rgba(255,243,200,.07)";
+    rr(ctx,ox+(W/2-1.15)*tp,oy,tp*2.3,H*tp,tp*0.8);ctx.fill();}
   if(interior.kind==="cabana"){ /* wood planks */
     ctx.strokeStyle="rgba(122,74,38,.35)";ctx.lineWidth=2;
     for(let y=1;y<H;y++){ctx.beginPath();ctx.moveTo(ox,oy+y*tp);
@@ -7903,7 +8429,7 @@ function drawInterior(){
       rr(ctx,p[0]-tp*0.09,p[1]-tp*0.62,tp*0.18,tp*0.72,tp*0.07);ctx.fill();
       ctx.strokeStyle="rgba(60,30,30,.4)";ctx.lineWidth=2;ctx.stroke();
       ctx.fillStyle="#ffd94d";ell(ctx,p[0],p[1]-tp*0.66,tp*0.1,tp*0.1);ctx.fill();});
-  }else{
+  }else if(interior.kind!=="cueva"){
     /* woven rug with a patterned border */
     const rugX=ox+W*tp*0.24,rugY=oy+H*tp*0.42,rugW=W*tp*0.52,rugH=H*tp*0.42;
     ctx.fillStyle=interior.kind==="centro"?"rgba(230,57,70,.28)"
@@ -7924,17 +8450,29 @@ function drawInterior(){
   const wallH=tp*1.7;
   const wg=ctx.createLinearGradient(0,oy-wallH,0,oy+tp*0.4);
   wg.addColorStop(0,shade(town.color,40));wg.addColorStop(1,"#fff7e8");
-  ctx.fillStyle=interior.kind==="cabana"?"#a9744f":wg;
+  ctx.fillStyle=interior.kind==="cabana"?"#a9744f"
+    :interior.kind==="cueva"?"#4a3f3a":wg;
   ctx.fillRect(ox-tp*0.3,oy-wallH,W*tp+tp*0.6,wallH+tp*0.35);
   ctx.fillStyle="rgba(90,60,30,.25)";
   ctx.fillRect(ox-tp*0.3,oy+tp*0.28,W*tp+tp*0.6,tp*0.09);
-  [1.6,W-1.6].forEach(wx=>{
+  if(interior.kind!=="cueva")[1.6,W-1.6].forEach(wx=>{
     const winX=ox+(wx-0.55)*tp,winY=oy-wallH+tp*0.32;
+    const dayPh=localDayPhase();
     const skyG=ctx.createLinearGradient(0,winY,0,winY+tp*1.05);
-    skyG.addColorStop(0,"#a8e0f7");skyG.addColorStop(1,"#e8f7d8");
+    if(dayPh.dark>0.6){skyG.addColorStop(0,"#1d2a5e");skyG.addColorStop(1,"#3a4a8a");}
+    else if(dayPh.warm>0.35){skyG.addColorStop(0,"#ffb37a");skyG.addColorStop(1,"#ffe3b0");}
+    else{skyG.addColorStop(0,"#a8e0f7");skyG.addColorStop(1,"#e8f7d8");}
     ctx.fillStyle=skyG;rr(ctx,winX,winY,tp*1.1,tp*1.05,tp*0.14);ctx.fill();
-    ctx.fillStyle="rgba(255,243,176,.95)";
-    ell(ctx,winX+tp*0.82,winY+tp*0.26,tp*0.14,tp*0.14);ctx.fill();
+    if(dayPh.dark>0.6){
+      ctx.fillStyle="#fff7df";
+      ell(ctx,winX+tp*0.8,winY+tp*0.28,tp*0.13,tp*0.13);ctx.fill();
+      ctx.fillStyle="#2a3a72";
+      ell(ctx,winX+tp*0.88,winY+tp*0.22,tp*0.11,tp*0.11);ctx.fill();
+      ctx.fillStyle="rgba(255,255,255,.9)";
+      [[0.2,0.2],[0.45,0.38],[0.3,0.6],[0.62,0.16]].forEach(st=>{
+        ell(ctx,winX+tp*st[0],winY+tp*st[1],1.7,1.7);ctx.fill();});}
+    else{ctx.fillStyle="rgba(255,243,176,.95)";
+      ell(ctx,winX+tp*0.82,winY+tp*0.26,tp*0.14,tp*0.14);ctx.fill();}
     ctx.fillStyle="rgba(111,191,90,.8)";
     ell(ctx,winX+tp*0.2,winY+tp*1.02,tp*0.42,tp*0.24);ctx.fill();
     ell(ctx,winX+tp*0.9,winY+tp*1.05,tp*0.4,tp*0.22);ctx.fill();
@@ -7955,9 +8493,21 @@ function drawInterior(){
     const clockX=ox+W*tp*0.78,clockY=oy-wallH+tp*0.62;
     ctx.fillStyle="#fff7e8";ell(ctx,clockX,clockY,tp*0.3,tp*0.3);ctx.fill();
     ctx.strokeStyle="#7a4a26";ctx.lineWidth=3.4;ctx.stroke();
-    ctx.strokeStyle="#14524e";ctx.lineWidth=tp*0.045;ctx.lineCap="round";
-    ctx.beginPath();ctx.moveTo(clockX,clockY);ctx.lineTo(clockX,clockY-tp*0.19);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(clockX,clockY);ctx.lineTo(clockX+tp*0.14,clockY+tp*0.08);ctx.stroke();
+    /* the wall clock keeps the player's real local time */
+    const nowD=new Date();
+    const secA=(nowD.getSeconds()+nowD.getMilliseconds()/1000)/60*Math.PI*2-Math.PI/2;
+    const minA=(nowD.getMinutes()+nowD.getSeconds()/60)/60*Math.PI*2-Math.PI/2;
+    const hrA=((nowD.getHours()%12)+nowD.getMinutes()/60)/12*Math.PI*2-Math.PI/2;
+    ctx.strokeStyle="#14524e";ctx.lineCap="round";
+    ctx.lineWidth=tp*0.055;
+    ctx.beginPath();ctx.moveTo(clockX,clockY);
+    ctx.lineTo(clockX+Math.cos(hrA)*tp*0.15,clockY+Math.sin(hrA)*tp*0.15);ctx.stroke();
+    ctx.lineWidth=tp*0.04;
+    ctx.beginPath();ctx.moveTo(clockX,clockY);
+    ctx.lineTo(clockX+Math.cos(minA)*tp*0.22,clockY+Math.sin(minA)*tp*0.22);ctx.stroke();
+    ctx.strokeStyle="#e63946";ctx.lineWidth=tp*0.022;
+    ctx.beginPath();ctx.moveTo(clockX,clockY);
+    ctx.lineTo(clockX+Math.cos(secA)*tp*0.24,clockY+Math.sin(secA)*tp*0.24);ctx.stroke();
     ctx.fillStyle="#e63946";ell(ctx,clockX,clockY,tp*0.045,tp*0.045);ctx.fill();}
   if(interior.kind==="cabana"){
     /* hanging herbs by the wall */
@@ -7967,17 +8517,58 @@ function drawInterior(){
       ctx.beginPath();ctx.moveTo(hx,oy-wallH+tp*0.24);ctx.lineTo(hx,oy-wallH+tp*0.52);ctx.stroke();
       ctx.fillStyle=["#2ea84f","#57cc5e","#1d7a35"][i];
       ell(ctx,hx,oy-wallH+tp*0.68,tp*0.13,tp*0.2);ctx.fill();});}
-  const sign={centro:"CENTRO ✚",gimnasio:"GIMNASIO ★ "+town.name.toUpperCase(),
-    casa:town.name.toUpperCase(),cabana:"LA CABAÑA"}[interior.kind];
-  ctx.font="700 "+Math.max(13,tp*0.42)+"px Fredoka,sans-serif";ctx.textAlign="center";
-  const sw=ctx.measureText(sign).width+26;
-  ctx.fillStyle=interior.kind==="centro"?"#e63946":town.roof;
-  rr(ctx,ox+W*tp/2-sw/2,oy-wallH+tp*0.3,sw,tp*0.62,tp*0.2);ctx.fill();
-  ctx.fillStyle="#fff7df";ctx.fillText(sign,ox+W*tp/2,oy-wallH+tp*0.74);
+  /* no town-name board inside a casa: a home is a home */
+  if(interior.kind!=="casa"){
+    const sign=interior.kind==="cueva"
+      ?caveById(interior.hut).name.toUpperCase()+" 🕳️"
+      :{centro:"CENTRO ✚",gimnasio:"GIMNASIO ★ "+town.name.toUpperCase(),
+        cabana:"LA CABAÑA"}[interior.kind];
+    ctx.font="700 "+Math.max(13,tp*0.42)+"px Fredoka,sans-serif";ctx.textAlign="center";
+    const sw=ctx.measureText(sign).width+26;
+    ctx.fillStyle=interior.kind==="centro"?"#e63946"
+      :interior.kind==="cueva"?"#3a3355":town.roof;
+    rr(ctx,ox+W*tp/2-sw/2,oy-wallH+tp*0.3,sw,tp*0.62,tp*0.2);ctx.fill();
+    ctx.fillStyle="#fff7df";ctx.fillText(sign,ox+W*tp/2,oy-wallH+tp*0.74);}
+  if(interior.kind==="cueva"){
+    /* the north mouth: a rock arch with daylight beyond, stalactites
+       overhead, and bats asleep in the dark corners */
+    const ax=ox+W*tp/2,ay=oy+tp*0.35;
+    ctx.fillStyle="#17121f";
+    ctx.beginPath();ctx.moveTo(ax-tp*0.85,ay);
+    ctx.lineTo(ax-tp*0.85,ay-tp*1.15);
+    ctx.arc(ax,ay-tp*1.15,tp*0.85,Math.PI,0);
+    ctx.lineTo(ax+tp*0.85,ay);ctx.closePath();ctx.fill();
+    ctx.fillStyle="rgba(255,243,176,.28)";
+    ell(ctx,ax,ay-tp*0.5,tp*0.55,tp*0.8);ctx.fill();
+    ctx.strokeStyle="#8a7a72";ctx.lineWidth=tp*0.09;ctx.stroke();
+    for(let i=0;i<9;i++){
+      const sx2=ox+(0.7+i*(W-1.4)/8)*tp;
+      if(Math.abs(sx2-ax)<tp*1.05)continue;
+      const sl=tp*(0.4+thash(i,3,96)*0.55);
+      ctx.fillStyle="#6e5f5a";
+      poly(ctx,[[sx2-tp*0.17,oy-wallH],[sx2,oy-wallH+sl],[sx2+tp*0.17,oy-wallH]]);
+      ctx.fill();}
+    for(let i=0;i<3;i++){
+      const bx=ox+(2.2+i*4.1)*tp+Math.sin(gameT*1.7+i*2.1)*tp*0.22;
+      const by=oy-wallH+tp*(0.62+0.16*Math.sin(gameT*2.3+i));
+      const flap2=Math.sin(gameT*9+i*2.4)*tp*0.12;
+      ctx.fillStyle="#2b2438";
+      ell(ctx,bx,by,tp*0.13,tp*0.1);ctx.fill();
+      poly(ctx,[[bx,by],[bx-tp*0.42,by-tp*0.16-flap2],[bx-tp*0.2,by+tp*0.08]]);
+      ctx.fill();
+      poly(ctx,[[bx,by],[bx+tp*0.42,by-tp*0.16-flap2],[bx+tp*0.2,by+tp*0.08]]);
+      ctx.fill();}}
   /* side walls */
   ctx.fillStyle="rgba(60,40,25,.35)";
   ctx.fillRect(ox-tp*0.3,oy-tp*0.3,tp*0.3,H*tp+tp*0.6);
   ctx.fillRect(ox+W*tp,oy-tp*0.3,tp*0.3,H*tp+tp*0.6);
+  if(interior.kind==="cueva"){
+    /* boulder columns squeeze the passage */
+    for(let y=0;y<H;y++)for(const sideX of [ox-tp*0.12,ox+W*tp+tp*0.12]){
+      ctx.fillStyle=y%2?"#5e5049":"#6e5f5a";
+      ell(ctx,sideX,oy+(y+0.5)*tp,tp*0.34,tp*0.52);ctx.fill();
+      ctx.fillStyle="rgba(255,255,255,.1)";
+      ell(ctx,sideX-tp*0.08,oy+(y+0.32)*tp,tp*0.16,tp*0.2);ctx.fill();}}
   /* south door: a woven mat with drawn chevrons pointing out —
      no text label, the mat and the light under the door say it */
   const matX=ox+(W/2-0.72)*tp,matY=oy+(H-0.55)*tp,matW=tp*1.44,matH=tp*0.62;
@@ -8054,6 +8645,8 @@ function drawInterior(){
      walking:playerMoving,backpack:S.dir==="up"}),gameT)});
   ents.forEach((e,i)=>e.i=i);
   ents.sort((a,b)=>(a.y-b.y)||(a.i-b.i)).forEach(e=>e.fn());
+  /* evening settles indoors too, warm and gentle */
+  if(interior.kind!=="cueva")nightTint(ctx,VW,VH,0.38);
   /* hero layer: objective arrow inside the room */
   const octx=hctx;octx.setTransform(DPR,0,0,DPR,0,0);octx.clearRect(0,0,VW,VH);
   const obj=currentObjective();
@@ -8074,7 +8667,7 @@ function updateQuestWorld(dt){
     const back={up:[0,1],down:[0,-1],left:[1,0],right:[-1,0]}[S.dir]||[0,1];
     const gx=S.px+back[0]*2.1,gy=S.py+back[1]*2.1;
     const dx=gx-burroPos.x,dy=gy-burroPos.y,d=Math.hypot(dx,dy);
-    if(d>0.25){const sp=Math.min(d,5.2*dt);
+    if(d>0.25){const sp=Math.min(d,6.2*dt);
       const nx=burroPos.x+dx/d*sp,ny=burroPos.y+dy/d*sp;
       if(canStand(nx,ny)){burroPos.x=nx;burroPos.y=ny;}
       else if(canStand(nx,burroPos.y))burroPos.x=nx;
@@ -8252,19 +8845,19 @@ function tileInfo(tx,ty){
       bodyEn:"It's the tall grass. Wild criaturas hide here! Walk through it… carefully."};}
   if(t===3){
     const marks=[
-      [150,110,19,13,"🌊","el Lago Central","Central Lake",
+      [300,220,38,26,"🌊","el Lago Central","Central Lake",
        "Es el Lago Central, el corazón de la isla. Los peces nadan y cantan aquí.",
        "It's Lago Central, the heart of the island. Fish swim and sing here."],
-      [78,132,8,6,"🌴","el oasis","the oasis",
+      [156,264,16,12,"🌴","el oasis","the oasis",
        "Es el oasis. Hay agua dulce y fría en el desierto.",
        "It's the oasis. There is sweet, cold water in the desert."],
-      [66,88,8,6,"🌿","la poza de la selva","the jungle pond",
+      [132,176,16,12,"🌿","la poza de la selva","the jungle pond",
        "Es la poza de la selva. Las ranas y las capibaras nadan aquí.",
        "It's the jungle pond. Frogs and capybaras swim here."],
-      [84,58,9,6,"❄️","el lago helado","the frozen lake",
+      [168,116,18,12,"❄️","el lago helado","the frozen lake",
        "Es el lago helado. El hielo es un espejo y los pingüinos patinan aquí.",
        "It's the frozen lake. The ice is a mirror and penguins skate here."],
-      [224,30,12,8,"🌊","la bahía","the bay",
+      [448,60,24,16,"🌊","la bahía","the bay",
        "Es la bahía. El agua abraza la playa y huele a sal y a sol.",
        "It's the bay. The water hugs the beach and smells of salt and sun."]];
     for(const m of marks){
@@ -8398,9 +8991,9 @@ function buildingInfo(b,probe){
   const atDoor=probe&&Math.abs(probe.x-(b.x+b.w/2))<0.62&&probe.y>b.y+b.h-1.35;
   if(atDoor){
     const what=b.kind==="centro"?"del Centro":b.kind==="gimnasio"?"del gimnasio":
-      b.kind==="cabana"?"de la cabaña":"de la casa";
+      b.kind==="cabana"?"de la cabaña":b.kind==="cueva"?"del túnel":"de la casa";
     const whatEn=b.kind==="centro"?"the Center door":b.kind==="gimnasio"?"the gym door":
-      b.kind==="cabana"?"the hut door":"the house door";
+      b.kind==="cabana"?"the hut door":b.kind==="cueva"?"the tunnel mouth":"the house door";
     return{icon:"🚪",es:"la puerta "+what,en:whatEn,
       bodyEs:"Es la puerta "+what+" de "+town.name+". Camina hacia la puerta para entrar.",
       bodyEn:"It's "+whatEn+" in "+town.en+". Walk into the door to go in."};}
@@ -8414,6 +9007,13 @@ function buildingInfo(b,probe){
     bodyEn:questDone(b.town)
       ?"It's the gym in "+town.en+". Inside, trainers guard "+town.guardian+" and the medal. Go in the door!"
       :"It's the gym in "+town.en+". "+gymGate(b.town).en};
+  if(b.kind==="cueva"){const cv=caveById(b.cave);
+    const other=b.end==="a"?cv.b:cv.a;
+    return{icon:"🕳️",es:"el "+cv.name,en:"the "+cv.en,
+      bodyEs:"Es la boca del "+cv.name+". El túnel cruza bajo la montaña hasta "+
+        townById(other.town).name+". Dentro viven criaturas salvajes y un entrenador guarda el paso. Camina hacia la boca para entrar.",
+      bodyEn:"It's the mouth of the "+cv.en+". The tunnel crosses under the mountain to "+
+        townById(other.town).en+". Wild criaturas live inside and a trainer guards the way. Walk into the mouth to enter."};}
   if(b.kind==="cabana"){const hut=HUTS[b.hut];
     return{icon:"🏚️",es:"la cabaña",en:"the hut",
       bodyEs:"Es la cabaña de "+hut.person+", lejos del pueblo. Algo grande y especial vive aquí… Camina por la puerta para entrar.",
@@ -8520,7 +9120,7 @@ function facingTarget(){
     else cands.push({kind:"building",label:buildingInfo(b,hit).es,
       verbEs:"Mirar",verbEn:"Look",icon:"🔎",
       score:hitD-0.38,run:()=>inspectBuilding(b,hit)});}
-  for(const d of decoList){
+  for(const d of decoNear(S.px,S.py,2.5)){
     const cx=d.x+0.5,cy=d.y+0.5;
     if(Math.abs(cx-S.px)>2||Math.abs(cy-S.py)>2)continue;
     const solid=d.kind!=="flower"&&d.kind!=="tuft";
@@ -8985,7 +9585,7 @@ function tapInteractable(clientX,clientY){
   /* scenery: tap a tree, cactus, lamp, flowers… and Pollito walks
      over to name it in Spanish + English (canopy counts, not just
      the trunk tile) */
-  for(const d of decoList){
+  for(const d of decoNear(wx,wy,2.5)){
     if(Math.abs(d.x+0.5-wx)>1.6||Math.abs(d.y+0.5-wy)>2.2)continue;
     if(mistBlockedAt(d.x+0.5,d.y+0.5))continue;
     const tall=["tree","pine","palm","cactus","deadTree","lamp"].includes(d.kind);
@@ -9092,7 +9692,7 @@ function updatePlayer(dt){
   vx/=Math.max(1,len);vy/=Math.max(1,len);
   if(Math.abs(vx)>Math.abs(vy))S.dir=vx<0?"left":"right";
   else S.dir=vy<0?"up":"down";
-  const speed=(keys["shift"]?8.4:6.0)*dt;   /* longer roads, quicker feet */
+  const speed=(keys["shift"]?9.2:6.6)*dt;   /* longer roads, quicker feet */
   const startX=S.px,startY=S.py;
   const nx=S.px+vx*speed,ny=S.py+vy*speed;
   if(interior){
@@ -9106,8 +9706,21 @@ function updatePlayer(dt){
     if(!interiorSolid(nx,S.py)&&!personBlock(nx,S.py))S.px=nx;
     if(!interiorSolid(S.px,ny)&&!personBlock(S.px,ny))S.py=ny;
     S.px=clamp(S.px,0.65,interior.W-0.65);
-    if(S.py>interior.H+0.15&&Math.abs(S.px-interior.W/2)<0.9){exitInterior();return;}
-    S.py=clamp(S.py,1.75,interior.H+0.15);
+    if(S.py>interior.H+0.15&&Math.abs(S.px-interior.W/2)<0.9){
+      exitInterior(interior.kind==="cueva"?"sur":undefined);return;}
+    if(interior.kind==="cueva"&&S.py<1.3&&Math.abs(S.px-interior.W/2)<0.9){
+      exitInterior("norte");return;}
+    S.py=clamp(S.py,interior.kind==="cueva"?0.95:1.75,interior.H+0.15);
+    /* criaturas live in the tunnel dark, away from the mouths */
+    if(interior.kind==="cueva"&&S.flags.introDone){
+      const tk2=Math.floor(S.px)+","+Math.floor(S.py);
+      if(tk2!==lastTileKey){lastTileKey=tk2;
+        if(encounterCooldown>0)encounterCooldown--;
+        else if(S.py>3.4&&S.py<interior.H-3.4&&Math.random()<0.035){
+          encounterCooldown=18;
+          const cv=caveById(interior.hut);
+          startWildBattle(choice(cv.wild),
+            scaledLv(townById(interior.town).lv+4),townById(interior.town).biome);}}}
     return;
   }
   /* same rule outdoors: NPCs are solid to approach, but a step that
@@ -10368,6 +10981,16 @@ function drawBattle(){
   ctx.setTransform(DPR,0,0,DPR,0,0);
   const L=battleLayout(W,H);
   drawBattleScenery(ctx,W,H,B.biome,L);
+  /* battles keep your clock too: dusk gold, night blue, stars */
+  const battlePh=nightTint(ctx,W,H,0.85);
+  if(battlePh.dark>0.35){
+    ctx.fillStyle="rgba(255,255,255,.9)";
+    for(let i=0;i<36;i++){
+      const sx2=thash(i,7,131)*W,sy2=thash(i,8,132)*H*0.4;
+      const tw=0.4+0.6*Math.abs(Math.sin(gameT*2+i*1.7));
+      ctx.globalAlpha=battlePh.dark*tw;
+      ell(ctx,sx2,sy2,1.8,1.8);ctx.fill();}
+    ctx.globalAlpha=1;}
   const rm=reducedMotion();
   /* entrances: the enemy bounds in from the right (a fresh enemy
      mid-battle re-enters the same way); your criatura pops out of
@@ -10521,6 +11144,8 @@ function introDialogue(){
     en:"Take 12 maíz balls and the Registro. In the tall grass, answer in Spanish to catch criaturas."},
    {name:"Profesora Loti 🩷",es:"«Viaja por los ocho pueblos en círculo y gana las 8 medallas. Pero ojo: cada guardián tiene su vida. A veces está fuera ayudando a su gente, y el gimnasio espera. Ayuda al pueblo y el guardián te recibirá; dentro, los entrenadores guardan al guardián.»",
     en:"Travel the eight towns in a circle and win the 8 medals. But careful: every guardian has a life. Sometimes they're out helping their people, and the gym waits. Help the town and the guardian will receive you; inside, trainers guard the guardian."},
+   {name:"Profesora Loti 🩷",es:"«La isla es enorme: setos, rocas y ríos cierran el campo. Busca los pasos con flores, cruza los ríos por los puentes… y bajo las montañas hay túneles oscuros. ¡Explorar es parte de la aventura!»",
+    en:"The island is huge: hedges, rocks, and rivers close the fields. Look for passes marked with flowers, cross rivers by bridges… and dark tunnels run under the mountains. Exploring is part of the adventure!"},
    {name:"Profesora Loti 🩷",es:"«Primero, Abuela Rosa necesita tu ayuda aquí en la granja. Tu rival Roco te espera en el gimnasio… ¡cuando se abra! Busca el signo ¡!»",
     en:"First, Abuela Rosa needs your help here at the farm. Your rival Roco waits in the gym… once it opens! Look for the ! sign."}
   ],()=>{S.flags.introDone=true;save();updateHUD();showControlHint();
@@ -10593,8 +11218,21 @@ function drawTitle(){
     const cx=(cl[0]+gameT*14)%(W+120)-60;
     ell(ctx,cx,cl[1],52*cl[2],20*cl[2]);ctx.fill();
     ell(ctx,cx+34*cl[2],cl[1]+8,38*cl[2],16*cl[2]);ctx.fill();});
+  const titlePh=localDayPhase();
+  if(titlePh.dark>0.2){
+    ctx.fillStyle="rgba(255,255,255,.92)";
+    for(let i=0;i<42;i++){
+      const sx2=thash(i,9,141)*W,sy2=thash(i,10,142)*H*0.55;
+      ctx.globalAlpha=titlePh.dark*(0.4+0.6*Math.abs(Math.sin(gameT*2+i*2.3)));
+      ell(ctx,sx2,sy2,2,2);ctx.fill();}
+    ctx.globalAlpha=1;
+    ctx.fillStyle="#fff7df";ell(ctx,W-72,58,24,24);ctx.fill();
+    ctx.fillStyle="rgba(120,150,190,.55)";ell(ctx,W-60,48,20,20);ctx.fill();}
   ctx.fillStyle="#5cb85e";ell(ctx,W/2,H+70,W*0.72,150);ctx.fill();
   ctx.fillStyle="#6fbf5a";ell(ctx,W/2,H+96,W*0.6,140);ctx.fill();
+  if(titlePh.dark>0.02||titlePh.warm>0.02){
+    ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
+    nightTint(ctx,W,H,0.55);ctx.restore();}
   /* maíz balls */
   [[70,H-52],[W-76,H-46]].forEach(p=>{
     ctx.fillStyle=grad(ctx,p[0],p[1],30,"#ffe98a","#f5a623");
@@ -10639,12 +11277,15 @@ function startAdventure(fresh){
          en:returned?"We thought The Silence was gone… but he was keeping the words for flowers, water, and wind. Win the two new medals — eight in all! — and come home."
            :"New criaturas live there: ducks, donkeys, dolphins, even a dragon! Now there are eight towns and eight medals. The circle is bigger!"}
       ],()=>{save();updateHUD();}),600);}
-    else if(S.flags.migratedV2){delete S.flags.migratedV2;
-      setTimeout(()=>toast("🗺️ ¡El mapa creció! Los pueblos están más lejos…",
-        "The map grew! Towns are farther apart — senderos and clearings hide new things."),600);}}
+    else if(S.flags.migratedV3){delete S.flags.migratedV3;
+      setTimeout(()=>dialogue([
+        {name:"Profesora Loti 🩷",
+         es:"«¡{nombre}! La isla creció otra vez… y la naturaleza cerró el campo con setos, ríos y rocas. Busca los pasos con flores, cruza por los puentes y los vados… ¡y hay túneles bajo las montañas!»",
+         en:"The island grew again… and nature closed the fields with hedges, rivers, and rocks. Look for flower-marked passes, cross by bridges and fords… and there are tunnels under the mountains!"}],
+        ()=>{save();updateHUD();}),600);}}
   save();
 }
-let lastT=performance.now(),lastLabelT=0;
+let lastT=performance.now(),lastLabelT=0,lastHudT=0;
 function loop(now){
   requestAnimationFrame(loop);
   const dt=clamp((now-lastT)/1000,0,0.05);lastT=now;gameT+=dt;
@@ -10654,6 +11295,7 @@ function loop(now){
   else{updatePlayer(dt);updateFollower(dt);updateQuestWorld(dt);
     updateGrassInteraction(dt);
     if(now-lastLabelT>140){lastLabelT=now;updateInteractLabel();}
+    if(now-lastHudT>15000){lastHudT=now;updateHUD();}
     drawWorld();}
 }
 function init(){
@@ -10701,7 +11343,7 @@ function init(){
       path:tiles.reduce((a,t)=>a+(t===1?1:0),0)}),
     showTeam,showDex,showMap,interact,closePanel,decoList,showCreator,
     hero:()=>S.hero,playerLook,drawPerson,
-    questProps,questObjective,currentObjective,enterBuilding,exitInterior,
+    questProps,questObjective,currentObjective,enterBuilding,exitInterior,CAVES,questSpotPoints,
     talkTo,talkInteriorPerson,hutTalk,HUTS,GYM_TRAINERS,
     interior:()=>interior?{kind:interior.kind,town:interior.town,
       people:interior.people.map(p=>p.name)}:null,
