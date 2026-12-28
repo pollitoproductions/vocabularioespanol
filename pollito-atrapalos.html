@@ -6885,10 +6885,15 @@ function qSet(id,n){S.quests[id]=n;save();updateHUD();}
 function gymTrainersLeft(townId){
   return GYM_TRAINERS[townId].filter((t,i)=>!S.trainers["gym-"+townId+"-"+i]).length;}
 function askChoice(name,es,en,choices,cb){
+  /* Choices are shuffled and all styled alike, so the correct answer
+     never sits in a fixed slot or wears a highlight the others don't
+     (the egg-color question gave itself away: first slot, yellow).
+     cb still receives the index into the original choices array. */
+  const order=shuffle(choices.map((c,i)=>i));
   openPanel("<h2>"+name+"</h2><div class='sub' style='font-size:16.5px'>"+es
     +"<br><span style='color:#7a9691'>"+en+"</span></div>"
-    +choices.map((c,i)=>'<button class="bigbtn'+(i?" alt":"")+'" data-choice="'+i+'">'
-      +c+"</button>").join(""),
+    +order.map(i=>'<button class="bigbtn alt" data-choice="'+i+'">'
+      +choices[i]+"</button>").join(""),
     ()=>closePanel());
   $("panelBox").querySelectorAll("[data-choice]").forEach(b=>
     b.onclick=()=>{const i=+b.dataset.choice;closePanel();cb(i);});
@@ -6925,9 +6930,11 @@ function questProps(){
     QUEST_SPOTS.eggs.forEach(e=>{
       if((S.qdata.eggs||[]).includes(e.color))return;
       add(e.x,e.y,"🥚","un huevo escondido","Mirar","Look",()=>{
-        const cols=shuffle([["rojo","red"],["azul","blue"],["amarillo","yellow"],
-          ["verde","green"]]).slice(0,3);
-        if(!cols.some(c=>c[0]===e.color))cols[0]=[e.color,e.en];
+        /* the egg's own color plus two others, shuffled — never
+           forced into the first slot */
+        const cols=shuffle([[e.color,e.en]].concat(shuffle(
+          [["rojo","red"],["azul","blue"],["amarillo","yellow"],
+           ["verde","green"]].filter(c=>c[0]!==e.color)).slice(0,2)));
         askChoice("🥚 El huevo · The egg",
           "¡Un huevo de la gallina de Abuela Rosa! ¿De qué color es?",
           "One of Abuela Rosa's hen's eggs! What color is it?",
