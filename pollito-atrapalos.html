@@ -5237,8 +5237,15 @@ function drawPerson(ctx,x,y,tp,o,t){
   const skin=o.skin,outfit=o.outfit,pants=o.pants||"#33526b",
     hair=o.hair||"#4a2f22",top=o.top||"tunica",bottom=o.bottom||"pantalon",
     style=o.hairStyle||null,dress=top==="vestido",skirt=dress||bottom==="falda";
-  const legSwing=o.walking?Math.sin(t*10)*tp*0.14:0;
-  const sway=o.walking?Math.sin(t*10)*tp*0.05:Math.sin(t*2+(o.phase||0))*tp*0.015;
+  /* Gait: walking left/right the legs scissor along the travel
+     axis; walking up/down they must NOT spread sideways — each
+     foot stays under its hip and steps in depth instead, the
+     forward foot landing toward the direction of travel (lower
+     and a touch bigger coming down-screen, higher and smaller
+     going up), lifting as it swings through. */
+  const ph=t*10,stride=o.walking?Math.sin(ph):0;
+  const vert=o.dir!=="left"&&o.dir!=="right",fwd=o.dir==="up"?-1:1;
+  const sway=o.walking?stride*tp*0.05:Math.sin(t*2+(o.phase||0))*tp*0.015;
   /* long hair / ponytail fall behind the body */
   if(style==="largo"||style==="trenzas"){
     ctx.fillStyle=grad(ctx,0,-tp*0.4,tp*0.85,shade(hair,22),shade(hair,-24));
@@ -5248,16 +5255,36 @@ function drawPerson(ctx,x,y,tp,o,t){
     ctx.fillStyle=grad(ctx,side*tp*0.3,-tp*0.6,tp*0.6,shade(hair,22),shade(hair,-24));
     ctx.save();ctx.translate(side*tp*0.3,-tp*0.88);ctx.rotate(side*0.35+sway/tp);
     ell(ctx,0,tp*0.34,tp*0.15,tp*0.38);ctx.fill();ctx.restore();}
-  /* legs + shoes (skirt/dress and shorts show skin) */
+  /* legs + shoes (skirt/dress and shorts show skin). Per leg:
+     s=+1 swung fully forward, -1 fully back; the swinging foot
+     lifts as it passes the planted one. Up/down the foot's
+     screen-y and size carry the step (nearer = lower + bigger,
+     farther = higher + smaller and a shade darker), x stays
+     under the hip; left/right the foot travels along x. The
+     farther foot paints first so the nearer one overlaps it. */
   const legCol=skirt||bottom==="shorts"?skin:pants;
-  ctx.fillStyle=legCol;
-  rr(ctx,-tp*0.19+legSwing,tp*0.14,tp*0.16,tp*0.3,tp*0.07);ctx.fill();
-  rr(ctx,tp*0.03-legSwing,tp*0.14,tp*0.16,tp*0.3,tp*0.07);ctx.fill();
-  if(bottom==="shorts"&&!skirt){ctx.fillStyle=pants;
-    rr(ctx,-tp*0.21+legSwing*0.6,tp*0.1,tp*0.2,tp*0.2,tp*0.06);ctx.fill();
-    rr(ctx,tp*0.01-legSwing*0.6,tp*0.1,tp*0.2,tp*0.2,tp*0.06);ctx.fill();}
-  ctx.fillStyle="#fff";ell(ctx,-tp*0.11+legSwing,tp*0.45,tp*0.12,tp*0.06);ctx.fill();
-  ell(ctx,tp*0.11-legSwing,tp*0.45,tp*0.12,tp*0.06);ctx.fill();
+  [-1,1].map(sd=>{
+    const s=sd<0?stride:-stride;
+    const lift=o.walking?Math.max(0,sd<0?Math.cos(ph):-Math.cos(ph))*tp*0.04:0;
+    let cx=sd*tp*0.11,shoeY=tp*0.45-lift,shoeS=1,near=0;
+    if(vert){const dy=s*fwd*tp*0.075;shoeY+=dy;near=s*fwd;
+      shoeS=1+dy/tp*1.1;cx-=sd*lift*0.25;}
+    else cx+=s*tp*0.14;
+    return{sd:sd,cx:cx,shoeY:shoeY,shoeS:shoeS,near:near};
+  }).sort((a,b)=>a.shoeY-b.shoeY).forEach(L=>{
+    ctx.fillStyle=legCol;
+    rr(ctx,L.cx-tp*0.08,tp*0.14,tp*0.16,
+      Math.max(tp*0.12,L.shoeY-tp*0.15),tp*0.07);ctx.fill();
+    if(bottom==="shorts"&&!skirt){ctx.fillStyle=pants;
+      const scx=L.sd*tp*0.11+(L.cx-L.sd*tp*0.11)*0.6;
+      rr(ctx,scx-tp*0.1,tp*0.1,tp*0.2,tp*0.2,tp*0.06);ctx.fill();}
+    ctx.fillStyle=vert&&L.near<-0.3?"#dde5ea":"#fff";
+    ell(ctx,L.cx,L.shoeY,tp*0.12*L.shoeS,tp*0.06*L.shoeS);ctx.fill();});
+  /* upper body shifts its weight over the forward foot when
+     walking up/down (legs stay planted under it) */
+  ctx.save();
+  if(o.walking&&vert){ctx.translate(-stride*tp*0.025,0);
+    ctx.rotate(-stride*0.03);}
   /* hood resting behind the shoulders */
   if(top==="sudadera"){ctx.fillStyle=shade(outfit,-28);
     ell(ctx,0,-tp*0.4,tp*0.34,tp*0.2);ctx.fill();}
@@ -5304,11 +5331,20 @@ function drawPerson(ctx,x,y,tp,o,t){
       ctx.beginPath();ctx.arc(0,-tp*0.44,tp*0.15,0,Math.PI);ctx.closePath();ctx.fill();
       ctx.fillStyle="rgba(255,255,255,.8)";ell(ctx,0,-tp*0.12,tp*0.09,tp*0.09);ctx.fill();}
   }
-  /* arms: short sleeves for tee/dress, long for sweater/hoodie/tunic */
-  const armSwing=o.walking?Math.sin(t*10)*tp*0.16:0;
+  /* arms: short sleeves for tee/dress, long for sweater/hoodie/
+     tunic. Each arm counter-swings against its own side's leg:
+     in depth when walking up/down (hand drops toward the viewer
+     as it comes forward), along x when walking left/right. */
   const shortSleeve=top==="camiseta"||dress;
-  [[-1,armSwing],[1,-armSwing]].forEach(a=>{
-    const sx=a[0]*tp*0.28,sy=-tp*0.3,hx=a[0]*tp*0.4,hy=-tp*0.02+a[1];
+  [-1,1].forEach(sd=>{
+    const s=sd<0?-stride:stride; /* arm forward = leg back */
+    let hx=sd*tp*0.4,hy=-tp*0.02,handS=1;
+    if(o.walking){
+      if(vert){hy+=s*fwd*tp*0.085;handS=1+s*fwd*0.12;
+        hx+=sd*Math.max(0,s*fwd)*tp*0.03;}
+      else{hx+=s*(o.dir==="right"?1:-1)*tp*0.13;
+        hy-=Math.abs(s)*tp*0.02;}}
+    const sx=sd*tp*0.28,sy=-tp*0.3;
     const mx=(sx+hx)/2,my=(sy+hy)/2;
     ctx.lineCap="round";
     ctx.strokeStyle=shade(outfit,-15);ctx.lineWidth=tp*0.15;
@@ -5318,7 +5354,7 @@ function drawPerson(ctx,x,y,tp,o,t){
     if(top==="sueter"){ctx.strokeStyle=shade(outfit,-45);ctx.lineWidth=tp*0.16;
       ctx.beginPath();ctx.moveTo(lerp(sx,hx,0.78),lerp(sy,hy,0.78));
       ctx.lineTo(lerp(sx,hx,0.92),lerp(sy,hy,0.92));ctx.stroke();}
-    ctx.fillStyle=skin;ell(ctx,hx,hy+tp*0.02,tp*0.08,tp*0.08);ctx.fill();});
+    ctx.fillStyle=skin;ell(ctx,hx,hy+tp*0.02,tp*0.08*handS,tp*0.08*handS);ctx.fill();});
   if(o.backpack){ctx.fillStyle="#e76f51";rr(ctx,-tp*0.22,-tp*0.36,tp*0.44,tp*0.44,tp*0.14);ctx.fill();
     ctx.fillStyle="#ffd94d";ell(ctx,0,-tp*0.14,tp*0.11,tp*0.11);ctx.fill();}
   /* head */
@@ -5331,7 +5367,7 @@ function drawPerson(ctx,x,y,tp,o,t){
     ctx.fillStyle="#2a2440";ell(ctx,0,-tp*0.66,tp*0.26,tp*0.27);ctx.fill();
     ctx.fillStyle="#b8a8f0";ell(ctx,-tp*0.1,-tp*0.68,tp*0.05,tp*0.07);ctx.fill();
     ell(ctx,tp*0.1,-tp*0.68,tp*0.05,tp*0.07);ctx.fill();
-    ctx.restore();return;}
+    ctx.restore();ctx.restore();return;}
   const look=o.dir==="left"?-tp*0.06:o.dir==="right"?tp*0.06:0;
   if(o.dir!=="up"){ctx.fillStyle="#263238";
     ell(ctx,-tp*0.11+look,-tp*0.68,tp*0.04,tp*0.06);ctx.fill();
@@ -5517,7 +5553,7 @@ function drawPerson(ctx,x,y,tp,o,t){
         ell(ctx,0,-tp*0.862,tp*0.06,tp*0.045);ctx.fill();}
     }
   }
-  ctx.restore();
+  ctx.restore();ctx.restore();
 }
 /* drawPerson options for the player's own character */
 function playerLook(extra){
