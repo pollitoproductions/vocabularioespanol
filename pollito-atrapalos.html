@@ -500,12 +500,17 @@ def("condor","Cóndor","the condor","KON-dor","Aire","Luz",90,88,72,98,"condor",
 const DEX_ORDER=Object.keys(SP);
 
 /* ---------------- Question engine ----------------
-   Tier 1: cognates + very basic vocab (weakest attacks)
+   1,077 different questions across four difficulty levels
+   (208 / 334 / 335 / 200 — always at least 1,000 in total).
+   Tier 1: cognates + very basic vocab — family, numbers, days,
+           months, sports, technology (weakest attacks)
    Tier 2: themed core vocab, el/la, plurals (mid attacks)
    Tier 3: present conjugation, ser/estar, tener, gustar,
-           question words, sentence completion (strong attacks)
+           question words, sentence completion, possessives,
+           agreement, saber/conocer, reflexives (strong attacks)
    Tier 4: sentence translation, por/para, tú commands,
-           preterite recognition, word order, listening (best attacks)
+           preterite recognition, word order, listening,
+           false friends (best attacks)
    Spanish 1 scope: no subjunctive, no imperfect.
    Shuffle-bag per tier + last-30 no-repeat window. */
 const QPOOLS={1:[],2:[],3:[],4:[]};
@@ -1249,12 +1254,12 @@ const COMMANDS=[["correr","¡Corre!","Run!","corres"],["comer","¡Come!","Eat!",
  ["esperar","¡Espera!","Wait!","esperas"],["ayudar","¡Ayuda!","Help!","ayudas"],
  ["estudiar","¡Estudia!","Study!","estudias"],["caminar","¡Camina!","Walk!","caminas"]];
 COMMANDS.forEach(c=>{
-  qAdd(4,"cmd:"+c[0],()=>{
+  qAdd(4,"cmd:mean:"+c[0],()=>{
     const d=shuffle(COMMANDS.filter(x=>x[0]!==c[0])).slice(0,2);
     return qObj(4,"«"+c[1]+"» significa…","What does this command mean?",
       c[2],[c[2],d[0][2],d[1][2]],c[1],"«"+c[1]+"» = "+c[2],true);
   });
-  qAdd(4,"cmd:"+c[0],()=>qObj(4,'¿Cómo se dice "'+c[2]+'" a un amigo?',
+  qAdd(4,"cmd:say:"+c[0],()=>qObj(4,'¿Cómo se dice "'+c[2]+'" a un amigo?',
     'Say it as a tú command (to a friend). <span class="pista">💡 Pista: suena como «él/ella» en presente.</span>',c[1],
     [c[1],"¡"+c[3].charAt(0).toUpperCase()+c[3].slice(1)+"!",
      "¡"+c[0].charAt(0).toUpperCase()+c[0].slice(1)+"!"],
@@ -1323,9 +1328,536 @@ LISTENING.forEach((r,i)=>{
     "Tap 🔊 to listen. What did you hear?",
     r[0],[r[0]].concat(r[1]),r[0],"«"+r[0]+"» = "+r[2]));
 });
+/* ============ QUESTION BANK EXPANSION ============
+   Brant's rule: at least 1,000 different questions across all four
+   difficulty levels. This block adds 402 new ones (family, numbers,
+   days, months, sports and technology at tier 1; clothes, transport,
+   more food and animals, house objects, town places and adjectives
+   at tier 2; more conjugation, irregular presents, possessives,
+   adjective agreement, place prepositions, saber/conocer and daily
+   routine reflexives at tier 3; more translation, por/para, irregular
+   tú commands, preterite, word order, listening and false friends
+   at tier 4), for 1,077 in total: 208 / 334 / 335 / 200.
+   Spanish 1 scope holds: no subjunctive, no imperfect. Every new
+   vocab word carries a pista clue like the rest of the bank;
+   false friends carry NO hint, per the house rule. */
+Object.assign(VOCAB_CLUES,{
+ /* tier 1 · familia */
+ "la madre":"Es la mamá de la familia; te cuida desde bebé.",
+ "el padre":"Es el papá de la familia.",
+ "el hermano":"Tus padres tienen otro niño: es tu ___.",
+ "la hermana":"Tus padres tienen otra niña: es tu ___.",
+ "el abuelo":"Es el padre de tu padre o de tu madre.",
+ "la abuela":"Es la madre de tu padre o de tu madre.",
+ "el hijo":"Una madre lo llama «mi ___».",
+ "la hija":"Una madre la llama «mi ___».",
+ "el primo":"Es el hijo de tu tío o de tu tía.",
+ "la prima":"Es la hija de tu tío o de tu tía.",
+ "el tío":"Es el hermano de tu padre o de tu madre.",
+ "la tía":"Es la hermana de tu padre o de tu madre.",
+ "el sobrino":"Es el hijo de tu hermano o de tu hermana.",
+ "la sobrina":"Es la hija de tu hermano o de tu hermana.",
+ "el nieto":"Para tu abuela, el hijo de su hija es su ___.",
+ "la nieta":"Para tu abuela, la hija de su hija es su ___.",
+ /* tier 1 · números */
+ "cero":"No hay nada: es el número ___.",
+ "uno":"Dos menos uno es ___.",
+ "dos":"Uno más uno son ___.",
+ "tres":"Dos más uno son ___.",
+ "cuatro":"Dos más dos son ___.",
+ "cinco":"Los dedos de una mano son ___.",
+ "seis":"Tres más tres son ___.",
+ "siete":"Los días de una semana son ___.",
+ "ocho":"Cuatro más cuatro son ___.",
+ "nueve":"Tres por tres son ___.",
+ "diez":"Los dedos de las dos manos son ___.",
+ "once":"Diez más uno son ___.",
+ "doce":"Los meses de un año son ___.",
+ "trece":"Diez más tres son ___.",
+ "catorce":"Siete más siete son ___.",
+ "quince":"Diez más cinco son ___.",
+ "dieciséis":"Ocho más ocho son ___.",
+ "diecisiete":"Diez más siete son ___.",
+ "dieciocho":"Nueve más nueve son ___.",
+ "diecinueve":"Veinte menos uno son ___.",
+ "veinte":"Diez más diez son ___.",
+ /* tier 1 · días */
+ "lunes":"Está entre el domingo y el martes.",
+ "martes":"Está entre el lunes y el miércoles.",
+ "miércoles":"Está entre el martes y el jueves.",
+ "jueves":"Está entre el miércoles y el viernes.",
+ "viernes":"Está entre el jueves y el sábado.",
+ "sábado":"Está entre el viernes y el domingo.",
+ "domingo":"Está entre el sábado y el lunes.",
+ /* tier 1 · meses */
+ "enero":"Es el primer mes del año; viene después de diciembre.",
+ "febrero":"Viene después de enero y antes de marzo.",
+ "marzo":"Viene después de febrero y antes de abril.",
+ "abril":"Viene después de marzo y antes de mayo.",
+ "mayo":"Viene después de abril y antes de junio.",
+ "junio":"Viene después de mayo y antes de julio.",
+ "julio":"Viene después de junio y antes de agosto.",
+ "agosto":"Viene después de julio y antes de septiembre.",
+ "septiembre":"Viene después de agosto y antes de octubre.",
+ "octubre":"Viene después de septiembre y antes de noviembre.",
+ "noviembre":"Viene después de octubre y antes de diciembre.",
+ "diciembre":"Es el último mes del año; viene después de noviembre.",
+ /* tier 1 · deportes */
+ "el fútbol":"Pateas una pelota y marcas goles.",
+ "el tenis":"Golpeas una pelota pequeña sobre una red con una raqueta.",
+ "el béisbol":"Golpeas la pelota con un bate y corres a las bases.",
+ "el golf":"Golpeas una pelota pequeña hacia un hoyo en la hierba.",
+ "el voleibol":"Dos equipos golpean la pelota sobre una red alta, sin patearla.",
+ "el boxeo":"Dos personas pelean con guantes grandes en un ring.",
+ "el karate":"Es un arte marcial de Japón con patadas y golpes.",
+ "el yoga":"Haces poses tranquilas y respiras despacio en una alfombra.",
+ "el surf":"Te paras en una tabla y montas las olas del mar.",
+ "el esquí":"Bajas una montaña de nieve con dos tablas largas en los pies.",
+ "la natación":"Es el deporte de nadar en una piscina o en el mar.",
+ "el ciclismo":"Es el deporte de correr en bicicleta.",
+ /* tier 1 · tecnología */
+ "el internet":"Conectas tu computadora a él para ver páginas y videos.",
+ "el video":"Lo ves en una pantalla: imágenes que se mueven.",
+ "el robot":"Es una máquina que se mueve y hace trabajos como una persona.",
+ "la tableta":"Es una computadora plana y pequeña que tocas con los dedos.",
+ "el dron":"Vuela sin piloto y toma fotos desde el cielo.",
+ "la aplicación":"La descargas en tu teléfono para jugar o aprender.",
+ "el mensaje":"Lo escribes y lo envías a un amigo por teléfono.",
+ "la pantalla":"Miras imágenes y palabras en esta parte plana del teléfono.",
+ "el teclado":"Tiene letras y números; escribes con él en la computadora.",
+ "el cargador":"Lo conectas para dar energía a tu teléfono.",
+ "la contraseña":"Es tu palabra secreta para entrar a tu cuenta.",
+ "el correo electrónico":"Envías cartas por internet a una dirección con @.",
+ /* tier 2 · ropa */
+ "la camisa":"La llevas en el cuerpo, con botones y mangas.",
+ "la camiseta":"Es como una camisa suave sin botones, para todos los días.",
+ "el vestido":"Es una prenda larga de una pieza que llevan muchas niñas y mujeres.",
+ "la falda":"Cubre las piernas desde la cintura y no tiene dos tubos como el pantalón.",
+ "el sombrero":"Lo llevas en la cabeza para protegerte del sol.",
+ "la gorra":"Es para la cabeza, con una visera al frente; Pollito lleva una.",
+ "el zapato":"Lo llevas en el pie para caminar por la calle.",
+ "el calcetín":"Lo llevas en el pie, debajo del zapato; es suave.",
+ "el abrigo":"Es grueso y caliente; lo llevas en invierno sobre tu ropa.",
+ "la chaqueta":"Es como un abrigo ligero para días frescos.",
+ "el guante":"Lo llevas en la mano para protegerla del frío.",
+ "la bufanda":"La llevas alrededor del cuello cuando hace frío.",
+ "el cinturón":"Lo llevas en la cintura para sujetar el pantalón.",
+ "la corbata":"La llevas alrededor del cuello con una camisa elegante.",
+ /* tier 2 · transporte */
+ "el coche":"Es el vehículo de la familia: tiene cuatro ruedas y lo maneja tu papá o tu mamá.",
+ "el tren":"Va sobre rieles largos y lleva a mucha gente entre ciudades.",
+ "el avión":"Vuela en el cielo con alas y lleva pasajeros lejos.",
+ "el barco":"Flota en el mar y lleva gente y cosas grandes.",
+ "la motocicleta":"Tiene dos ruedas y un motor; una o dos personas van en ella.",
+ "el camión":"Es grande y lleva comida y cajas por la carretera.",
+ "el taxi":"Es un coche que pagas para que te lleve a un lugar.",
+ "el metro":"Es un tren bajo la tierra en una ciudad grande.",
+ "el helicóptero":"Vuela con hélices que giran sobre su cabeza.",
+ "la canoa":"Es un barco pequeño y largo que mueves con remos en el río.",
+ "la patineta":"Es una tabla con cuatro ruedas pequeñas; te paras en ella.",
+ "el cohete":"Vuela muy rápido hasta el espacio y la luna.",
+ /* tier 2 · comida y cocina */
+ "el desayuno":"Es la primera comida del día, por la mañana.",
+ "el almuerzo":"Es la comida del mediodía.",
+ "la cena":"Es la comida de la noche, antes de dormir.",
+ "el jugo":"Es la bebida que sale de una fruta, como la naranja.",
+ "el helado":"Es dulce, frío y cremoso; lo comes en verano.",
+ "la galleta":"Es pequeña, dulce y crujiente; va bien con leche.",
+ "la mantequilla":"Es amarilla y suave; la pones en el pan caliente.",
+ "el azúcar":"Es dulce y blanca; la pones en el café o en un pastel.",
+ "la sal":"Es blanca y salada; un poco da sabor a la comida.",
+ "la harina":"Es polvo blanco de trigo para hacer pan y tortillas.",
+ "la piña":"Es una fruta tropical amarilla con una corona de hojas.",
+ "la sandía":"Es una fruta enorme, verde por fuera y roja por dentro.",
+ "el aguacate":"Es verde, cremoso y con él se hace guacamole.",
+ "la zanahoria":"Es anaranjada y larga; al conejo le encanta.",
+ "la lechuga":"Es verde y crujiente; es la base de la ensalada.",
+ "el pepino":"Es verde, largo y fresco; va en ensaladas.",
+ /* tier 2 · animales del campo y el mar */
+ "el burro":"Parece un caballo pequeño con orejas largas; carga cosas en el campo.",
+ "la gallina":"Es el ave de la granja que pone huevos.",
+ "el gallo":"Es el ave de la granja que canta al salir el sol.",
+ "el pato":"Nada en el lago y dice «cuac».",
+ "el ratón":"Es pequeño, gris, con la cola larga; al gato le gusta cazarlo.",
+ "la araña":"Tiene ocho patas y hace telarañas.",
+ "la hormiga":"Es un insecto muy pequeño que trabaja con miles de hermanas.",
+ "el tiburón":"Es un pez enorme con muchos dientes afilados.",
+ "la ballena":"Es el animal más grande del mar; canta bajo el agua.",
+ "el pulpo":"Vive en el mar y tiene ocho brazos.",
+ "el cangrejo":"Camina de lado en la playa y tiene pinzas.",
+ "el búho":"Es un ave de la noche con ojos enormes.",
+ "el lobo":"Parece un perro salvaje y aúlla a la luna.",
+ "el venado":"Vive en el bosque; el macho tiene cuernos como ramas.",
+ "el murciélago":"Vuela de noche y duerme cabeza abajo en cuevas.",
+ "la ardilla":"Sube árboles rápido y guarda nueces para el invierno.",
+ /* tier 2 · objetos de la casa */
+ "la llave":"La usas para abrir la puerta de tu casa.",
+ "la escalera":"La subes para llegar al segundo piso.",
+ "el techo":"Está sobre tu cabeza en un cuarto; protege de la lluvia.",
+ "la pared":"Es el lado de un cuarto; cuelgas fotos en ella.",
+ "el suelo":"Está bajo tus pies en un cuarto; caminas sobre él.",
+ "la alfombra":"Es suave y va en el suelo de la sala.",
+ "la toalla":"Te secas con ella después de nadar o ducharte.",
+ "el jabón":"Lo usas con agua para lavarte las manos.",
+ "el espejo":"Te miras en él y ves tu cara.",
+ "la vela":"Da luz con una llama pequeña cuando no hay electricidad.",
+ "el vaso":"Bebes agua o jugo en él.",
+ "el plato":"Pones tu comida en él en la mesa.",
+ "la cuchara":"Comes sopa con ella.",
+ "el tenedor":"Pinchas la comida con él para llevarla a la boca.",
+ /* tier 2 · lugares del pueblo */
+ "la biblioteca":"Allí lees y pides libros prestados en silencio.",
+ "el cine":"Allí ves películas en una pantalla enorme.",
+ "el banco":"Allí guardas tu dinero.",
+ "la panadería":"Allí compras pan dulce y pasteles recién hechos.",
+ "el correo":"Allí envías cartas y paquetes a otros pueblos.",
+ "la estación":"Allí esperas el tren o el autobús.",
+ "la plaza":"Es el centro abierto del pueblo, con bancas y una fuente.",
+ "el castillo":"Es un edificio enorme de piedra donde vivía un rey.",
+ "la cueva":"Es un hueco oscuro dentro de una montaña.",
+ "el faro":"Su luz guía a los barcos en la noche cerca de la costa.",
+ "el puerto":"Allí llegan y salen los barcos del mar.",
+ "el túnel":"Pasas por él bajo una montaña para llegar al otro lado.",
+ /* tier 2 · adjetivos */
+ "grande":"Un elefante es ___; un ratón, no.",
+ "pequeño":"Un ratón es ___; un elefante, no.",
+ "alto":"Una jirafa es ___; llega a las hojas de arriba.",
+ "bajo":"Una tortuga es ___; está cerca del suelo.",
+ "largo":"El cuello de la jirafa es ___.",
+ "corto":"La cola del conejo es ___.",
+ "rápido":"Un caballo que corre es ___.",
+ "lento":"Una tortuga que camina es ___.",
+ "fuerte":"Un gorila es ___; levanta cosas pesadas.",
+ "débil":"Un bebé es ___; no puede levantar cosas pesadas.",
+ "feliz":"Sonríes porque estás ___.",
+ "triste":"Lloras porque estás ___."
+});
+/* --- Tier 1 additions --- */
+vocabItems(1,"familia · family",[["la madre","the mother"],["el padre","the father"],
+ ["el hermano","the brother"],["la hermana","the sister"],["el abuelo","the grandfather"],
+ ["la abuela","the grandmother"],["el hijo","the son"],["la hija","the daughter"],
+ ["el primo","the cousin (boy)"],["la prima","the cousin (girl)"],["el tío","the uncle"],
+ ["la tía","the aunt"],["el sobrino","the nephew"],["la sobrina","the niece"],
+ ["el nieto","the grandson"],["la nieta","the granddaughter"]]);
+vocabItems(1,"números · numbers",[["cero","zero"],["uno","one"],["dos","two"],
+ ["tres","three"],["cuatro","four"],["cinco","five"],["seis","six"],["siete","seven"],
+ ["ocho","eight"],["nueve","nine"],["diez","ten"],["once","eleven"],["doce","twelve"],
+ ["trece","thirteen"],["catorce","fourteen"],["quince","fifteen"],["dieciséis","sixteen"],
+ ["diecisiete","seventeen"],["dieciocho","eighteen"],["diecinueve","nineteen"],
+ ["veinte","twenty"]]);
+vocabItems(1,"días · days of the week",[["lunes","Monday"],["martes","Tuesday"],
+ ["miércoles","Wednesday"],["jueves","Thursday"],["viernes","Friday"],
+ ["sábado","Saturday"],["domingo","Sunday"]]);
+vocabItems(1,"meses · months",[["enero","January"],["febrero","February"],
+ ["marzo","March"],["abril","April"],["mayo","May"],["junio","June"],["julio","July"],
+ ["agosto","August"],["septiembre","September"],["octubre","October"],
+ ["noviembre","November"],["diciembre","December"]]);
+vocabItems(1,"deportes · sports",[["el fútbol","soccer"],["el tenis","tennis"],
+ ["el béisbol","baseball"],["el golf","golf"],["el voleibol","volleyball"],
+ ["el boxeo","boxing"],["el karate","karate"],["el yoga","yoga"],["el surf","surfing"],
+ ["el esquí","skiing"],["la natación","swimming"],["el ciclismo","cycling"]]);
+vocabItems(1,"tecnología · technology",[["el internet","the internet"],
+ ["el video","the video"],["el robot","the robot"],["la tableta","the tablet"],
+ ["el dron","the drone"],["la aplicación","the app"],["el mensaje","the message"],
+ ["la pantalla","the screen"],["el teclado","the keyboard"],["el cargador","the charger"],
+ ["la contraseña","the password"],["el correo electrónico","email"]]);
+/* --- Tier 2 additions --- */
+vocabItems(2,"ropa · clothes",[["la camisa","the shirt"],["la camiseta","the t-shirt"],
+ ["el vestido","the dress"],["la falda","the skirt"],["el sombrero","the hat"],
+ ["la gorra","the cap"],["el zapato","the shoe"],["el calcetín","the sock"],
+ ["el abrigo","the coat"],["la chaqueta","the jacket"],["el guante","the glove"],
+ ["la bufanda","the scarf"],["el cinturón","the belt"],["la corbata","the tie"]]);
+vocabItems(2,"transporte · transport",[["el coche","the car"],["el tren","the train"],
+ ["el avión","the airplane"],["el barco","the boat"],["la motocicleta","the motorcycle"],
+ ["el camión","the truck"],["el taxi","the taxi"],["el metro","the subway"],
+ ["el helicóptero","the helicopter"],["la canoa","the canoe"],
+ ["la patineta","the skateboard"],["el cohete","the rocket"]]);
+vocabItems(2,"comida y cocina · food & kitchen",[["el desayuno","breakfast"],
+ ["el almuerzo","lunch"],["la cena","dinner"],["el jugo","the juice"],
+ ["el helado","the ice cream"],["la galleta","the cookie"],
+ ["la mantequilla","the butter"],["el azúcar","the sugar"],["la sal","the salt"],
+ ["la harina","the flour"],["la piña","the pineapple"],["la sandía","the watermelon"],
+ ["el aguacate","the avocado"],["la zanahoria","the carrot"],["la lechuga","the lettuce"],
+ ["el pepino","the cucumber"]]);
+vocabItems(2,"animales del campo y el mar · farm & sea animals",
+ [["el burro","the donkey"],["la gallina","the hen"],["el gallo","the rooster"],
+ ["el pato","the duck"],["el ratón","the mouse"],["la araña","the spider"],
+ ["la hormiga","the ant"],["el tiburón","the shark"],["la ballena","the whale"],
+ ["el pulpo","the octopus"],["el cangrejo","the crab"],["el búho","the owl"],
+ ["el lobo","the wolf"],["el venado","the deer"],["el murciélago","the bat"],
+ ["la ardilla","the squirrel"]]);
+vocabItems(2,"objetos de la casa · things at home",[["la llave","the key"],
+ ["la escalera","the stairs"],["el techo","the roof"],["la pared","the wall"],
+ ["el suelo","the floor"],["la alfombra","the rug"],["la toalla","the towel"],
+ ["el jabón","the soap"],["el espejo","the mirror"],["la vela","the candle"],
+ ["el vaso","the drinking glass"],["el plato","the plate"],["la cuchara","the spoon"],
+ ["el tenedor","the fork"]]);
+vocabItems(2,"lugares del pueblo · places in town",[["la biblioteca","the library"],
+ ["el cine","the movie theater"],["el banco","the bank"],["la panadería","the bakery"],
+ ["el correo","the post office"],["la estación","the station"],
+ ["la plaza","the town square"],["el castillo","the castle"],["la cueva","the cave"],
+ ["el faro","the lighthouse"],["el puerto","the harbor"],["el túnel","the tunnel"]]);
+vocabItems(2,"adjetivos · describing words",[["grande","big"],["pequeño","small"],
+ ["alto","tall"],["bajo","short (height)"],["largo","long"],["corto","short (length)"],
+ ["rápido","fast"],["lento","slow"],["fuerte","strong"],["débil","weak"],
+ ["feliz","happy"],["triste","sad"]]);
+/* --- Tier 3 additions --- */
+const CONJ_VERBS_2=[["cocinar","to cook"],["dibujar","to draw"],["enseñar","to teach"],
+ ["ayudar","to help"],["esperar","to wait"],["viajar","to travel"],["comprar","to buy"],
+ ["llevar","to carry"],["vender","to sell"],["responder","to answer"],
+ ["asistir","to attend"],["partir","to leave"]];
+CONJ_VERBS_2.forEach(v=>{
+  const inf=v[0],gloss=v[1],stem=inf.slice(0,-2),ends=ENDINGS[inf.slice(-2)];
+  const forms=ends.map(e=>stem+e);
+  PERSONS.forEach((p,pi)=>{
+    qAdd(3,"conj2:"+inf+":"+pi,()=>{
+      const d=shuffle(forms.filter((f,i)=>i!==pi)).slice(0,2);
+      return qObj(3,p[0]+" ___ ("+inf+")",
+        "Present tense of "+inf+" ("+gloss+") — «"+p[0].toLowerCase()+"» = "+p[1],
+        forms[pi],[forms[pi],d[0],d[1]],inf,
+        "«"+p[0].toLowerCase()+" "+forms[pi]+"» — "+inf+" = "+gloss,false);
+    });
+  });
+});
+/* --- irregular present: ir, hacer, querer, poder, jugar, dormir --- */
+sentItems(3,"irreg3",[
+ ["Yo ___ a la escuela.","voy",["va","vas"],"I go to school. (ir)"],
+ ["Tú ___ a la playa.","vas",["voy","va"],"You go to the beach. (ir)"],
+ ["Ella ___ al parque.","va",["voy","van"],"She goes to the park. (ir)"],
+ ["Nosotros ___ a casa.","vamos",["van","va"],"We go home. (ir)"],
+ ["Ellos ___ al cine.","van",["vamos","va"],"They go to the movies. (ir)"],
+ ["Yo ___ la tarea.","hago",["hace","haces"],"I do the homework. (hacer)"],
+ ["Tú ___ un pastel.","haces",["hago","hace"],"You make a cake. (hacer)"],
+ ["Él ___ ejercicio.","hace",["hago","hacen"],"He exercises. (hacer)"],
+ ["Nosotros ___ una fiesta.","hacemos",["hacen","hace"],"We have a party. (hacer)"],
+ ["Ellas ___ dibujos.","hacen",["hacemos","hace"],"They make drawings. (hacer)"],
+ ["Yo ___ un helado.","quiero",["quiere","quieres"],"I want an ice cream. (querer)"],
+ ["Tú ___ jugar.","quieres",["quiero","quiere"],"You want to play. (querer)"],
+ ["Ella ___ un libro.","quiere",["quiero","quieren"],"She wants a book. (querer)"],
+ ["Nosotros ___ pizza.","queremos",["quieren","quiere"],"We want pizza. (querer)"],
+ ["Ellos ___ ir al parque.","quieren",["queremos","quiere"],"They want to go to the park. (querer)"],
+ ["Yo ___ nadar.","puedo",["puede","puedes"],"I can swim. (poder)"],
+ ["Tú ___ correr rápido.","puedes",["puedo","puede"],"You can run fast. (poder)"],
+ ["El pájaro ___ volar.","puede",["puedo","pueden"],"The bird can fly. (poder)"],
+ ["Nosotros ___ ayudar.","podemos",["pueden","puede"],"We can help. (poder)"],
+ ["Ellos ___ cantar.","pueden",["podemos","puede"],"They can sing. (poder)"],
+ ["Yo ___ fútbol.","juego",["juega","juegas"],"I play soccer. (jugar)"],
+ ["Ellos ___ en el parque.","juegan",["jugamos","juega"],"They play in the park. (jugar)"],
+ ["El gato ___ en la cama.","duerme",["duermo","duermen"],"The cat sleeps in the bed. (dormir)"],
+ ["Yo ___ ocho horas.","duermo",["duerme","duermes"],"I sleep eight hours. (dormir)"],
+ ["Nosotros ___ temprano.","dormimos",["duermen","duerme"],"We sleep early. (dormir)"]]);
+/* --- possessives: mi, tu, su, nuestro --- */
+sentItems(3,"poses3",[
+ ["Yo vivo aquí. ___ casa es grande.","Mi",["Tu","Su"],"I live here. My house is big."],
+ ["Tú vives aquí. ___ casa es grande.","Tu",["Mi","Su"],"You live here. Your house is big."],
+ ["Ella vive aquí. ___ casa es grande.","Su",["Mi","Tu"],"She lives here. Her house is big."],
+ ["Nosotros vivimos aquí. ___ casa es grande.","Nuestra",["Mi","Su"],"We live here. Our house is big."],
+ ["Yo tengo un perro. ___ perro es pequeño.","Mi",["Tu","Su"],"I have a dog. My dog is small."],
+ ["Tú tienes un gato. ___ gato es negro.","Tu",["Mi","Su"],"You have a cat. Your cat is black."],
+ ["Él tiene un libro. ___ libro es nuevo.","Su",["Mi","Tu"],"He has a book. His book is new."],
+ ["Nosotros tenemos una escuela. ___ escuela es grande.","Nuestra",["Su","Mi"],"We have a school. Our school is big."],
+ ["Yo tengo dos libros. Leo ___ libros en casa.","mis",["tus","sus"],"I have two books. I read my books at home."],
+ ["Tú tienes dos libros. Lees ___ libros en casa.","tus",["mis","sus"],"You have two books. You read your books at home."],
+ ["Ellos tienen dos libros. Leen ___ libros en casa.","sus",["mis","tus"],"They have two books. They read their books at home."],
+ ["Nosotros tenemos dos perros. ___ perros son pequeños.","Nuestros",["Mis","Sus"],"We have two dogs. Our dogs are small."]]);
+/* --- adjective agreement --- */
+sentItems(3,"acuerdo3",[
+ ["La casa es ___.","blanca",["blanco","blancas"],"The house is white. (agreement)"],
+ ["El libro es ___.","nuevo",["nueva","nuevos"],"The book is new. (agreement)"],
+ ["Las flores son ___.","rojas",["roja","rojo"],"The flowers are red. (agreement)"],
+ ["Los perros son ___.","pequeños",["pequeño","pequeña"],"The dogs are small. (agreement)"],
+ ["La niña es ___.","alta",["alto","altas"],"The girl is tall. (agreement)"],
+ ["El niño es ___.","alto",["alta","altos"],"The boy is tall. (agreement)"],
+ ["Las mesas son ___.","blancas",["blanca","blanco"],"The tables are white. (agreement)"],
+ ["Los libros son ___.","nuevos",["nuevo","nueva"],"The books are new. (agreement)"],
+ ["La mochila es ___.","roja",["rojo","rojas"],"The backpack is red. (agreement)"],
+ ["El coche es ___.","rojo",["roja","rojos"],"The car is red. (agreement)"],
+ ["Las niñas son ___.","altas",["alta","alto"],"The girls are tall. (agreement)"],
+ ["Los niños son ___.","altos",["alto","alta"],"The boys are tall. (agreement)"]]);
+/* --- prepositions of place, context first --- */
+sentItems(3,"prep3",[
+ ["La mesa tapa al gato. El gato está ___ la mesa.","debajo de",["encima de","al lado de"],"The cat is under the table."],
+ ["El libro está en lo alto de la mesa. Está ___ la mesa.","encima de",["debajo de","detrás de"],"The book is on top of the table."],
+ ["La silla está junto a la mesa. Está ___ la mesa.","al lado de",["debajo de","lejos de"],"The chair is next to the table."],
+ ["La casa está a un lado y el árbol al otro. El perro está ___ la casa y el árbol.","entre",["cerca de","detrás de"],"The dog is between the house and the tree."],
+ ["La escuela está a dos minutos de mi casa. Está ___ mi casa.","cerca de",["lejos de","detrás de"],"The school is near my house."],
+ ["La playa está a tres horas de mi casa. Está ___ mi casa.","lejos de",["cerca de","al lado de"],"The beach is far from my house."],
+ ["No ves al niño porque la puerta lo tapa. Está ___ la puerta.","detrás de",["delante de","encima de"],"He is behind the door."],
+ ["El niño está frente a la puerta y lo ves bien. Está ___ la puerta.","delante de",["detrás de","debajo de"],"He is in front of the door."],
+ ["Vamos juntos. Yo voy al parque ___ mi amigo.","con",["sin","para"],"I go to the park with my friend."],
+ ["No tengo dinero. Voy a la tienda ___ dinero.","sin",["con","para"],"I go to the store without money."],
+ ["La llave está ___ la caja y no se ve.","dentro de",["fuera de","encima de"],"The key is inside the box."],
+ ["El perro espera en la calle, no en la casa. Está ___ la casa.","fuera de",["dentro de","debajo de"],"The dog is outside the house."]]);
+/* --- saber vs. conocer --- */
+sentItems(3,"saber3",[
+ ["Yo ___ nadar.","sé",["conozco","sabes"],"I know how to swim. (saber or conocer?)"],
+ ["Yo ___ a María.","conozco",["sé","conoce"],"I know María. (saber or conocer?)"],
+ ["¿Tú ___ dónde está la escuela?","sabes",["conoces","sé"],"Do you know where the school is? (saber or conocer?)"],
+ ["¿Tú ___ a mi hermano?","conoces",["sabes","conozco"],"Do you know my brother? (saber or conocer?)"],
+ ["Ella ___ tocar la guitarra.","sabe",["conoce","sé"],"She knows how to play guitar. (saber or conocer?)"],
+ ["Ella ___ la ciudad muy bien.","conoce",["sabe","conozco"],"She knows the city very well. (saber or conocer?)"],
+ ["Nosotros ___ hablar español.","sabemos",["conocemos","saben"],"We know how to speak Spanish. (saber or conocer?)"],
+ ["Nosotros ___ el pueblo.","conocemos",["sabemos","conocen"],"We know the town. (saber or conocer?)"],
+ ["Ellos ___ la respuesta.","saben",["conocen","sabemos"],"They know the answer. (saber or conocer?)"],
+ ["Ellos ___ a la profesora.","conocen",["saben","conocemos"],"They know the teacher. (saber or conocer?)"]]);
+/* --- daily routine reflexives --- */
+sentItems(3,"reflex3",[
+ ["Yo ___ a las seis.","me levanto",["se levanta","te levantas"],"I get up at six."],
+ ["Tú ___ a las siete.","te levantas",["me levanto","se levanta"],"You get up at seven."],
+ ["Ella ___ temprano.","se levanta",["me levanto","nos levantamos"],"She gets up early."],
+ ["Nosotros ___ en la mañana.","nos duchamos",["se duchan","me ducho"],"We shower in the morning."],
+ ["Yo ___ los dientes.","me cepillo",["se cepilla","te cepillas"],"I brush my teeth."],
+ ["Tú ___ las manos.","te lavas",["me lavo","se lava"],"You wash your hands."],
+ ["Él ___ a las diez.","se acuesta",["me acuesto","te acuestas"],"He goes to bed at ten."],
+ ["Yo ___ a las nueve.","me acuesto",["se acuesta","te acuestas"],"I go to bed at nine."],
+ ["Ellos ___ temprano.","se levantan",["nos levantamos","se levanta"],"They get up early."],
+ ["Nosotros ___ a las diez.","nos acostamos",["se acuestan","me acuesto"],"We go to bed at ten."]]);
+/* --- Tier 4 additions --- */
+const TRANSLATE_ES_EN_2=[
+ ["La abuela cocina sopa los domingos.","The grandmother cooks soup on Sundays.",
+  ["The grandmother cooks rice on Sundays.","The grandfather cooks soup on Sundays."]],
+ ["El niño lleva una mochila roja.","The boy carries a red backpack.",
+  ["The boy carries a blue backpack.","The girl carries a red backpack."]],
+ ["Nosotros caminamos al lago por la mañana.","We walk to the lake in the morning.",
+  ["We walk to the river in the morning.","They walk to the lake in the morning."]],
+ ["La tienda abre a las nueve.","The store opens at nine.",
+  ["The store closes at nine.","The store opens at ten."]],
+ ["Mi hermana tiene el pelo largo.","My sister has long hair.",
+  ["My sister has short hair.","My brother has long hair."]],
+ ["El zorro duerme debajo del árbol.","The fox sleeps under the tree.",
+  ["The fox sleeps behind the tree.","The wolf sleeps under the tree."]],
+ ["Ellos compran pan en la panadería.","They buy bread at the bakery.",
+  ["They buy cake at the bakery.","They sell bread at the bakery."]],
+ ["La niña canta una canción bonita.","The girl sings a pretty song.",
+  ["The girl sings a sad song.","The girl hears a pretty song."]],
+ ["El tren llega a la estación temprano.","The train arrives at the station early.",
+  ["The train leaves the station early.","The bus arrives at the station early."]],
+ ["Yo necesito una llave nueva.","I need a new key.",
+  ["I need an old key.","You need a new key."]]];
+const TRANSLATE_EN_ES_2=[
+ ["The library is near the school.","La biblioteca está cerca de la escuela.",
+  ["La biblioteca está lejos de la escuela.","La librería está cerca de la escuela."]],
+ ["We eat dinner at seven.","Cenamos a las siete.",
+  ["Desayunamos a las siete.","Cenan a las siete."]],
+ ["The dog is behind the door.","El perro está detrás de la puerta.",
+  ["El perro está delante de la puerta.","El gato está detrás de la puerta."]],
+ ["She wants to learn to swim.","Ella quiere aprender a nadar.",
+  ["Ella quiere enseñar a nadar.","Ella puede aprender a nadar."]],
+ ["The children are happy today.","Los niños están contentos hoy.",
+  ["Los niños son contentos hoy.","Los niños están cansados hoy."]],
+ ["I have to study tonight.","Tengo que estudiar esta noche.",
+  ["Tengo que dormir esta noche.","Tienes que estudiar esta noche."]],
+ ["The mountain is taller than the hill.","La montaña es más alta que la colina.",
+  ["La colina es más alta que la montaña.","La montaña es más baja que la colina."]],
+ ["My friend lives far from here.","Mi amigo vive lejos de aquí.",
+  ["Mi amigo vive cerca de aquí.","Mi amigo vive lejos de allí."]],
+ ["The soup is hot and delicious.","La sopa está caliente y deliciosa.",
+  ["La sopa es caliente y deliciosa.","La sopa está fría y deliciosa."]],
+ ["They go to the market on Saturdays.","Ellos van al mercado los sábados.",
+  ["Ellos van al mercado los domingos.","Nosotros vamos al mercado los sábados."]]];
+TRANSLATE_ES_EN_2.forEach((r,i)=>{
+  qAdd(4,"trans2:es"+i,()=>qObj(4,"«"+r[0]+"»","What does it mean in English?",
+    r[1],[r[1]].concat(r[2]),r[0],"«"+r[0]+"» = "+r[1],true));
+});
+TRANSLATE_EN_ES_2.forEach((r,i)=>{
+  qAdd(4,"trans2:en"+i,()=>qObj(4,'¿Cómo se dice "'+r[0]+'"?',
+    "How do you say it in Spanish?",r[1],[r[1]].concat(r[2]),
+    r[1],"«"+r[1]+"» = "+r[0],false));
+});
+sentItems(4,"porpara2",[
+ ["Camino ___ el parque cada mañana.","por",["para","con"],"I walk through the park every morning. (por or para?)"],
+ ["Este pastel es ___ la fiesta.","para",["por","con"],"This cake is for the party. (por or para?)"],
+ ["Ella estudia ___ ser doctora.","para",["por","con"],"She studies to become a doctor. (por or para?)"],
+ ["Gracias ___ la comida.","por",["para","con"],"Thank you for the food. (por or para?)"],
+ ["Compro un sombrero ___ mi abuelo.","para",["por","con"],"I buy a hat for my grandfather. (por or para?)"],
+ ["El mensaje llega ___ teléfono.","por",["para","con"],"The message arrives by phone. (por or para?)"],
+ ["La tienda abre ___ la mañana.","por",["para","con"],"The store opens in the morning. (por or para?)"],
+ ["Necesito dinero ___ comprar un libro.","para",["por","con"],"I need money to buy a book. (por or para?)"]]);
+/* --- irregular tú commands --- */
+const COMMANDS_2=[["venir","¡Ven!","Come!","vienes"],["salir","¡Sal!","Go out!","sales"],
+ ["poner","¡Pon!","Put!","pones"],["tener","¡Ten!","Take!","tienes"],
+ ["decir","¡Di!","Tell!","dices"],["hacer","¡Haz!","Do!","haces"],
+ ["ir","¡Ve!","Go!","vas"],["cerrar","¡Cierra!","Close!","cierras"]];
+COMMANDS_2.forEach(c=>{
+  qAdd(4,"cmd2:mean:"+c[0],()=>{
+    const d=shuffle(COMMANDS_2.filter(x=>x[0]!==c[0])).slice(0,2);
+    return qObj(4,"«"+c[1]+"» significa…","What does this command mean?",
+      c[2],[c[2],d[0][2],d[1][2]],c[1],"«"+c[1]+"» = "+c[2],true);
+  });
+  qAdd(4,"cmd2:say:"+c[0],()=>qObj(4,'¿Cómo se dice "'+c[2]+'" a un amigo?',
+    'Say it as a tú command (to a friend). <span class="pista">💡 Pista: algunos comandos son cortitos e irregulares: ven, sal, pon, ten…</span>',c[1],
+    [c[1],"¡"+c[3].charAt(0).toUpperCase()+c[3].slice(1)+"!",
+     "¡"+c[0].charAt(0).toUpperCase()+c[0].slice(1)+"!"],
+    c[1],"«"+c[1]+"» = "+c[2]+" (tú command of "+c[0]+")",false));
+});
+sentItems(4,"preterite2",[
+ ["Ayer yo ___ temprano.","llegué",["llego","llegar"],"Yesterday I arrived early. (past tense)"],
+ ["Ella ___ un pastel ayer.","hizo",["hace","hacer"],"She made a cake yesterday. (past tense)"],
+ ["Nosotros ___ al mercado ayer.","fuimos",["vamos","ir"],"We went to the market yesterday. (past tense)"],
+ ["Tú ___ la ventana ayer.","cerraste",["cierras","cerrar"],"You closed the window yesterday. (past tense)"],
+ ["Ellos ___ una película anoche.","vieron",["ven","ver"],"They saw a movie last night. (past tense)"],
+ ["Yo ___ mi llave ayer.","perdí",["pierdo","perder"],"I lost my key yesterday. (past tense)"],
+ ["Él ___ un libro nuevo ayer.","compró",["compra","comprar"],"He bought a new book yesterday. (past tense)"],
+ ["Nosotros ___ jugo ayer.","bebimos",["bebemos","beber"],"We drank juice yesterday. (past tense)"],
+ ["Tú ___ al parque ayer.","fuiste",["vas","ir"],"You went to the park yesterday. (past tense)"],
+ ["La niña ___ un dibujo ayer.","dibujó",["dibuja","dibujar"],"The girl drew a picture yesterday. (past tense)"],
+ ["Yo ___ a mi amigo ayer.","vi",["veo","ver"],"I saw my friend yesterday. (past tense)"],
+ ["Ellos ___ temprano ayer.","salieron",["salen","salir"],"They left early yesterday. (past tense)"]]);
+const WORD_ORDER_2=[
+ ["mi / casa / es / grande","Mi casa es grande.",["Mi es casa grande.","Casa mi grande es."],"my house is big"],
+ ["los / niños / juegan / en / el / parque","Los niños juegan en el parque.",["Los niños en juegan el parque.","Niños los juegan parque el en."],"the children play in the park"],
+ ["¿qué / hora / es?","¿Qué hora es?",["¿Hora qué es?","¿Es qué hora?"],"what time is it?"],
+ ["yo / tengo / un / perro / pequeño","Yo tengo un perro pequeño.",["Yo un tengo perro pequeño.","Yo tengo pequeño un perro."],"I have a small dog"],
+ ["la / escuela / está / cerca / de / mi / casa","La escuela está cerca de mi casa.",["La escuela cerca está de mi casa.","Está la escuela mi casa de cerca."],"the school is near my house"],
+ ["nosotros / vamos / a / la / playa","Nosotros vamos a la playa.",["Nosotros a vamos la playa.","Vamos nosotros playa la a."],"we go to the beach"],
+ ["el / libro / nuevo / es / interesante","El libro nuevo es interesante.",["Interesante el libro nuevo es.","El libro es nuevo interesante."],"the new book is interesting"],
+ ["me / levanto / a / las / seis","Me levanto a las seis.",["Levanto me a las seis.","Me a las seis levanto."],"I get up at six"],
+ ["tú / y / yo / somos / amigos","Tú y yo somos amigos.",["Yo y tú amigos somos.","Tú yo y somos amigos."],"you and I are friends"]];
+WORD_ORDER_2.forEach((r,i)=>{
+  qAdd(4,"order2:"+i,()=>qObj(4,"Ordena las palabras: "+r[0],
+    "Put the words in order: "+r[3],r[1],[r[1]].concat(r[2]),
+    r[1],"«"+r[1]+"» — "+r[3],false));
+});
+const LISTENING_2=[
+ ["La gallina pone huevos blancos.",["La gallina pone huevos marrones.","El gallo pone huevos blancos."],"The hen lays white eggs."],
+ ["El burro carga cajas pesadas.",["El burro carga cajas ligeras.","El caballo carga cajas pesadas."],"The donkey carries heavy boxes."],
+ ["La ballena canta bajo el mar.",["La ballena nada bajo el mar.","El tiburón canta bajo el mar."],"The whale sings under the sea."],
+ ["Mi abuelo lee el periódico.",["Mi abuelo lee un libro.","Mi abuela lee el periódico."],"My grandfather reads the newspaper."],
+ ["Los niños juegan con la pelota.",["Los niños juegan con el perro.","Las niñas juegan con la pelota."],"The children play with the ball."],
+ ["La luna brilla sobre el lago.",["La luna brilla sobre el río.","El sol brilla sobre el lago."],"The moon shines over the lake."],
+ ["Ella lleva un sombrero amarillo.",["Ella lleva un sombrero verde.","Él lleva un sombrero amarillo."],"She wears a yellow hat."],
+ ["El avión vuela sobre las nubes.",["El avión vuela sobre las montañas.","El helicóptero vuela sobre las nubes."],"The airplane flies over the clouds."],
+ ["Nosotros cenamos juntos en casa.",["Nosotros desayunamos juntos en casa.","Ellos cenan juntos en casa."],"We eat dinner together at home."],
+ ["El faro guía a los barcos.",["El faro guía a los aviones.","La torre guía a los barcos."],"The lighthouse guides the boats."]];
+LISTENING_2.forEach((r,i)=>{
+  qAdd(4,"listen2:"+i,()=>qObj(4,"🎧 Toca 🔊 y escucha… ¿Qué oíste?",
+    "Tap 🔊 to listen. What did you hear?",
+    r[0],[r[0]].concat(r[1]),r[0],"«"+r[0]+"» = "+r[2]));
+});
+/* --- false friends: NO hint, per the house rule --- */
+const FALSE_FRIENDS=[
+ ["carpeta","folder","carpet","box","alfombra = carpet"],
+ ["éxito","success","exit","party","salida = exit"],
+ ["librería","bookstore","library","book","biblioteca = library"],
+ ["fábrica","factory","fabric","farm","tela = fabric"],
+ ["embarazada","pregnant","embarrassed","tired","avergonzada = embarrassed"],
+ ["actualmente","currently","actually","finally","en realidad = actually"],
+ ["recordar","to remember","to record","to run","grabar = to record"],
+ ["ropa","clothes","rope","soap","cuerda = rope"],
+ ["vaso","drinking glass","vase","cupboard","florero = vase"],
+ ["largo","long","large","wide","grande = large"]];
+FALSE_FRIENDS.forEach(f=>{
+  qAdd(4,"falsefriend:"+f[0],()=>qObj(4,"«"+f[0]+"» significa…",
+    "¡Amigo falso! False friend — what does it really mean?",
+    f[1],[f[1],f[2],f[3]],f[0],
+    "«"+f[0]+"» = "+f[1]+" (¡ojo! "+f[4]+")",true));
+});
+
 /* small handle for audits / debugging */
 window.PollitoQ={pools:QPOOLS,draw:drawQuestion,moveTier:moveTier,
-  catchTier:catchTier,recent:function(){return QRECENT.slice();}};
+  catchTier:catchTier,recent:function(){return QRECENT.slice();},
+  counts:function(){return[1,2,3,4].map(t=>QPOOLS[t].length);},
+  total:function(){return[1,2,3,4].reduce((s,t)=>s+QPOOLS[t].length,0);}};
 
 
 /* ---------------- Towns & story ---------------- */
@@ -6726,7 +7258,7 @@ function showHelp(fromTitle){
    +"🕐 La isla vive en <b>tu hora</b>: amanecer, día, atardecer y noche con luciérnagas. Los relojes de las casas marcan tu hora de verdad.<br>"
    +"🛤️ La isla es enorme y está cerrada por <b>setos, rocas y ríos</b>: busca los <b>pasos con flores</b>, cruza los ríos por los <b>puentes</b> o los <b>vados</b>, y bajo las montañas hay <b>túneles</b> con criaturas de la oscuridad. Cada camino tiene un <b>sendero</b> bonito y <b>claros escondidos</b>. En el centro está el <b>Lago Central</b>. ¡Explora!<br>"
    +"⚔️ En batalla, tus ataques son <b>palabras en español</b>. Responde bien y el ataque es ¡súper fuerte!<br>"
-   +"⭐ Ataque débil (★) = pregunta fácil, con <b>cognados</b>. Ataque fuerte (★★★★) = pregunta difícil. ¡Tú eliges el riesgo!<br>"
+   +"⭐ Ataque débil (★) = pregunta fácil, con <b>cognados</b>. Ataque fuerte (★★★★) = pregunta difícil. ¡Tú eliges el riesgo! Hay <b>más de 1,000 preguntas distintas</b> entre los cuatro niveles.<br>"
    +"🌽 Para <b>atrapar</b>, responde la pregunta y lanza una bola de maíz. Debilita primero a la criatura.<br>"
    +"✚ Cura a tu equipo gratis en el <b>Centro</b> de cada pueblo. <b>Camina hacia una puerta</b> para entrar — y camina hacia el tapete para salir. Las casas también se pueden visitar, y a veces alguien dentro sabe el secreto del pueblo.<br>"
    +"❗ Cada pueblo tiene un <b>problema</b>: huevos perdidos, un mono ladrón, campanas calladas… Ayuda a su gente (busca el <b>!</b>), explora todo su <b>territorio</b> — a veces la pista está dentro de una <b>casa</b> — y el <b>guardián</b> volverá a su <b>gimnasio</b> para recibirte. Dentro te esperan <b>entrenadores</b> antes del guardián.<br>"
@@ -6735,7 +7267,7 @@ function showHelp(fromTitle){
    +"🌈 Sin medalla, un pueblo está en <b>blanco y negro</b> y su música suena apagada — pero su <b>gente</b> y los <b>objetos brillantes</b> guardan su color. Gana la medalla y todo el <b>color y la música</b> vuelven. 🌫️ La niebla de El Silencio cierra los caminos a pueblos demasiado lejanos: sigue el orden del círculo.<br>"
    +"🏡 Al final… <b>vuelve a casa</b>. El círculo se cierra.<br><br>"
    +'<span style="color:#5b7a76">Your character is yours: set your name and change your hair, skin and clothes in Pause or at any Centro. Drag anywhere to move (the floating joystick appears under your thumb), or use arrows/WASD. Tap a person, sign, door, sparkling item, tree, or the water and Pollito walks over to talk, enter, or tell you what it is in Spanish and English — tapping empty ground does nothing. Up close, face something and press the action button (or E): it changes with what you face — Talk, Read, Enter, Pick up, or Look. Tall grass hides wild criaturas. The island keeps your local time: dawn, day, dusk, and firefly night, and house clocks show your real time. The island is huge and closed in by hedges, rocks, and rivers: look for passes marked with flowers, cross rivers by bridges or fords, and tunnels under the mountains hide dark criaturas. Every road has a pretty sendero and hidden clearings, and Lago Central sits in the island\'s heart — explore! '
-   +"Tap outside any text box or menu to close it. Your battle moves are Spanish words — answer right for a super attack! Answer to throw a maíz ball and catch. "
+   +"Tap outside any text box or menu to close it. Your battle moves are Spanish words — answer right for a super attack, with over 1,000 different questions across four difficulty levels. Answer to throw a maíz ball and catch. "
    +"Heal free at each Centro — walk into the door to enter, walk over the mat to leave. Houses are visitable too, and sometimes someone inside knows the town's secret. Every town has a problem: lost eggs, a thief monkey, silent bells… Help its people (look for the !), explore its whole territory — sometimes the clue is inside a house — and the gym opens; inside, trainers guard the guardian. Hidden huts on the paths keep big criaturas found nowhere else — help the hut folk and they join you. Win 8 medals to restore the words El Silencio stole. A town without its medal is black-and-white with muffled music — but its people and sparkling items keep their color. Win the medal and all the color and music return. The Silence's mist blocks roads to towns too far ahead, so follow the circle… then come home.</span></div>"
    +'<button class="bigbtn" onclick="'+(fromTitle?"closePanelToTitle()":"closePanel()")+'">¡Entendido! · Got it!</button>',
    fromTitle?closePanelToTitle:null);
