@@ -14,11 +14,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b3b3a;font-family:Nu
 button{font-family:inherit;cursor:pointer;border:none;min-height:40px}
 #wrap{position:fixed;inset:0;overflow:hidden;background:#79c7e3}
 canvas.game{position:absolute;inset:0;width:100%;height:100%;display:block}
-/* El Silencio stole the color: world + battle scene render grayscale
-   until the current pueblo's medalla is won. UI/questions never filter,
-   and neither do people or collectibles: they are redrawn in full
-   color on #heroLayer (see drawWorld), so a red egg reads red and
-   every vecino keeps their colors. Nothing else does. */
+/* El Silencio stole the color: world + battle scenery render
+   grayscale until the current pueblo's medalla is won. UI/questions
+   never filter, and neither do people, collectibles or criaturas:
+   people and collectibles are redrawn in full color on #heroLayer
+   (see drawWorld), and in battle BOTH criaturas — yours and the
+   opponent's — draw on the unfiltered #battleFx overlay, so an
+   opponent animal is always in color even in a gray pueblo. */
 #world,#battleCanvas{transition:filter 1.4s ease}
 #heroLayer{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:10;pointer-events:none}
 #battleFx{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:2;pointer-events:none}
@@ -83,15 +85,15 @@ canvas.game{position:absolute;inset:0;width:100%;height:100%;display:block}
 .type{display:inline-block;padding:1px 9px;border-radius:99px;color:#fff;font-size:11.5px;font-weight:900;letter-spacing:.4px;vertical-align:2px}
 .mini{background:#eef7f0;border:2.5px solid #14524e;border-radius:12px;padding:5px 12px;font-family:Fredoka;font-weight:600;font-size:13.5px;color:#14524e}
 .mini:disabled{opacity:.45}
-#dexGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:9px}
-.dexFilters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
-.dexChip{background:#eef7f0;border:2.5px solid #14524e;border-radius:999px;padding:5px 12px;font-family:Fredoka;font-weight:600;font-size:13.5px;color:#14524e;min-height:40px}
-.dexChip.on{background:#ffb703;color:#5b3400}
-.dexCell{background:#fff;border:3px solid #d8e8dd;border-radius:16px;padding:6px 4px 8px;text-align:center;cursor:pointer;min-height:44px}
-.dexCell.caught{border-color:#ffb703;background:#fffbe8}
-.dexCell .nm{font-family:Fredoka;font-weight:600;font-size:14.5px;color:#14524e;line-height:1.1}
-.dexCell .gl{font-size:11px;font-weight:800;color:#7a9691}
-.dexCell .no{font-size:10.5px;font-weight:900;color:#b3c4bf}
+#registroGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:9px}
+.registroFilters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.registroChip{background:#eef7f0;border:2.5px solid #14524e;border-radius:999px;padding:5px 12px;font-family:Fredoka;font-weight:600;font-size:13.5px;color:#14524e;min-height:40px}
+.registroChip.on{background:#ffb703;color:#5b3400}
+.registroCell{background:#fff;border:3px solid #d8e8dd;border-radius:16px;padding:6px 4px 8px;text-align:center;cursor:pointer;min-height:44px}
+.registroCell.caught{border-color:#ffb703;background:#fffbe8}
+.registroCell .nm{font-family:Fredoka;font-weight:600;font-size:14.5px;color:#14524e;line-height:1.1}
+.registroCell .gl{font-size:11px;font-weight:800;color:#7a9691}
+.registroCell .no{font-size:10.5px;font-weight:900;color:#b3c4bf}
 /* ---------- title ---------- */
 #titleScr{position:absolute;inset:0;z-index:70;background:linear-gradient(180deg,#57b8e8 0%,#8fd8f2 34%,#b8ecb0 62%,#6fbf5a 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;text-align:center;overflow:hidden}
 #titleScr h1{font-family:Fredoka;font-weight:700;font-size:clamp(38px,9vw,72px);margin:0;color:#fff;text-shadow:0 4px 0 #14524e,0 8px 22px rgba(0,0,0,.3);line-height:1.02}
@@ -319,7 +321,7 @@ window.__pollitoAtrapalosStartAd = function(done) {
     </div>
     <div id="hudBtns">
       <button class="hbtn" id="btnTeam">Equipo<br><small>Team</small></button>
-      <button class="hbtn" id="btnDex">Registro<br><small>Dex</small></button>
+      <button class="hbtn" id="btnRegistro">Registro<br><small>Creatures</small></button>
       <button class="hbtn" id="btnMap">Mapa<br><small>Map</small></button>
       <button class="hbtn" id="btnPause">⏸<br><small>Pausa</small></button>
     </div>
@@ -497,7 +499,7 @@ def("ballena","Ballena","the whale","ba-YE-na","Agua",null,98,78,80,48,"whale",[
 def("quetzal","Quetzal","the quetzal","ket-SAL","Aire","Planta",86,84,68,96,"quetzal",["#12b76a","#d8f7c8","#e63946","#0b6b4f"],null,0,"Su cola verde es más larga que su cuerpo. Su canto devuelve las palabras a la selva.");
 def("salamandra","Salamandra","the fire salamander","sa-la-MAN-dra","Fuego","Tierra",92,90,78,62,"salamandra",["#2b2b33","#ffe98a","#ffb703","#f2600c"],null,0,"Duerme en las brasas de la fragua y sueña con chiles.");
 def("condor","Cóndor","the condor","KON-dor","Aire","Luz",90,88,72,98,"condor",["#3a3a44","#ffffff","#ff8fab","#1d1d24"],null,0,"El rey del viento. Desde la cumbre ve los ocho pueblos.");
-const DEX_ORDER=Object.keys(SP);
+const REGISTRO_ORDER=Object.keys(SP);
 
 /* ---------------- Question engine ----------------
    1,077 different questions across four difficulty levels
@@ -2181,26 +2183,64 @@ const ART_SCALE={pollito:.8,gallito:.94,gallo:1.06,rana:.9,sapo:1.06,gato:.9,pum
  guacamayo:1,arana:.92,reno:1.06,foca:.96,morsa:1.08,pulpo:1,estrella:.92,gaviota:.94,
  delfin:1.04,dragon:1.1,fenix:1.06,capullo:.88,ballena:1.12,
  quetzal:1.14,salamandra:1.14,condor:1.16};
+/* How each species travels when it follows you: legs trot, frogs
+   and rabbits hop, snakes slither, swimmers and fliers undulate.
+   opts.gait={phase,amt,dx,dy} is distance-driven (see updateGait),
+   so the steps match the ground actually covered and settle back
+   to the idle bob when the animal stops. No follower floats. */
+const LOCO_FLY=["buho","lechuza","mariposa","abeja","reina","aguila","aguilaReal",
+ "murcielago","tucan","buitre","guacamayo","gaviota","dragon","fenix","quetzal",
+ "condor","sombra"];
+const LOCO_SWIM=["pez","tiburon","ajolote","ajoloton","foca","morsa","pulpo",
+ "estrella","delfin","ballena"];
+const LOCO_HOP=["rana","sapo","conejo","liebre"];
+const LOCO_CRAWL=["culebra","serpiente","oruga","capullo","arana","escorpion",
+ "cangrejo"];
+const LOCO_QUAD=["gato","puma","zorro","coyote","zorroNieve","panda","tortuga",
+ "tortugon","leonito","leon","mono","gorila","potro","caballo","vaca","cerdo",
+ "jabali","oveja","carnero","camello","llama","oso","osoPolar","iguana","lobo",
+ "capibara","burro","lagarto","raton","perezoso","armadillo","reno","salamandra"];
+const LOCO_SLOW=["tortuga","tortugon","perezoso","capullo","sapo"];
 function drawCreature(ctx,spId,cx,cy,size,opts){
   opts=opts||{};const sp=SP[spId];if(!sp)return;const t=opts.t||0;
   /* idle life: a gentle hop-bob plus slower breathing (the body
      swells a touch as it inhales, narrows as it exhales) */
-  const bob=opts.still?0:Math.sin(t*3+(opts.phase||0))*size*0.028;
+  const gait=opts.gait,gAmt=gait&&!opts.still?clamp(gait.amt||0,0,1):0,
+        gPh=gait?(gait.phase||0):0;
+  const loco=LOCO_FLY.includes(spId)?"fly":LOCO_SWIM.includes(spId)?"swim":
+    LOCO_HOP.includes(spId)?"hop":LOCO_CRAWL.includes(spId)?"crawl":"leg";
+  let bob=opts.still?0:Math.sin(t*3+(opts.phase||0))*size*0.028;
+  let swayX=0,rock=0,stretch=0;
+  if(gAmt>0.01){
+    const sn=Math.sin(gPh),cs=Math.cos(gPh);let gBob=0;
+    if(loco==="hop"){const arc=Math.abs(Math.sin(gPh/2));
+      gBob=-arc*size*0.115;stretch=(arc-0.45)*0.09;rock=sn*0.02;}
+    else if(loco==="fly"||loco==="swim"){
+      gBob=sn*size*0.045-size*0.02;swayX=cs*size*0.014;rock=sn*0.055;}
+    else if(loco==="crawl"){
+      gBob=-Math.abs(sn)*size*0.018;swayX=sn*size*0.03;rock=sn*0.06;}
+    else{gBob=-Math.abs(sn)*size*0.042;swayX=sn*size*0.013;
+      rock=sn*0.04;stretch=Math.abs(cs)*0.02;}
+    bob=bob*(1-gAmt)+gBob*gAmt;swayX*=gAmt;rock*=gAmt;stretch*=gAmt;
+  }
   const breath=opts.still?0:Math.sin(t*2.1+(opts.phase||0))*0.022;
   const squash=1+breath;
   const body=sp.pal[0],belly=sp.pal[1],accent=sp.pal[2],detail=sp.pal[3];
   const s=size/100*(ART_SCALE[spId]||1);
-  ctx.save();ctx.translate(cx,cy+bob);
+  ctx.save();ctx.translate(cx+swayX,cy+bob);
   if(opts.rot)ctx.rotate(opts.rot);
+  if(rock)ctx.rotate(rock);
   const osc=opts.scale===undefined?1:opts.scale;
   ctx.scale((opts.flip?-1:1)*osc,osc);
   if(opts.alpha!==undefined)ctx.globalAlpha=opts.alpha;
   /* ground shadow (width/height follow the posture) */
   const wide=["sapo","tortuga","tortugon","cangrejo","capibara","gorila","oso","osoPolar","vaca","jabali","iguana","culebra","serpiente","zorroNieve","armadillo","morsa","ballena","lagarto","capullo","salamandra"].includes(spId);
   const floaty=["sombra","abeja","reina","mariposa","murcielago","buitre","guacamayo","gaviota","dragon","fenix","quetzal","condor"].includes(spId);
-  ctx.fillStyle="rgba(20,50,40,.26)";
-  ell(ctx,0,(floaty?54:48)*s,(wide?42:floaty?24:33)*s,(floaty?6:8)*s);ctx.fill();
-  ctx.scale(1-breath*0.55,squash);
+  const lift=clamp(-bob/(size*0.12),0,1);
+  ctx.fillStyle="rgba(20,50,40,"+(0.26*(1-lift*0.35)).toFixed(3)+")";
+  ell(ctx,0,((floaty?54:48)-bob/s)*s,
+    (wide?42:floaty?24:33)*(1-lift*0.22)*s,(floaty?6:8)*s);ctx.fill();
+  ctx.scale(1-breath*0.55-stretch*0.45,squash+stretch);
   /* ---- tiny drawing helpers (unit space) ---- */
   const E=(x,y,rx,ry,fill,rot)=>{ctx.save();ctx.translate(x*s,y*s);if(rot)ctx.rotate(rot);
     ctx.fillStyle=fill;ell(ctx,0,0,rx*s,ry*s);ctx.fill();ctx.restore();};
@@ -2233,9 +2273,40 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
      head silhouette, and white over sky read as a pale blue circle
      sitting on the animal's head. */
   const hi=(x,y,rx,ry)=>E(x,y,(rx||9)*.55,(ry||5.5)*.55,"rgba(255,255,255,.16)",-.5);
-  const flap=opts.still?0:Math.sin(t*11+(opts.phase||0))*4;
+  const flap=opts.still?0:Math.sin(t*11+(opts.phase||0))*4
+    +(loco==="fly"?Math.sin(gPh*2)*5*gAmt:0);
   const wave=opts.wave?Math.sin(t*8)*10:0;
   const D=shade(body,-32),L=shade(body,34);
+  /* Stepping feet for a travelling follower, under the body so the
+     leg tops hide behind it. The stride runs along the travel
+     direction (sideways travel strides sideways; up/down travel
+     steps in depth), each foot lifting as it swings through, and
+     the planted foot stays on the ground while the body bounces
+     over it. Quadrupeds trot on diagonal pairs. */
+  if(gAmt>0.03&&(loco==="leg"||loco==="hop"||loco==="crawl")){
+    const bobU=bob/s,dx=Math.abs(gait.dx||0),dy=gait.dy||0;
+    const stride=(LOCO_SLOW.includes(spId)?0.55:1)*gAmt;
+    const footCol=shade(body,-40),legCol=shade(body,-24);
+    const step=(bx,ph,hind,tuck)=>{
+      const sw=Math.sin(ph),up=Math.max(0,Math.cos(ph));
+      const fx=bx+sw*7.5*stride*dx;
+      const fy=47-bobU*(tuck===undefined?1:tuck)
+        +sw*4.5*stride*dy-up*6*stride;
+      LN(bx,36-bobU*0.4,fx,fy-2,hind?7:8,hind?shade(body,-34):legCol);
+      E(fx,fy,7.4,3.6,hind?shade(body,-48):footCol);};
+    if(spId==="arana"||spId==="escorpion"||spId==="cangrejo"||spId==="oruga"){
+      [-1,1].forEach(sd=>{for(let i=0;i<3;i++){
+        const ph=gPh+(i%2?Math.PI:0)+(sd>0?Math.PI:0);
+        const sw=Math.sin(ph),up=Math.max(0,Math.cos(ph));
+        const fx=sd*(30+i*3)+sw*4*stride,fy=44-bobU+i*2.5-up*4*stride;
+        LN(sd*16,34+i*4-bobU*0.4,fx,fy,4.4,footCol);
+        E(fx,fy,3.4,2.2,footCol);}});}
+    else if(loco==="hop"){step(-12,gPh,false,0.3);step(12,gPh,false,0.3);}
+    else if(loco==="leg"){
+      if(LOCO_QUAD.includes(spId)){step(-23,gPh+Math.PI,true);step(23,gPh,true);}
+      step(-12,gPh,false);step(12,gPh+Math.PI,false);}
+    /* snakes and capullo slither on sway alone — no feet to step */
+  }
 
   switch(spId){
   /* ============ Pollito line: chick -> rooster -> sun rooster ============ */
@@ -4644,7 +4715,9 @@ let VW=0,VH=0,DPR=1,mode="title",gameT=0;
    already won are in color. People and collectibles (you, your lead
    criatura, vecinos, trainers, sparkling items, quest props) are
    redrawn in color on #heroLayer so they pop against the gray world
-   and color questions stay answerable. UI, panels, dialogue and
+   and color questions stay answerable. In battle the opponent
+   criatura likewise draws on the unfiltered overlay: an opponent
+   animal always has its color, whatever the pueblo looks like. UI, panels, dialogue and
    every question/choice stay full color always. */
 let lastGray=null,grayOverlayUntil=0,colorHoldTown=null,confetti=[];
 function currentRegionId(){
@@ -5836,6 +5909,28 @@ function playerLook(extra){
     hatStyle:h.hat,hatColor:h.hatColor,
     top:h.top,bottom:h.bottom,gender:h.gender},extra||{});}
 let camX=0,camY=0,followerTrail=[];
+/* Distance-driven gait for anything that follows you — your lead
+   criatura and the escorted burros. Phase advances with ground
+   covered (steps never slide or run in place), amt eases with
+   speed so starting/stopping reads as a trot gathering and
+   settling, and a warp resets instead of spinning the legs. */
+const gaitTrack={};
+function updateGait(key,x,y,dt){
+  let g=gaitTrack[key];
+  if(!g)g=gaitTrack[key]={x:x,y:y,phase:0,amt:0,dx:0,dy:1};
+  const dist=Math.hypot(x-g.x,y-g.y);
+  if(dist>1.5){g.x=x;g.y=y;g.amt=0;return g;}
+  if(dist>0.0001){
+    g.phase+=dist*2.0;
+    g.dx+=((x-g.x)/dist-g.dx)*0.35;
+    g.dy+=((y-g.y)/dist-g.dy)*0.35;}
+  const speed=dt>0?dist/dt:0;
+  let target=clamp(speed/4.5,0,1);
+  if(reducedMotion())target*=0.3;
+  g.amt+=(target-g.amt)*Math.min(1,dt*10);
+  if(target===0&&g.amt<0.02)g.amt=0;
+  g.x=x;g.y=y;return g;
+}
 /* Follower criatura trails about a step behind you (not right on
    your heels): a breadcrumb trail of where you actually walked
    (spaced by distance, not frames, so refresh rate can't stretch
@@ -6473,7 +6568,7 @@ function drawWorld(){
   const followerDraw=lead?(followerPos||heelPoint()):null;
   if(lead){const f=followerDraw;
     ents.push({y:f.y+0.35,fn:()=>drawCreature(ctx,lead.sp,f.x*tp-camX,f.y*tp-camY,tp*0.92,
-      {t:gameT,flip:followerFlip})});
+      {t:gameT,flip:followerFlip,gait:gaitTrack.follower})});
     ents.push({y:f.y+0.38,fn:()=>drawCharVeil(ctx,f.x,f.y+0.35,tp)});}
   /* quest sparkles/props + the escorted burro */
   const qprops=questProps();
@@ -6482,14 +6577,16 @@ function drawWorld(){
     ents.push({y:q.y+0.3,fn:()=>drawQuestSprite(ctx,q,tp)});});
   if(S.qdata.burro&&burroPos&&qStage("montana")===1){
     ents.push({y:burroPos.y+0.35,fn:()=>drawCreature(ctx,"burro",
-      burroPos.x*tp-camX,burroPos.y*tp-camY,tp*1.0,{t:gameT})});
+      burroPos.x*tp-camX,burroPos.y*tp-camY,tp*1.0,
+      {t:gameT,gait:gaitTrack.burro})});
     ents.push({y:burroPos.y+0.38,
       fn:()=>drawCharVeil(ctx,burroPos.x,burroPos.y+0.35,tp)});}
   /* Cenizo on the escort home; afterwards he rests at Don
      Silvestre's camp, and Chispa waits there too until he is yours */
   if(qStage("maleza")===2&&cenizoPos){
     ents.push({y:cenizoPos.y+0.35,fn:()=>drawCreature(ctx,"burro",
-      cenizoPos.x*tp-camX,cenizoPos.y*tp-camY,tp*1.0,{t:gameT})});
+      cenizoPos.x*tp-camX,cenizoPos.y*tp-camY,tp*1.0,
+      {t:gameT,gait:gaitTrack.cenizo})});
     ents.push({y:cenizoPos.y+0.38,
       fn:()=>drawCharVeil(ctx,cenizoPos.x,cenizoPos.y+0.35,tp)});}
   if(qStage("maleza")>=3&&MALEZA_DON.x>x0-6&&MALEZA_DON.x<x1+6
@@ -6611,13 +6708,16 @@ function drawWorld(){
       heroEnts.push({x:q.x,y:q.y+0.3,fn:()=>drawQuestSprite(octx,q,tp)});});
     if(S.qdata.burro&&burroPos&&qStage("montana")===1)
       heroEnts.push({x:burroPos.x,y:burroPos.y+0.35,char:true,fn:()=>drawCreature(octx,"burro",
-        burroPos.x*tp-camX,burroPos.y*tp-camY,tp*1.0,{t:gameT})});
+        burroPos.x*tp-camX,burroPos.y*tp-camY,tp*1.0,
+        {t:gameT,gait:gaitTrack.burro})});
     if(qStage("maleza")===2&&cenizoPos)
       heroEnts.push({x:cenizoPos.x,y:cenizoPos.y+0.35,char:true,fn:()=>drawCreature(octx,"burro",
-        cenizoPos.x*tp-camX,cenizoPos.y*tp-camY,tp*1.0,{t:gameT})});
+        cenizoPos.x*tp-camX,cenizoPos.y*tp-camY,tp*1.0,
+        {t:gameT,gait:gaitTrack.cenizo})});
     if(lead&&followerDraw)heroEnts.push({x:followerDraw.x,y:followerDraw.y+0.35,char:true,fn:()=>
       drawCreature(octx,lead.sp,followerDraw.x*tp-camX,
-        followerDraw.y*tp-camY,tp*0.92,{t:gameT,flip:followerFlip})});
+        followerDraw.y*tp-camY,tp*0.92,
+        {t:gameT,flip:followerFlip,gait:gaitTrack.follower})});
     heroEnts.push({x:S.px,y:S.py+0.42,char:true,fn:()=>
       drawPerson(octx,S.px*tp-camX,S.py*tp-camY,tp,
         playerLook({dir:S.dir,
@@ -6862,48 +6962,48 @@ function habitatsOf(id){
   if(HAB[id])return HAB[id];
   for(const k in SP)if(SP[k].evo===id||SP[k].altEvo===id)return habitatsOf(k);
   return[TOWNS[0]];}
-function showDex(filter){
+function showRegistro(filter){
   filter=filter||"todos";
   const caughtN=Object.keys(S.caught).length,seenN=Object.keys(S.seen).length;
-  const ids=DEX_ORDER.filter(id=>filter==="todos"
+  const ids=REGISTRO_ORDER.filter(id=>filter==="todos"
     ||habitatsOf(id).some(tw=>tw.id===filter));
   let html='<button class="closeX" onclick="closePanel()">✕</button>'
-   +'<h2>El Registro <span class="en">· Creature Registro</span></h2>'
-   +'<div class="sub">Has atrapado <b>'+caughtN+"</b> de "+DEX_ORDER.length+" criaturas · Vistas: "+seenN
-   +"<br>You've caught "+caughtN+" of "+DEX_ORDER.length+". Toca una para oír su nombre.</div>"
-   +'<div class="dexFilters"><button class="dexChip'+(filter==="todos"?" on":"")
-   +'" data-dexfilter="todos">Todas · All</button>'
-   +TOWNS.map(tw=>'<button class="dexChip'+(filter===tw.id?" on":"")
-     +'" data-dexfilter="'+tw.id+'">'+tw.name.replace(" de Pollito","").replace("Pueblo ","")
+   +'<h2>El Registro <span class="en">· Creatures</span></h2>'
+   +'<div class="sub">Has atrapado <b>'+caughtN+"</b> de "+REGISTRO_ORDER.length+" criaturas · Vistas: "+seenN
+   +"<br>You've caught "+caughtN+" of "+REGISTRO_ORDER.length+". Toca una para oír su nombre.</div>"
+   +'<div class="registroFilters"><button class="registroChip'+(filter==="todos"?" on":"")
+   +'" data-registrofilter="todos">Todas · All</button>'
+   +TOWNS.map(tw=>'<button class="registroChip'+(filter===tw.id?" on":"")
+     +'" data-registrofilter="'+tw.id+'">'+tw.name.replace(" de Pollito","").replace("Pueblo ","")
      +"</button>").join("")+"</div>"
-   +'<div id="dexGrid">';
+   +'<div id="registroGrid">';
   ids.forEach(id=>{const sp=SP[id],seen=S.seen[id],caught=S.caught[id];
-    html+='<button class="dexCell'+(caught?" caught":"")+'" data-dex="'+id+'">'
-     +'<div class="no">N.º '+(DEX_ORDER.indexOf(id)+1)+(caught?" 🌽":seen?" 👀":"")+'</div><span class="artSlot"></span>'
+    html+='<button class="registroCell'+(caught?" caught":"")+'" data-registro="'+id+'">'
+     +'<div class="no">N.º '+(REGISTRO_ORDER.indexOf(id)+1)+(caught?" 🌽":seen?" 👀":"")+'</div><span class="artSlot"></span>'
      +'<div class="nm">'+(seen?sp.name:"¿ ? ?")+'</div>'
      +'<div class="gl">'+(seen?sp.gloss:"sin descubrir")+"</div></button>";});
   html+="</div>";
   openPanel(html);
-  $("panelBox").querySelectorAll("[data-dexfilter]").forEach(b=>
-    b.onclick=()=>showDex(b.dataset.dexfilter));
-  $("panelBox").querySelectorAll(".dexCell").forEach((cell,i)=>{
+  $("panelBox").querySelectorAll("[data-registrofilter]").forEach(b=>
+    b.onclick=()=>showRegistro(b.dataset.registrofilter));
+  $("panelBox").querySelectorAll(".registroCell").forEach((cell,i)=>{
     const id=ids[i];
     cell.querySelector(".artSlot").appendChild(creatureCanvas(id,72,!S.seen[id]));
-    cell.onclick=()=>showDexDetail(id,filter);});
+    cell.onclick=()=>showRegistroDetail(id,filter);});
 }
-function showDexDetail(id,filter){
+function showRegistroDetail(id,filter){
   const sp=SP[id],seen=S.seen[id];
   let html='<button class="closeX" onclick="closePanel()">✕</button>';
   if(!seen){html+="<h2>¿ ? ?</h2><div class=\"sub\">"+(HUT_OF_SPECIES[id]
       ?"Una cabaña escondida guarda este secreto… Ayuda a su gente y esta criatura única se unirá a ti.<br>A hidden hut keeps this secret… Help its folk and this unique criatura joins you."
       :"Todavía no has visto esta criatura. ¡Busca en la hierba alta!<br>You haven't seen this one yet — search the tall grass!")+"</div>";
-    +'<div style="text-align:center" id="dexArt"></div>'
-    +'<button class="bigbtn alt" onclick="showDex(\''+(filter||"todos")+'\')">← Volver · Back</button>';
-    openPanel(html);$("dexArt").appendChild(creatureCanvas(id,170,true));return;}
+    +'<div style="text-align:center" id="registroArt"></div>'
+    +'<button class="bigbtn alt" onclick="showRegistro(\''+(filter||"todos")+'\')">← Volver · Back</button>';
+    openPanel(html);$("registroArt").appendChild(creatureCanvas(id,170,true));return;}
   html+="<h2>"+sp.name+' <span class="en">'+sp.gloss+"</span></h2>"
    +'<div class="sub">Se dice: <b>'+sp.pron+"</b> &nbsp; "+typeBadge(sp.type)
    +(sp.type2?" "+typeBadge(sp.type2):"")+" &nbsp;·&nbsp; "+(S.caught[id]?"🌽 ¡Atrapada! Caught!":"👀 Vista · Seen")+"</div>"
-   +'<div style="text-align:center" id="dexArt"></div>'
+   +'<div style="text-align:center" id="registroArt"></div>'
    +'<p style="font-weight:800;font-size:16px;line-height:1.5;text-align:center">«'+sp.desc+"»</p>"
    +(sp.evo?'<p style="font-weight:800;text-align:center">Evoluciona a <b>'+SP[sp.evo].name
       +(sp.altEvo?"</b> o <b>"+SP[sp.altEvo].name:"")
@@ -6914,10 +7014,10 @@ function showDexDetail(id,filter){
        +townById(HUT_OF_SPECIES[id]).name+"<br>Lives in a hidden hut — help the hut folk and it joins you.</p>"
      :'<p style="font-weight:800;text-align:center;color:#5b7a76">🏡 Vive cerca de · Lives near: '
        +habitatsOf(id).map(tw=>tw.name).join(" · ")+"</p>")
-   +'<button class="bigbtn" id="dexHear">🔊 Oír el nombre · Hear it</button>'
-   +'<button class="bigbtn alt" onclick="showDex(\''+(filter||"todos")+'\')">← Volver · Back</button>';
-  openPanel(html);$("dexArt").appendChild(creatureCanvas(id,180));
-  $("dexHear").onclick=()=>speak(sp.name+". "+sp.desc);
+   +'<button class="bigbtn" id="registroHear">🔊 Oír el nombre · Hear it</button>'
+   +'<button class="bigbtn alt" onclick="showRegistro(\''+(filter||"todos")+'\')">← Volver · Back</button>';
+  openPanel(html);$("registroArt").appendChild(creatureCanvas(id,180));
+  $("registroHear").onclick=()=>speak(sp.name+". "+sp.desc);
 }
 function showMap(){
   /* Illustrated world map: painted island, biome terrain, winding
@@ -7677,11 +7777,11 @@ function showHelp(fromTitle){
    +"🏚️ En los senderos hay <b>cabañas escondidas</b>. Su gente guarda criaturas grandes que no viven en ningún otro lugar. Ayúdalos y se unirán a ti.<br>"
    +"🔥 Entre Pueblo Desierto y Pueblo Selva, la <b>maleza seca</b> cierra el camino. <b>Don Silvestre</b> acampa junto al camino: ayúdalo con su burro Cenizo y su zorro Chispa, y Chispa te enseñará <b>quemar</b>. Con tu zorro en el equipo, mira la maleza seca y toca <b>¡Quemar!</b> para abrir un camino — y después <b>apaga las brasas</b>.<br>"
    +"★ Gana las <b>8 medallas</b> de los guardianes de los ocho pueblos. Cada medalla devuelve palabras robadas por <b>El Silencio</b>.<br>"
-   +"🌈 Sin medalla, un pueblo está en <b>blanco y negro</b> y su música suena apagada — pero su <b>gente</b> y los <b>objetos brillantes</b> guardan su color. Gana la medalla y todo el <b>color y la música</b> vuelven. 🌫️ La niebla de El Silencio cierra los caminos a pueblos demasiado lejanos: sigue el orden del círculo.<br>"
+   +"🌈 Sin medalla, un pueblo está en <b>blanco y negro</b> y su música suena apagada — pero su <b>gente</b>, las <b>criaturas</b> y los <b>objetos brillantes</b> guardan su color. Gana la medalla y todo el <b>color y la música</b> vuelven. 🌫️ La niebla de El Silencio cierra los caminos a pueblos demasiado lejanos: sigue el orden del círculo.<br>"
    +"🏡 Al final… <b>vuelve a casa</b>. El círculo se cierra.<br><br>"
    +'<span style="color:#5b7a76">Your character is yours: set your name and change your hair, skin and clothes in Pause or at any Centro. Drag anywhere to move (the floating joystick appears under your thumb), or use arrows/WASD. Tap a person, sign, door, sparkling item, tree, or the water and Pollito walks over to talk, enter, or tell you what it is in Spanish and English — tapping empty ground does nothing. Up close, face something and press the action button (or E): it changes with what you face — Talk, Read, Enter, Pick up, or Look. Tall grass hides wild criaturas. The island keeps your local time: dawn, day, dusk, and firefly night, and house clocks show your real time — or pick always day or always night in Pause. The island is huge and closed in by hedges, rocks, and rivers: look for passes marked with flowers, cross rivers by bridges or fords, and long zigzag tunnels under the mountains hide crystals and dark criaturas. The sierra blocks the road to Desert Town — the Lake Tunnel is the only way through, and Bruno the miner guards its middle. Every road has a pretty sendero and hidden clearings, and Lago Central sits in the island\'s heart — explore! '
    +"Tap outside any text box or menu to close it. Your battle moves are Spanish words — answer right for a super attack, with over 1,000 different questions across four difficulty levels. Answer to throw a maíz ball and catch. "
-   +"Trainers with a ! challenge you when you come close — be ready before you pass them! Heal free at each Centro — walk into the door to enter, walk over the mat to leave. Houses are visitable too, and sometimes someone inside knows the town's secret. Every town has a problem: lost eggs, a thief monkey, silent bells… Help its people (look for the !), explore its whole territory — sometimes the clue is inside a house — and the gym opens; inside, trainers guard the guardian. Hidden huts on the paths keep big criaturas found nowhere else — help the hut folk and they join you. Between Desert Town and Jungle Town, dry brush closes the road: Don Silvestre camps beside it — help him with his donkey Cenizo and his fox Chispa, and Chispa will teach you quemar, to burn. With your fox on your team, face the dry brush and tap Burn! to open a path — then douse the embers. Win 8 medals to restore the words El Silencio stole. A town without its medal is black-and-white with muffled music — but its people and sparkling items keep their color. Win the medal and all the color and music return. The Silence's mist blocks roads to towns too far ahead, so follow the circle… then come home.</span></div>"
+   +"Trainers with a ! challenge you when you come close — be ready before you pass them! Heal free at each Centro — walk into the door to enter, walk over the mat to leave. Houses are visitable too, and sometimes someone inside knows the town's secret. Every town has a problem: lost eggs, a thief monkey, silent bells… Help its people (look for the !), explore its whole territory — sometimes the clue is inside a house — and the gym opens; inside, trainers guard the guardian. Hidden huts on the paths keep big criaturas found nowhere else — help the hut folk and they join you. Between Desert Town and Jungle Town, dry brush closes the road: Don Silvestre camps beside it — help him with his donkey Cenizo and his fox Chispa, and Chispa will teach you quemar, to burn. With your fox on your team, face the dry brush and tap Burn! to open a path — then douse the embers. Win 8 medals to restore the words El Silencio stole. A town without its medal is black-and-white with muffled music — but its people, the criaturas and sparkling items keep their color. Win the medal and all the color and music return. The Silence's mist blocks roads to towns too far ahead, so follow the circle… then come home.</span></div>"
    +'<button class="bigbtn" onclick="'+(fromTitle?"closePanelToTitle()":"closePanel()")+'">¡Entendido! · Got it!</button>',
    fromTitle?closePanelToTitle:null);
 }
@@ -7768,7 +7868,7 @@ function showCentro(town){
     save();sfx("good");showCentro(town);});
 }
 $("btnTeam").addEventListener("click",()=>{audioInit();sfx("blip");showTeam()});
-$("btnDex").addEventListener("click",()=>{audioInit();sfx("blip");showDex()});
+$("btnRegistro").addEventListener("click",()=>{audioInit();sfx("blip");showRegistro()});
 $("btnMap").addEventListener("click",()=>{audioInit();sfx("blip");showMap()});
 $("btnPause").addEventListener("click",()=>{audioInit();sfx("blip");showPause()});
 
@@ -10792,7 +10892,8 @@ function drawInterior(){
   const lead=S.team.find(m=>m.hp>0)||S.team[0];
   if(lead&&followerPos)
     ents.push({y:followerPos.y+0.35,fn:()=>drawCreature(ctx,lead.sp,
-      ox+followerPos.x*tp,oy+followerPos.y*tp,tp*0.92,{t:gameT,flip:followerFlip})});
+      ox+followerPos.x*tp,oy+followerPos.y*tp,tp*0.92,
+      {t:gameT,flip:followerFlip,gait:gaitTrack.follower})});
   ents.push({y:S.py+0.42,fn:()=>drawPerson(ctx,ox+S.px*tp,oy+S.py*tp,tp,
     playerLook({dir:S.dir,
      walking:playerMoving,backpack:S.dir==="up"}),gameT)});
@@ -10830,6 +10931,7 @@ function updateQuestWorld(dt){
       if(canStand(nx,ny)){cenizoPos.x=nx;cenizoPos.y=ny;}
       else if(canStand(nx,cenizoPos.y))cenizoPos.x=nx;
       else if(canStand(cenizoPos.x,ny))cenizoPos.y=ny;}
+    updateGait("cenizo",cenizoPos.x,cenizoPos.y,dt);
     if(Math.hypot(S.px-MALEZA_DON.x,S.py-MALEZA_DON.y)<3.4){
       qSet("maleza",3);sfx("medal");
       dialogue([
@@ -10849,6 +10951,7 @@ function updateQuestWorld(dt){
       if(canStand(nx,ny)){burroPos.x=nx;burroPos.y=ny;}
       else if(canStand(nx,burroPos.y))burroPos.x=nx;
       else if(canStand(burroPos.x,ny))burroPos.y=ny;}
+    updateGait("burro",burroPos.x,burroPos.y,dt);
     if(Math.hypot(S.px-HUTS.condor.x,S.py-HUTS.condor.y)<3.4){
       qSet("montana",2);sfx("medal");
       dialogue([{name:"🫏 El burro · The donkey",
@@ -12082,7 +12185,8 @@ function updateFollower(dt){
   }
   const gx=desired.x-followerPos.x,gy=desired.y-followerPos.y;
   const gap=Math.hypot(gx,gy);
-  if(gap>3.5){followerPos={x:desired.x,y:desired.y};return;}
+  if(gap>3.5){followerPos={x:desired.x,y:desired.y};
+    updateGait("follower",followerPos.x,followerPos.y,dt);return;}
   /* your velocity fed forward (no steady-state lag at full speed)
      plus a spring on the gap for catch-up; capped so it trots,
      never teleports */
@@ -12098,6 +12202,7 @@ function updateFollower(dt){
   else if(standOk(nx,followerPos.y))followerPos.x=nx;
   else if(standOk(followerPos.x,ny))followerPos.y=ny;
   if(vx<-0.5)followerFlip=true;else if(vx>0.5)followerFlip=false;
+  updateGait("follower",followerPos.x,followerPos.y,dt);
 }
 function collectItem(it,announce){
   if(S.items[it.id])return false;
@@ -12900,7 +13005,8 @@ function guardianVictory(town,first){
    peaks, sea, volcano, river), mid-ground props, textured ground,
    two depth platforms, and drifting atmosphere. All of it lives on
    the filtered battle canvas, so in an unwon pueblo the scenery is
-   grayscale like the town — only your side keeps its color. */
+   grayscale like the town — but both criaturas draw on the
+   unfiltered overlay, so the opponent animal keeps its color. */
 function drawBattlePlatform(ctx,cx,cy,rx,ry,biome){
   const A=BIOME_ART[biome]||BIOME_ART.granja;
   ctx.fillStyle="rgba(18,38,30,.30)";
@@ -13293,23 +13399,26 @@ function drawBattle(){
   const eShakeX=rm?0:Math.sin(gameT*72)*11*B.eShake;
   const pShakeX=rm?0:Math.sin(gameT*72+2)*11*B.pShake;
   const eSize=L.eSize,pSize=L.pSize;
+  /* Both criaturas live on the unfiltered overlay: the scenery
+     behind them may be El Silencio's grayscale, but an opponent
+     animal always keeps its color, medalla or no medalla. */
+  fctx.setTransform(DPR,0,0,DPR,0,0);fctx.clearRect(0,0,W,H);
   /* enemy: entrance slide, lunge/knockback offsets, hit shake and
      flash, faint sink-and-fade, catch shrink into the ball */
   if(B.catchShrink<1){
-    ctx.save();
-    if(B.eFlash)ctx.filter="brightness(2.2)";
-    ctx.globalAlpha=(1-B.eDrop*0.62)*(1-B.catchShrink*0.25);
-    drawCreature(ctx,B.enemy.sp,
+    fctx.save();
+    if(B.eFlash)fctx.filter="brightness(2.2)";
+    fctx.globalAlpha=(1-B.eDrop*0.62)*(1-B.catchShrink*0.25);
+    drawCreature(fctx,B.enemy.sp,
       L.ecx+B.eOff+eShakeX+(1-eIn)*W*0.34,
       L.ecy+B.eLift+B.eDrop*H*0.055-Math.sin(eIn*Math.PI)*H*0.03,
       eSize,{t:gameT,flip:true,phase:2,
         scale:(1-B.eDrop*0.16)*(1-B.catchShrink),
         rot:B.eDrop*0.16});
-    ctx.restore();
+    fctx.restore();
   }
-  /* player creature, ball, particles & floaters live on the unfiltered
-     overlay: your side keeps its color, damage feedback stays readable */
-  fctx.setTransform(DPR,0,0,DPR,0,0);fctx.clearRect(0,0,W,H);
+  /* player creature, ball, particles & floaters share the overlay:
+     damage feedback stays readable against the gray scenery */
   /* The trainer, intro only: run in from the left
      (0–0.35s), throw the ball (0.38s), then turn and walk back
      off-screen (0.75–1.25s). After that you are GONE for the
@@ -13424,8 +13533,8 @@ function introDialogue(){
   dialogue([
    {name:"Profesora Loti 🩷",es:"«¡Hola, hola, {nombre}! Soy la Profesora Loti. ¡"+gw("Bienvenido a La Granja de Pollito","Bienvenida a La Granja de Pollito","Qué bueno verte en La Granja de Pollito")+"!»",
     en:"Hello, hello, {nombre}! I'm Professor Loti. Welcome to Pollito Farm!"},
-   {name:"Profesora Loti 🩷",es:"«Algo terrible pasa: El Silencio está robando las palabras del mundo. Los pueblos olvidan cómo hablar… y sin palabras, el color y la música se apagan. Mira: casi todo está en blanco y negro. Solo la gente y las cosas brillantes guardan su color.»",
-    en:"Something terrible is happening: The Silence is stealing the world's words. Towns are forgetting how to speak… and without words, color and music fade. Look: almost everything is black-and-white. Only people and sparkling things keep their color."},
+   {name:"Profesora Loti 🩷",es:"«Algo terrible pasa: El Silencio está robando las palabras del mundo. Los pueblos olvidan cómo hablar… y sin palabras, el color y la música se apagan. Mira: casi todo está en blanco y negro. Solo la gente, las criaturas y las cosas brillantes guardan su color.»",
+    en:"Something terrible is happening: The Silence is stealing the world's words. Towns are forgetting how to speak… and without words, color and music fade. Look: almost everything is black-and-white. Only people, criaturas and sparkling things keep their color."},
    {name:"Profesora Loti 🩷",es:"«Pero tú tienes un don: aprendes palabras y las palabras te hacen fuerte. Este es Pollito, tu primera criatura.»",
     en:"But you have a gift: you learn words, and words make you strong. This is Pollito, your first criatura."},
    {name:"🐣 Pollito",es:"«¡Pío, pío!» Pollito salta de alegría. Quiere viajar contigo.",
@@ -13487,7 +13596,7 @@ function showCredits(){
    +"Pollito: ¡Atrápalos!<br>Una aventura de palabras<br>"
    +(heroName()?"⭐ "+escHtml(heroName())+"<br>":"")+"<br>"
    +"★ Medallas: "+S.medallas.length+" / "+TOWNS.length+"<br>"
-   +"🌽 Criaturas atrapadas: "+caughtN+" / "+DEX_ORDER.length+"<br>"
+   +"🌽 Criaturas atrapadas: "+caughtN+" / "+REGISTRO_ORDER.length+"<br>"
    +"🏡 Pueblos visitados: "+S.visited.length+" / "+TOWNS.length+"<br><br>"
    +"Saliste de casa…<br>diste la vuelta al círculo…<br>y volviste a casa. 🏡<br><br>"
    +'<span style="color:#5b7a76">You left home, traveled the circle,<br>and came back home.</span><br><br>'
@@ -13636,7 +13745,7 @@ function init(){
       wanderers:npcs.filter(n=>n.kind==="wanderer").length,
       grass:tiles.reduce((a,t)=>a+(t===2?1:0),0),
       path:tiles.reduce((a,t)=>a+(t===1?1:0),0)}),
-    showTeam,showDex,showMap,interact,closePanel,decoList,showCreator,showPause,
+    showTeam,showRegistro,showMap,interact,closePanel,decoList,showCreator,showPause,
     dayNight:()=>({mode:dayNightMode(),phase:localDayPhase()}),
     hero:()=>S.hero,playerLook,drawPerson,
     questProps,questObjective,currentObjective,enterBuilding,exitInterior,CAVES,questSpotPoints,
@@ -13660,7 +13769,9 @@ function init(){
     npcs,buildings,items,
     view:()=>({camX:camX,camY:camY,tp:tilePx(),VW:VW,VH:VH,mode:mode,inputBlocked:inputBlocked}),
     follower:()=>followerPos?{x:+followerPos.x.toFixed(2),y:+followerPos.y.toFixed(2),
-      dist:+Math.hypot(followerPos.x-S.px,followerPos.y-S.py).toFixed(2)}:null,
+      dist:+Math.hypot(followerPos.x-S.px,followerPos.y-S.py).toFixed(2),
+      gaitAmt:gaitTrack.follower?+gaitTrack.follower.amt.toFixed(2):0,
+      gaitPhase:gaitTrack.follower?+gaitTrack.follower.phase.toFixed(2):0}:null,
     controls:()=>({walk:walkPlan?{kind:walkPlan.kind,label:walkPlan.label,
         points:walkPlan.points.length}:null,
       joy:{x:joyVec.x,y:joyVec.y},joyActive:!!(worldPointer&&worldPointer.joy),
