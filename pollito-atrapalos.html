@@ -2047,6 +2047,27 @@ function loadSave(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return 
   if(d.inside&&(!d.inside.kind||typeof d.px!=="number"))d.inside=null;
   if(isOldWorld)migrateSave(d,parsed.worldV);
   migrateExpansion(d);
+  /* La maleza seca is new: a save that already crossed to Pueblo
+     Selva or beyond (visited, won, or standing north of the brush)
+     is never trapped behind it — the road hole is already burned,
+     and Don Silvestre waits at his camp to entrust Chispa and teach
+     quemar properly. Everyone else meets the brush closed. */
+  d.qdata.malezaBurned=Array.isArray(d.qdata.malezaBurned)
+    ?d.qdata.malezaBurned.filter(c=>Array.isArray(c)
+      &&typeof c[0]==="number"&&typeof c[1]==="number"):[];
+  const beyondBrush=(d.visited||[]).some(id=>
+      townById(id)&&TOWNS.indexOf(townById(id))>=2)
+    ||(d.medallas||[]).some(id=>
+      townById(id)&&TOWNS.indexOf(townById(id))>=2)
+    ||(!d.inside&&typeof d.px==="number"
+      &&TOWNS.indexOf(nearestTown(d.px,d.py))>=2);
+  if(beyondBrush&&!d.flags.quemar&&(d.quests.maleza||0)<4){
+    d.quests.maleza=4;
+    if(!d.qdata.malezaBurned.some(c=>
+        Math.hypot(c[0]-MALEZA_GAP.x,c[1]-MALEZA_GAP.y)<3))
+      d.qdata.malezaBurned.push([MALEZA_GAP.x,MALEZA_GAP.y]);
+  }
+  applyBurnedCenters(d.qdata.malezaBurned);
   /* the sierra (or any new rock) may now stand where an old save
      was standing: nudge to the nearest standable tile */
   if(!d.inside&&typeof d.px==="number"&&!canStand(d.px,d.py)){
@@ -2108,6 +2129,8 @@ function sfx(name){if(!AC||S.muted)return;const t=AC.currentTime;
   else if(name==="encounter"){tone(392,t,0.14,"square",0.09);tone(392,t+0.16,0.14,"square",0.09);tone(587,t+0.32,0.3,"square",0.1)}
   else if(name==="faint")tone(600,t,0.5,"triangle",0.14,140);
   else if(name==="medal"){ [523,659,784,1046,784,1046].forEach((f,i)=>tone(f,t+i*0.14,0.3,"triangle",0.18)) }
+  else if(name==="fire"){tone(160,t,0.7,"sawtooth",0.06,420);
+    [0.05,0.16,0.28,0.42].forEach((o,i)=>tone(700+i*180,t+o,0.09,"square",0.035,300));}
   else if(name==="step")tone(rnd(300,380),t,0.05,"sine",0.025);}
 const SCALES={title:{bpm:112,root:261.63,mel:[0,4,7,12,7,4,2,4,0,4,7,9,7,4,2,0],bass:[0,-5,5,7]},
  world:{bpm:124,root:293.66,mel:[0,2,4,7,4,2,4,0,0,2,4,9,7,4,2,0],bass:[0,7,5,7]},
@@ -3742,10 +3765,25 @@ const QUEST_SPOTS={
    clueEs:"al sur",clueEn:"south"}],
  oasis:{x:147.2,y:271.6},
  burro:{x:416.5,y:404.5}};
+/* La maleza seca: a wall of dry brush across the Desierto–Selva
+   border (and on along the Selva–Nieve border, so there is no
+   walking around it through the snow country). The road north ends
+   at the brush. Don Silvestre camps beside the road; his burro
+   Cenizo is tangled in the brush to the west and his zorro Chispa —
+   who knows quemar, to burn — is hiding in the tall grass to the
+   east. Help him, and Chispa joins you and teaches you quemar:
+   face any maleza seca with your zorro in the team and burn a way
+   through. Burned holes are saved and stay open. */
+const MALEZA_GAP={x:84,y:220};        /* where the road meets the brush */
+const MALEZA_DON={x:90.5,y:226.5};    /* Don Silvestre's camp */
+const MALEZA_CLUES=[{x:68.5,y:226.5},{x:50.5,y:228.5}];
+const MALEZA_BURRO={x:34.5,y:230.5};  /* Cenizo, tangled in the brush */
+const MALEZA_CHISPA={x:106.5,y:234.5};/* Chispa, hiding east by the river */
 function questSpotPoints(){
   return QUEST_SPOTS.eggs.concat(QUEST_SPOTS.mono,QUEST_SPOTS.dig,
     QUEST_SPOTS.bells,QUEST_SPOTS.flowers,
-    [QUEST_SPOTS.oasis,QUEST_SPOTS.burro]);}
+    [QUEST_SPOTS.oasis,QUEST_SPOTS.burro,MALEZA_DON,MALEZA_BURRO,
+     MALEZA_CHISPA].concat(MALEZA_CLUES));}
 /* Cave tunnels through the ridges, the old way: a rock mouth on each
    side of a territory border, and between them a long zigzagging
    cave — at least as far to walk as the mouths are apart on the map
@@ -4374,6 +4412,15 @@ function genWorld(){
           :".")+
         " Bring a strong criatura: wild ones live in the dark, and "+
         cv.trainer+" guards the way."});}
+  /* Don Silvestre camps by the road where the maleza seca closes
+     the way north to Pueblo Selva, with a carved sign beside it */
+  npcs.push({id:"don-silvestre",x:MALEZA_DON.x,y:MALEZA_DON.y,
+    name:"Don Silvestre",kind:"silvestre",town:"desierto",
+    skin:"#8a5a3b",outfit:"#b05c14",hat:"cap"});
+  npcs.push({id:"sign-maleza",x:80.5,y:224.5,name:"La maleza seca",
+    kind:"sign",town:"desierto",
+    es:"La maleza seca cierra el camino a Pueblo Selva. Don Silvestre acampa junto al camino: él conoce el secreto del fuego.",
+    en:"Dry brush closes the road to Jungle Town. Don Silvestre camps by the road: he knows the secret of fire."});
   /* El Silencio waits at home for the finale */
   npcs.push({id:"silencio",x:TOWNS[0].x+0.5,y:TOWNS[0].y-1.6,name:"El Silencio",kind:"silencio",
     skin:"#3a3355",outfit:"#221d3a",hat:"hood"});
@@ -4437,7 +4484,84 @@ function genWorld(){
       deco.set(x+","+y,kind);
     }
   }
+  /* La maleza seca, planted last like the sierra so nothing punches
+     a hole in it: dry brush walling the whole Desierto–Selva border
+     and on along the Selva–Nieve border. The roads end at the
+     brush; the only way through is quemar. */
+  plantMalezaWall();
   rebuildDecoBuckets();
+}
+/* The brush wall follows the two territory borders north of Pueblo
+   Desierto: segment 1 is the Desierto–Selva bisector from the west
+   edge to the triple point, segment 2 the Selva–Nieve bisector from
+   there to the north edge — so the snow country is no way around.
+   Three ranks of dry brush, like the sierra's rock. It refuses
+   water, buildings, people, items and quest spots, and it plants
+   over roads: the road ends at the brush until you burn through. */
+function plantMalezaWall(){
+  const segs=[
+    {mx:88,my:220,ux:0.9945,uy:-0.1047,s0:-94,s1:118},
+    {mx:148,my:106,ux:0.4879,uy:0.8729,s0:-124,s1:118}];
+  const keepClear=npcs.concat(items,questSpotPoints());
+  for(const sg of segs){
+    const vx=-sg.uy,vy=sg.ux;   /* across the wall */
+    for(let s=sg.s0;s<=sg.s1;s+=0.55)for(const off of[-1.15,0,1.15]){
+      const jitter=(thash(Math.round(s*2),Math.round(off*10),141)-0.5)*0.7;
+      const x=Math.round(sg.mx+sg.ux*s+vx*(off+jitter));
+      const y=Math.round(sg.my+sg.uy*s+vy*(off+jitter));
+      if(x<1||y<1||x>=MW-1||y>=MH-1)continue;
+      const tt=tileAt(x,y);
+      if(tt===3||tt===4)continue;     /* water and lava are wall enough */
+      if(buildings.some(b=>x>=b.x-1&&x<b.x+b.w+1&&y>=b.y-1&&y<b.y+b.h+1))continue;
+      if(keepClear.some(p=>Math.hypot(p.x-(x+0.5),p.y-(y+0.5))<1.55))continue;
+      const existing=deco.get(x+","+y);
+      if(existing&&existing!=="flower"&&existing!=="tuft")continue;
+      if(tt===1||tt===2||tt===5)setTile(x,y,0);  /* road ends at the brush */
+      if(existing){
+        const entry=decoList.find(d=>d.x===x&&d.y===y);
+        if(entry)entry.kind="maleza";else decoList.push({x:x,y:y,kind:"maleza"});
+      }else decoList.push({x:x,y:y,kind:"maleza"});
+      deco.set(x+","+y,"maleza");
+    }
+  }
+}
+/* Burning a hole: clear the maleza in a small radius and leave a
+   scorched path tile where the brush stood. Centers are saved in
+   S.qdata.malezaBurned and re-applied on load, so holes stay open
+   forever — and a new adventure replants the whole wall. */
+let malezaFlames=[];
+function clearMalezaAt(cx,cy){
+  let cleared=0;
+  for(let i=decoList.length-1;i>=0;i--){const d=decoList[i];
+    if(d.kind!=="maleza")continue;
+    if(Math.hypot(d.x+0.5-cx,d.y+0.5-cy)>3.4)continue;
+    deco.delete(d.x+","+d.y);decoList.splice(i,1);cleared++;
+    const tt=tileAt(d.x,d.y);
+    if(tt===0||tt===2)setTile(d.x,d.y,1);   /* a scorched sendero */
+    malezaFlames.push({x:d.x+0.5,y:d.y+0.5,t0:gameT});}
+  if(cleared){rebuildDecoBuckets();
+    if(typeof staticGrid!=="undefined")staticGrid=null;}
+  return cleared;
+}
+function applyBurnedCenters(list){
+  (list||[]).forEach(c=>{if(Array.isArray(c))clearMalezaAt(c[0],c[1]);});
+  malezaFlames=[];   /* no fire show on load, just the open path */
+}
+function burnMalezaAt(cx,cy){
+  const cleared=clearMalezaAt(cx,cy);
+  S.qdata.malezaBurned=S.qdata.malezaBurned||[];
+  if(!S.qdata.malezaBurned.some(c=>Math.hypot(c[0]-cx,c[1]-cy)<2))
+    S.qdata.malezaBurned.push([cx,cy]);
+  save();
+  return cleared;
+}
+function resetMaleza(){
+  for(let i=decoList.length-1;i>=0;i--)
+    if(decoList[i].kind==="maleza"){
+      deco.delete(decoList[i].x+","+decoList[i].y);decoList.splice(i,1);}
+  plantMalezaWall();rebuildDecoBuckets();
+  if(typeof staticGrid!=="undefined")staticGrid=null;
+  malezaFlames=[];
 }
 function isSolid(x,y){
   const tx=Math.floor(x),ty=Math.floor(y),t=tileAt(tx,ty);
@@ -4919,6 +5043,33 @@ function paintDeco(ctx,kind,x,y,tp,t,seed,biome,wx,wy){
         ctx.fillStyle=biome==="granja"?"#ffd94d":A.flower[(i+row)%A.flower.length];
         ell(ctx,gx+sway,gy-tp*0.16,tp*0.052,tp*0.052);ctx.fill();
         ctx.fillStyle="#fff3b0";ell(ctx,gx+sway,gy-tp*0.16,tp*0.022,tp*0.022);ctx.fill();}}
+  }else if(kind==="maleza"){
+    /* la maleza seca: a tangled wall of dry brush — golden straw
+       blades, dark twigs and seed heads, parched in every biome so
+       it reads as burnable at a glance, even against the snow */
+    ctx.fillStyle="#8a5a26";ell(ctx,0,tp*0.3,tp*0.52,tp*0.18);ctx.fill();
+    const straw=["#e0aa4e","#c98a3d","#f2c96e","#a9742f"];
+    for(let i=0;i<11;i++){
+      const bx=(thash(seed,i,21)-0.5)*tp*0.84;
+      const lean=(thash(seed,i,22)-0.5)*tp*0.5;
+      bladeShape(ctx,bx,tp*0.38,tp*(0.62+thash(seed,i,23)*0.42),
+        tp*0.055,lean,straw[i%4]);
+      if(thash(seed,i,24)<0.6){ctx.fillStyle="#f7e3ae";
+        ell(ctx,bx+lean,tp*0.38-tp*(0.62+thash(seed,i,23)*0.42),
+          tp*0.045,tp*0.075);ctx.fill();}}
+    ctx.strokeStyle="#6f4525";ctx.lineCap="round";
+    for(let i=0;i<5;i++){
+      const x0=(thash(seed,i,25)-0.5)*tp*0.7,y0=tp*0.34;
+      const x1=x0+(thash(seed,i,26)-0.5)*tp*0.85;
+      const y1=-tp*(0.25+thash(seed,i,27)*0.5);
+      ctx.lineWidth=tp*0.045;ctx.beginPath();ctx.moveTo(x0,y0);
+      ctx.quadraticCurveTo((x0+x1)/2+tp*0.08,(y0+y1)/2,x1,y1);ctx.stroke();
+      ctx.lineWidth=tp*0.028;ctx.beginPath();
+      ctx.moveTo((x0+x1)/2,(y0+y1)/2);
+      ctx.lineTo((x0+x1)/2+(thash(seed,i,28)-0.5)*tp*0.5,y1+tp*0.16);
+      ctx.stroke();}
+    ctx.fillStyle="rgba(255,240,200,.5)";
+    ell(ctx,-tp*0.14,-tp*0.42,tp*0.3,tp*0.13);ctx.fill();
   }else if(kind==="flower"){
     const fs=gSway*1.15;
     for(let i=0;i<6;i++){const bx=(thash(seed,i,11)-0.5)*tp*0.72;
@@ -6178,7 +6329,8 @@ function drawNpcSprite(ctx,n,tp){
     rr(ctx,n.x*tp-camX-tw/2,n.y*tp-camY-tp*1.62,tw,tp*0.44,tp*0.2);ctx.fill();
     ctx.strokeStyle="rgba(20,82,78,.55)";ctx.lineWidth=2;ctx.stroke();
     ctx.fillStyle="#14524e";ctx.fillText(label,n.x*tp-camX,n.y*tp-camY-tp*1.62+tp*0.33);}
-  if(!misted&&((n.kind==="trainer"&&!S.trainers[n.id])||n.kind==="silencio"||questMarkerFor(n))){
+  if(!misted&&((n.kind==="trainer"&&!S.trainers[n.id])||n.kind==="silencio"||questMarkerFor(n)
+      ||(n.kind==="silvestre"&&(qStage("maleza")===0||qStage("maleza")===4)))){
     ctx.font="700 "+tp*0.6+"px Fredoka,sans-serif";ctx.textAlign="center";
     const my=n.y*tp-camY-tp*1.75+Math.sin(gameT*5)*3;
     ctx.lineWidth=5;ctx.strokeStyle="#fffaf0";
@@ -6333,6 +6485,40 @@ function drawWorld(){
       burroPos.x*tp-camX,burroPos.y*tp-camY,tp*1.0,{t:gameT})});
     ents.push({y:burroPos.y+0.38,
       fn:()=>drawCharVeil(ctx,burroPos.x,burroPos.y+0.35,tp)});}
+  /* Cenizo on the escort home; afterwards he rests at Don
+     Silvestre's camp, and Chispa waits there too until he is yours */
+  if(qStage("maleza")===2&&cenizoPos){
+    ents.push({y:cenizoPos.y+0.35,fn:()=>drawCreature(ctx,"burro",
+      cenizoPos.x*tp-camX,cenizoPos.y*tp-camY,tp*1.0,{t:gameT})});
+    ents.push({y:cenizoPos.y+0.38,
+      fn:()=>drawCharVeil(ctx,cenizoPos.x,cenizoPos.y+0.35,tp)});}
+  if(qStage("maleza")>=3&&MALEZA_DON.x>x0-6&&MALEZA_DON.x<x1+6
+     &&MALEZA_DON.y>y0-6&&MALEZA_DON.y<y1+6){
+    ents.push({y:MALEZA_DON.y+1.15,fn:()=>drawCreature(ctx,"burro",
+      (MALEZA_DON.x+2.4)*tp-camX,(MALEZA_DON.y+0.8)*tp-camY,tp*1.0,{t:gameT})});
+    if(qStage("maleza")===4)
+      ents.push({y:MALEZA_DON.y+0.95,fn:()=>drawCreature(ctx,"zorro",
+        (MALEZA_DON.x-1.9)*tp-camX,(MALEZA_DON.y+0.6)*tp-camY,tp*0.92,
+        {t:gameT,phase:3})});}
+  /* Don Silvestre's campfire, always lit beside the road */
+  if(MALEZA_DON.x>x0-6&&MALEZA_DON.x<x1+6&&MALEZA_DON.y>y0-6&&MALEZA_DON.y<y1+6)
+    ents.push({y:MALEZA_DON.y+1.5,fn:()=>{
+      const fx=(MALEZA_DON.x-0.4)*tp-camX,fy=(MALEZA_DON.y+1.2)*tp-camY;
+      ctx.fillStyle="rgba(20,50,40,.25)";ell(ctx,fx,fy+tp*0.16,tp*0.42,tp*0.13);ctx.fill();
+      ctx.fillStyle="#8a959e";
+      for(let i=0;i<6;i++){const a=i/6*Math.PI*2;
+        ell(ctx,fx+Math.cos(a)*tp*0.34,fy+Math.sin(a)*tp*0.13+tp*0.06,
+          tp*0.09,tp*0.07);ctx.fill();}
+      ctx.strokeStyle="#6f4525";ctx.lineWidth=tp*0.09;ctx.lineCap="round";
+      ctx.beginPath();ctx.moveTo(fx-tp*0.26,fy+tp*0.1);ctx.lineTo(fx+tp*0.24,fy-tp*0.02);
+      ctx.moveTo(fx+tp*0.26,fy+tp*0.1);ctx.lineTo(fx-tp*0.24,fy-tp*0.02);ctx.stroke();
+      const fl=0.85+0.15*Math.sin(gameT*9)+0.08*Math.sin(gameT*23);
+      ctx.fillStyle="rgba(251,133,0,.85)";
+      ell(ctx,fx,fy-tp*0.22*fl,tp*0.2,tp*0.34*fl);ctx.fill();
+      ctx.fillStyle="rgba(255,217,77,.95)";
+      ell(ctx,fx,fy-tp*0.16*fl,tp*0.11,tp*0.22*fl);ctx.fill();
+      ctx.fillStyle="#fff3c4";
+      ell(ctx,fx,fy-tp*0.08,tp*0.05,tp*0.1*fl);ctx.fill();}});
   /* town signpost at the plaza (tap it and Pollito walks over to read) */
   TOWNS.forEach(t=>{if(t.x<x0-2||t.x>x1+2||t.y<y0-2||t.y>y1+2)return;
     ents.push({y:t.y+0.9,fn:()=>{const gx=(t.x+0.5)*tp-camX,gy=(t.y+0.5)*tp-camY;
@@ -6426,6 +6612,9 @@ function drawWorld(){
     if(S.qdata.burro&&burroPos&&qStage("montana")===1)
       heroEnts.push({x:burroPos.x,y:burroPos.y+0.35,char:true,fn:()=>drawCreature(octx,"burro",
         burroPos.x*tp-camX,burroPos.y*tp-camY,tp*1.0,{t:gameT})});
+    if(qStage("maleza")===2&&cenizoPos)
+      heroEnts.push({x:cenizoPos.x,y:cenizoPos.y+0.35,char:true,fn:()=>drawCreature(octx,"burro",
+        cenizoPos.x*tp-camX,cenizoPos.y*tp-camY,tp*1.0,{t:gameT})});
     if(lead&&followerDraw)heroEnts.push({x:followerDraw.x,y:followerDraw.y+0.35,char:true,fn:()=>
       drawCreature(octx,lead.sp,followerDraw.x*tp-camX,
         followerDraw.y*tp-camY,tp*0.92,{t:gameT,flip:followerFlip})});
@@ -6472,12 +6661,65 @@ function drawWorld(){
       octx.fillStyle="rgba(205,218,226,"+(0.55*(1-k))+")";
       ell(octx,(c.x+c.vx*age)*tp-camX,(c.y+c.vy*age)*tp-camY,
         tp*(0.3+k*0.55),tp*(0.2+k*0.36));octx.fill();});}
+  /* quemar: flames where the maleza just burned, in full color
+     even in El Silencio's gray — fire is a word coming back */
+  if(malezaFlames.length){
+    malezaFlames=malezaFlames.filter(f=>gameT-f.t0<1.7);
+    if(!reducedMotion())malezaFlames.forEach(f=>{
+      const age=gameT-f.t0,k=age/1.7;
+      const fx=f.x*tp-camX,fy=f.y*tp-camY-age*tp*0.55;
+      const fl=(1-k)*(0.85+0.15*Math.sin(gameT*11+f.x*7));
+      octx.fillStyle="rgba(251,133,0,"+(0.8*(1-k))+")";
+      ell(octx,fx,fy-tp*0.3*fl,tp*0.34*fl,tp*0.52*fl);octx.fill();
+      octx.fillStyle="rgba(255,217,77,"+(0.9*(1-k))+")";
+      ell(octx,fx,fy-tp*0.2*fl,tp*0.19*fl,tp*0.34*fl);octx.fill();
+      octx.fillStyle="rgba(160,170,180,"+(0.35*k)+")";
+      ell(octx,fx+tp*0.1,fy-tp*0.75-age*tp*0.4,tp*0.22,tp*0.15);octx.fill();});}
 }
 
 /* ---------------- Objective & HUD ---------------- */
+/* The border quest outranks Pueblo Selva until the road is open:
+   after the Medalla Sol, the arrow leads to Don Silvestre and
+   through his chain instead of pointing through the brush at Luna. */
+function malezaObjective(){
+  const st=qStage("maleza"),clues=S.qdata.malezaClues||0;
+  const O=(pos,es,en)=>({x:pos.x,y:pos.y,es:es,en:en});
+  if(st===0)return O(MALEZA_DON,
+    "La <b>maleza seca</b> cierra el camino a Pueblo Selva: habla con <b>Don Silvestre</b>",
+    "Dry brush closes the road to Jungle Town: talk to Don Silvestre");
+  if(st===1&&clues<1)return O(MALEZA_CLUES[0],
+    "Sigue las <b>huellas</b> de Cenizo al oeste, junto a la maleza",
+    "Follow Cenizo's hoofprints west, along the brush");
+  if(st===1&&clues<2)return O(MALEZA_CLUES[1],
+    "Sigue al oeste: escucha la <b>campanita</b> de Cenizo",
+    "Keep west: listen for Cenizo's little bell");
+  if(st===1)return O(MALEZA_BURRO,
+    "¡<b>Cenizo</b> está atrapado en la maleza! Ayúdalo",
+    "Cenizo is tangled in the brush! Help him");
+  if(st===2)return O(MALEZA_DON,
+    "Lleva a <b>Cenizo</b> de vuelta con Don Silvestre",
+    "Lead Cenizo back to Don Silvestre");
+  if(st===3)return O(MALEZA_CHISPA,
+    "Busca a <b>Chispa</b> el zorro en la hierba alta al este, cerca del río",
+    "Find Chispa the fox in the tall grass east, near the river");
+  if(st===4)return O(MALEZA_DON,
+    "Habla con <b>Don Silvestre</b>: Chispa te espera",
+    "Talk to Don Silvestre: Chispa waits for you");
+  if(st===5)return O(MALEZA_GAP,
+    "Mira la <b>maleza seca</b> del camino y toca <b>¡Quemar!</b> con Chispa",
+    "Face the dry brush on the road and tap Burn! with Chispa");
+  if(st===6)return O({x:MALEZA_GAP.x,y:MALEZA_GAP.y-0.5},
+    "<b>Apaga las brasas</b> con agua",
+    "Douse the embers with water");
+  return null;
+}
 function currentObjective(){
   if(!S.flags.introDone)return{x:TOWNS[0].x-2.5,y:TOWNS[0].y-1.2,
     es:"Habla con la <b>Profesora Loti</b>",en:"Talk to Professor Loti"};
+  if(!interior&&qStage("maleza")<9&&questDone("desierto")
+     &&!S.medallas.includes("selva")
+     &&(S.medallas.includes("desierto")||qStage("maleza")>0)){
+    const mo=malezaObjective();if(mo)return mo;}
   for(const t of TOWNS){
     if(S.medallas.includes(t.id))continue;
     if(!questDone(t.id)){
@@ -6700,6 +6942,7 @@ function showMap(){
    +'🌿 Setos y rocas cierran el campo: busca pasos con flores · Hedges close the fields: find flower-marked passes<br>'
    +'🕳️ Túneles largos y zigzagueantes cruzan bajo las montañas · Long zigzag tunnels cross under the mountains<br>'
    +'⛰️ La sierra cierra el camino a Pueblo Desierto: el único paso es el Túnel del Lago · The sierra blocks the road to Desert Town — the Lake Tunnel is the only way<br>'
+   +'🔥 La maleza seca cierra el camino a Pueblo Selva: Don Silvestre y su zorro Chispa saben quemar · Dry brush closes the road to Jungle Town: Don Silvestre and his fox Chispa know quemar, to burn<br>'
    +'🏚️ Cabañas escondidas guardan criaturas únicas · Hidden huts hold unique criaturas<br>'
    +'❗ Ayuda a cada pueblo y su guardián te recibirá · Help each town and its guardian will receive you<br>'
    +'Toca un pueblo visitado en el mapa para viajar. <span style="opacity:.8">Tap a visited town to fast-travel.</span></div>'
@@ -7432,12 +7675,13 @@ function showHelp(fromTitle){
    +"✚ Cura a tu equipo gratis en el <b>Centro</b> de cada pueblo. <b>Camina hacia una puerta</b> para entrar — y camina hacia el tapete para salir. Las casas también se pueden visitar, y a veces alguien dentro sabe el secreto del pueblo.<br>"
    +"❗ Cada pueblo tiene un <b>problema</b>: huevos perdidos, un mono ladrón, campanas calladas… Ayuda a su gente (busca el <b>!</b>), explora todo su <b>territorio</b> — a veces la pista está dentro de una <b>casa</b> — y el <b>guardián</b> volverá a su <b>gimnasio</b> para recibirte. Dentro te esperan <b>entrenadores</b> antes del guardián.<br>"
    +"🏚️ En los senderos hay <b>cabañas escondidas</b>. Su gente guarda criaturas grandes que no viven en ningún otro lugar. Ayúdalos y se unirán a ti.<br>"
+   +"🔥 Entre Pueblo Desierto y Pueblo Selva, la <b>maleza seca</b> cierra el camino. <b>Don Silvestre</b> acampa junto al camino: ayúdalo con su burro Cenizo y su zorro Chispa, y Chispa te enseñará <b>quemar</b>. Con tu zorro en el equipo, mira la maleza seca y toca <b>¡Quemar!</b> para abrir un camino — y después <b>apaga las brasas</b>.<br>"
    +"★ Gana las <b>8 medallas</b> de los guardianes de los ocho pueblos. Cada medalla devuelve palabras robadas por <b>El Silencio</b>.<br>"
    +"🌈 Sin medalla, un pueblo está en <b>blanco y negro</b> y su música suena apagada — pero su <b>gente</b> y los <b>objetos brillantes</b> guardan su color. Gana la medalla y todo el <b>color y la música</b> vuelven. 🌫️ La niebla de El Silencio cierra los caminos a pueblos demasiado lejanos: sigue el orden del círculo.<br>"
    +"🏡 Al final… <b>vuelve a casa</b>. El círculo se cierra.<br><br>"
    +'<span style="color:#5b7a76">Your character is yours: set your name and change your hair, skin and clothes in Pause or at any Centro. Drag anywhere to move (the floating joystick appears under your thumb), or use arrows/WASD. Tap a person, sign, door, sparkling item, tree, or the water and Pollito walks over to talk, enter, or tell you what it is in Spanish and English — tapping empty ground does nothing. Up close, face something and press the action button (or E): it changes with what you face — Talk, Read, Enter, Pick up, or Look. Tall grass hides wild criaturas. The island keeps your local time: dawn, day, dusk, and firefly night, and house clocks show your real time — or pick always day or always night in Pause. The island is huge and closed in by hedges, rocks, and rivers: look for passes marked with flowers, cross rivers by bridges or fords, and long zigzag tunnels under the mountains hide crystals and dark criaturas. The sierra blocks the road to Desert Town — the Lake Tunnel is the only way through, and Bruno the miner guards its middle. Every road has a pretty sendero and hidden clearings, and Lago Central sits in the island\'s heart — explore! '
    +"Tap outside any text box or menu to close it. Your battle moves are Spanish words — answer right for a super attack, with over 1,000 different questions across four difficulty levels. Answer to throw a maíz ball and catch. "
-   +"Trainers with a ! challenge you when you come close — be ready before you pass them! Heal free at each Centro — walk into the door to enter, walk over the mat to leave. Houses are visitable too, and sometimes someone inside knows the town's secret. Every town has a problem: lost eggs, a thief monkey, silent bells… Help its people (look for the !), explore its whole territory — sometimes the clue is inside a house — and the gym opens; inside, trainers guard the guardian. Hidden huts on the paths keep big criaturas found nowhere else — help the hut folk and they join you. Win 8 medals to restore the words El Silencio stole. A town without its medal is black-and-white with muffled music — but its people and sparkling items keep their color. Win the medal and all the color and music return. The Silence's mist blocks roads to towns too far ahead, so follow the circle… then come home.</span></div>"
+   +"Trainers with a ! challenge you when you come close — be ready before you pass them! Heal free at each Centro — walk into the door to enter, walk over the mat to leave. Houses are visitable too, and sometimes someone inside knows the town's secret. Every town has a problem: lost eggs, a thief monkey, silent bells… Help its people (look for the !), explore its whole territory — sometimes the clue is inside a house — and the gym opens; inside, trainers guard the guardian. Hidden huts on the paths keep big criaturas found nowhere else — help the hut folk and they join you. Between Desert Town and Jungle Town, dry brush closes the road: Don Silvestre camps beside it — help him with his donkey Cenizo and his fox Chispa, and Chispa will teach you quemar, to burn. With your fox on your team, face the dry brush and tap Burn! to open a path — then douse the embers. Win 8 medals to restore the words El Silencio stole. A town without its medal is black-and-white with muffled music — but its people and sparkling items keep their color. Win the medal and all the color and music return. The Silence's mist blocks roads to towns too far ahead, so follow the circle… then come home.</span></div>"
    +'<button class="bigbtn" onclick="'+(fromTitle?"closePanelToTitle()":"closePanel()")+'">¡Entendido! · Got it!</button>',
    fromTitle?closePanelToTitle:null);
 }
@@ -7449,6 +7693,7 @@ function showPause(){
     night:"🌙 Siempre de noche · Always night"}[dayNightMode()];
   openPanel('<button class="closeX" onclick="closePanel()">✕</button>'
    +'<h2>Pausa <span class="en">· Pause</span></h2>'+statLine()
+   +(S.flags.quemar?'<div class="sub">🔥 Habilidad: <b>quemar</b> la maleza seca — con tu zorro en el equipo, mírala y toca ¡Quemar!<br>Ability: burn dry brush — with your fox on your team, face it and tap Burn!</div>':"")
    +'<button class="bigbtn" onclick="closePanel()">▶ Seguir jugando · Keep playing</button>'
    +'<div class="rowbtns"><button class="bigbtn alt" id="btnSound">'
    +(S.muted?"🔇 Sonido: NO":"🔊 Sonido: SÍ")+'</button>'
@@ -7483,6 +7728,7 @@ function showPause(){
       interior=null;burroPos=null;followerTrail=[];camX=0;camY=0;
       showCreator({mode:"new",
         onDone:()=>{try{localStorage.removeItem(SAVE_KEY)}catch(e){}
+          cenizoPos=null;resetMaleza();   /* the brush grows back */
           save();closePanel();startAdventure(true);},
         onCancel:()=>{S=keep;showPause();}});};};
 }
@@ -7540,6 +7786,7 @@ $("btnPause").addEventListener("click",()=>{audioInit();sfx("blip");showPause()}
    the save remembers the room, so a reload wakes you indoors. */
 let interior=null;            /* {kind,town,hut,rx,ry,W,H,people,props} */
 let burroPos=null;
+let cenizoPos=null;           /* Don Silvestre's burro, while you escort him */
 const HUTS={
  quetzal:{town:"selva",person:"Doña Alba",sp:"quetzal",lv:15,x:82,y:191.6,
    skin:"#8a5a3b",outfit:"#2ea84f",hat:"bun"},
@@ -7624,6 +7871,117 @@ function giveEpic(spId,lv,cb){
     ()=>{closePanel();if(cb)cb();});
   $("epicArt").appendChild(creatureCanvas(spId,210));
   $("epicOk").onclick=()=>{closePanel();updateHUD();if(cb)cb();};
+}
+
+/* ---------- Don Silvestre & quemar ----------
+   The first field ability: it lives on a criatura, not in a menu.
+   Don Silvestre entrusts you his zorro Chispa, who knows quemar;
+   with a zorro (or its evolution, coyote) healthy in your team,
+   face any maleza seca and the action button offers ¡Quemar!.
+   Later abilities will arrive the same way — as a friend. */
+function hasQuemarMon(){
+  return S.team.some(m=>(m.sp==="zorro"||m.sp==="coyote")&&m.hp>0);}
+function silvestreTalk(){
+  const st=qStage("maleza");
+  const say=lines=>dialogue(lines.map(l=>({name:"Don Silvestre",es:"«"+l[0]+"»",en:l[1]})));
+  if(st===0){
+    qSet("maleza",1);S.qdata.malezaClues=0;save();
+    dialogue([
+      {name:"Don Silvestre",
+       es:"«¡Alto, viajero! El camino a Pueblo Selva está cerrado. ¿Ves? La maleza seca creció por toda la frontera: ramas secas, hierba seca… ¡un muro!»",
+       en:"Stop, traveler! The road to Jungle Town is closed. See? Dry brush grew all along the border: dry branches, dry grass… a wall!"},
+      {name:"Don Silvestre",
+       es:"«Yo sé quemar la maleza con cuidado, poco a poco, como me enseñó mi abuela. Pero mi zorro Chispa, que sabe quemar, se escondió en la hierba alta al este, cerca del río…»",
+       en:"I know how to burn the brush carefully, little by little, as my grandmother taught me. But my fox Chispa, who knows how to burn, hid in the tall grass to the east, near the river…"},
+      {name:"Don Silvestre",
+       es:"«…y primero, mi burro Cenizo. Un coyote lo asustó y corrió al oeste, junto a la maleza. Escuché su campanita, pero estas piernas viejas no llegan. ¿Me ayudas? Sigue sus huellas al oeste.»",
+       en:"…and first, my donkey Cenizo. A coyote scared him and he ran west, along the brush. I heard his little bell, but these old legs can't make it. Help me? Follow his hoofprints west."},
+      {name:"Don Silvestre",
+       es:"«Trae a Cenizo, encuentra a Chispa, y Chispa viajará contigo. Él te enseñará quemar: quemar la maleza seca y abrir el camino.»",
+       en:"Bring Cenizo home, find Chispa, and Chispa will travel with you. He'll teach you quemar: to burn the dry brush and open the road."}],
+      ()=>toast("🐾 Sigue las huellas al oeste","Follow the hoofprints west"));
+    return;
+  }
+  if(st===1){say([["Cenizo corrió al oeste, junto a la maleza seca. Busca sus huellas en la arena… y escucha su campanita. ¡Din, din!",
+    "Cenizo ran west, along the dry brush. Look for his hoofprints in the sand… and listen for his little bell. Ding, ding!"]]);return;}
+  if(st===2){say([["¡Ese es Cenizo detrás de ti! Tráelo aquí, despacio. Los burros caminan a su ritmo.",
+    "That's Cenizo behind you! Bring him here, slowly. Donkeys walk at their own pace."]]);return;}
+  if(st===3){say([["Cenizo está en casa, gracias. Ahora Chispa: se escondió en la hierba alta al este, cerca del río. Su cola parece una llama anaranjada.",
+    "Cenizo is home, thank you. Now Chispa: he hid in the tall grass to the east, near the river. His tail looks like an orange flame."]]);return;}
+  if(st===4){
+    const gapBurned=(S.qdata.malezaBurned||[]).some(c=>
+      Math.hypot(c[0]-MALEZA_GAP.x,c[1]-MALEZA_GAP.y)<3);
+    dialogue([
+      {name:"Don Silvestre",
+       es:"«¡Chispa! Y Cenizo en casa. Eres de buen corazón, {nombre}. Escucha: yo ya estoy viejo para viajar, y Chispa quiere ver la selva. Cuídalo. Él sabe quemar.»",
+       en:"Chispa! And Cenizo home. You have a good heart. Listen: I'm too old to travel now, and Chispa wants to see the jungle. Take care of him. He knows quemar — to burn."}],
+      ()=>{S.flags.quemar=1;qSet("maleza",gapBurned?9:5);save();
+        giveEpic("zorro",12,()=>{
+          dialogue([
+            {name:"🔥 Quemar · To burn",
+             es:"Don Silvestre te enseña la quema con cuidado: «Primero quemar la maleza seca, poco a poco. Después apagar las brasas con agua. Fuego con respeto, ¿eh?»",
+             en:"Don Silvestre teaches the careful burn: 'First burn the dry brush, little by little. Then douse the embers with water. Fire with respect, eh?'"},
+            {name:"🔥 Quemar · To burn",
+             es:gapBurned
+               ?"Con tu zorro en el equipo, mira la maleza seca y toca ¡Quemar! para abrir un camino. ¡Buen viaje!"
+               :"Ahora ve al camino, al norte de mi campamento. Mira la maleza seca y toca ¡Quemar! Chispa hará el resto. Y mantén a Chispa en tu equipo, ¿eh?",
+             en:gapBurned
+               ?"With your fox on your team, face the dry brush and tap Burn! to open a path. Safe travels!"
+               :"Now go to the road, north of my camp. Face the dry brush and tap Burn! Chispa will do the rest. And keep Chispa on your team, eh?"}],
+            ()=>toast("🔥 ¡Chispa sabe quemar!","Chispa knows quemar — to burn!"));});});
+    return;
+  }
+  if(st===5){say([["El camino está al norte de mi campamento. Mira la maleza seca y toca ¡Quemar! Y después, apagar las brasas.",
+    "The road is north of my camp. Face the dry brush and tap Burn! And afterwards, douse the embers."]]);return;}
+  if(st===6){say([["¡Huele a humo! El camino está abierto, pero apaga las brasas con agua, como te enseñé.",
+    "I smell smoke! The road is open, but douse the embers with water, as I taught you."]]);return;}
+  say([["Cenizo duerme feliz y Chispa viaja contigo. Recuerda: con tu zorro en el equipo puedes quemar cualquier maleza seca. Algún día, quizá un pájaro te enseñe volar…",
+    "Cenizo sleeps happily and Chispa travels with you. Remember: with your fox on your team you can burn any dry brush. Someday, maybe a bird will teach you volar — to fly…"]]);
+}
+/* Facing (or tapping) the dry brush: before the quest it explains
+   itself; during the lesson it asks the word; once Chispa is yours
+   it simply burns, wherever the brush closes a road. */
+function malezaInteract(d){
+  const cx=d.x+0.5,cy=d.y+0.5,st=qStage("maleza");
+  if(st===5&&Math.hypot(cx-MALEZA_GAP.x,cy-MALEZA_GAP.y)<4.5){
+    if(!hasQuemarMon()){
+      dialogue([{name:"🔥 La maleza seca · The dry brush",
+        es:"Chispa tiene que estar en tu equipo y con salud para quemar. Cúralo o tráelo en cualquier Centro ✚.",
+        en:"Chispa must be on your team and healthy to burn. Heal him or swap him in at any Centro."}]);
+      return;}
+    askChoice("🔥 ¡Quemar! · Burn!",
+      "Chispa mira la maleza seca. Chispa sabe ____ la maleza seca.",
+      "Chispa looks at the dry brush. Chispa knows how to ____ the dry brush.",
+      ["quemar · burn","apagar · douse","comer · eat"],i=>{
+        if(i===0){burnMalezaAt(MALEZA_GAP.x,MALEZA_GAP.y);
+          qSet("maleza",6);sfx("fire");
+          dialogue([{name:"🔥 ¡Quemar! · Burn!",
+            es:"¡Fuuu! Chispa quema la maleza seca poco a poco… ¡y el camino a Pueblo Selva se abre! Pero las brasas todavía brillan: hay que apagarlas.",
+            en:"Whoosh! Chispa burns the dry brush little by little… and the road to Jungle Town opens! But the embers still glow: douse them."}],
+            ()=>toast("🔥 Apaga las brasas","Douse the embers"));}
+        else dialogue([{name:"🔥 La maleza seca",
+          es:"Mmm… no. Don Silvestre dijo: primero quemar, después apagar. ¡Inténtalo otra vez!",
+          en:"Hmm… no. Don Silvestre said: first burn, then douse. Try again!"}]);
+      });
+    return;
+  }
+  if(S.flags.quemar){
+    if(!hasQuemarMon()){
+      dialogue([{name:"🔥 La maleza seca · The dry brush",
+        es:"Tu zorro tiene que estar en tu equipo y con salud para quemar la maleza. Cúralo o tráelo en cualquier Centro ✚.",
+        en:"Your fox must be on your team and healthy to burn the brush. Heal him or swap him in at any Centro."}]);
+      return;}
+    burnMalezaAt(cx,cy);sfx("fire");
+    toast("🔥 ¡Quemar! Camino abierto","Burn! Path open");
+    return;
+  }
+  dialogue([{name:"🌾 La maleza seca · The dry brush",
+    es:st===0
+      ?"Es maleza seca: ramas y hierba muy secas, como un muro. Cierra el camino al norte. Don Silvestre acampa junto al camino, al sur de aquí… él conoce el secreto del fuego."
+      :"Es maleza seca, como un muro. Todavía no sabes quemarla. Ayuda a Don Silvestre en su campamento junto al camino.",
+    en:st===0
+      ?"It's dry brush: very dry branches and grass, like a wall. It closes the road north. Don Silvestre camps by the road, south of here… he knows the secret of fire."
+      :"It's dry brush, like a wall. You don't know how to burn it yet. Help Don Silvestre at his camp by the road."}]);
 }
 
 /* ---------- quest world props (sparkles, mono, bells, beds…) ---------- */
@@ -7819,6 +8177,157 @@ function questProps(){
         es:"El burro te mira con ojos pacientes. Habla con Gonzalo para que te siga hasta la cabaña.",
         en:"The donkey looks at you with patient eyes. Talk to Gonzalo so it follows you to the hut."}]);},
       (ctx,sx,sy,tp)=>drawCreature(ctx,"burro",sx,sy,tp*1.0,{t:gameT}));}
+  /* La maleza seca: Don Silvestre's chain along the border — track
+     Cenizo west by his clues, free him and escort him home, then
+     find Chispa the zorro hiding east in the tall grass */
+  const mz=qStage("maleza");
+  if(mz===1){
+    const clues=S.qdata.malezaClues||0;
+    if(clues<1)add(MALEZA_CLUES[0].x,MALEZA_CLUES[0].y,"🐾","unas huellas",
+      "Mirar","Look",()=>{
+        dialogue([{name:"🐾 Las huellas · The hoofprints",
+          es:"¡Huellas de burro en la arena! Van hacia el oeste, junto a la maleza seca. El sol de la tarde se pone por ahí.",
+          en:"Donkey hoofprints in the sand! They head west, along the dry brush. The afternoon sun sets that way."}],
+          ()=>askChoice("🐾 Las huellas · The hoofprints",
+            "Las huellas de Cenizo van hacia el ____.",
+            "Cenizo's hoofprints head ____.",
+            ["oeste · west","este · east","norte · north"],i=>{
+              if(i===0){S.qdata.malezaClues=1;sfx("good");save();updateHUD();
+                dialogue([{name:"🐾 ¡Al oeste! · West!",
+                  es:"¡Sí! Al oeste. Sigue las huellas junto a la maleza… y escucha: ¿una campana?",
+                  en:"Yes! West. Follow the prints along the brush… and listen: a bell?"}]);}
+              else dialogue([{name:"🐾 Las huellas",
+                es:"Mmm… no. Mira las huellas y el sol de la tarde. ¡Inténtalo otra vez!",
+                en:"Hmm… no. Look at the prints and the afternoon sun. Try again!"}]);
+            }));},
+      (ctx,sx,sy,tp)=>{
+        ctx.fillStyle="rgba(122,74,38,.55)";
+        [[-0.34,0.16],[-0.1,0.3],[0.14,0.14],[0.38,0.28]].forEach(p=>{
+          ell(ctx,sx+p[0]*tp,sy+p[1]*tp,tp*0.09,tp*0.13);ctx.fill();});
+        ctx.strokeStyle="#b05c14";ctx.lineWidth=tp*0.07;ctx.lineCap="round";
+        ctx.beginPath();ctx.moveTo(sx+tp*0.3,sy-tp*0.34);
+        ctx.lineTo(sx-tp*0.34,sy-tp*0.34);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(sx-tp*0.34,sy-tp*0.34);
+        ctx.lineTo(sx-tp*0.16,sy-tp*0.5);ctx.moveTo(sx-tp*0.34,sy-tp*0.34);
+        ctx.lineTo(sx-tp*0.16,sy-tp*0.18);ctx.stroke();});
+    if(clues===1)add(MALEZA_CLUES[1].x,MALEZA_CLUES[1].y,"🥕","unas zanahorias",
+      "Mirar","Look",()=>{
+        dialogue([{name:"🥕 Las zanahorias · The carrots",
+          es:"¡Zanahorias mordidas junto a la maleza! Y se oye una campanita más al oeste… «¡din, din!»",
+          en:"Bitten carrots by the brush! And a little bell rings farther west… 'ding, ding!'"}],
+          ()=>askChoice("🥕 Las zanahorias · The carrots",
+            "¿Qué come Cenizo el burro?",
+            "What does Cenizo the donkey eat?",
+            ["zanahorias · carrots","pescado · fish","chocolate · chocolate"],i=>{
+              if(i===0){S.qdata.malezaClues=2;sfx("good");save();updateHUD();
+                dialogue([{name:"🥕 ¡Zanahorias! · Carrots!",
+                  es:"¡Sí! Cenizo adora las zanahorias. La campanita suena más al oeste: ¡ya casi!",
+                  en:"Yes! Cenizo loves carrots. The little bell rings farther west: almost there!"}]);}
+              else dialogue([{name:"🥕 Las zanahorias",
+                es:"Mmm… no. Mira lo que hay en el suelo, anaranjado y mordido.",
+                en:"Hmm… no. Look at what's on the ground, orange and bitten."}]);
+            }));},
+      (ctx,sx,sy,tp)=>{
+        [[-0.26,0.14,-0.5],[0.02,0.26,0.3],[0.3,0.12,0.9]].forEach(c=>{
+          ctx.save();ctx.translate(sx+c[0]*tp,sy+c[1]*tp);ctx.rotate(c[2]);
+          ctx.fillStyle="#fb8500";
+          poly(ctx,[[-tp*0.09,-tp*0.2],[tp*0.09,-tp*0.2],[0,tp*0.26]]);ctx.fill();
+          ctx.strokeStyle="#c25e02";ctx.lineWidth=2;ctx.stroke();
+          ctx.strokeStyle="#2f9e5f";ctx.lineWidth=tp*0.05;ctx.lineCap="round";
+          ctx.beginPath();ctx.moveTo(0,-tp*0.2);ctx.lineTo(-tp*0.1,-tp*0.4);
+          ctx.moveTo(0,-tp*0.2);ctx.lineTo(tp*0.02,-tp*0.44);
+          ctx.moveTo(0,-tp*0.2);ctx.lineTo(tp*0.12,-tp*0.38);ctx.stroke();
+          ctx.restore();});});
+    add(MALEZA_BURRO.x,MALEZA_BURRO.y,"🫏","Cenizo el burro",
+      "Ayudar","Help",()=>{
+        dialogue([{name:"🫏 Cenizo · The donkey",
+          es:"¡Es Cenizo! Está atrapado en la maleza seca, con su campanita. Te mira con ojos grandes y tristes.",
+          en:"It's Cenizo! He's tangled in the dry brush, little bell and all. He looks at you with big sad eyes."}],
+          ()=>askChoice("🫏 Cenizo · The donkey",
+            "Cenizo está ____ en la maleza seca.",
+            "Cenizo is ____ in the dry brush.",
+            ["atrapado · tangled","libre · free","feliz · happy"],i=>{
+              if(i===0){qSet("maleza",2);cenizoPos={x:MALEZA_BURRO.x,y:MALEZA_BURRO.y};
+                sfx("good");
+                dialogue([{name:"🫏 ¡Libre! · Free!",
+                  es:"Con cuidado, sacas a Cenizo de la maleza. ¡Libre! Ahora llévalo de vuelta con Don Silvestre, al este, junto al camino. Te sigue paso a paso.",
+                  en:"Carefully, you free Cenizo from the brush. Free! Now lead him back east to Don Silvestre, by the road. He follows step by step."}],
+                  ()=>toast("🫏 Lleva a Cenizo con Don Silvestre","Lead Cenizo back to Don Silvestre"));}
+              else dialogue([{name:"🫏 Cenizo",
+                es:"Mmm… no. Mira la maleza en sus patas. ¡Inténtalo otra vez!",
+                en:"Hmm… no. Look at the brush around his legs. Try again!"}]);
+            }));},
+      (ctx,sx,sy,tp)=>{
+        drawCreature(ctx,"burro",sx,sy,tp*1.0,{t:gameT});
+        /* dry twigs tangled around his legs */
+        ctx.strokeStyle="#8a5a26";ctx.lineCap="round";ctx.lineWidth=tp*0.05;
+        [[-0.42,0.34,-0.1,-0.05],[-0.2,0.4,0.24,0.02],[0.05,0.42,0.44,0.08],
+         [-0.34,0.2,0.3,0.3]].forEach(tw=>{ctx.beginPath();
+          ctx.moveTo(sx+tw[0]*tp,sy+tw[1]*tp);
+          ctx.quadraticCurveTo(sx,sy+tp*0.1,sx+tw[2]*tp,sy+tw[3]*tp);ctx.stroke();});
+        ctx.fillStyle="#ffd94d";ell(ctx,sx+tp*0.3,sy-tp*0.34,tp*0.09,tp*0.09);ctx.fill();
+        ctx.strokeStyle="#b07a1e";ctx.lineWidth=2;ctx.stroke();});
+  }
+  if(mz===3)
+    add(MALEZA_CHISPA.x,MALEZA_CHISPA.y,"🦊","un zorro escondido",
+      "Mirar","Look",()=>{
+        dialogue([{name:"🦊 ¡Chispa! · The fox",
+          es:"¡Un zorro escondido en la hierba alta! Su cola parece una llama. Es Chispa, el zorro de Don Silvestre.",
+          en:"A fox hiding in the tall grass! His tail looks like a flame. It's Chispa, Don Silvestre's fox."}],
+          ()=>askChoice("🦊 Chispa · The fox",
+            "Chispa el zorro es de color ____.",
+            "Chispa the fox is ____.",
+            ["anaranjado · orange","azul · blue","morado · purple"],i=>{
+              if(i===0){qSet("maleza",4);sfx("good");
+                dialogue([{name:"🦊 ¡Anaranjado! · Orange!",
+                  es:"¡Sí, anaranjado como el fuego! Chispa te huele la mano… y corre hacia el campamento de Don Silvestre. ¡Síguelo!",
+                  en:"Yes, orange like fire! Chispa sniffs your hand… and runs to Don Silvestre's camp. Follow him!"}],
+                  ()=>toast("🦊 Habla con Don Silvestre","Talk to Don Silvestre"));}
+              else dialogue([{name:"🦊 Chispa",
+                es:"Mmm… no. Mira su cola de llama. ¡Inténtalo otra vez!",
+                en:"Hmm… no. Look at his flame tail. Try again!"}]);
+            }));},
+      (ctx,sx,sy,tp)=>{
+        drawCreature(ctx,"zorro",sx,sy,tp*0.95,{t:gameT,phase:3});
+        ctx.strokeStyle="#4c9e35";ctx.lineCap="round";ctx.lineWidth=tp*0.05;
+        for(let i=0;i<7;i++){const bx=sx+(i-3)*tp*0.15;
+          ctx.beginPath();ctx.moveTo(bx,sy+tp*0.4);
+          ctx.quadraticCurveTo(bx+tp*0.06,sy+tp*0.05,bx+(i%2?tp*0.12:-tp*0.1),
+            sy-tp*0.22);ctx.stroke();}});
+  if(mz===6)
+    add(MALEZA_GAP.x,MALEZA_GAP.y-0.5,"🔥","las brasas",
+      "Apagar","Douse",()=>{
+        askChoice("🔥 Las brasas · The embers",
+          "El camino está abierto, pero las brasas brillan. Ahora hay que ____ las brasas con agua.",
+          "The path is open, but the embers glow. Now you must ____ the embers with water.",
+          ["apagar · douse","quemar · burn","encender · light"],i=>{
+            if(i===0){qSet("maleza",9);S.semillas+=40;save();sfx("heal");
+              dialogue([
+                {name:"💧 ¡Apagadas! · Doused!",
+                 es:"¡Chisss! Las brasas se apagan y el camino a Pueblo Selva queda abierto, seguro y limpio. Don Silvestre te dejó 40 semillas de gracias.",
+                 en:"Tsss! The embers go out and the road to Jungle Town stands open, safe and clean. Don Silvestre left you 40 seeds in thanks."},
+                {name:"🔥 Quemar · To burn",
+                 es:"Recuerda: con tu zorro en el equipo, puedes quemar cualquier maleza seca que cierre un camino. ¡Buen viaje a Pueblo Selva!",
+                 en:"Remember: with your fox on your team, you can burn any dry brush that closes a road. Safe travels to Jungle Town!"}],
+                ()=>toast("🌿 ¡Camino a Pueblo Selva abierto!","The road to Jungle Town is open!"));}
+            else dialogue([{name:"🔥 Las brasas",
+              es:"¡Cuidado! Don Silvestre dijo: primero quemar, después apagar. ¡Inténtalo otra vez!",
+              en:"Careful! Don Silvestre said: first burn, then douse. Try again!"}]);
+          });},
+      (ctx,sx,sy,tp)=>{
+        ctx.fillStyle="#3a2a22";ell(ctx,sx,sy+tp*0.24,tp*0.5,tp*0.2);ctx.fill();
+        const pulse=0.6+0.4*Math.sin(gameT*6);
+        [[-0.3,0.16],[0,0.26],[0.28,0.14],[-0.14,0.3],[0.16,0.3]].forEach((p,i)=>{
+          ctx.fillStyle=i%2?"#fb8500":"#ffd94d";
+          ctx.globalAlpha=pulse;
+          ell(ctx,sx+p[0]*tp,sy+p[1]*tp,tp*0.09,tp*0.07);ctx.fill();
+          ctx.globalAlpha=1;});
+        ctx.strokeStyle="rgba(160,170,180,.65)";ctx.lineWidth=tp*0.05;
+        ctx.lineCap="round";
+        [-0.18,0.14].forEach(o=>{ctx.beginPath();
+          ctx.moveTo(sx+o*tp,sy+tp*0.05);
+          ctx.quadraticCurveTo(sx+(o+0.12)*tp,sy-tp*0.3,
+            sx+o*tp+Math.sin(gameT*3+o*9)*tp*0.08,sy-tp*0.58);ctx.stroke();});});
   return out;
 }
 function questMarkerFor(n){
@@ -10306,6 +10815,30 @@ function drawInterior(){
 /* burro escort + arrival, ticked from the main loop */
 function updateQuestWorld(dt){
   if(interior||mode!=="world")return;
+  /* Cenizo follows you home to Don Silvestre, paso a paso; if he
+     falls far behind (a battle, a detour) he trots up your scent
+     trail instead of being left stuck in the brush */
+  if(qStage("maleza")===2){
+    if(!cenizoPos)cenizoPos={x:MALEZA_BURRO.x,y:MALEZA_BURRO.y};
+    if(Math.hypot(S.px-cenizoPos.x,S.py-cenizoPos.y)>26)
+      cenizoPos={x:S.px+1.5,y:S.py+1};
+    const back={up:[0,1],down:[0,-1],left:[1,0],right:[-1,0]}[S.dir]||[0,1];
+    const gx=S.px+back[0]*2.1,gy=S.py+back[1]*2.1;
+    const dx=gx-cenizoPos.x,dy=gy-cenizoPos.y,d=Math.hypot(dx,dy);
+    if(d>0.25){const sp=Math.min(d,6.2*dt);
+      const nx=cenizoPos.x+dx/d*sp,ny=cenizoPos.y+dy/d*sp;
+      if(canStand(nx,ny)){cenizoPos.x=nx;cenizoPos.y=ny;}
+      else if(canStand(nx,cenizoPos.y))cenizoPos.x=nx;
+      else if(canStand(cenizoPos.x,ny))cenizoPos.y=ny;}
+    if(Math.hypot(S.px-MALEZA_DON.x,S.py-MALEZA_DON.y)<3.4){
+      qSet("maleza",3);sfx("medal");
+      dialogue([
+        {name:"Don Silvestre",
+         es:"«¡Cenizo! ¡Mi burro! Gracias, {nombre}. Toma agua, Cenizo… Ahora falta Chispa: se escondió en la hierba alta al este, cerca del río. Su cola parece una llama anaranjada.»",
+         en:"Cenizo! My donkey! Thank you. Drink, Cenizo… Now Chispa: he hid in the tall grass to the east, near the river. His tail looks like an orange flame."}],
+        ()=>toast("🦊 Busca a Chispa al este","Find Chispa to the east"));
+    }
+  }
   if(S.qdata.burro&&qStage("montana")===1){
     if(!burroPos)burroPos={x:S.px+1.5,y:S.py+1};
     const back={up:[0,1],down:[0,-1],left:[1,0],right:[-1,0]}[S.dir]||[0,1];
@@ -10599,6 +11132,13 @@ function decoInfo(d){
         :biome==="montana"
         ?"It's a summit rock. The wind knows it by heart."
         :"It's a rock. It is hard, heavy, and very, very old."};
+    case "maleza":return{icon:"🌾",es:"la maleza seca",en:"the dry brush",
+      bodyEs:S.flags.quemar
+        ?"Es maleza seca. Con tu zorro en el equipo, mírala y toca ¡Quemar! para abrir un camino. Después, apaga las brasas."
+        :"Es maleza seca: ramas y hierba muy secas, como un muro. Don Silvestre, junto al camino a Pueblo Selva, conoce el secreto del fuego.",
+      bodyEn:S.flags.quemar
+        ?"It's dry brush. With your fox on your team, face it and tap Burn! to open a path. Then douse the embers."
+        :"It's dry brush: very dry branches and grass, like a wall. Don Silvestre, by the road to Jungle Town, knows the secret of fire."};
     case "lamp":return{icon:"💡",es:"la lámpara",en:"the lamp",
       bodyEs:"Es una lámpara. Ilumina la plaza cuando llega la noche.",
       bodyEn:"It's a lamp. It lights the plaza when night comes."};
@@ -10781,7 +11321,14 @@ function facingTarget(){
     /* flowers/tufts at your feet don't outrank the tree you face:
        they only count when they are actually in front of you */
     if(!solid&&(dx*vec.x+dy*vec.y)<0.55)continue;
-    cands.push({kind:"deco",label:decoInfo(d).es,
+    if(d.kind==="maleza"){
+      const canBurn=!!S.flags.quemar;
+      cands.push({kind:"maleza",label:"la maleza seca",
+        verbEs:canBurn?"Quemar":"Mirar",verbEn:canBurn?"Burn":"Look",
+        icon:canBurn?"🔥":"🔎",
+        score:dist-dot*0.45-0.3,
+        run:()=>malezaInteract(d)});}
+    else cands.push({kind:"deco",label:decoInfo(d).es,
       verbEs:"Mirar",verbEn:"Look",icon:"🔎",
       score:dist-dot*0.45-(solid?0.22:0.04),
       run:()=>inspectDeco(d)});}
@@ -10861,6 +11408,7 @@ function talkTo(n,spotted){
   if(n.kind==="wanderer"){const use2=townRestored(n.town)&&n.es2;
     dialogue([{name:n.name,es:"«"+(use2?n.es2:n.es)+"»",
       en:use2?(n.en2||n.en):n.en}]);return;}
+  if(n.kind==="silvestre"){silvestreTalk();return;}
   if(n.kind==="silencio"){silencioDialogue();return;}
   if(n.kind==="guardian"){guardianTalk(n);return;}
   if(n.kind==="trainer"){
@@ -11330,7 +11878,8 @@ function tapInteractable(clientX,clientY){
     consider({kind:"inspect",label:decoInfo(d).es,x:d.x+0.5,y:d.y+0.5,
       faceRange:solid?1.42:0.95,
       goals:ringPoints(d.x+0.5,d.y+0.5,solid?1.08:0.62,8,0),
-      action:()=>inspectDeco(d)},0.85+score);
+      action:d.kind==="maleza"?()=>malezaInteract(d):()=>inspectDeco(d)},
+      0.85+score);
   }
   /* tap tall grass, water, lava, or a plaza to walk over and read it;
      plain ground and paths still do nothing when tapped */
@@ -13058,6 +13607,7 @@ function init(){
         interior=null;burroPos=null;
         showCreator({mode:"new",
           onDone:()=>{try{localStorage.removeItem(SAVE_KEY)}catch(e){}
+            cenizoPos=null;resetMaleza();   /* the brush grows back */
             save();closePanel();startAdventure(true);},
           onCancel:()=>{S=keep;closePanelToTitle();}});};};
     $("btnPlay").onclick=()=>{
@@ -13090,6 +13640,10 @@ function init(){
     dayNight:()=>({mode:dayNightMode(),phase:localDayPhase()}),
     hero:()=>S.hero,playerLook,drawPerson,
     questProps,questObjective,currentObjective,enterBuilding,exitInterior,CAVES,questSpotPoints,
+    maleza:()=>({stage:qStage("maleza"),quemar:!!S.flags.quemar,
+      burned:S.qdata.malezaBurned||[],gap:MALEZA_GAP,don:MALEZA_DON,
+      wall:decoList.filter(d=>d.kind==="maleza").length}),
+    burnMalezaAt,malezaInteract,silvestreTalk,resetMaleza,
     talkTo,talkInteriorPerson,hutTalk,HUTS,GYM_TRAINERS,
     buildInterior,interiorSolid,interiorPath,startWalkTo,updateTrainerSight,
     nearestTown,trainerSightGrace,
