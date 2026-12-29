@@ -9062,17 +9062,23 @@ function paintInteriorProp(ctx,pr,sx,sy,w,h,tp,town){
     }
     break;}
   case "rockwall":{
-    /* a jagged rock bar: layered boulders with crystal glints */
+    /* a jagged rock bar: layered boulders with crystal glints.
+       Hash from the wall's place in the cave (pr.x/pr.y), never
+       from screen sx/sy: the camera scrolls as you walk, so a
+       screen-seeded hash re-rolled every boulder height and
+       crystal spike each pixel — the whole wall flickered like
+       the fireflies did. World-seeded, each wall keeps its shape. */
     const n=Math.max(3,Math.round(w/(tp*0.85)));
+    const wx=Math.round(pr.x*10),wy=Math.round(pr.y*10);
     for(let i=0;i<n;i++){
       const bx=sx+w*(i+0.5)/n,br=w/n*0.62;
-      const bh=h*(0.82+thash(i,Math.round(sy),91)*0.35);
+      const bh=h*(0.82+thash(wx+i,wy,91)*0.35);
       ctx.fillStyle=i%2?"#6e5f5a":"#7d6c66";
       ell(ctx,bx,base-bh*0.42,br,bh*0.55);ctx.fill();
       ctx.strokeStyle="rgba(40,30,28,.4)";ctx.lineWidth=2;ctx.stroke();
       ctx.fillStyle="rgba(255,255,255,.16)";
       ell(ctx,bx-br*0.3,base-bh*0.68,br*0.42,bh*0.2);ctx.fill();
-      if(thash(i,Math.round(sx),92)>0.62){
+      if(thash(wx+i,wy,92)>0.62){
         ctx.fillStyle="#9be7ff";
         poly(ctx,[[bx,base-bh*0.95],[bx+tp*0.09,base-bh*0.6],[bx-tp*0.09,base-bh*0.6]]);
         ctx.fill();}}
@@ -9087,28 +9093,31 @@ function paintInteriorProp(ctx,pr,sx,sy,w,h,tp,town){
     ctx.fillStyle="#9be7ff";ell(ctx,cx,base-h-tp*0.05,tp*0.05,tp*0.08);ctx.fill();
     break;}
   case "crystal":{
+    /* shard heights and glow phase anchored to the cluster's cave
+       position, not screen sx — same anti-flicker rule as rockwall */
     const cols=["#9be7ff","#c77dff","#ff8fab"];
     for(let i=0;i<5;i++){
-      const bx=sx+w*(0.14+i*0.18),bh=h*(0.55+thash(i,Math.round(sx),93)*0.55);
+      const bx=sx+w*(0.14+i*0.18),
+        bh=h*(0.55+thash(Math.round(pr.x*10)+i,Math.round(pr.y*10),93)*0.55);
       ctx.fillStyle=cols[i%3];
       poly(ctx,[[bx-tp*0.13,base],[bx,base-bh],[bx+tp*0.13,base]]);ctx.fill();
       ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=1.8;ctx.stroke();
       ctx.fillStyle="rgba(255,255,255,.75)";
       ell(ctx,bx-tp*0.03,base-bh*0.72,tp*0.035,tp*0.09);ctx.fill();}
-    ctx.fillStyle="rgba(155,231,255,"+(0.16+0.1*Math.sin(gameT*2.6+sx))+")";
+    ctx.fillStyle="rgba(155,231,255,"+(0.16+0.1*Math.sin(gameT*2.6+pr.x*2.1+pr.y*1.3))+")";
     ell(ctx,cx,base-h*0.45,w*0.55,h*0.5);ctx.fill();
     break;}
   case "pool":{
     ctx.fillStyle="#1d5f7a";ell(ctx,cx,base-h*0.42,w*0.52,h*0.46);ctx.fill();
     ctx.fillStyle="#2a9db8";ell(ctx,cx,base-h*0.48,w*0.44,h*0.36);ctx.fill();
     ctx.strokeStyle="rgba(255,255,255,.65)";ctx.lineWidth=2;
-    const rip=(gameT*0.5+sx*0.01)%1;
+    const rip=(gameT*0.5+(pr.x+pr.y)*0.07)%1;
     ell(ctx,cx,base-h*0.48,w*0.12+rip*w*0.26,h*0.1+rip*h*0.2);ctx.stroke();
     ctx.fillStyle="rgba(255,255,255,.8)";
     ell(ctx,cx-w*0.2,base-h*0.58,tp*0.09,tp*0.035);ctx.fill();
     break;}
   case "lantern":{
-    ctx.fillStyle="rgba(255,201,92,"+(0.2+0.06*Math.sin(gameT*7+sx))+")";
+    ctx.fillStyle="rgba(255,201,92,"+(0.2+0.06*Math.sin(gameT*7+pr.x*2.1+pr.y*1.3))+")";
     ell(ctx,cx,base-h*0.62,tp*0.85,tp*0.85);ctx.fill();
     box(cx-tp*0.05,base-h*0.55,tp*0.1,h*0.55,woodD,tp*0.03);
     box(cx-tp*0.17,base-h,tp*0.34,tp*0.42,"#3a3355",tp*0.05);
@@ -9127,7 +9136,7 @@ function paintInteriorProp(ctx,pr,sx,sy,w,h,tp,town){
     ell(ctx,cx-tp*0.24,base-tp*0.16,tp*0.3,tp*0.2);ctx.fill();
     ell(ctx,cx+tp*0.26,base-tp*0.13,tp*0.26,tp*0.17);ctx.fill();
     if(!(pr.item&&S.items[pr.item.id])){
-      const bob2=Math.sin(gameT*4+sx)*tp*0.05;
+      const bob2=Math.sin(gameT*4+pr.x*2.1+pr.y*1.3)*tp*0.05;
       ctx.fillStyle="rgba(255,217,77,.35)";
       ell(ctx,cx,base-h*0.55+bob2,tp*0.42,tp*0.42);ctx.fill();
       ctx.font=tp*0.62+"px serif";ctx.textAlign="center";
