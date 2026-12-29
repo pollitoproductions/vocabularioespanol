@@ -3766,17 +3766,17 @@ const CAVES=[
  {id:"tunel-del-norte",name:"Túnel del Norte",en:"North Tunnel",h:68,
   a:{town:"nieve",x:280,y:58,px:290,py:72},
   b:{town:"playa",x:334,y:88,px:328,py:79},
-  trainer:"Irene la espeleóloga",team:[["buho",22],["murcielago",23]],
+  trainer:"Úrsula la espeleóloga",team:[["buho",22],["murcielago",23]],
   wild:["murcielago","buho","arana"],item:{kind:"potion",amount:1}},
  {id:"tunel-del-volcan",name:"Túnel del Volcán",en:"Volcano Tunnel",h:50,
   a:{town:"playa",x:426,y:142,px:420,py:134},
   b:{town:"volcan",x:460,y:168,px:452,py:176},
-  trainer:"Darío el herrero",team:[["escorpion",29],["murcielago",30]],
+  trainer:"Gervasio el herrero",team:[["escorpion",29],["murcielago",30]],
   wild:["murcielago","escorpion","lagarto"],item:{kind:"semillas",amount:60}},
  {id:"tunel-de-la-montana",name:"Túnel de la Montaña",en:"Mountain Tunnel",h:52,
   a:{town:"jardin",x:450,y:342,px:446,py:356},
   b:{town:"montana",x:410,y:362,px:420,py:368},
-  trainer:"Roque el montañero",team:[["lagarto",36],["buho",37]],
+  trainer:"Anacleto el montañero",team:[["lagarto",36],["buho",37]],
   wild:["murcielago","lagarto","arana"],item:{kind:"balls",amount:5}}];
 const caveById=id=>CAVES.find(c=>c.id===id);
 function genWorld(){
@@ -3897,11 +3897,11 @@ function genWorld(){
   TOWNS.forEach((t,ti)=>{
     buildings.push({x:t.x-7,y:t.y-5,w:5,h:4,kind:"centro",town:t.id,label:"CENTRO ✚",color:"#fff7e8",roof:"#e63946"});
     buildings.push({x:t.x+3,y:t.y-5,w:5,h:4,kind:"gimnasio",town:t.id,label:"GIMNASIO ★",color:"#fff3d6",roof:t.roof});
-    buildings.push({x:t.x-8,y:t.y+2,w:4,h:3,kind:"casa",town:t.id,label:"",color:"#ffe8d6",roof:t.color});
-    buildings.push({x:t.x+5,y:t.y+2,w:4,h:3,kind:"casa",town:t.id,label:"",color:"#e8f6ff",roof:t.color});
-    buildings.push({x:t.x-2,y:t.y+3,w:4,h:3,kind:"casa",town:t.id,label:"",color:"#f3e8ff",roof:t.roof});
-    buildings.push({x:t.x-13,y:t.y+outerCasaY[ti],w:4,h:3,kind:"casa",town:t.id,label:"",color:"#fff0d6",roof:t.roof});
-    buildings.push({x:t.x+10,y:t.y+outerCasaYE[ti],w:4,h:3,kind:"casa",town:t.id,label:"",color:"#e6f7ee",roof:t.color});
+    buildings.push({x:t.x-8,y:t.y+2,w:4,h:3,kind:"casa",casa:0,town:t.id,label:"",color:"#ffe8d6",roof:t.color});
+    buildings.push({x:t.x+5,y:t.y+2,w:4,h:3,kind:"casa",casa:1,town:t.id,label:"",color:"#e8f6ff",roof:t.color});
+    buildings.push({x:t.x-2,y:t.y+3,w:4,h:3,kind:"casa",casa:2,town:t.id,label:"",color:"#f3e8ff",roof:t.roof});
+    buildings.push({x:t.x-13,y:t.y+outerCasaY[ti],w:4,h:3,kind:"casa",casa:3,town:t.id,label:"",color:"#fff0d6",roof:t.roof});
+    buildings.push({x:t.x+10,y:t.y+outerCasaYE[ti],w:4,h:3,kind:"casa",casa:4,town:t.id,label:"",color:"#e6f7ee",roof:t.color});
   });
   /* the three cabañas: small wood huts off the senderos */
   buildings.push({x:80,y:188,w:4,h:3,kind:"cabana",town:"selva",hut:"quetzal",
@@ -4150,8 +4150,8 @@ function genWorld(){
   /* NPCs: guardian + four vecinos per pueblo */
   const skins=["#f2c49b","#c98a5e","#8a5a3b","#ffe0bd"];
   const outfits=["#e76f51","#2a9d8f","#e9c46a","#6a6fd8","#ef476f","#118ab2"];
-  const vecinoC=["Tomás","Valeria","Bruno","Clara","Andrés","Paola","Celia","Roque"];
-  const vecinoD=["Lucía","Emilio","Renata","Felipe","Irene","Simón","Luz","Nico"];
+  const vecinoC=["Eusebio","Valeria","Wenceslao","Clara","Esteban","Paola","Celia","Roque"];
+  const vecinoD=["Lucía","Emilio","Yolanda","Felipe","Irene","Simón","Luz","Nico"];
   TOWNS.forEach((t,ti)=>{
     /* guardians wait inside the gimnasio, behind their trainers */
     npcs.push({id:"npc-"+t.id+"-a",x:t.x-6.2,y:t.y+0.2,name:["Abuela Rosa","Don Pedro","Luna","Mateo","Carmen","Iker","Marisol","Andrés"][ti],
@@ -4178,8 +4178,8 @@ function genWorld(){
     npcs.push({id:id,x:px,y:py,name:name,kind:"trainer",
       skin:skins[tn%4],outfit:outfits[(tn+2)%6],hat:"cap",
       team:team.map(sp=>[sp,lv+irnd(0,2)]),route:route});};
-  const trainerNames=["Paco","Nina","Tomás","Lupe","Bruno","Mila","Óscar","Tania","Raúl","Inés","Félix","Cora",
-    "Alma","Renzo","Celia","Darío"];
+  const trainerNames=["Chuy","Paloma","Rutilo","Xóchitl","Benito","Amparo","Crescencio","Dolores",
+    "Efraín","Guadalupe","Goyo","Inocencia","Justo","Leocadia","Máximo","Natividad"];
   const trainerTeams=[["conejo","abeja"],["iguana","culebra"],["mono","mariposa"],["buho","conejo"],
     ["pinguino","llama"],["lobo","buho"],["cangrejo","pez"],["gato","flamenco"],
     ["murcielago","escorpion"],["caballo","jabali"],["oveja","cerdo"],["rana","ajolote"],
@@ -4193,9 +4193,9 @@ function genWorld(){
       placeTrainer("trainer-"+tn,trainerNames[tn],trainerTeams[tn],
         Math.round(lerp(a.lv,b.lv,tt))+3,px,py,i,tn);
       tn++;});}
-  const extraNames=["Vera","Santi","Lola","Marco","Nora","Alba","Rubén","Carla","Emilio",
-    "Frida","Gael","Helena","Iván","Julia","Kiko","Lidia","Mario","Nadia",
-    "Olga","Pablo","Queta","Ramón","Sara","Teo"];
+  const extraNames=["Otilia","Primitivo","Querubín","Rosendo","Socorro","Trinidad","Urbano","Venancia",
+    "Wilfrido","Ximena","Yadira","Zacarías","Abelardo","Bernardina","Candelario","Delfina",
+    "Epifanio","Felícitas","Gumaro","Herlinda","Ifigenia","Jerónimo","Leobardo","Macaria"];
   const extraTeams=[["potro","gato"],["cerdo","abeja"],["camello","conejo"],
     ["escorpion","iguana"],["culebra","zorro"],["capibara","rana"],["panda","mono"],
     ["tucan","mariposa"],["ajolote","rana"],["lobo","conejo"],["buho","llama"],
@@ -4211,13 +4211,13 @@ function genWorld(){
         Math.round(lerp(a.lv,b.lv,tt))+3,
         lerp(a.x,b.x,tt)-dy/L*3.2,lerp(a.y,b.y,tt)+dx/L*3.2,i,12+en);
       en++;});
-    /* Sendero trainers wait mid-arc, except Alba (route 1) and Nadia
+    /* Sendero trainers wait mid-arc, except Trinidad (route 1) and Felícitas
        (route 5): at s=0.5 the mist boundary (nearest-pueblo line)
        passes ~1 tile from them, so they could be battled right
        across El Silencio's wall. They wait deeper into their own
        pueblo's land (6+ tiles past the boundary) until it opens.
-       Vera (route 0) waits at s=0.36 for a different reason: at
-       mid-arc she would be standing inside La Sierra del Lago. */
+       Querubín (route 0) waits at s=0.36 for a different reason: at
+       mid-arc he would be standing inside La Sierra del Lago. */
     const arc=arcPoint(a,b,[0.36,0.64,0.5,0.5,0.5,0.36,0.5,0.3][i]);
     placeTrainer("trainer-"+(12+en),extraNames[en],extraTeams[en],
       Math.round(lerp(a.lv,b.lv,0.5))+3,arc.x+arc.px*2.6,arc.y+arc.py*2.6,i,12+en);
@@ -4261,7 +4261,7 @@ function genWorld(){
      "The mist closes faraway towns. Follow the circle's order.",
      "La niebla se fue. El camino respira.",
    "The mist is gone. The road breathes."],
-    ["La marinera Sol","¿Cansado? Toca el mapa y viaja a un pueblo visitado.",
+    ["La marinera Marea","¿Cansado? Toca el mapa y viaja a un pueblo visitado.",
      "Tired? Tap the map and travel to a visited town.",
      "¡Viajar con palabras es lo mejor!",
    "Traveling with words is the best!"],
@@ -4269,11 +4269,11 @@ function genWorld(){
      "Tall grass hides each town's criaturas. Catch them all!",
      "Mis ovejas bailan en la hierba alta.",
    "My sheep dance in the tall grass."],
-    ["La jardinera Luz","El río lleva flores hasta La Montaña. Los patos conocen el camino.",
+    ["La jardinera Dalia","El río lleva flores hasta La Montaña. Los patos conocen el camino.",
      "The river carries flowers to the Mountain. The ducks know the way.",
      "¡El río canta y las flores bailan otra vez!",
    "The river sings and the flowers dance again!"],
-    ["El montañero Roque","En la cumbre, el viento dice tu nombre. Escucha…",
+    ["El montañero Aniceto","En la cumbre, el viento dice tu nombre. Escucha…",
      "At the summit, the wind says your name. Listen…",
      "El viento cuenta historias otra vez. ¡Qué bonito!",
    "The wind tells stories again. How beautiful!"]];
@@ -7515,20 +7515,20 @@ const HUTS={
 const HUT_OF_SPECIES={quetzal:"selva",salamandra:"volcan",condor:"montana"};
 const GYM_TRAINERS={
  granja:[["Paco",[["conejo",5],["abeja",5]]]],
- desierto:[["Lupe",[["iguana",9],["raton",9]]],["Bruno",[["culebra",10],["conejo",10]]]],
+ desierto:[["Lupe",[["iguana",9],["raton",9]]],["Casiano",[["culebra",10],["conejo",10]]]],
  selva:[["Mila",[["rana",13],["mariposa",14]]],["Óscar",[["mono",14],["culebra",15]]]],
  nieve:[["Inés",[["conejo",18],["buho",19]]],["Félix",[["llama",19],["pinguino",20]]]],
- playa:[["Cora",[["cangrejo",22],["pez",22]]],["Alma",[["flamenco",23],["gaviota",23]]],
+ playa:[["Cora",[["cangrejo",22],["pez",22]]],["Alondra",[["flamenco",23],["gaviota",23]]],
         ["Renzo",[["tortuga",24],["foca",24]]]],
- volcan:[["Celia",[["murcielago",27],["escorpion",27]]],["Darío",[["jabali",28],["aguila",28]]],
+ volcan:[["Genoveva",[["murcielago",27],["escorpion",27]]],["Darío",[["jabali",28],["aguila",28]]],
         ["Vera",[["caballo",29],["coyote",29]]]],
  jardin:[["Santi",[["pato",31],["abeja",31]]],["Lola",[["rana",32],["mariposa",32]]],
         ["Marco",[["capibara",33],["ajolote",33]]]],
- montana:[["Nora",[["burro",35],["lagarto",35]]],["Alba",[["buitre",36],["llama",36]]],
+ montana:[["Nora",[["burro",35],["lagarto",35]]],["Aurelia",[["buitre",36],["llama",36]]],
         ["Rubén",[["lobo",37],["aguila",37]]]]};
-const NURSE={granja:"Enfermera Rosa",desierto:"Enfermera Sol",selva:"Enfermera Luna",
- nieve:"Enfermera Nieve",playa:"Enfermera Marina",volcan:"Enfermero Brasa",
- jardin:"Enfermera Flora",montana:"Enfermera Cumbre"};
+const NURSE={granja:"Enfermera Amapola",desierto:"Enfermera Duna",selva:"Enfermero Ceibo",
+ nieve:"Enfermera Escarcha",playa:"Enfermero Faro",volcan:"Enfermero Obsidiana",
+ jardin:"Enfermera Petunia",montana:"Enfermera Ventisca"};
 
 function qStage(id){return S.quests[id]||0}
 function questDone(id){return qStage(id)>=9||S.medallas.includes(id)}
@@ -7870,11 +7870,11 @@ function questTalk(n){
   }
   if(id==="nieve"&&n.slot===0){
     if(st===0){qSet(id,1);S.qdata.ing=[];
-      say(n.name,"La Abuela Invierno está en su casa, envuelta en mantas y con mucho frío. Solo su chocolate caliente la saca de la cama. Necesito leche, chocolate y azúcar. Pregunta a Hugo, a Celia y a Simón.",
-        "Grandma Winter is home, wrapped in blankets and very cold. Only her hot chocolate gets her out of bed. I need milk, chocolate, and sugar. Ask Hugo, Celia, and Simón.",
+      say(n.name,"La Abuela Invierno está en su casa, envuelta en mantas y con mucho frío. Solo su chocolate caliente la saca de la cama. Necesito leche, chocolate y azúcar. Pregunta a Hugo, a Clara y a Simón.",
+        "Grandma Winter is home, wrapped in blankets and very cold. Only her hot chocolate gets her out of bed. I need milk, chocolate, and sugar. Ask Hugo, Clara, and Simón.",
         ()=>toast("☕ Busca leche, chocolate y azúcar","Find milk, chocolate, and sugar"));
       return true;}
-    if(st===1){const holders=[[1,"Hugo","la leche","the milk"],[2,"Celia","el chocolate","the chocolate"],
+    if(st===1){const holders=[[1,"Hugo","la leche","the milk"],[2,"Clara","el chocolate","the chocolate"],
         [3,"Simón","el azúcar","the sugar"]].filter(h=>!(S.qdata.ing||[]).includes(h[0]));
       say(n.name,"Llevas "+(S.qdata.ing||[]).length+" de 3 ingredientes. Te falta: "
         +holders.map(h=>h[2]+" de "+h[1]).join(", ")+". Busca el signo ¡!",
@@ -8121,7 +8121,7 @@ function questObjective(town){
     if(st===4)return O({x:HUTS.quetzal.x,y:HUTS.quetzal.y},"Lleva la miel a <b>Doña Alba</b> en la cabaña","Take the honey to Doña Alba at the hut");}
   if(id==="nieve"){
     if(st===0)return O(npcPos(0),"Habla con <b>Mateo</b> en Pueblo Nieve","Talk to Mateo in Snow Town");
-    if(st===1){const holders=[[1,"Hugo","la leche","milk"],[2,"Celia","el chocolate","chocolate"],
+    if(st===1){const holders=[[1,"Hugo","la leche","milk"],[2,"Clara","el chocolate","chocolate"],
         [3,"Simón","el azúcar","sugar"]].filter(h=>!(S.qdata.ing||[]).includes(h[0]));
       const withPos=holders.map(h=>({h:h,pos:npcPos(h[0])}))
         .sort((a,b)=>Math.hypot(a.pos.x-S.px,a.pos.y-S.py)-Math.hypot(b.pos.x-S.px,b.pos.y-S.py));
@@ -8174,7 +8174,334 @@ const CASA_QUEST={
  granja:{name:"La tía Lupita",flag:"lupita",skin:"#c98a5e",outfit:"#ef476f",hat:"bun"},
  playa:{name:"La marinera Coral",flag:"coral",skin:"#8a5a3b",outfit:"#118ab2",hat:"cap"},
  volcan:{name:"La campanera Petra",flag:"petra",skin:"#f2c49b",outfit:"#e9c46a",hat:"bun"}};
-function buildInterior(kind,townId,hutId){
+/* Every casa has its own resident — forty neighbors, no clones.
+   (Before this, every house interior spawned the same slot-2 vecino:
+   five Valerias in Pueblo Desierto, five Tomás in La Granja…)
+   [name, signature furniture, line 1 ES, line 1 EN, line 2 ES, line 2 EN]
+   Casa order: 0 west of plaza, 1 east, 2 center, 3 outer west, 4 outer east.
+   Talk twice: each neighbor has a second thing worth hearing. */
+const CASA_FOLK={
+ granja:[
+  ["Don Fermín","guitar","Toco la guitarra para las vacas. La vaca Lola canta mejor que yo.",
+   "I play guitar for the cows. Lola the cow sings better than me.",
+   "Mi gato duerme en el techo. Es el rey de la casa… y yo soy su sirviente.",
+   "My cat sleeps on the roof. He's the king of the house… and I'm his servant."],
+  ["Jacinta","sewing","Coso mantas para los pollitos. Cada pollito tiene su color favorito.",
+   "I sew blankets for the chicks. Every chick has a favorite color.",
+   "La gallina de Abuela Rosa me visita. Trae chismes del pueblo.",
+   "Abuela Rosa's hen visits me. She brings town gossip."],
+  ["Elías","telescope","De noche cuento estrellas. Ya conté mil… y una es mía.",
+   "At night I count stars. I've counted a thousand… and one is mine.",
+   "El telescopio es viejo, pero la luna siempre saluda.",
+   "The telescope is old, but the moon always says hello."],
+  ["Prudencia","grandclock","Mi reloj hace tic, tac, tic… y mi corazón baila con él.",
+   "My clock goes tick, tock, tick… and my heart dances with it.",
+   "Guardo las semillas en frascos con nombres. Esta se llama Esperanza.",
+   "I keep seeds in jars with names. This one is named Hope."],
+  ["Anselmo","toybox","Tengo cien canicas. La azul es la campeona, pero no se lo digas a las otras.",
+   "I have a hundred marbles. The blue one is the champion, but don't tell the others.",
+   "De niño escondí un tesoro en el jardín. Todavía lo busco.",
+   "As a kid I hid a treasure in the garden. I'm still looking for it."]],
+ desierto:[
+  ["Zoraida","easel","Pinto el desierto de colores que no existen. Este es «atardecer con mango».",
+   "I paint the desert in colors that don't exist. This one is 'sunset with mango'.",
+   "Los cactus posan muy bien. Nunca se mueven.",
+   "Cactuses pose very well. They never move."],
+  ["Baltasar","fishtank","Mis peces viven en el desierto, como yo. Somos valientes.",
+   "My fish live in the desert, like me. We're brave.",
+   "El pez dorado se llama Sol. Es el jefe de la pecera.",
+   "The goldfish is named Sol. He's the boss of the fish tank."],
+  ["Ofelia","piano","Toco el piano para la lluvia. A veces la lluvia viene a escuchar.",
+   "I play piano for the rain. Sometimes the rain comes to listen.",
+   "Mi abuela escondía dulces en el piano. Todavía busco uno.",
+   "My grandmother hid candies in the piano. I'm still looking for one."],
+  ["Candelaria","rockingchair","Mi mecedora conoce todas las historias del pueblo. Pregúntale.",
+   "My rocking chair knows all the town's stories. Ask it.",
+   "Hago limonada con limones del oasis. Es famosa en tres pueblos.",
+   "I make lemonade with oasis lemons. It's famous in three towns."],
+  ["Salvador","desk","Escribo cartas para los camellos. Ellos no saben leer, pero escuchan.",
+   "I write letters for the camels. They can't read, but they listen.",
+   "Tengo un mapa del tesoro. El tesoro es… más mapas.",
+   "I have a treasure map. The treasure is… more maps."]],
+ selva:[
+  ["Yara","hammock","Mi hamaca es mi oficina. Trabajo soñando.",
+   "My hammock is my office. I work by dreaming.",
+   "El mono me robó el sombrero una vez. Ahora somos amigos.",
+   "The monkey stole my hat once. Now we're friends."],
+  ["Domingo","bookshelf","Leo cuentos a las plantas. La planta grande llora con los finales tristes.",
+   "I read stories to the plants. The big plant cries at sad endings.",
+   "Tengo un libro sobre la selva. La selva lo escribió.",
+   "I have a book about the jungle. The jungle wrote it."],
+  ["Esperanza","plant","Habla con mis plantas. La pequeña es tímida, pero canta.",
+   "Talk to my plants. The little one is shy, but she sings.",
+   "Cuando llueve, mi casa huele a hojas y a chocolate.",
+   "When it rains, my house smells of leaves and chocolate."],
+  ["Jacinto","wardrobe","En mi armario vive una rana. Paga la renta cantando.",
+   "A frog lives in my wardrobe. He pays rent by singing.",
+   "Guardo botas para cada tipo de lluvia. Hay siete tipos.",
+   "I keep boots for every kind of rain. There are seven kinds."],
+  ["Milagros","bunkbed","La litera de arriba es para mi hermana. La de abajo, para sus muñecas.",
+   "The top bunk is for my sister. The bottom one, for her dolls.",
+   "De noche, las luciérnagas entran por la ventana a contar cuentos.",
+   "At night, fireflies come through the window to tell stories."]],
+ nieve:[
+  ["Eulalia","fire","Mi chimenea y yo somos viejas amigas. Ella calienta, yo cuento historias.",
+   "My fireplace and I are old friends. She warms, I tell stories.",
+   "El chocolate caliente es medicina. Lo dice la Abuela Invierno.",
+   "Hot chocolate is medicine. Grandma Winter says so."],
+  ["Casimiro","woodpile","Cuento la leña cada mañana. Si falta un tronco, fue el pingüino.",
+   "I count the firewood every morning. If a log is missing, it was the penguin.",
+   "Mi bufanda tiene diez años y mil historias.",
+   "My scarf is ten years old and has a thousand stories."],
+  ["Blanca","easel","Pinto la nieve de blanco… pero cada blanco es diferente.",
+   "I paint snow white… but every white is different.",
+   "Mi muñeco de nieve tiene nombre: se llama Don Frío.",
+   "My snowman has a name: Don Frío."],
+  ["Toribio","trophy","Gané este trofeo patinando. El lago era mi pista de baile.",
+   "I won this trophy skating. The lake was my dance floor.",
+   "Los pingüinos patinan mejor que yo, pero yo tengo el trofeo.",
+   "Penguins skate better than me, but I have the trophy."],
+  ["Nieves","sewing","Tejo gorros para las criaturas. El búho usa el rojo.",
+   "I knit hats for the criaturas. The owl wears the red one.",
+   "Mi aguja y yo hacemos bufandas para todo el pueblo.",
+   "My needle and I make scarves for the whole town."]],
+ playa:[
+  ["Perla","fishtank","Mis peces me cuentan secretos del mar. No puedo decirlos.",
+   "My fish tell me secrets of the sea. I can't tell them.",
+   "Colecciono conchas que cantan. Esta canta bajito.",
+   "I collect singing shells. This one sings softly."],
+  ["Marino","telescope","Con mi telescopio veo barcos… y a veces, ballenas que saludan.",
+   "With my telescope I see boats… and sometimes whales that wave.",
+   "El mar me prestó esta casa. Yo le pago con canciones.",
+   "The sea lent me this house. I pay with songs."],
+  ["Azucena","piano","Toco el piano y las olas bailan. Es nuestro secreto.",
+   "I play the piano and the waves dance. It's our secret.",
+   "Mi gato odia el agua, pero ama los barcos de papel.",
+   "My cat hates water, but loves paper boats."],
+  ["Brisa","hammock","Duermo en la hamaca y sueño que vuelo con las gaviotas.",
+   "I sleep in the hammock and dream I fly with the seagulls.",
+   "La brisa me peina cada mañana. Gratis.",
+   "The breeze combs my hair every morning. Free."],
+  ["Don Salitre","desk","Escribo el diario del mar: hoy, olas grandes; mañana, olas grandes.",
+   "I write the sea's diary: today, big waves; tomorrow, big waves.",
+   "Tengo sal en la barba y historias en los bolsillos.",
+   "I have salt in my beard and stories in my pockets."]],
+ volcan:[
+  ["Doña Ceniza","fire","La montaña respira y mi chimenea responde. Conversan.",
+   "The mountain breathes and my fireplace answers. They chat.",
+   "Hago pan en las piedras calientes. Sabe a aventura.",
+   "I make bread on hot stones. It tastes like adventure."],
+  ["Fulgencio","trophy","Este trofeo es por subir el volcán. Bajé rodando, pero subí.",
+   "This trophy is for climbing the volcano. I rolled down, but I climbed up.",
+   "Mi salamandra duerme en una bota. Es su castillo.",
+   "My salamander sleeps in a boot. It's her castle."],
+  ["Ignacia","guitar","Toco la guitarra y las campanas cantan conmigo.",
+   "I play guitar and the bells sing with me.",
+   "Petra dice que mi música despierta a las campanas.",
+   "Petra says my music wakes up the bells."],
+  ["Ramiro","wardrobe","Guardo sombreros para cada campana del pueblo.",
+   "I keep hats for every bell in town.",
+   "Cuando las campanas callan, mi casa se siente vacía.",
+   "When the bells are silent, my house feels empty."],
+  ["Estrella","telescope","Desde aquí, las estrellas se ven cerca. Una me guiñó el ojo.",
+   "From here, the stars look close. One winked at me.",
+   "La lava de noche es un río de luz. No lo toques.",
+   "Lava at night is a river of light. Don't touch it."]],
+ jardin:[
+  ["Hortensia","plant","Mis flores tienen nombres de reinas. Esta es la Reina Margarita.",
+   "My flowers have queens' names. This is Queen Margarita.",
+   "El río me trae semillas y yo le doy flores. Es un trato.",
+   "The river brings me seeds and I give it flowers. It's a deal."],
+  ["Don Clavel","rockingchair","Desde mi mecedora veo crecer el jardín. Crece rápido si lo miras con amor.",
+   "From my rocking chair I watch the garden grow. It grows fast if you look with love.",
+   "Los patos me visitan. Traen noticias del río.",
+   "The ducks visit me. They bring news from the river."],
+  ["Margarita","easel","Pinto flores que todavía no existen. El jardín las copia.",
+   "I paint flowers that don't exist yet. The garden copies them.",
+   "Doña Flora dice que mis cuadros huelen bien.",
+   "Doña Flora says my paintings smell nice."],
+  ["Rosalía","piano","Toco el piano para las abejas. Hacen miel más dulce.",
+   "I play piano for the bees. They make sweeter honey.",
+   "Mi jardín canta en primavera. Yo solo acompaño.",
+   "My garden sings in spring. I just accompany."],
+  ["Benigno","toybox","Guardo juguetes para los niños del pueblo. El trompo es el favorito.",
+   "I keep toys for the town's children. The top is the favorite.",
+   "De niño, mi mejor amigo era un pato. Todavía lo es.",
+   "As a kid, my best friend was a duck. He still is."]],
+ montana:[
+  ["Doña Altamira","grandclock","Mi reloj marca la hora de la cumbre. Es cinco minutos más feliz.",
+   "My clock keeps summit time. It's five minutes happier.",
+   "El viento toca mi puerta cada noche. Nunca entra, solo saluda.",
+   "The wind knocks on my door every night. It never comes in, just says hello."],
+  ["Serafín","bookshelf","Leo libros de montañas que no existen. Todavía.",
+   "I read books about mountains that don't exist. Yet.",
+   "Mi burro escucha los cuentos. Su favorito es el del cóndor.",
+   "My donkey listens to the stories. His favorite is the condor one."],
+  ["Vicenta","sewing","Coso banderas para la cumbre. Cada bandera lleva un deseo.",
+   "I sew flags for the summit. Every flag carries a wish.",
+   "Doña Cumbre usa mi bufanda favorita. No se lo digas.",
+   "Doña Cumbre wears my favorite scarf. Don't tell her."],
+  ["Evaristo","woodpile","Mi leña está ordenada por tamaño y por historia.",
+   "My firewood is sorted by size and by story.",
+   "En invierno, mi chimenea canta más fuerte que el viento.",
+   "In winter, my fireplace sings louder than the wind."],
+  ["Montserrat","bunkbed","La litera de arriba es para ver las estrellas por la ventana.",
+   "The top bunk is for watching stars through the window.",
+   "El cóndor pasa cada mañana. Es mi reloj despertador.",
+   "The condor passes every morning. He's my alarm clock."]]};
+/* the Centro patient is their own person too, not the plaza vecino
+   teleported indoors: [name, ES, EN] */
+const CENTRO_PATIENTS={
+ granja:["El granjero Tobías","Mi vaca se comió mi sombrero. Ahora la vaca es elegante.",
+  "My cow ate my hat. Now the cow is elegant."],
+ desierto:["La cocinera Remedios","Vine por sopa. La sopa del Centro cura hasta el hambre de ayer.",
+  "I came for soup. Centro soup cures even yesterday's hunger."],
+ selva:["El leñador Prudencio","Un mono me robó las botas. Camino descalzo, pero con estilo.",
+  "A monkey stole my boots. I walk barefoot, but with style."],
+ nieve:["La patinadora Filomena","Patiné, volé, caí. El hielo ganó esta vez.",
+  "I skated, I flew, I fell. The ice won this time."],
+ playa:["El buzo Clemente","Vi un pulpo con ocho sombreros. Ocho. Sombreros.",
+  "I saw an octopus with eight hats. Eight. Hats."],
+ volcan:["La herrera Justina","Mis manos huelen a humo y a pan. Es mi perfume.",
+  "My hands smell of smoke and bread. It's my perfume."],
+ jardin:["El apicultor Melchor","Las abejas me siguen porque huelo a flores. Es un honor.",
+  "The bees follow me because I smell like flowers. It's an honor."],
+ montana:["La pastora Domitila","Mis ovejas cuentan nubes para dormir. Yo cuento ovejas.",
+  "My sheep count clouds to sleep. I count sheep."]};
+/* casa furniture catalog: [icon, es, en, bodyEs, bodyEn] — the draw
+   kind is the key, painted by paintInteriorProp */
+const CASA_PROPS={
+ bed:["🛏️","la cama","the bed",
+  "Una cama con una manta de colores. Aquí duerme la familia… y a veces el gato, en el centro exacto.",
+  "A bed with a colorful blanket. The family sleeps here… and sometimes the cat, in the exact center."],
+ table:["🍲","la mesa","the table",
+  "La mesa de la casa. Hay sopa, pan y palabras bonitas.",
+  "The house table. There is soup, bread, and kind words."],
+ picture:["🖼️","el cuadro","the picture",
+  "Un cuadro del pueblo, con todos sus colores. El arte también es una palabra.",
+  "A picture of the town, with all its colors. Art is a word too."],
+ stove:["🍳","la estufa","the stove",
+  "Es la estufa. Aquí se cocina la sopa de la familia.",
+  "It's the stove. The family's soup cooks here."],
+ sofa:["🛋️","el sofá","the sofa",
+  "Es el sofá. Suave y perfecto para contar historias.",
+  "It's the sofa. Soft and perfect for telling stories."],
+ bookshelf:["📚","el librero","the bookshelf",
+  "Es el librero. Los libros guardan mil palabras.",
+  "It's the bookshelf. Books keep a thousand words."],
+ plant:["🪴","la planta","the plant",
+  "Una planta junto a la ventana. Escucha todo y no cuenta nada.",
+  "A plant by the window. It hears everything and tells nothing."],
+ shelf:["🧺","el estante","the shelf",
+  "Frascos, libros y una vela para las noches de cuentos.",
+  "Jars, books, and a candle for story nights."],
+ wardrobe:["🚪","el armario","the wardrobe",
+  "El armario guarda ropa, sombreros y un secreto que huele a lavanda.",
+  "The wardrobe keeps clothes, hats, and a secret that smells of lavender."],
+ fire:["🔥","la chimenea","the fireplace",
+  "La chimenea calienta la casa y cuenta historias con chispas.",
+  "The fireplace warms the house and tells stories with sparks."],
+ bench:["🪑","el banco","the bench",
+  "Un banco para visitas, siestas cortas y gatos importantes.",
+  "A bench for visitors, short naps, and important cats."],
+ chair:["🪑","la silla","the chair",
+  "La silla favorita de la casa. Todos la quieren; nadie lo admite.",
+  "The house's favorite chair. Everyone wants it; nobody admits it."],
+ juicecrate:["🧃","los jugos","the juices",
+  "Jugos de mango para las visitas. ¡Qué rico!",
+  "Mango juices for visitors. Yum!"],
+ piano:["🎹","el piano","the piano",
+  "Un piano viejo y feliz. Una tecla suena como un pajarito.",
+  "An old, happy piano. One key sounds like a little bird."],
+ hammock:["🌴","la hamaca","the hammock",
+  "La hamaca perfecta: ni muy alta, ni muy baja. Solo sueños.",
+  "The perfect hammock: not too high, not too low. Just dreams."],
+ fishtank:["🐠","la pecera","the fish tank",
+  "La pecera es un mar pequeño con vecinos de colores.",
+  "The fish tank is a small sea with colorful neighbors."],
+ easel:["🎨","el caballete","the easel",
+  "Un cuadro a medio pintar. El artista dice que casi, casi está.",
+  "A half-finished painting. The artist says it's almost, almost done."],
+ desk:["✏️","el escritorio","the desk",
+  "Cartas, mapas y una pluma que escribe sola… casi.",
+  "Letters, maps, and a pen that writes by itself… almost."],
+ telescope:["🔭","el telescopio","the telescope",
+  "El telescopio apunta a las estrellas. Las estrellas miran de vuelta.",
+  "The telescope points at the stars. The stars look back."],
+ bunkbed:["🛏️","la litera","the bunk bed",
+  "Dos camas, dos mundos: arriba el cielo, abajo la cueva.",
+  "Two beds, two worlds: above the sky, below the cave."],
+ rockingchair:["🪑","la mecedora","the rocking chair",
+  "La mecedora se mueve sola cuando hay viento… o historias.",
+  "The rocking chair moves by itself when there's wind… or stories."],
+ toybox:["🧸","la caja de juguetes","the toy box",
+  "Canicas, trompos y un oso con un ojo de botón.",
+  "Marbles, tops, and a bear with a button eye."],
+ guitar:["🎸","la guitarra","the guitar",
+  "La guitarra espera una canción. Siempre hay una canción.",
+  "The guitar waits for a song. There's always a song."],
+ sewing:["🧵","la máquina de coser","the sewing machine",
+  "La máquina cose mantas, gorros y tardes tranquilas.",
+  "The machine sews blankets, hats, and quiet afternoons."],
+ grandclock:["🕰️","el reloj grande","the grandfather clock",
+  "El reloj grande marca las horas con una voz de abuelo.",
+  "The grandfather clock marks the hours with a grandfather's voice."],
+ trophy:["🏆","el trofeo","the trophy",
+  "Un trofeo brillante. La historia es mejor que el trofeo.",
+  "A shiny trophy. The story is better than the trophy."],
+ woodpile:["🪵","la leña","the firewood",
+  "Leña ordenada y lista. Huele a bosque y a invierno.",
+  "Firewood stacked and ready. It smells of forest and winter."]};
+/* eight room layouts, rotated by town+casa so no two neighbors —
+   and no two same-spot houses across pueblos — share a floor plan.
+   props: [kind,x,y,w,h]; sig = the resident's signature piece;
+   res = resident spot; guest = casa-quest visitor spot (casa 0).
+   The south door (center) always has a way around, never sealed. */
+const CASA_LAYOUTS=[
+ {props:[["bed",1.0,2.0,2.2,1.1],["picture",4.55,2.0,1.9,0.95],["stove",8.4,2.0,1.7,1.05],
+   ["sofa",0.9,4.3,2.0,0.95],["table",4.25,3.7,2.6,1.2],["bookshelf",8.7,4.3,1.5,1.1],
+   ["plant",9.3,6.2,1.1,1.0]],
+  sig:[1.0,6.05,2.3,1.15],res:[7.4,3.3],guest:[3.85,6.3]},
+ {props:[["stove",0.9,2.0,1.7,1.05],["picture",4.55,2.0,1.9,0.95],["bed",7.8,2.0,2.2,1.1],
+   ["bookshelf",0.8,4.3,1.5,1.1],["table",4.25,3.7,2.6,1.2],["sofa",8.1,4.3,2.0,0.95],
+   ["plant",0.8,6.2,1.1,1.0]],
+  sig:[7.7,6.05,2.3,1.15],res:[3.6,3.3],guest:[7.3,6.3]},
+ {props:[["bed",1.0,2.0,2.2,1.1],["fire",4.6,1.95,1.8,1.2],["wardrobe",8.6,1.95,1.6,1.2],
+   ["bench",0.9,4.5,1.9,0.9],["bookshelf",8.7,4.4,1.5,1.1],["table",4.4,5.6,2.2,1.1],
+   ["plant",1.0,6.3,1.1,1.0]],
+  sig:[8.0,6.05,2.2,1.15],res:[7.2,3.4],guest:[3.3,3.6]},
+ {props:[["shelf",1.0,2.0,1.9,0.95],["picture",4.55,2.0,1.9,0.95],["bed",7.8,2.0,2.2,1.1],
+   ["table",1.2,4.2,2.4,1.15],["sofa",7.9,4.4,2.2,0.95],["plant",0.9,6.3,1.1,1.0],
+   ["stove",8.5,6.0,1.6,1.05]],
+  sig:[3.9,5.85,2.3,1.15],res:[5.5,3.6],guest:[2.6,6.35]},
+ {props:[["wardrobe",1.0,1.95,1.6,1.2],["bed",4.4,2.0,2.2,1.1],["picture",7.9,2.0,1.9,0.95],
+   ["bookshelf",0.8,4.4,1.5,1.1],["table",4.3,4.0,2.5,1.15],["chair",7.6,4.2,1.15,0.95],
+   ["plant",9.3,4.3,1.1,1.0],["sofa",7.9,6.05,2.2,0.95]],
+  sig:[1.0,6.05,2.3,1.15],res:[3.5,3.5],guest:[6.9,6.3]},
+ {props:[["bed",1.0,2.0,2.2,1.1],["table",4.0,2.6,2.6,1.2],["stove",8.4,2.0,1.7,1.05],
+   ["sofa",0.9,4.6,2.2,0.95],["bookshelf",8.7,4.3,1.5,1.1],["bench",4.3,5.2,2.4,0.9],
+   ["plant",9.3,6.2,1.1,1.0]],
+  sig:[1.0,6.05,2.3,1.15],res:[7.5,3.5],guest:[3.85,6.3]},
+ {props:[["picture",1.2,2.0,1.9,0.95],["fire",4.6,1.95,1.8,1.2],["bed",7.8,2.0,2.2,1.1],
+   ["table",1.1,4.3,2.5,1.15],["sofa",4.4,4.7,2.2,0.95],["bookshelf",8.7,4.3,1.5,1.1],
+   ["plant",0.9,6.3,1.1,1.0]],
+  sig:[7.8,6.05,2.3,1.15],res:[3.6,3.5],guest:[6.9,6.35]},
+ {props:[["bed",1.0,2.0,2.2,1.1],["shelf",4.55,2.0,1.9,0.95],["wardrobe",8.6,1.95,1.6,1.2],
+   ["chair",1.2,4.4,1.15,0.95],["plant",2.9,4.5,1.1,1.0],["table",4.25,3.9,2.6,1.2],
+   ["sofa",8.0,4.4,2.1,0.95],["juicecrate",8.6,6.1,1.5,1.1]],
+  sig:[1.0,6.05,2.3,1.15],res:[7.4,3.4],guest:[3.85,6.3]}];
+/* per-house palette: [floorA, floorB, wall, rug, curtain] */
+const CASA_STYLES=[
+ ["#f3e2c8","#e8d0ac","#e76f51","#c1442e","#2a9d8f"],
+ ["#e8f0e4","#d4e4c8","#2a9d8f","#1d7a5f","#e9c46a"],
+ ["#fdeeda","#f7ddba","#e9a13b","#b05c14","#118ab2"],
+ ["#e6eef7","#d2e0ef","#5b8fd6","#2a5a9e","#ef476f"],
+ ["#f7e6ef","#efcfe0","#c65b8f","#9e2a5e","#57c4d6"],
+ ["#efe6f7","#ddcfee","#7b5ea7","#4a2a7a","#ffb703"],
+ ["#e4f4f1","#c8e8e0","#1f9e7a","#146b52","#fb8500"],
+ ["#f9ecd8","#f0d9b5","#a9744f","#7a4a26","#e63946"]];
+const casaTalkCount={};   /* session-only: which line each neighbor says next */
+function buildInterior(kind,townId,hutId,casaIdx){
   const town=townById(townId);
   let[W,H]=ROOM_SIZES[kind];
   if(kind==="cueva"){W=23;H=caveById(hutId).h;}
@@ -8185,9 +8512,11 @@ function buildInterior(kind,townId,hutId){
   if(kind==="centro"){
     people.push({id:"nurse",kind:"nurse",name:NURSE[townId],town:townId,
       x:W/2,y:2.1,skin:skins[TOWNS.indexOf(town)%4],outfit:"#e63946",hat:"bun"});
-    const patient=npcs.find(n=>n.town===townId&&n.slot===1);
-    people.push({id:"patient",kind:"patient",name:patient?patient.name:"Un vecino",
-      town:townId,x:2.6,y:5.6,skin:"#ffe0bd",outfit:town.color,hat:"cap"});
+    const patient=CENTRO_PATIENTS[townId];
+    people.push({id:"patient",kind:"patient",name:patient[0],
+      lines:[[patient[1],patient[2]]],
+      town:townId,x:2.6,y:5.6,skin:skins[(TOWNS.indexOf(town)+2)%4],
+      outfit:town.color,hat:TOWNS.indexOf(town)%2?"bun":"cap"});
     prop(W/2-2.2,2.7,4.4,0.9,"✚","el mostrador","the counter",
       "Es el mostrador del Centro. Habla con la enfermera para curar a tu equipo y comprar bolas y jugos.",
       "It's the Centro counter. Talk to the nurse to heal your team and buy balls and juices.","counter");
@@ -8272,34 +8601,26 @@ function buildInterior(kind,townId,hutId){
       "Jugos de mango para después de la lucha. ¡Qué rico!",
       "Mango juices for after the battle. Yum!","juicecrate");
   }else if(kind==="casa"){
-    const resident=npcs.find(n=>n.town===townId&&n.slot===2);
-    people.push({id:"resident",kind:"resident",
-      name:resident?resident.name:"Una vecina",town:townId,
-      x:W/2+1.6,y:3.4,skin:"#c98a5e",outfit:town.color,hat:"bun"});
+    const ti=TOWNS.indexOf(town),ci=casaIdx==null?0:casaIdx;
+    const folk=CASA_FOLK[townId][ci];
+    const layout=CASA_LAYOUTS[(ti+ci*3)%CASA_LAYOUTS.length];
+    const outfits=["#e76f51","#2a9d8f","#e9c46a","#6a6fd8","#ef476f","#118ab2","#fb8500","#7b5ea7"];
+    people.push({id:"resident-"+townId+"-"+ci,kind:"resident",
+      name:folk[0],town:townId,casa:ci,
+      lines:[[folk[2],folk[3]],[folk[4],folk[5]]],
+      x:layout.res[0],y:layout.res[1],
+      skin:skins[(ti+ci)%4],outfit:outfits[(ti*5+ci)%outfits.length],
+      hat:(ti+ci)%2?"bun":"cap"});
+    /* the casa-quest neighbor lives in ONE house — the west casa the
+       dialogue sends you to — not cloned into all five */
     const cq=CASA_QUEST[townId];
-    if(cq)people.push({id:"casa-quest-"+townId,kind:"casaQuest",name:cq.name,
-      town:townId,x:2.5,y:6.1,skin:cq.skin,outfit:cq.outfit,hat:cq.hat});
-    prop(W/2-2.4,3.2,2.6,1.2,"🍲","la mesa","the table",
-      "La mesa de la casa. Hay sopa, pan y palabras bonitas.",
-      "The house table. There is soup, bread, and kind words.","table");
-    prop(1.2,2.8,2.2,1.1,"🛏️","la cama","the bed",
-      "Una cama con una manta de colores. Aquí duerme la familia.",
-      "A bed with a colorful blanket. The family sleeps here.","bed");
-    prop(4.55,1.95,1.9,0.95,"🖼️","el cuadro","the picture",
-      "Un cuadro del pueblo, con todos sus colores. El arte también es una palabra.",
-      "A picture of the town, with all its colors. Art is a word too.","picture");
-    prop(W-2.7,2.5,1.8,1.05,"🍳","la estufa","the stove",
-      "Es la estufa. Aquí se cocina la sopa de la familia.",
-      "It's the stove. The family's soup cooks here.","stove");
-    prop(0.9,4.45,1.95,0.95,"🛋️","el sofá","the sofa",
-      "Es el sofá. Suave y perfecto para contar historias.",
-      "It's the sofa. Soft and perfect for telling stories.","sofa");
-    prop(W-2.25,4.5,1.55,1.1,"📚","el librero","the bookshelf",
-      "Es el librero. Los libros guardan mil palabras.",
-      "It's the bookshelf. Books keep a thousand words.","bookshelf");
-    prop(W-2.8,6.3,1.2,1,"🪴","la planta","the plant",
-      "Una planta junto a la ventana. Mira el pueblo todo el día.",
-      "A plant by the window. It watches the town all day.","plant");
+    if(cq&&ci===0)people.push({id:"casa-quest-"+townId,kind:"casaQuest",name:cq.name,
+      town:townId,x:layout.guest[0],y:layout.guest[1],
+      skin:cq.skin,outfit:cq.outfit,hat:cq.hat});
+    const casaProp=(kind2,x,y,w,h)=>{const c=CASA_PROPS[kind2];
+      prop(x,y,w,h,c[0],c[1],c[2],c[3],c[4],kind2);};
+    for(const p of layout.props)casaProp(p[0],p[1],p[2],p[3],p[4]);
+    casaProp(folk[1],layout.sig[0],layout.sig[1],layout.sig[2],layout.sig[3]);
   }else if(kind==="cabana"){
     const hut=HUTS[hutId];
     people.push({id:"hut-"+hutId,kind:"hutPerson",name:hut.person,hut:hutId,
@@ -8420,7 +8741,11 @@ function buildInterior(kind,townId,hutId){
       blockX:tb.gx,blockY:tb.y+0.55,asideX:asideX,asideY:asideY,
       skin:"#c98a5e",outfit:"#5e5049",hat:"cap"});
   }
-  return{kind:kind,town:townId,hut:hutId||null,W:W,H:H,people:people,props:props};
+  const ti2=TOWNS.indexOf(town),ci2=casaIdx==null?0:casaIdx;
+  return{kind:kind,town:townId,hut:hutId||null,casa:kind==="casa"?ci2:null,
+    style:kind==="casa"?{pal:CASA_STYLES[(ti2*5+ci2)%CASA_STYLES.length],
+      pattern:(ti2+ci2)%3,rugFrac:[0.24,0.17,0.31][ci2%3]}:null,
+    W:W,H:H,people:people,props:props};
 }
 function enterInterior(b){
   const town=townById(b.town);
@@ -8447,14 +8772,15 @@ function enterInterior(b){
       cv.en+" — wild criaturas live in the dark. The far mouth is "+
       (b.end==="a"?"north":"south")+".");
     return;}
-  interior=buildInterior(b.kind,b.town,b.hut);
+  interior=buildInterior(b.kind,b.town,b.hut,b.casa);
   interior.rx=b.x+b.w/2;interior.ry=b.y+b.h+0.55;
-  S.inside={kind:b.kind,town:b.town,hut:b.hut||null,rx:interior.rx,ry:interior.ry};
+  S.inside={kind:b.kind,town:b.town,hut:b.hut||null,casa:b.casa==null?null:b.casa,rx:interior.rx,ry:interior.ry};
   if(b.kind==="centro")S.lastCentro=b.town;
   S.px=interior.W/2;S.py=interior.H-0.7;S.dir="up";
   followerTrail=[];followerPos=null;camX=0;camY=0;
   sfx(b.kind==="centro"?"heal":"blip");save();updateHUD();
-  const names={centro:"Centro ✚",gimnasio:"Gimnasio ★",casa:"Una casa",cabana:"La cabaña"};
+  const names={centro:"Centro ✚",gimnasio:"Gimnasio ★",
+    casa:"🏠 Casa de "+CASA_FOLK[b.town][b.casa||0][0],cabana:"La cabaña"};
   toast(names[b.kind]+" — "+town.name,
     b.kind==="gimnasio"?"Beat the trainers, then the guardian!":null);
 }
@@ -8504,7 +8830,14 @@ function exitInterior(which){
 }
 function restoreInterior(){
   if(!S.inside)return;
-  interior=buildInterior(S.inside.kind,S.inside.town,S.inside.hut);
+  let casaIdx=S.inside.casa;
+  if(S.inside.kind==="casa"&&casaIdx==null){
+    /* old save from before casas had residents: find which house
+       the saved doorstep belongs to */
+    const b=buildings.find(b2=>b2.kind==="casa"&&b2.town===S.inside.town&&
+      Math.abs(b2.x+b2.w/2-S.inside.rx)<0.6&&Math.abs(b2.y+b2.h+0.55-S.inside.ry)<0.6);
+    casaIdx=b?b.casa:0;}
+  interior=buildInterior(S.inside.kind,S.inside.town,S.inside.hut,casaIdx);
   interior.rx=S.inside.rx;interior.ry=S.inside.ry;
   interior.rx2=S.inside.rx2;interior.ry2=S.inside.ry2;
   if(interior.kind==="cueva"&&S.inside.v!==2){
@@ -8588,15 +8921,10 @@ function casaQuestTalk(p){
 function talkInteriorPerson(p,spotted){
   const town=townById(p.town);
   if(p.kind==="nurse"){showCentro(town);return;}
-  if(p.kind==="patient"){
-    dialogue([{name:p.name,es:"«Mi criatura está mejor. La sopa del Centro cura todo.»",
-      en:"My criatura is better. Centro soup heals everything."}]);return;}
-  if(p.kind==="resident"){
-    const lines=[["¡Hola! ¿Quieres sopa? Siempre hay sopa.","Hi! Want soup? There's always soup."],
-      ["Mi gato duerme en el techo. Es el rey de la casa.","My cat sleeps on the roof. He's the king of the house."],
-      ["Las palabras vuelven poco a poco, ¿verdad?","The words are coming back little by little, right?"],
-      ["Dicen que El Silencio odia las canciones.","They say The Silence hates songs."]];
-    const l=lines[Math.abs(Math.floor(interior.rx*7+interior.ry))%lines.length];
+  if(p.kind==="patient"||p.kind==="resident"){
+    /* each neighbor has their own lines; talk again for the next one */
+    const n=casaTalkCount[p.id]||0;casaTalkCount[p.id]=n+1;
+    const l=p.lines[n%p.lines.length];
     dialogue([{name:p.name,es:"«"+l[0]+"»",en:l[1]}]);return;}
   if(p.kind==="casaQuest"){casaQuestTalk(p);return;}
   if(p.kind==="hutPerson"){hutTalk(p.hut);return;}
@@ -9142,6 +9470,277 @@ function paintInteriorProp(ctx,pr,sx,sy,w,h,tp,town){
       ctx.font=tp*0.62+"px serif";ctx.textAlign="center";
       ctx.fillText("✨",cx,base-h*0.38+bob2);}
     break;}
+  case "piano":{
+    box(sx,sy-tp*0.55,w,h+tp*0.55,"#3a2a33",tp*0.09);        /* upright body */
+    box(sx+tp*0.12,sy-tp*0.42,w-tp*0.24,tp*0.4,"#4a3644",tp*0.06);
+    ctx.fillStyle="#ffd94d";starPath(ctx,cx,sy-tp*0.22,tp*0.11);ctx.fill();
+    box(sx+tp*0.08,sy+tp*0.08,w-tp*0.16,tp*0.3,"#fff7e8",tp*0.04); /* keys */
+    ctx.strokeStyle="#3a2a33";ctx.lineWidth=1.8;
+    for(let i=1;i<12;i++){ctx.beginPath();
+      ctx.moveTo(sx+tp*0.08+(w-tp*0.16)*i/12,sy+tp*0.08);
+      ctx.lineTo(sx+tp*0.08+(w-tp*0.16)*i/12,sy+tp*0.38);ctx.stroke();}
+    ctx.fillStyle="#1d1626";
+    for(let i=0;i<8;i++)if(i%7!==2&&i%7!==6)
+      ctx.fillRect(sx+tp*0.16+(w-tp*0.32)*i/8,sy+tp*0.08,tp*0.07,tp*0.18);
+    /* sheet music + a little plant on top */
+    box(cx-tp*0.34,sy-tp*0.78,tp*0.68,tp*0.34,"#ffffff",tp*0.03);
+    ctx.strokeStyle="#8fb8b2";ctx.lineWidth=tp*0.035;ctx.lineCap="round";
+    [0.1,0.2].forEach(o=>{ctx.beginPath();
+      ctx.moveTo(cx-tp*0.26,sy-tp*0.78+o*tp);ctx.lineTo(cx+tp*0.26,sy-tp*0.78+o*tp);ctx.stroke();});
+    ctx.fillStyle="#c1442e";ell(ctx,sx+w*0.85,sy-tp*0.62,tp*0.13,tp*0.1);ctx.fill();
+    ctx.fillStyle="#2ea84f";
+    ell(ctx,sx+w*0.85,sy-tp*0.8,tp*0.15,tp*0.12);ctx.fill();
+    ell(ctx,sx+w*0.78,sy-tp*0.72,tp*0.1,tp*0.09);ctx.fill();
+    box(cx-tp*0.4,base-tp*0.22,tp*0.8,tp*0.14,woodD,tp*0.05); /* bench */
+    box(cx-tp*0.34,base-tp*0.1,tp*0.1,tp*0.1,woodD,tp*0.03);
+    box(cx+tp*0.24,base-tp*0.1,tp*0.1,tp*0.1,woodD,tp*0.03);
+    break;}
+  case "hammock":{
+    box(sx,sy-tp*0.5,tp*0.16,h+tp*0.5,woodD,tp*0.06);       /* posts */
+    box(sx+w-tp*0.16,sy-tp*0.5,tp*0.16,h+tp*0.5,woodD,tp*0.06);
+    ctx.strokeStyle="#8a6a4a";ctx.lineWidth=tp*0.04;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(sx+tp*0.08,sy-tp*0.34);
+    ctx.lineTo(sx+w*0.2,sy+tp*0.06);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(sx+w-tp*0.08,sy-tp*0.34);
+    ctx.lineTo(sx+w*0.8,sy+tp*0.06);ctx.stroke();
+    const sag=tp*0.34;
+    ctx.fillStyle=town.color;
+    ctx.beginPath();ctx.moveTo(sx+w*0.16,sy);
+    ctx.quadraticCurveTo(cx,sy+sag*2,sx+w*0.84,sy);
+    ctx.quadraticCurveTo(cx,sy+sag*2+tp*0.34,sx+w*0.16,sy+tp*0.1);
+    ctx.closePath();ctx.fill();
+    ctx.strokeStyle=outline;ctx.lineWidth=2;ctx.stroke();
+    ctx.strokeStyle="rgba(255,247,223,.8)";ctx.lineWidth=tp*0.07;
+    [0.3,0.5,0.7].forEach(f=>{ctx.beginPath();
+      ctx.moveTo(sx+w*f,sy+sag*(1-Math.pow(f-0.5,2)*4)*0.9);
+      ctx.lineTo(sx+w*f,sy+sag*(1-Math.pow(f-0.5,2)*4)*0.9+tp*0.3);ctx.stroke();});
+    box(sx+w*0.2,sy+tp*0.02,tp*0.42,tp*0.26,"#fff7e8",tp*0.1); /* pillow */
+    break;}
+  case "fishtank":{
+    box(sx+tp*0.1,base-tp*0.34,w-tp*0.2,tp*0.34,woodD,tp*0.05); /* stand */
+    box(sx,sy-tp*0.5,w,h,"rgba(150,220,245,.55)",tp*0.07);
+    ctx.fillStyle="rgba(60,160,210,.5)";
+    rr(ctx,sx+tp*0.06,sy-tp*0.38,w-tp*0.12,h-tp*0.14,tp*0.05);ctx.fill();
+    ctx.fillStyle="#e8d9a8";
+    rr(ctx,sx+tp*0.06,base-tp*0.52,w-tp*0.12,tp*0.18,tp*0.05);ctx.fill();
+    ctx.fillStyle="#ff8fab";
+    ell(ctx,sx+w*0.2,base-tp*0.56,tp*0.13,tp*0.11);ctx.fill();
+    ell(ctx,sx+w*0.82,base-tp*0.54,tp*0.1,tp*0.09);ctx.fill();
+    ctx.strokeStyle="#1d7a35";ctx.lineWidth=tp*0.045;ctx.lineCap="round";
+    [0.34,0.66].forEach(f=>{ctx.beginPath();
+      ctx.moveTo(sx+w*f,base-tp*0.4);
+      ctx.quadraticCurveTo(sx+w*f+tp*0.12,base-tp*0.75,sx+w*f-tp*0.04,base-tp*0.95);ctx.stroke();});
+    /* fish: positions anchored to the tank, gentle swim */
+    [[0.3,0.32,"#fb8500",1],[0.62,0.52,"#ffd94d",-1],[0.45,0.68,"#ef476f",1]].forEach((f,i)=>{
+      const fx=sx+w*f[0]+Math.sin(gameT*1.4+i*2.2+pr.x)*tp*0.14*f[3];
+      const fy=sy-tp*0.5+h*f[1]+Math.sin(gameT*2.1+i*1.7)*tp*0.04;
+      ctx.fillStyle=f[2];
+      ell(ctx,fx,fy,tp*0.17,tp*0.11);ctx.fill();
+      poly(ctx,[[fx-f[3]*tp*0.14,fy],[fx-f[3]*tp*0.3,fy-tp*0.12],
+        [fx-f[3]*tp*0.3,fy+tp*0.12]]);ctx.fill();
+      ctx.fillStyle="#263238";ell(ctx,fx+f[3]*tp*0.08,fy-tp*0.03,tp*0.028,tp*0.035);ctx.fill();});
+    ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=1.8;
+    [0.24,0.55,0.78].forEach((f,i)=>{
+      const by=sy-tp*0.34+((gameT*0.35+i*0.37+pr.x*0.13)%1)*(h-tp*0.5);
+      ell(ctx,sx+w*f,base-tp*0.4-(by-(sy-tp*0.34)),tp*0.04,tp*0.04);ctx.stroke();});
+    box(sx-tp*0.04,sy-tp*0.62,w+tp*0.08,tp*0.14,"#3d464d",tp*0.05); /* lid */
+    break;}
+  case "easel":{
+    ctx.strokeStyle=woodD;ctx.lineWidth=tp*0.09;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(cx,base);ctx.lineTo(cx-tp*0.55,base);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cx-tp*0.1,sy-tp*0.62);ctx.lineTo(sx+tp*0.18,base);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cx+tp*0.1,sy-tp*0.62);ctx.lineTo(sx+w-tp*0.18,base);ctx.stroke();
+    box(sx+tp*0.22,sy-tp*0.58,w-tp*0.44,h*0.92,"#ffffff",tp*0.04);
+    const ix=sx+tp*0.32,iy=sy-tp*0.48,iw=w-tp*0.64,ih=h*0.92-tp*0.2;
+    const sky2=ctx.createLinearGradient(0,iy,0,iy+ih);
+    sky2.addColorStop(0,"#ffd9a0");sky2.addColorStop(0.55,"#ff9e7a");sky2.addColorStop(1,"#c65b8f");
+    ctx.fillStyle=sky2;rr(ctx,ix,iy,iw,ih,tp*0.03);ctx.fill();
+    ctx.fillStyle="#fff3b0";ell(ctx,ix+iw*0.5,iy+ih*0.58,tp*0.2,tp*0.2);ctx.fill();
+    ctx.fillStyle="rgba(90,50,90,.75)";
+    ell(ctx,ix+iw*0.15,iy+ih*1.02,iw*0.45,ih*0.42);ctx.fill();
+    ell(ctx,ix+iw*0.88,iy+ih*1.04,iw*0.42,ih*0.38);ctx.fill();
+    /* palette + brush jar at the foot */
+    ctx.fillStyle=woodL;ell(ctx,sx+w*0.86,base-tp*0.14,tp*0.24,tp*0.15);ctx.fill();
+    ctx.strokeStyle=outline;ctx.lineWidth=2;ctx.stroke();
+    ["#e63946","#ffd94d","#4361ee","#3fae4a"].forEach((c,i)=>{
+      ctx.fillStyle=c;
+      ell(ctx,sx+w*0.86+Math.cos(i*1.7)*tp*0.13,base-tp*0.14+Math.sin(i*1.7)*tp*0.07,
+        tp*0.055,tp*0.045);ctx.fill();});
+    break;}
+  case "wardrobe":{
+    box(sx,sy-tp*0.62,w,h+tp*0.62,wood,tp*0.08);
+    box(sx-tp*0.05,sy-tp*0.74,w+tp*0.1,tp*0.16,woodD,tp*0.06);
+    box(sx+tp*0.1,sy-tp*0.4,w/2-tp*0.16,h+tp*0.28,woodL,tp*0.05);
+    box(cx+tp*0.06,sy-tp*0.4,w/2-tp*0.16,h+tp*0.28,woodL,tp*0.05);
+    ctx.strokeStyle="rgba(122,74,38,.5)";ctx.lineWidth=2;
+    [0.28,0.72].forEach(f=>{
+      rr(ctx,sx+w*f-tp*0.24,sy-tp*0.22,tp*0.48,tp*0.62,tp*0.05);ctx.stroke();});
+    ctx.fillStyle="#ffd94d";
+    ell(ctx,cx-tp*0.12,sy+h*0.32,tp*0.055,tp*0.055);ctx.fill();
+    ell(ctx,cx+tp*0.12,sy+h*0.32,tp*0.055,tp*0.055);ctx.fill();
+    ctx.strokeStyle="#b07a1e";ctx.lineWidth=1.6;
+    ell(ctx,cx-tp*0.12,sy+h*0.32,tp*0.055,tp*0.055);ctx.stroke();
+    ell(ctx,cx+tp*0.12,sy+h*0.32,tp*0.055,tp*0.055);ctx.stroke();
+    /* a hat resting on top */
+    ctx.fillStyle=town.color;
+    ell(ctx,cx,sy-tp*0.8,tp*0.34,tp*0.09);ctx.fill();
+    rr(ctx,cx-tp*0.2,sy-tp*1.02,tp*0.4,tp*0.26,tp*0.1);ctx.fill();
+    ctx.strokeStyle=outline;ctx.lineWidth=2;
+    ell(ctx,cx,sy-tp*0.8,tp*0.34,tp*0.09);ctx.stroke();
+    break;}
+  case "desk":{
+    box(sx,sy,w,h*0.5,woodL,tp*0.07);
+    box(sx+tp*0.1,base-tp*0.42,tp*0.13,tp*0.42,woodD,tp*0.04);
+    box(sx+w-tp*0.23,base-tp*0.42,tp*0.13,tp*0.42,woodD,tp*0.04);
+    box(sx+w*0.62,sy+h*0.5,w*0.3,h*0.42,wood,tp*0.05);       /* drawer */
+    ctx.fillStyle="#ffd94d";ell(ctx,sx+w*0.77,sy+h*0.71,tp*0.045,tp*0.045);ctx.fill();
+    /* open letter + ink + lamp */
+    box(cx-tp*0.42,sy+tp*0.06,tp*0.72,tp*0.4,"#ffffff",tp*0.03);
+    ctx.strokeStyle="#8fb8b2";ctx.lineWidth=tp*0.035;ctx.lineCap="round";
+    [0.16,0.27,0.38].forEach(o=>{ctx.beginPath();
+      ctx.moveTo(cx-tp*0.34,sy+o*tp);ctx.lineTo(cx+tp*(0.22-o*0.3),sy+o*tp);ctx.stroke();});
+    box(sx+w*0.8,sy+tp*0.14,tp*0.16,tp*0.2,"#3a3355",tp*0.04);
+    ctx.strokeStyle=woodD;ctx.lineWidth=tp*0.06;
+    ctx.beginPath();ctx.moveTo(sx+w*0.14,sy+tp*0.06);
+    ctx.quadraticCurveTo(sx+w*0.14,sy-tp*0.4,sx+w*0.3,sy-tp*0.44);ctx.stroke();
+    ctx.fillStyle="rgba(255,217,77,.35)";
+    ell(ctx,sx+w*0.34,sy-tp*0.36,tp*0.42,tp*0.42);ctx.fill();
+    ctx.fillStyle="#ffb703";
+    poly(ctx,[[sx+w*0.3-tp*0.2,sy-tp*0.3],[sx+w*0.3+tp*0.2,sy-tp*0.3],
+      [sx+w*0.3+tp*0.11,sy-tp*0.56],[sx+w*0.3-tp*0.11,sy-tp*0.56]]);ctx.fill();
+    ctx.strokeStyle=outline;ctx.lineWidth=2;ctx.stroke();
+    break;}
+  case "telescope":{
+    ctx.strokeStyle=woodD;ctx.lineWidth=tp*0.08;ctx.lineCap="round";
+    [[-0.5,1],[0.05,1],[0.55,1]].forEach(l=>{
+      ctx.beginPath();ctx.moveTo(cx,sy+h*0.42);
+      ctx.lineTo(cx+l[0]*tp,base);ctx.stroke();});
+    ctx.save();ctx.translate(cx,sy+h*0.34);ctx.rotate(-0.62);
+    box(-tp*0.85,-tp*0.17,tp*1.15,tp*0.34,"#b07a1e",tp*0.12);
+    box(tp*0.24,-tp*0.21,tp*0.62,tp*0.42,"#8a5a14",tp*0.14);
+    ctx.fillStyle="#9be7ff";ell(ctx,tp*0.86,0,tp*0.07,tp*0.17);ctx.fill();
+    ctx.strokeStyle="#5b3400";ctx.lineWidth=2;ctx.stroke();
+    box(-tp*1.02,-tp*0.1,tp*0.2,tp*0.2,"#3a3355",tp*0.06);
+    ctx.fillStyle="#ffd94d";
+    [-0.5,-0.1,0.45].forEach(o=>{ell(ctx,o*tp,0,tp*0.045,tp*0.16);ctx.fill();});
+    ctx.restore();
+    ctx.fillStyle="#ffd94d";starPath(ctx,sx+w*0.88,sy-tp*0.55,tp*0.13);ctx.fill();
+    starPath(ctx,sx+w*0.7,sy-tp*0.78,tp*0.08);ctx.fill();
+    break;}
+  case "bunkbed":{
+    box(sx,sy-tp*0.72,tp*0.18,h+tp*0.72,woodD,tp*0.06);
+    box(sx+w-tp*0.18,sy-tp*0.72,tp*0.18,h+tp*0.72,woodD,tp*0.06);
+    [sy-tp*0.55,sy+h*0.38].forEach((yy,i)=>{
+      box(sx,yy,w,tp*0.34,"#fff7e8",tp*0.08);
+      box(sx+tp*0.14,yy+tp*0.05,w*0.26,tp*0.22,"#ffffff",tp*0.08);
+      ctx.fillStyle=i?town.color:shade(town.color,32);
+      rr(ctx,sx+w*0.36,yy+tp*0.03,w*0.6,tp*0.3,tp*0.08);ctx.fill();
+      ctx.strokeStyle=outline;ctx.lineWidth=2;ctx.stroke();
+      ctx.fillStyle="rgba(255,255,255,.4)";
+      [0.52,0.68,0.84].forEach(f=>{ell(ctx,sx+w*f,yy+tp*0.18,tp*0.05,tp*0.05);ctx.fill();});});
+    /* ladder */
+    ctx.strokeStyle=woodD;ctx.lineWidth=tp*0.07;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(sx+w-tp*0.42,sy-tp*0.4);ctx.lineTo(sx+w-tp*0.42,base);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(sx+w-tp*0.14,sy-tp*0.4);ctx.lineTo(sx+w-tp*0.14,base);ctx.stroke();
+    [0.1,0.45,0.8].forEach(f=>{ctx.beginPath();
+      ctx.moveTo(sx+w-tp*0.42,sy+h*f);ctx.lineTo(sx+w-tp*0.14,sy+h*f);ctx.stroke();});
+    break;}
+  case "rockingchair":{
+    ctx.strokeStyle=woodD;ctx.lineWidth=tp*0.09;ctx.lineCap="round";
+    ctx.beginPath();ctx.arc(cx,base-tp*0.34,tp*0.62,Math.PI*0.18,Math.PI*0.82);ctx.stroke();
+    box(cx-tp*0.42,sy-tp*0.62,tp*0.84,tp*0.72,wood,tp*0.1);  /* back */
+    [0.18,0.5,0.82].forEach(f=>
+      box(cx-tp*0.42+tp*0.84*f-tp*0.07,sy-tp*0.52,tp*0.14,tp*0.52,woodL,tp*0.05));
+    box(cx-tp*0.5,sy+tp*0.16,tp*1.0,tp*0.2,woodL,tp*0.07);   /* seat */
+    box(cx-tp*0.36,sy+tp*0.2,tp*0.72,tp*0.16,shade(town.color,24),tp*0.07);
+    box(cx-tp*0.44,sy+tp*0.36,tp*0.11,tp*0.42,woodD,tp*0.04);
+    box(cx+tp*0.33,sy+tp*0.36,tp*0.11,tp*0.42,woodD,tp*0.04);
+    box(cx-tp*0.62,sy-tp*0.06,tp*0.3,tp*0.12,wood,tp*0.05);  /* arms */
+    box(cx+tp*0.32,sy-tp*0.06,tp*0.3,tp*0.12,wood,tp*0.05);
+    break;}
+  case "toybox":{
+    box(sx,sy+h*0.24,w,h*0.76,shade(town.color,10),tp*0.08);
+    box(sx-tp*0.05,sy+h*0.1,w+tp*0.1,tp*0.2,shade(town.color,-22),tp*0.07);
+    ctx.fillStyle="rgba(255,247,223,.85)";
+    [0.22,0.5,0.78].forEach(f=>{starPath(ctx,sx+w*f,sy+h*0.62,tp*0.11);ctx.fill();});
+    /* toys peeking out: ball, bear, top */
+    ctx.fillStyle="#e63946";ell(ctx,sx+w*0.22,sy+h*0.08,tp*0.2,tp*0.2);ctx.fill();
+    ctx.strokeStyle="#fff7df";ctx.lineWidth=tp*0.05;
+    ctx.beginPath();ctx.arc(sx+w*0.22,sy+h*0.08,tp*0.14,0.4,2.4);ctx.stroke();
+    ctx.fillStyle="#c98a5e";
+    ell(ctx,sx+w*0.55,sy+h*0.02,tp*0.2,tp*0.19);ctx.fill();
+    ell(ctx,sx+w*0.55-tp*0.17,sy-h*0.12,tp*0.09,tp*0.09);ctx.fill();
+    ell(ctx,sx+w*0.55+tp*0.17,sy-h*0.12,tp*0.09,tp*0.09);ctx.fill();
+    ctx.fillStyle="#5b3400";
+    ell(ctx,sx+w*0.55-tp*0.07,sy,tp*0.03,tp*0.04);ctx.fill();
+    ell(ctx,sx+w*0.55+tp*0.07,sy,tp*0.03,tp*0.04);ctx.fill();
+    ell(ctx,sx+w*0.55,sy+h*0.08,tp*0.05,tp*0.04);ctx.fill();
+    ctx.fillStyle="#4361ee";
+    poly(ctx,[[sx+w*0.8,sy-h*0.06],[sx+w*0.8+tp*0.18,sy+h*0.14],
+      [sx+w*0.8-tp*0.18,sy+h*0.14]]);ctx.fill();
+    ctx.strokeStyle=woodD;ctx.lineWidth=tp*0.05;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(sx+w*0.8,sy-h*0.06);ctx.lineTo(sx+w*0.8,sy-h*0.24);ctx.stroke();
+    break;}
+  case "guitar":{
+    box(cx-tp*0.5,base-tp*0.16,tp*1.0,tp*0.16,woodD,tp*0.05); /* stand */
+    ctx.save();ctx.translate(cx,base-tp*0.52);ctx.rotate(0.24);
+    ctx.fillStyle="#c98a3d";
+    ell(ctx,0,tp*0.18,tp*0.42,tp*0.4);ctx.fill();
+    ell(ctx,0,-tp*0.24,tp*0.32,tp*0.3);ctx.fill();
+    ctx.strokeStyle="#8a5a14";ctx.lineWidth=2.4;
+    ell(ctx,0,tp*0.18,tp*0.42,tp*0.4);ctx.stroke();
+    ctx.fillStyle="#3a2a1a";ell(ctx,0,-tp*0.1,tp*0.15,tp*0.15);ctx.fill();
+    box(-tp*0.09,-tp*1.28,tp*0.18,tp*0.86,"#7a4a26",tp*0.05);
+    box(-tp*0.12,-tp*1.5,tp*0.24,tp*0.28,"#5b3400",tp*0.06);
+    ctx.strokeStyle="rgba(255,247,223,.85)";ctx.lineWidth=1.6;
+    [-0.05,0,0.05].forEach(o=>{ctx.beginPath();
+      ctx.moveTo(o*tp,-tp*1.44);ctx.lineTo(o*tp,tp*0.3);ctx.stroke();});
+    ctx.restore();
+    ctx.fillStyle=town.color;
+    ell(ctx,sx+w*0.86,sy-tp*0.5,tp*0.09,tp*0.07);ctx.fill();
+    ctx.strokeStyle=town.color;ctx.lineWidth=tp*0.04;
+    ctx.beginPath();ctx.moveTo(sx+w*0.86+tp*0.08,sy-tp*0.52);
+    ctx.lineTo(sx+w*0.86+tp*0.08,sy-tp*0.82);ctx.stroke();
+    break;}
+  case "sewing":{
+    box(sx,sy+h*0.42,w,h*0.3,woodL,tp*0.06);                 /* table */
+    box(sx+tp*0.12,base-tp*0.3,tp*0.12,tp*0.3,woodD,tp*0.04);
+    box(sx+w-tp*0.24,base-tp*0.3,tp*0.12,tp*0.3,woodD,tp*0.04);
+    ctx.fillStyle=shade(town.color,30);                        /* cloth */
+    rr(ctx,cx-tp*0.55,sy+h*0.3,tp*1.1,tp*0.34,tp*0.06);ctx.fill();
+    ctx.strokeStyle=outline;ctx.lineWidth=2;ctx.stroke();
+    box(cx-tp*0.62,sy-tp*0.34,tp*1.24,tp*0.3,"#3d464d",tp*0.1); /* machine arm */
+    box(cx+tp*0.34,sy-tp*0.34,tp*0.28,tp*0.76,"#3d464d",tp*0.08);
+    box(cx-tp*0.62,sy-tp*0.12,tp*0.24,tp*0.54,"#5e6a72",tp*0.07);
+    ctx.strokeStyle="#ffd94d";ctx.lineWidth=tp*0.035;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(cx-tp*0.5,sy+tp*0.36);ctx.lineTo(cx-tp*0.5,sy+h*0.34);ctx.stroke();
+    ctx.strokeStyle="#263238";ctx.lineWidth=tp*0.06;
+    ctx.beginPath();ctx.arc(cx+tp*0.72,sy-tp*0.18,tp*0.17,0,Math.PI*2);ctx.stroke();
+    /* thread spools */
+    [["#e63946",0.16],["#4361ee",0.3],["#ffb703",0.84]].forEach(sp=>{
+      box(sx+w*sp[1]-tp*0.07,sy+h*0.14,tp*0.14,tp*0.28,sp[0],tp*0.04);});
+    break;}
+  case "grandclock":{
+    box(cx-tp*0.42,sy-tp*0.95,tp*0.84,h+tp*0.95,woodD,tp*0.1);
+    box(cx-tp*0.5,sy-tp*1.08,tp*1.0,tp*0.18,wood,tp*0.07);
+    ctx.fillStyle="#fff7e8";ell(ctx,cx,sy-tp*0.52,tp*0.3,tp*0.3);ctx.fill();
+    ctx.strokeStyle="#b07a1e";ctx.lineWidth=3;ctx.stroke();
+    const nowC=new Date();
+    const minC=(nowC.getMinutes()+nowC.getSeconds()/60)/60*Math.PI*2-Math.PI/2;
+    const hrC=((nowC.getHours()%12)+nowC.getMinutes()/60)/12*Math.PI*2-Math.PI/2;
+    ctx.strokeStyle="#14524e";ctx.lineCap="round";ctx.lineWidth=tp*0.05;
+    ctx.beginPath();ctx.moveTo(cx,sy-tp*0.52);
+    ctx.lineTo(cx+Math.cos(hrC)*tp*0.15,sy-tp*0.52+Math.sin(hrC)*tp*0.15);ctx.stroke();
+    ctx.lineWidth=tp*0.038;
+    ctx.beginPath();ctx.moveTo(cx,sy-tp*0.52);
+    ctx.lineTo(cx+Math.cos(minC)*tp*0.22,sy-tp*0.52+Math.sin(minC)*tp*0.22);ctx.stroke();
+    box(cx-tp*0.28,sy-tp*0.08,tp*0.56,h*0.78,"rgba(60,40,25,.55)",tp*0.06);
+    const swing=Math.sin(gameT*2.2+pr.x)*tp*0.13;
+    ctx.strokeStyle="#b07a1e";ctx.lineWidth=tp*0.045;
+    ctx.beginPath();ctx.moveTo(cx,sy);ctx.lineTo(cx+swing,base-tp*0.42);ctx.stroke();
+    ctx.fillStyle="#ffd94d";ell(ctx,cx+swing,base-tp*0.36,tp*0.14,tp*0.14);ctx.fill();
+    ctx.strokeStyle="#b07a1e";ctx.lineWidth=2;ctx.stroke();
+    break;}
   default:{
     box(sx,sy,w,h,woodL,tp*0.1);
     break;}
@@ -9156,12 +9755,28 @@ function drawInterior(){
   const vy0=Math.max(0,Math.floor(-oy/tp)-1),vy1=Math.min(H-1,Math.ceil((VH-oy)/tp)+1);
   /* dark surround + floor */
   ctx.fillStyle="#241d33";ctx.fillRect(0,0,VW,VH);
-  const floorCols={centro:["#fdf3e3","#f7e3c3"],gimnasio:["#f7e8d0","#eed9b8"],
-    casa:["#f3e2c8","#e8d0ac"],cabana:["#d8b88a","#c9a876"],
+  const casaStyle=interior.kind==="casa"?interior.style:null;
+  const floorCols=casaStyle?[casaStyle.pal[0],casaStyle.pal[1]]
+    :{centro:["#fdf3e3","#f7e3c3"],gimnasio:["#f7e8d0","#eed9b8"],
+    cabana:["#d8b88a","#c9a876"],
     cueva:["#5e5049","#54463f"]}[interior.kind];
   for(let y=vy0;y<=vy1;y++)for(let x=vx0;x<=vx1;x++){
     ctx.fillStyle=floorCols[(x+y)%2];
     ctx.fillRect(ox+x*tp,oy+y*tp,tp+1,tp+1);}
+  if(casaStyle&&casaStyle.pattern===1){
+    /* wood planks with staggered joints */
+    ctx.strokeStyle="rgba(122,74,38,.28)";ctx.lineWidth=2;
+    for(let y=vy0;y<=vy1+1;y++){ctx.beginPath();
+      ctx.moveTo(ox+vx0*tp,oy+y*tp);ctx.lineTo(ox+(vx1+1)*tp,oy+y*tp);ctx.stroke();}
+    for(let y=vy0;y<=vy1;y++)for(let x=vx0;x<=vx1;x++){
+      if((x+y*2)%3)continue;ctx.beginPath();
+      ctx.moveTo(ox+x*tp,oy+y*tp);ctx.lineTo(ox+x*tp,oy+(y+1)*tp);ctx.stroke();}}
+  if(casaStyle&&casaStyle.pattern===2){
+    /* tile dots at the crossings */
+    ctx.fillStyle=casaStyle.pal[3];ctx.globalAlpha=0.35;
+    for(let y=vy0;y<=vy1;y++)for(let x=vx0;x<=vx1;x++)
+      if((x+y)%2===0){ell(ctx,ox+(x+0.5)*tp,oy+(y+0.5)*tp,tp*0.07,tp*0.07);ctx.fill();}
+    ctx.globalAlpha=1;}
   if(interior.kind==="cueva"){
     /* worn stone: pebbles and cracks */
     for(let y=vy0;y<=vy1;y++)for(let x=vx0;x<=vx1;x++){
@@ -9209,13 +9824,18 @@ function drawInterior(){
       ctx.fillStyle="#ffd94d";ell(ctx,p[0],p[1]-tp*0.66,tp*0.1,tp*0.1);ctx.fill();});
   }else if(interior.kind!=="cueva"){
     /* woven rug with a patterned border */
-    const rugX=ox+W*tp*0.24,rugY=oy+H*tp*0.42,rugW=W*tp*0.52,rugH=H*tp*0.42;
-    ctx.fillStyle=interior.kind==="centro"?"rgba(230,57,70,.28)"
-      :interior.kind==="cabana"?"rgba(122,74,38,.4)":"rgba(231,111,81,.38)";
-    rr(ctx,rugX,rugY,rugW,rugH,tp*0.4);ctx.fill();
-    ctx.strokeStyle=interior.kind==="centro"?"rgba(230,57,70,.65)"
-      :"rgba(160,80,50,.65)";ctx.lineWidth=3;
+    const rugFrac=casaStyle?casaStyle.rugFrac:0.24;
+    const rugX=ox+W*tp*rugFrac,rugY=oy+H*tp*0.42,rugW=W*tp*0.52,rugH=H*tp*0.42;
+    if(casaStyle){ctx.fillStyle=casaStyle.pal[3];ctx.globalAlpha=0.34;}
+    else ctx.fillStyle=interior.kind==="centro"?"rgba(230,57,70,.28)"
+      :"rgba(122,74,38,.4)";
+    rr(ctx,rugX,rugY,rugW,rugH,tp*0.4);ctx.fill();ctx.globalAlpha=1;
+    if(casaStyle){ctx.strokeStyle=casaStyle.pal[3];ctx.globalAlpha=0.6;}
+    else ctx.strokeStyle=interior.kind==="centro"?"rgba(230,57,70,.65)"
+      :"rgba(160,80,50,.65)";
+    ctx.lineWidth=3;
     rr(ctx,rugX+tp*0.16,rugY+tp*0.16,rugW-tp*0.32,rugH-tp*0.32,tp*0.3);ctx.stroke();
+    ctx.globalAlpha=1;
     ctx.fillStyle="rgba(255,247,223,.75)";
     for(let i=0;i<5;i++)
       ell(ctx,rugX+rugW*(0.14+i*0.18),rugY+rugH/2,tp*0.07,tp*0.07),ctx.fill();
@@ -9227,7 +9847,8 @@ function drawInterior(){
   /* back wall with windows + sign */
   const wallH=tp*1.7;
   const wg=ctx.createLinearGradient(0,oy-wallH,0,oy+tp*0.4);
-  wg.addColorStop(0,shade(town.color,40));wg.addColorStop(1,"#fff7e8");
+  wg.addColorStop(0,shade(casaStyle?casaStyle.pal[2]:town.color,40));
+  wg.addColorStop(1,"#fff7e8");
   ctx.fillStyle=interior.kind==="cabana"?"#a9744f"
     :interior.kind==="cueva"?"#4a3f3a":wg;
   ctx.fillRect(ox-tp*0.3,oy-wallH,W*tp+tp*0.6,wallH+tp*0.35);
@@ -9261,7 +9882,8 @@ function drawInterior(){
     ctx.beginPath();ctx.moveTo(winX,winY+tp*0.52);
     ctx.lineTo(winX+tp*1.1,winY+tp*0.52);ctx.stroke();
     /* curtains + sill */
-    ctx.fillStyle=interior.kind==="centro"?"#ff8fab":town.color;
+    ctx.fillStyle=interior.kind==="centro"?"#ff8fab"
+      :casaStyle?casaStyle.pal[4]:town.color;
     rr(ctx,winX-tp*0.05,winY-tp*0.06,tp*0.3,tp*0.78,tp*0.12);ctx.fill();
     rr(ctx,winX+tp*0.85,winY-tp*0.06,tp*0.3,tp*0.78,tp*0.12);ctx.fill();
     ctx.fillStyle="#a9744f";
@@ -9287,6 +9909,30 @@ function drawInterior(){
     ctx.beginPath();ctx.moveTo(clockX,clockY);
     ctx.lineTo(clockX+Math.cos(secA)*tp*0.24,clockY+Math.sin(secA)*tp*0.24);ctx.stroke();
     ctx.fillStyle="#e63946";ell(ctx,clockX,clockY,tp*0.045,tp*0.045);ctx.fill();}
+  if(casaStyle){
+    /* papel-picado bunting across the back wall, in the house colors */
+    const buntCols=[casaStyle.pal[4],casaStyle.pal[3],"#ffd94d","#fff7df"];
+    ctx.strokeStyle="rgba(90,60,30,.55)";ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(ox+tp*0.4,oy-wallH+tp*0.22);
+    ctx.quadraticCurveTo(ox+W*tp/2,oy-wallH+tp*0.62,ox+(W-0.4)*tp,oy-wallH+tp*0.22);
+    ctx.stroke();
+    for(let i=0;i<9;i++){
+      const f=(i+0.5)/9,bx=ox+(0.4+(W-0.8)*f)*tp;
+      const by=oy-wallH+tp*(0.22+0.4*4*f*(1-f)*0.5)+tp*0.02;
+      ctx.fillStyle=buntCols[i%4];
+      poly(ctx,[[bx-tp*0.21,by],[bx+tp*0.21,by],[bx,by+tp*0.34]]);ctx.fill();
+      ctx.strokeStyle="rgba(90,60,30,.3)";ctx.lineWidth=1.6;ctx.stroke();}
+    /* hanging lamp with a warm pool of light */
+    const lampX=ox+W*tp/2,lampY=oy-wallH+tp*0.78;
+    ctx.fillStyle="rgba(255,214,120,.22)";
+    ell(ctx,lampX,lampY+tp*0.3,tp*1.5,tp*1.05);ctx.fill();
+    ctx.strokeStyle="#7a4a26";ctx.lineWidth=tp*0.045;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(lampX,oy-wallH);ctx.lineTo(lampX,lampY-tp*0.18);ctx.stroke();
+    ctx.fillStyle=casaStyle.pal[3];
+    poly(ctx,[[lampX-tp*0.42,lampY+tp*0.16],[lampX+tp*0.42,lampY+tp*0.16],
+      [lampX+tp*0.2,lampY-tp*0.2],[lampX-tp*0.2,lampY-tp*0.2]]);ctx.fill();
+    ctx.strokeStyle="rgba(60,40,25,.4)";ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle="#fff3b0";ell(ctx,lampX,lampY+tp*0.2,tp*0.15,tp*0.11);ctx.fill();}
   if(interior.kind==="cabana"){
     /* hanging herbs by the wall */
     [0.3,0.42,0.54].forEach((f,i)=>{
@@ -12228,7 +12874,7 @@ function init(){
     talkTo,talkInteriorPerson,hutTalk,HUTS,GYM_TRAINERS,
     buildInterior,interiorSolid,interiorPath,startWalkTo,updateTrainerSight,
     nearestTown,trainerSightGrace,
-    interior:()=>interior?{kind:interior.kind,town:interior.town,hut:interior.hut,
+    interior:()=>interior?{kind:interior.kind,town:interior.town,hut:interior.hut,casa:interior.casa,
       W:interior.W,H:interior.H,props:interior.props.length,
       people:interior.people.map(p=>({name:p.name,kind:p.kind,
         x:+p.x.toFixed(2),y:+p.y.toFixed(2)}))}:null,
