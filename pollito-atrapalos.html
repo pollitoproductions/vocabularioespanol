@@ -3892,8 +3892,16 @@ function genWorld(){
     const x=12+drand()*(MW-24),y=12+drand()*(MH-24);
     if(Math.hypot(nearestTown(x,y).x-x,nearestTown(x,y).y-y)<30)continue;
     stampEllipse(x,y,4.5+srand()*3,3.4+srand()*2.4,2,true);}
-  /* buildings: Centro, gimnasio, three casas — plus two outer casas */
+  /* buildings: Centro, gimnasio, and ten casas per pueblo — three
+     around the plaza, two outer, two north of the north street, two
+     in the south block, and one at the pueblo's edge */
   const outerCasaY=[1,1,1,1,1,1,1,1],outerCasaYE=[1,6,1,6,1,1,1,6]; /* keep doors off the road */
+  /* the edge casa sits far west, unless the road leaves that way
+     (Playa's west road, Jardín's southwest road) — then far east.
+     Playa's road to Volcán crosses the inner south-east spot, so
+     its south-east casa shifts east, under the outer casa. */
+  const edgeCasaX=[-18,-18,-18,-18,15,-18,15,-18];
+  const southCasaEX=[5,5,5,5,10,5,5,5];
   TOWNS.forEach((t,ti)=>{
     buildings.push({x:t.x-7,y:t.y-5,w:5,h:4,kind:"centro",town:t.id,label:"CENTRO ✚",color:"#fff7e8",roof:"#e63946"});
     buildings.push({x:t.x+3,y:t.y-5,w:5,h:4,kind:"gimnasio",town:t.id,label:"GIMNASIO ★",color:"#fff3d6",roof:t.roof});
@@ -3902,6 +3910,11 @@ function genWorld(){
     buildings.push({x:t.x-2,y:t.y+3,w:4,h:3,kind:"casa",casa:2,town:t.id,label:"",color:"#f3e8ff",roof:t.roof});
     buildings.push({x:t.x-13,y:t.y+outerCasaY[ti],w:4,h:3,kind:"casa",casa:3,town:t.id,label:"",color:"#fff0d6",roof:t.roof});
     buildings.push({x:t.x+10,y:t.y+outerCasaYE[ti],w:4,h:3,kind:"casa",casa:4,town:t.id,label:"",color:"#e6f7ee",roof:t.color});
+    buildings.push({x:t.x-13,y:t.y-13,w:4,h:3,kind:"casa",casa:5,town:t.id,label:"",color:"#fff7e8",roof:t.roof});
+    buildings.push({x:t.x+10,y:t.y-13,w:4,h:3,kind:"casa",casa:6,town:t.id,label:"",color:"#ffe8d6",roof:t.color});
+    buildings.push({x:t.x-8,y:t.y+9,w:4,h:3,kind:"casa",casa:7,town:t.id,label:"",color:"#e6f7ee",roof:t.color});
+    buildings.push({x:t.x+southCasaEX[ti],y:t.y+9,w:4,h:3,kind:"casa",casa:8,town:t.id,label:"",color:"#f3e8ff",roof:t.roof});
+    buildings.push({x:t.x+edgeCasaX[ti],y:t.y+2,w:4,h:3,kind:"casa",casa:9,town:t.id,label:"",color:"#e8f6ff",roof:t.roof});
   });
   /* the three cabañas: small wood huts off the senderos */
   buildings.push({x:80,y:188,w:4,h:3,kind:"cabana",town:"selva",hut:"quetzal",
@@ -3986,6 +3999,28 @@ function genWorld(){
     [-8,-7,-3,3,7,8].forEach(cx=>addYard(X+cx,Y-6,"fence"));
     /* plaza planters flanking the north row */
     addYard(X-8,Y-4,"garden");addYard(X+8,Y-4,"garden");
+    /* the new blocks get the same courtesy: the alleys and avenue
+       run south to a new calle del sur, and every new door gets its
+       walkway and fenced front garden with a two-wide gate */
+    stampStreet(X-9,Y+7,X-9,Y+14);         /* west alley, south half */
+    stampStreet(X+9,Y+8,X+9,Y+14);         /* east alley, south half */
+    stampStreet(X,Y+11,X+1,Y+14);          /* avenue meets the new street */
+    stampStreet(X-9,Y+14,X+9,Y+14);        /* calle del sur */
+    stampStreet(X-11,Y-10,X-11,Y-7);       /* casa norte-oeste */
+    stampStreet(X+12,Y-10,X+12,Y-7);       /* casa norte-este */
+    stampStreet(X-6,Y+12,X-6,Y+14);        /* casa sur-oeste */
+    const seX=southCasaEX[ti];
+    stampStreet(X+seX+2,Y+12,X+seX+2,Y+14);/* casa sur-este */
+    if(seX>5)stampStreet(X+9,Y+14,X+12,Y+14);
+    const edgeX=edgeCasaX[ti];
+    stampStreet(X+edgeX+2,Y+5,X+edgeX+2,Y+7); /* casa del borde */
+    if(edgeX<0)stampStreet(X-16,Y+7,X-14,Y+8);
+    else stampStreet(X+14,Y+7,X+17,Y+8);
+    yard([-13,-10],-10,-9);                /* norte-oeste garden */
+    yard([10,13],-10,-9);                  /* norte-este garden */
+    yard([-8,-5],12,13);                   /* sur-oeste garden */
+    yard([seX,seX+3],12,13);               /* sur-este garden */
+    yard([edgeX,edgeX+3],5,6);             /* borde garden */
   });
   /* cabañas get the same courtesy: walkway, garden, fence */
   for(const b of buildings)if(b.kind==="cabana"){
@@ -8174,11 +8209,12 @@ const CASA_QUEST={
  granja:{name:"La tía Lupita",flag:"lupita",skin:"#c98a5e",outfit:"#ef476f",hat:"bun"},
  playa:{name:"La marinera Coral",flag:"coral",skin:"#8a5a3b",outfit:"#118ab2",hat:"cap"},
  volcan:{name:"La campanera Petra",flag:"petra",skin:"#f2c49b",outfit:"#e9c46a",hat:"bun"}};
-/* Every casa has its own resident — forty neighbors, no clones.
+/* Every casa has its own resident — eighty neighbors, no clones.
    (Before this, every house interior spawned the same slot-2 vecino:
    five Valerias in Pueblo Desierto, five Tomás in La Granja…)
    [name, signature furniture, line 1 ES, line 1 EN, line 2 ES, line 2 EN]
-   Casa order: 0 west of plaza, 1 east, 2 center, 3 outer west, 4 outer east.
+   Casa order: 0 west of plaza, 1 east, 2 center, 3 outer west, 4 outer
+   east, 5 north-west, 6 north-east, 7 south-west, 8 south-east, 9 edge.
    Talk twice: each neighbor has a second thing worth hearing. */
 const CASA_FOLK={
  granja:[
@@ -8201,7 +8237,27 @@ const CASA_FOLK={
   ["Anselmo","toybox","Tengo cien canicas. La azul es la campeona, pero no se lo digas a las otras.",
    "I have a hundred marbles. The blue one is the champion, but don't tell the others.",
    "De niño escondí un tesoro en el jardín. Todavía lo busco.",
-   "As a kid I hid a treasure in the garden. I'm still looking for it."]],
+   "As a kid I hid a treasure in the garden. I'm still looking for it."],
+  ["Felipa","rockingchair","Mi mecedora mira al norte. Ve llegar a todos los viajeros antes que el pueblo.",
+   "My rocking chair faces north. It sees every traveler arrive before the town does.",
+   "Cada balanceo es una palabra. Hoy ya dije cien.",
+   "Every rock is a word. I've already said a hundred today."],
+  ["Gaspar","piano","Mi piano desafina una nota. Esa nota es mi favorita.",
+   "My piano has one note out of tune. That note is my favorite.",
+   "Los pollitos bailan cuando toco. Bailan mal, pero con amor.",
+   "The chicks dance when I play. They dance badly, but with love."],
+  ["Ramona","hammock","En mi hamaca duermo la siesta y sueño con huevos de colores.",
+   "In my hammock I nap and dream of colored eggs.",
+   "La gallina de Abuela Rosa me despierta. Es mi reloj con plumas.",
+   "Abuela Rosa's hen wakes me. She's my clock with feathers."],
+  ["Teodoro","bookshelf","Mis libros huelen a heno. Leer aquí es como dormir en el granero.",
+   "My books smell of hay. Reading here is like sleeping in the barn.",
+   "Tengo un libro de vacas famosas. Lola está en la página tres.",
+   "I have a book of famous cows. Lola is on page three."],
+  ["Leandra","plant","Vivo al borde del pueblo. Mi planta saluda a los que llegan y a los que se van.",
+   "I live at the edge of town. My plant greets those who arrive and those who leave.",
+   "Si la planta baila, viene lluvia. Si no baila, también.",
+   "If the plant dances, rain is coming. If it doesn't dance, also rain."]],
  desierto:[
   ["Zoraida","easel","Pinto el desierto de colores que no existen. Este es «atardecer con mango».",
    "I paint the desert in colors that don't exist. This one is 'sunset with mango'.",
@@ -8222,7 +8278,27 @@ const CASA_FOLK={
   ["Salvador","desk","Escribo cartas para los camellos. Ellos no saben leer, pero escuchan.",
    "I write letters for the camels. They can't read, but they listen.",
    "Tengo un mapa del tesoro. El tesoro es… más mapas.",
-   "I have a treasure map. The treasure is… more maps."]],
+   "I have a treasure map. The treasure is… more maps."],
+  ["Marcial","hammock","Duermo en la hamaca bajo las estrellas. El desierto de noche es otro país.",
+   "I sleep in the hammock under the stars. The desert at night is another country.",
+   "Un coyote me canta de lejos. Yo le respondo roncando.",
+   "A coyote sings to me from far away. I answer by snoring."],
+  ["Sabina","guitar","Mi guitarra tiene arena en la caja. Suena como el viento del oasis.",
+   "My guitar has sand in its body. It sounds like the oasis wind.",
+   "Toco para los cactus. Ellos aplauden muy despacio.",
+   "I play for the cactuses. They clap very slowly."],
+  ["Olegario","wardrobe","En mi armario guardo sombreros de sombra. Cada sombra tiene su sombrero.",
+   "In my wardrobe I keep shade hats. Every shade has its hat.",
+   "El sol y yo somos amigos. Él calienta, yo me escondo.",
+   "The sun and I are friends. He heats, I hide."],
+  ["Tomasa","toybox","Guardo trompos de madera de cactus. Giran y giran como el sol.",
+   "I keep tops made of cactus wood. They spin and spin like the sun.",
+   "Los niños del pueblo vienen por canicas. Yo cobro en historias.",
+   "The town's children come for marbles. I charge in stories."],
+  ["Crisanto","telescope","Desde el borde del pueblo veo el oasis brillar. Es un espejo azul.",
+   "From the edge of town I see the oasis shine. It's a blue mirror.",
+   "De noche busco la estrella de Doña Sol. Ella dice que no existe. Yo la veo.",
+   "At night I look for Doña Sol's star. She says it doesn't exist. I see it."]],
  selva:[
   ["Yara","hammock","Mi hamaca es mi oficina. Trabajo soñando.",
    "My hammock is my office. I work by dreaming.",
@@ -8243,7 +8319,27 @@ const CASA_FOLK={
   ["Milagros","bunkbed","La litera de arriba es para mi hermana. La de abajo, para sus muñecas.",
    "The top bunk is for my sister. The bottom one, for her dolls.",
    "De noche, las luciérnagas entran por la ventana a contar cuentos.",
-   "At night, fireflies come through the window to tell stories."]],
+   "At night, fireflies come through the window to tell stories."],
+  ["Florinda","guitar","Mi guitarra es de madera de la selva. Todavía huele a lluvia.",
+   "My guitar is made of jungle wood. It still smells of rain.",
+   "El tucán canta conmigo. Él pone el ritmo, yo pongo las palabras.",
+   "The toucan sings with me. He brings the rhythm, I bring the words."],
+  ["Abel","easel","Pinto hojas verdes. Hay mil verdes y yo los conozco todos.",
+   "I paint green leaves. There are a thousand greens and I know them all.",
+   "Una mariposa posó en mi cuadro. Pensó que era una flor de verdad.",
+   "A butterfly landed on my painting. It thought it was a real flower."],
+  ["Nidia","fishtank","Mis peces son de la poza. Me cuentan cómo está el agua hoy.",
+   "My fish are from the pond. They tell me how the water is today.",
+   "El ajolote de la pecera sonríe siempre. Es mi maestro de paciencia.",
+   "The axolotl in the tank always smiles. He's my patience teacher."],
+  ["Santos","rockingchair","Mi mecedora se mueve con la brisa de la selva. Yo solo acompaño.",
+   "My rocking chair moves with the jungle breeze. I just go along.",
+   "Cuento los pájaros que pasan. Ayer fueron cuarenta y un tucán.",
+   "I count the birds that pass. Yesterday there were forty and one toucan."],
+  ["Pastora","desk","Escribo cartas para las capibaras. Ellas responden con huellas mojadas.",
+   "I write letters for the capybaras. They answer with wet footprints.",
+   "Vivo donde termina el pueblo y empieza la selva. Es el mejor balcón.",
+   "I live where the town ends and the jungle begins. It's the best balcony."]],
  nieve:[
   ["Eulalia","fire","Mi chimenea y yo somos viejas amigas. Ella calienta, yo cuento historias.",
    "My fireplace and I are old friends. She warms, I tell stories.",
@@ -8264,7 +8360,27 @@ const CASA_FOLK={
   ["Nieves","sewing","Tejo gorros para las criaturas. El búho usa el rojo.",
    "I knit hats for the criaturas. The owl wears the red one.",
    "Mi aguja y yo hacemos bufandas para todo el pueblo.",
-   "My needle and I make scarves for the whole town."]],
+   "My needle and I make scarves for the whole town."],
+  ["Baldomero","grandclock","Mi reloj marca la hora del chocolate. Siempre es hora de chocolate.",
+   "My clock marks chocolate time. It's always chocolate time.",
+   "El tic-tac suena más lento en invierno. El reloj también tiene frío.",
+   "The tick-tock sounds slower in winter. The clock is cold too."],
+  ["Genoveva","bookshelf","Leo cuentos de verano en pleno invierno. Así no me congelo.",
+   "I read summer stories in the middle of winter. That way I don't freeze.",
+   "Mi libro favorito tiene una playa. La visito cada noche.",
+   "My favorite book has a beach. I visit it every night."],
+  ["Ruperta","piano","Toco el piano con guantes. Las notas salen calientitas.",
+   "I play the piano with gloves. The notes come out warm.",
+   "El pingüino baila en la puerta. Es mi público favorito.",
+   "The penguin dances at the door. He's my favorite audience."],
+  ["Casilda","hammock","Mi hamaca tiene mantas de colores. Es un nido de invierno.",
+   "My hammock has colored blankets. It's a winter nest.",
+   "Duermo y sueño con el lago helado. Patino en sueños, sin caerme.",
+   "I sleep and dream of the frozen lake. I skate in dreams, without falling."],
+  ["Froilán","rockingchair","Desde mi mecedora veo caer la nieve. Cada copo es una palabra nueva.",
+   "From my rocking chair I watch the snow fall. Every flake is a new word.",
+   "Vivo al borde del pueblo. El viento me visita primero a mí.",
+   "I live at the edge of town. The wind visits me first."]],
  playa:[
   ["Perla","fishtank","Mis peces me cuentan secretos del mar. No puedo decirlos.",
    "My fish tell me secrets of the sea. I can't tell them.",
@@ -8285,7 +8401,27 @@ const CASA_FOLK={
   ["Don Salitre","desk","Escribo el diario del mar: hoy, olas grandes; mañana, olas grandes.",
    "I write the sea's diary: today, big waves; tomorrow, big waves.",
    "Tengo sal en la barba y historias en los bolsillos.",
-   "I have salt in my beard and stories in my pockets."]],
+   "I have salt in my beard and stories in my pockets."],
+  ["Ondina","guitar","Mi guitarra suena como las olas. Cada cuerda es una ola pequeña.",
+   "My guitar sounds like the waves. Every string is a small wave.",
+   "La gaviota canta conmigo. Canta fuerte, pero con sentimiento.",
+   "The seagull sings with me. She sings loud, but with feeling."],
+  ["Don Ostión","rockingchair","Mi mecedora mira al mar. El mar me mira de vuelta. Somos vecinos.",
+   "My rocking chair faces the sea. The sea faces back. We're neighbors.",
+   "Tengo una perla en el bolsillo. Es mi tesoro y mi botón de la suerte.",
+   "I have a pearl in my pocket. It's my treasure and my lucky button."],
+  ["Alondra","plant","Mi planta bebe agua de mar en sueños. De día bebe agua dulce, como yo.",
+   "My plant drinks seawater in dreams. By day it drinks fresh water, like me.",
+   "Colecciono conchas con forma de corazón. Ya tengo siete corazones.",
+   "I collect heart-shaped shells. I already have seven hearts."],
+  ["Brígida","wardrobe","En mi armario guardo trajes de marinera de tres generaciones.",
+   "In my wardrobe I keep sailor suits from three generations.",
+   "El viento del sur me trae canciones de barcos lejanos.",
+   "The south wind brings me songs from faraway boats."],
+  ["Eustaquio","easel","Pinto el faro de la bahía. En mi cuadro, el faro siempre sonríe.",
+   "I paint the bay lighthouse. In my painting, the lighthouse always smiles.",
+   "Vivo donde el pueblo se acaba y empieza la arena. Trae tus pies descalzos.",
+   "I live where the town ends and the sand begins. Bring your bare feet."]],
  volcan:[
   ["Doña Ceniza","fire","La montaña respira y mi chimenea responde. Conversan.",
    "The mountain breathes and my fireplace answers. They chat.",
@@ -8306,7 +8442,27 @@ const CASA_FOLK={
   ["Estrella","telescope","Desde aquí, las estrellas se ven cerca. Una me guiñó el ojo.",
    "From here, the stars look close. One winked at me.",
    "La lava de noche es un río de luz. No lo toques.",
-   "Lava at night is a river of light. Don't touch it."]],
+   "Lava at night is a river of light. Don't touch it."],
+  ["Cenobio","piano","Mi piano suena como campanas pequeñas. Petra dice que es un coro.",
+   "My piano sounds like small bells. Petra says it's a choir.",
+   "Toco y la montaña escucha. A veces responde con un ruidito.",
+   "I play and the mountain listens. Sometimes it answers with a little rumble."],
+  ["Sixta","desk","Escribo el diario de las campanas: hoy cantaron tres veces.",
+   "I write the bells' diary: today they sang three times.",
+   "Mi tinta es negra como la ceniza y brillante como la lava.",
+   "My ink is black as ash and bright as lava."],
+  ["Porfirio","bookshelf","Mis libros hablan de volcanes dormidos. Les leo bajito para no despertarlos.",
+   "My books talk about sleeping volcanoes. I read softly so I don't wake them.",
+   "Tengo un libro con páginas calientes. Es mi favorito en invierno.",
+   "I have a book with warm pages. It's my favorite in winter."],
+  ["Donata","rockingchair","Mi mecedora se balancea con el ritmo de la fragua. Tan, tan, tan.",
+   "My rocking chair rocks to the rhythm of the forge. Tan, tan, tan.",
+   "Hago pan de ceniza y miel. Suena raro, sabe a fiesta.",
+   "I make ash-and-honey bread. It sounds strange, it tastes like a fiesta."],
+  ["Liborio","hammock","Duermo en la hamaca y sueño que vuelo sobre la lava. Sin quemarme.",
+   "I sleep in the hammock and dream I fly over the lava. Without burning.",
+   "Vivo al borde del pueblo. La montaña es mi vecina más alta.",
+   "I live at the edge of town. The mountain is my tallest neighbor."]],
  jardin:[
   ["Hortensia","plant","Mis flores tienen nombres de reinas. Esta es la Reina Margarita.",
    "My flowers have queens' names. This is Queen Margarita.",
@@ -8327,7 +8483,27 @@ const CASA_FOLK={
   ["Benigno","toybox","Guardo juguetes para los niños del pueblo. El trompo es el favorito.",
    "I keep toys for the town's children. The top is the favorite.",
    "De niño, mi mejor amigo era un pato. Todavía lo es.",
-   "As a kid, my best friend was a duck. He still is."]],
+   "As a kid, my best friend was a duck. He still is."],
+  ["Florencio","hammock","Mi hamaca cuelga entre dos flores gigantes. Bueno, casi gigantes.",
+   "My hammock hangs between two giant flowers. Well, almost giant.",
+   "Las abejas me visitan a la hora de la siesta. Traen miel y chismes.",
+   "The bees visit me at nap time. They bring honey and gossip."],
+  ["Azalea","bookshelf","Mis libros tienen flores secas entre las páginas. Cada flor es un capítulo.",
+   "My books have dried flowers between the pages. Every flower is a chapter.",
+   "Leo al río en voz alta. El río aplaude con olas pequeñas.",
+   "I read to the river out loud. The river applauds with small waves."],
+  ["Gardenia","guitar","Toco la guitarra y las flores se abren. Es nuestro truco secreto.",
+   "I play guitar and the flowers open. It's our secret trick.",
+   "Doña Flora dice que mi música es abono para el jardín.",
+   "Doña Flora says my music is fertilizer for the garden."],
+  ["Narciso","fishtank","Mis peces miran las flores por la ventana. Quieren ser flores también.",
+   "My fish look at the flowers through the window. They want to be flowers too.",
+   "El pez más bonito se llama Narciso, como yo. Es pura coincidencia.",
+   "The prettiest fish is named Narciso, like me. Pure coincidence."],
+  ["Verbena","desk","Escribo cartas con tinta de flores. Huelen a primavera.",
+   "I write letters with flower ink. They smell of spring.",
+   "Vivo donde el jardín se despide del pueblo. Todo huele bien aquí.",
+   "I live where the garden says goodbye to the town. Everything smells good here."]],
  montana:[
   ["Doña Altamira","grandclock","Mi reloj marca la hora de la cumbre. Es cinco minutos más feliz.",
    "My clock keeps summit time. It's five minutes happier.",
@@ -8348,7 +8524,27 @@ const CASA_FOLK={
   ["Montserrat","bunkbed","La litera de arriba es para ver las estrellas por la ventana.",
    "The top bunk is for watching stars through the window.",
    "El cóndor pasa cada mañana. Es mi reloj despertador.",
-   "The condor passes every morning. He's my alarm clock."]]};
+   "The condor passes every morning. He's my alarm clock."],
+  ["Don Ventarrón","telescope","Con mi telescopio veo el viento venir. Llega siempre con prisa.",
+   "With my telescope I see the wind coming. It always arrives in a hurry.",
+   "Mi sombrero voló tres veces. Ahora tiene nombre y vuelve solo.",
+   "My hat flew away three times. Now it has a name and comes back by itself."],
+  ["Aquilina","fire","Mi chimenea canta con el viento. Es un dúo de montaña.",
+   "My fireplace sings with the wind. It's a mountain duet.",
+   "Hago sopa de piedras calientes y hierbas. Sabe a cumbre.",
+   "I make soup with hot stones and herbs. It tastes like the summit."],
+  ["Robustiano","rockingchair","Mi mecedora es de madera de pino. Se balancea y huele a bosque.",
+   "My rocking chair is pine wood. It rocks and smells of forest.",
+   "Cuento nubes desde la puerta. Las nubes de aquí son ovejas del cielo.",
+   "I count clouds from the door. The clouds here are sky sheep."],
+  ["Celestina","guitar","Toco la guitarra para el cóndor. Él vuela en círculos, bailando.",
+   "I play guitar for the condor. He flies in circles, dancing.",
+   "El viento se lleva mis notas hasta el jardín. Las flores las escuchan.",
+   "The wind carries my notes to the garden. The flowers hear them."],
+  ["Eufemia","easel","Pinto la cumbre cada mañana. Nunca es la misma cumbre.",
+   "I paint the summit every morning. It's never the same summit.",
+   "Vivo al borde del pueblo, donde empieza el sendero. Trae botas buenas.",
+   "I live at the edge of town, where the trail begins. Bring good boots."]]};
 /* the Centro patient is their own person too, not the plaza vecino
    teleported indoors: [name, ES, EN] */
 const CENTRO_PATIENTS={
@@ -8473,7 +8669,7 @@ const CASA_LAYOUTS=[
  {props:[["shelf",1.0,2.0,1.9,0.95],["picture",4.55,2.0,1.9,0.95],["bed",7.8,2.0,2.2,1.1],
    ["table",1.2,4.2,2.4,1.15],["sofa",7.9,4.4,2.2,0.95],["plant",0.9,6.3,1.1,1.0],
    ["stove",8.5,6.0,1.6,1.05]],
-  sig:[3.9,5.85,2.3,1.15],res:[5.5,3.6],guest:[2.6,6.35]},
+  sig:[3.9,5.55,2.3,1.15],res:[5.5,3.6],guest:[2.6,6.35]},
  {props:[["wardrobe",1.0,1.95,1.6,1.2],["bed",4.4,2.0,2.2,1.1],["picture",7.9,2.0,1.9,0.95],
    ["bookshelf",0.8,4.4,1.5,1.1],["table",4.3,4.0,2.5,1.15],["chair",7.6,4.2,1.15,0.95],
    ["plant",9.3,4.3,1.1,1.0],["sofa",7.9,6.05,2.2,0.95]],
@@ -8612,7 +8808,7 @@ function buildInterior(kind,townId,hutId,casaIdx){
       skin:skins[(ti+ci)%4],outfit:outfits[(ti*5+ci)%outfits.length],
       hat:(ti+ci)%2?"bun":"cap"});
     /* the casa-quest neighbor lives in ONE house — the west casa the
-       dialogue sends you to — not cloned into all five */
+       dialogue sends you to — not cloned into all ten */
     const cq=CASA_QUEST[townId];
     if(cq&&ci===0)people.push({id:"casa-quest-"+townId,kind:"casaQuest",name:cq.name,
       town:townId,x:layout.guest[0],y:layout.guest[1],
@@ -8977,7 +9173,7 @@ function interiorFacing(){
       run:()=>inspectSay({icon:"🌟",es:SP[hutSp].name,en:SP[hutSp].gloss,
         bodyEs:"Es "+SP[hutSp].name+". "+SP[hutSp].desc+" Ayuda a "+HUTS[interior.hut].person+" y quizás viaje contigo.",
         bodyEn:"It's "+SP[hutSp].name+". Help "+HUTS[interior.hut].person+" and it may travel with you."})},
-      interior.W-2.2,4.6,2.1,0.25);
+      6.4,4.3,2.1,0.25);
   for(const pr of interior.props)
     consider({kind:"prop",label:pr.es,verbEs:"Mirar",verbEn:"Look",icon:"🔎",
       run:pr.item?()=>inspectItem(pr.item):()=>inspectSay(pr)},
@@ -9646,17 +9842,37 @@ function paintInteriorProp(ctx,pr,sx,sy,w,h,tp,town){
       ctx.moveTo(sx+w-tp*0.42,sy+h*f);ctx.lineTo(sx+w-tp*0.14,sy+h*f);ctx.stroke();});
     break;}
   case "rockingchair":{
-    ctx.strokeStyle=woodD;ctx.lineWidth=tp*0.09;ctx.lineCap="round";
-    ctx.beginPath();ctx.arc(cx,base-tp*0.34,tp*0.62,Math.PI*0.18,Math.PI*0.82);ctx.stroke();
-    box(cx-tp*0.42,sy-tp*0.62,tp*0.84,tp*0.72,wood,tp*0.1);  /* back */
-    [0.18,0.5,0.82].forEach(f=>
-      box(cx-tp*0.42+tp*0.84*f-tp*0.07,sy-tp*0.52,tp*0.14,tp*0.52,woodL,tp*0.05));
-    box(cx-tp*0.5,sy+tp*0.16,tp*1.0,tp*0.2,woodL,tp*0.07);   /* seat */
-    box(cx-tp*0.36,sy+tp*0.2,tp*0.72,tp*0.16,shade(town.color,24),tp*0.07);
-    box(cx-tp*0.44,sy+tp*0.36,tp*0.11,tp*0.42,woodD,tp*0.04);
-    box(cx+tp*0.33,sy+tp*0.36,tp*0.11,tp*0.42,woodD,tp*0.04);
-    box(cx-tp*0.62,sy-tp*0.06,tp*0.3,tp*0.12,wood,tp*0.05);  /* arms */
-    box(cx+tp*0.32,sy-tp*0.06,tp*0.3,tp*0.12,wood,tp*0.05);
+    /* two curved skid rockers, one under each side, tips curling up;
+       every leg lands ON its skid — the old single arc hung detached
+       below the chair like a smile */
+    ctx.strokeStyle=woodD;ctx.lineCap="round";
+    ctx.lineWidth=tp*0.11;
+    [-1,1].forEach(d=>{ctx.beginPath();
+      ctx.moveTo(cx+d*tp*0.34,base-tp*0.26);
+      ctx.quadraticCurveTo(cx+d*tp*0.52,base+tp*0.1,cx+d*tp*0.64,base-tp*0.14);
+      ctx.stroke();});
+    /* legs: back pair near-vertical, front pair splayed to the skids */
+    [-1,1].forEach(d=>{
+      ctx.beginPath();ctx.moveTo(cx+d*tp*0.34,sy+tp*0.28);
+      ctx.lineTo(cx+d*tp*0.35,base-tp*0.22);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(cx+d*tp*0.46,sy+tp*0.28);
+      ctx.lineTo(cx+d*tp*0.52,base-tp*0.1);ctx.stroke();});
+    ctx.lineWidth=tp*0.08;ctx.strokeStyle=wood;   /* front rung */
+    ctx.beginPath();ctx.moveTo(cx-tp*0.5,base-tp*0.4);
+    ctx.lineTo(cx+tp*0.5,base-tp*0.4);ctx.stroke();
+    /* open slatted back: posts, top rail, gaps you can see through */
+    box(cx-tp*0.46,sy-tp*0.62,tp*0.12,tp*0.92,wood,tp*0.05);
+    box(cx+tp*0.34,sy-tp*0.62,tp*0.12,tp*0.92,wood,tp*0.05);
+    [-0.21,0,0.21].forEach(o=>
+      box(cx+o*tp-tp*0.055,sy-tp*0.49,tp*0.11,tp*0.72,woodL,tp*0.05));
+    box(cx-tp*0.5,sy-tp*0.66,tp*1.0,tp*0.17,wood,tp*0.08);  /* top rail */
+    box(cx-tp*0.54,sy+tp*0.14,tp*1.08,tp*0.19,wood,tp*0.07); /* seat */
+    box(cx-tp*0.44,sy+tp*0.1,tp*0.88,tp*0.16,shade(town.color,24),tp*0.08);
+    /* arms on front supports, back ends meeting the posts */
+    box(cx-tp*0.6,sy+tp*0.06,tp*0.11,tp*0.27,woodD,tp*0.04);
+    box(cx+tp*0.49,sy+tp*0.06,tp*0.11,tp*0.27,woodD,tp*0.04);
+    box(cx-tp*0.64,sy-tp*0.04,tp*0.34,tp*0.12,wood,tp*0.06);
+    box(cx+tp*0.3,sy-tp*0.04,tp*0.34,tp*0.12,wood,tp*0.06);
     break;}
   case "toybox":{
     box(sx,sy+h*0.24,w,h*0.76,shade(town.color,10),tp*0.08);
@@ -10033,9 +10249,12 @@ function drawInterior(){
       ox+pr.x*tp,oy+pr.y*tp,pr.w*tp,pr.h*tp,tp,town)});}
   if(interior.kind==="cabana"){
     const hut=HUTS[interior.hut];
+    /* the hut criatura waits on the open rug, clear of every prop —
+       it used to stand inside the shelf's rect and the shelf, drawn
+       after it, hid all but its head */
     if(!S.caught[hut.sp])
-      ents.push({y:5.1,fn:()=>drawCreature(ctx,hut.sp,
-        ox+(W-2.2)*tp,oy+4.6*tp,tp*1.65,{t:gameT,phase:1})});
+      ents.push({y:5.15,fn:()=>drawCreature(ctx,hut.sp,
+        ox+6.4*tp,oy+4.3*tp,tp*1.65,{t:gameT,phase:1})});
   }
   if(interior.kind==="centro")
     ents.push({y:4.6,fn:()=>drawCreature(ctx,"rana",
