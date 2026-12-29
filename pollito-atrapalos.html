@@ -2047,6 +2047,17 @@ function loadSave(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return 
   if(d.inside&&(!d.inside.kind||typeof d.px!=="number"))d.inside=null;
   if(isOldWorld)migrateSave(d,parsed.worldV);
   migrateExpansion(d);
+  /* the sierra (or any new rock) may now stand where an old save
+     was standing: nudge to the nearest standable tile */
+  if(!d.inside&&typeof d.px==="number"&&!canStand(d.px,d.py)){
+    let found=false;
+    outer:for(let r=1;r<=16;r++)
+      for(let oy=-r;oy<=r;oy++)for(let ox=-r;ox<=r;ox++){
+        if(Math.max(Math.abs(ox),Math.abs(oy))!==r)continue;
+        if(canStand(d.px+ox,d.py+oy)){d.px+=ox;d.py+=oy;found=true;break outer;}}
+    if(!found){const home=townById(d.lastCentro)||TOWNS[0];
+      d.px=home.x+0.5;d.py=home.y+1.4;}
+  }
   return d}catch(e){return null}}
 S=freshState();
 
@@ -3736,27 +3747,33 @@ function questSpotPoints(){
     QUEST_SPOTS.bells,QUEST_SPOTS.flowers,
     [QUEST_SPOTS.oasis,QUEST_SPOTS.burro]);}
 /* Cave tunnels through the ridges, the old way: a rock mouth on each
-   side of a territory border, a winding dark passage between them, a
-   trainer and a sparkling prize inside, and criaturas that live in
-   the dark. The mist still rules the far mouth — a tunnel never
-   smuggles you into a pueblo El Silencio has closed. */
+   side of a territory border, and between them a long zigzagging
+   cave — at least as far to walk as the mouths are apart on the map
+   (h is the cave's height in tiles; the zigzag route through it is
+   longer still), with crystal-lit chambers, dead-end alcoves, a
+   trainer standing in the one narrow gap midway, and criaturas that
+   live in the dark. The mist still rules the far mouth — a tunnel
+   never smuggles you into a pueblo El Silencio has closed.
+   The Túnel del Lago is more than a shortcut: La Sierra del Lago
+   (planted in genWorld) walls the whole Granja–Desierto border, so
+   this tunnel is the only way to Pueblo Desierto. */
 const CAVES=[
- {id:"tunel-del-lago",name:"Túnel del Lago",en:"Lake Tunnel",
+ {id:"tunel-del-lago",name:"Túnel del Lago",en:"Lake Tunnel",h:64,
   a:{town:"granja",x:222,y:336,px:214,py:330},
   b:{town:"desierto",x:170,y:308,px:180,py:315},
   trainer:"Bruno el minero",team:[["murcielago",9],["lagarto",10]],
   wild:["murcielago","arana","lagarto"],item:{kind:"balls",amount:3}},
- {id:"tunel-del-norte",name:"Túnel del Norte",en:"North Tunnel",
+ {id:"tunel-del-norte",name:"Túnel del Norte",en:"North Tunnel",h:68,
   a:{town:"nieve",x:280,y:58,px:290,py:72},
   b:{town:"playa",x:334,y:88,px:328,py:79},
   trainer:"Irene la espeleóloga",team:[["buho",22],["murcielago",23]],
   wild:["murcielago","buho","arana"],item:{kind:"potion",amount:1}},
- {id:"tunel-del-volcan",name:"Túnel del Volcán",en:"Volcano Tunnel",
+ {id:"tunel-del-volcan",name:"Túnel del Volcán",en:"Volcano Tunnel",h:50,
   a:{town:"playa",x:426,y:142,px:420,py:134},
   b:{town:"volcan",x:460,y:168,px:452,py:176},
   trainer:"Darío el herrero",team:[["escorpion",29],["murcielago",30]],
   wild:["murcielago","escorpion","lagarto"],item:{kind:"semillas",amount:60}},
- {id:"tunel-de-la-montana",name:"Túnel de la Montaña",en:"Mountain Tunnel",
+ {id:"tunel-de-la-montana",name:"Túnel de la Montaña",en:"Mountain Tunnel",h:52,
   a:{town:"jardin",x:450,y:342,px:446,py:356},
   b:{town:"montana",x:410,y:362,px:420,py:368},
   trainer:"Roque el montañero",team:[["lagarto",36],["buho",37]],
@@ -4198,8 +4215,10 @@ function genWorld(){
        (route 5): at s=0.5 the mist boundary (nearest-pueblo line)
        passes ~1 tile from them, so they could be battled right
        across El Silencio's wall. They wait deeper into their own
-       pueblo's land (6+ tiles past the boundary) until it opens. */
-    const arc=arcPoint(a,b,[0.5,0.64,0.5,0.5,0.5,0.36,0.5,0.3][i]);
+       pueblo's land (6+ tiles past the boundary) until it opens.
+       Vera (route 0) waits at s=0.36 for a different reason: at
+       mid-arc she would be standing inside La Sierra del Lago. */
+    const arc=arcPoint(a,b,[0.36,0.64,0.5,0.5,0.5,0.36,0.5,0.3][i]);
     placeTrainer("trainer-"+(12+en),extraNames[en],extraTeams[en],
       Math.round(lerp(a.lv,b.lv,0.5))+3,arc.x+arc.px*2.6,arc.y+arc.py*2.6,i,12+en);
     en++;}
@@ -4296,7 +4315,11 @@ function genWorld(){
    ["Río de las Flores",504.5,366.5,"El río canta junto al jardín. Los patos y las capibaras nadan aquí.",
     "The river sings beside the garden. Ducks and capybaras swim here."],
    ["La Cumbre",380.5,398.5,"Desde la cumbre se ven los ocho pueblos del círculo.",
-    "From the summit you can see all eight towns of the circle."]]
+    "From the summit you can see all eight towns of the circle."],
+   ["La Sierra del Lago",205.5,327.5,"La sierra cierra el camino a Pueblo Desierto. El único paso es el Túnel del Lago, al sureste — sigue el sendero hasta la boca de roca.",
+    "The sierra closes the road to Desert Town. The only way through is the Lake Tunnel, southeast — follow the path to the rock mouth."],
+   ["La Sierra del Lago",190.5,320.5,"La sierra cierra el camino a La Granja. El único paso es el Túnel del Lago, al noroeste — sigue el sendero hasta la boca de roca.",
+    "The sierra closes the road to the farm. The only way through is the Lake Tunnel, northwest — follow the path to the rock mouth."]]
   .forEach((sg,i)=>npcs.push({id:"sign-"+i,x:sg[1],y:sg[2],name:sg[0],kind:"sign",
     town:nearestTown(sg[1],sg[2]).id,es:sg[3],en:sg[4]}));
   /* a carved signpost at every tunnel mouth */
@@ -4305,9 +4328,17 @@ function genWorld(){
     npcs.push({id:"sign-"+cv.id+"-"+e.town,x:e.x-1.6,y:e.y+4.3,
       name:cv.name,kind:"sign",town:e.town,
       es:"«"+cv.name+"». Bajo la montaña, hasta "+townById(other.town).name+
-        ". Lleva una criatura fuerte: en la oscuridad viven criaturas salvajes.",
+        (cv.id==="tunel-del-lago"
+          ?". Es el único camino: la sierra cierra todo lo demás."
+          :".")+
+        " Lleva una criatura fuerte: en la oscuridad viven criaturas salvajes, y "+
+        cv.trainer+" guarda el paso.",
       en:cv.en+". Under the mountain to "+townById(other.town).en+
-        ". Bring a strong criatura: wild ones live in the dark."});}
+        (cv.id==="tunel-del-lago"
+          ?". It is the only way through: the sierra closes everything else."
+          :".")+
+        " Bring a strong criatura: wild ones live in the dark, and "+
+        cv.trainer+" guards the way."});}
   /* El Silencio waits at home for the finale */
   npcs.push({id:"silencio",x:TOWNS[0].x+0.5,y:TOWNS[0].y-1.6,name:"El Silencio",kind:"silencio",
     skin:"#3a3355",outfit:"#221d3a",hat:"hood"});
@@ -4337,6 +4368,40 @@ function genWorld(){
     const fx=Math.round(g.x+g.tx*2.6*side),fy=Math.round(g.y+g.ty*2.6*side);
     if((tileAt(fx,fy)===0||tileAt(fx,fy)===2)&&!deco.has(fx+","+fy))
       addDeco(fx,fy,side<0?"flower":"tuft");}
+  /* La Sierra del Lago: a real mountain ridge down the whole
+     Granja–Desierto border, from the river and the mist country in
+     the north to the island's south edge. There is no pass in it —
+     the road and the sendero end at its rock face (signposts there
+     point the way), and the Túnel del Lago under it is the only way
+     to Pueblo Desierto. Planted last, after every keep-clear
+     cleanup, so nothing punches a hole in the ridge; it still
+     refuses to land on a person, an item, or a quest spot. */
+  {
+    const mx=198,my=324;              /* midpoint, La Granja–Desierto */
+    const ux=0.2647,uy=-0.9643;       /* along the ridge, northward */
+    const vx=-0.9643,vy=-0.2647;      /* across it, toward Desierto */
+    const keepClear2=npcs.concat(items,questSpotPoints());
+    for(let s=-122;s<=112;s+=0.55)for(const off of [-1.15,0,1.15]){
+      const jitter=(thash(Math.round(s*2),Math.round(off*10),131)-0.5)*0.7;
+      const x=Math.round(mx+ux*s+vx*(off+jitter));
+      const y=Math.round(my+uy*s+vy*(off+jitter));
+      if(x<1||y<1||x>=MW-1||y>=MH)continue;
+      const tt=tileAt(x,y);
+      if(tt===3||tt===4)continue;     /* the river is wall enough */
+      if(inBuilding(x,y,1))continue;
+      if(keepClear2.some(p=>Math.hypot(p.x-(x+0.5),p.y-(y+0.5))<1.55))continue;
+      const existing=deco.get(x+","+y);
+      if(existing&&existing!=="flower"&&existing!=="tuft")continue;
+      if(tt===1||tt===2||tt===5)setTile(x,y,0);  /* road ends at the rock */
+      const h=thash(x,y,132);
+      const kind=h<0.84?"rock":h<0.93?"deadTree":(off>0?"cactus":"tree");
+      if(existing){
+        const entry=decoList.find(d=>d.x===x&&d.y===y);
+        if(entry)entry.kind=kind;else decoList.push({x:x,y:y,kind:kind});
+      }else decoList.push({x:x,y:y,kind:kind});
+      deco.set(x+","+y,kind);
+    }
+  }
   rebuildDecoBuckets();
 }
 function isSolid(x,y){
@@ -6439,6 +6504,7 @@ function showDlgLine(){const l=dlgQueue[0];if(!l){endDialogue();return}
   $("dlgNext").textContent=dlgQueue.length>1?"Siguiente ▸":"¡Vale! ✓";
   sfx("blip");}
 function endDialogue(){$("dialog").classList.add("hidden");inputBlocked=false;
+  trainerSightGrace(600);
   const cb=dlgCb;dlgCb=null;if(cb)cb();}
 $("dlgNext").addEventListener("click",()=>{audioInit();dlgQueue.shift();
   if(dlgQueue.length)showDlgLine();else endDialogue();});
@@ -6468,7 +6534,7 @@ function openPanel(html,dismiss){cancelControls();inputBlocked=true;
   panelDismiss=dismiss||null;$("panelBox").innerHTML=html;
   $("overlay").classList.remove("hidden");$("panelBox").scrollTop=0;}
 function closePanel(){$("overlay").classList.add("hidden");inputBlocked=false;
-  panelDismiss=null;updateHUD();}
+  panelDismiss=null;trainerSightGrace(600);updateHUD();}
 $("overlay").addEventListener("pointerdown",e=>{
   if(e.target!==$("overlay"))return;   /* press started on the backdrop */
   audioInit();(panelDismiss||closePanel)();
@@ -6597,7 +6663,8 @@ function showMap(){
    +'🌈 Color = palabras salvadas · gris = El Silencio las robó<br>'
    +'🛤️ Senderos y claros esconden objetos · Side paths hide items<br>'
    +'🌿 Setos y rocas cierran el campo: busca pasos con flores · Hedges close the fields: find flower-marked passes<br>'
-   +'🕳️ Túneles bajo las montañas unen pueblos vecinos · Tunnels under the mountains join neighbor towns<br>'
+   +'🕳️ Túneles largos y zigzagueantes cruzan bajo las montañas · Long zigzag tunnels cross under the mountains<br>'
+   +'⛰️ La sierra cierra el camino a Pueblo Desierto: el único paso es el Túnel del Lago · The sierra blocks the road to Desert Town — the Lake Tunnel is the only way<br>'
    +'🏚️ Cabañas escondidas guardan criaturas únicas · Hidden huts hold unique criaturas<br>'
    +'❗ Ayuda a cada pueblo y su guardián te recibirá · Help each town and its guardian will receive you<br>'
    +'Toca un pueblo visitado en el mapa para viajar. <span style="opacity:.8">Tap a visited town to fast-travel.</span></div>'
@@ -7174,7 +7241,7 @@ function showMap(){
     interior=null;S.inside=null;
     if(S.qdata.burro){S.qdata.burro=false;burroPos=null;}
     S.px=t.x+0.5;S.py=t.y+1.4;S.dir="down";followerTrail=[];camX=0;camY=0;
-    cancelControls();closePanel();save();sfx("good");
+    cancelControls();closePanel();trainerSightGrace(1800);save();sfx("good");
     toast("🏡 "+t.name,t.en+" — ¡bienvenido!");updateHUD();}
   $("panelBox").querySelectorAll("[data-travel]").forEach(b=>b.onclick=()=>{
     travelTo(townById(b.dataset.travel));});
@@ -7322,7 +7389,8 @@ function showHelp(fromTitle){
    +"💬 <b>Toca a una persona</b>, un letrero, una puerta, un objeto brillante, un árbol o el agua y Pollito caminará hasta ahí para hablar, entrar o decirte qué es <b>en español y en inglés</b>. Tocar el suelo vacío no hace nada. De cerca, mira algo y toca el botón de acción (o E): cambia según lo que miras — <b>¡Hablar!</b>, <b>¡Leer!</b>, <b>¡Entrar!</b>, <b>¡Recoger!</b> o <b>¡Mirar!</b><br>"
    +"🌿 En la <b>hierba alta</b> viven criaturas salvajes. ¡Camina por ella!<br>"
    +"🕐 La isla vive en <b>tu hora</b>: amanecer, día, atardecer y noche con luciérnagas. Los relojes de las casas marcan tu hora de verdad. ¿Prefieres otra luz? En <b>Pausa</b> puedes elegir <b>siempre de día</b> o <b>siempre de noche</b>.<br>"
-   +"🛤️ La isla es enorme y está cerrada por <b>setos, rocas y ríos</b>: busca los <b>pasos con flores</b>, cruza los ríos por los <b>puentes</b> o los <b>vados</b>, y bajo las montañas hay <b>túneles</b> con criaturas de la oscuridad. Cada camino tiene un <b>sendero</b> bonito y <b>claros escondidos</b>. En el centro está el <b>Lago Central</b>. ¡Explora!<br>"
+   +"🛤️ La isla es enorme y está cerrada por <b>setos, rocas y ríos</b>: busca los <b>pasos con flores</b>, cruza los ríos por los <b>puentes</b> o los <b>vados</b>, y bajo las montañas hay <b>túneles</b> largos y zigzagueantes, con cristales y criaturas de la oscuridad. La <b>sierra</b> cierra el camino a Pueblo Desierto: el único paso es el <b>Túnel del Lago</b>, y Bruno el minero guarda el centro. Cada camino tiene un <b>sendero</b> bonito y <b>claros escondidos</b>. En el centro está el <b>Lago Central</b>. ¡Explora!<br>"
+   +"❗ Los <b>entrenadores</b> con un <b>!</b> te desafían cuando te acercas: ¡prepárate antes de pasar junto a ellos!<br>"
    +"⚔️ En batalla, tus ataques son <b>palabras en español</b>. Responde bien y el ataque es ¡súper fuerte!<br>"
    +"⭐ Ataque débil (★) = pregunta fácil, con <b>cognados</b>. Ataque fuerte (★★★★) = pregunta difícil. ¡Tú eliges el riesgo! Hay <b>más de 1,000 preguntas distintas</b> entre los cuatro niveles.<br>"
    +"🌽 Para <b>atrapar</b>, responde la pregunta y lanza una bola de maíz. Debilita primero a la criatura.<br>"
@@ -7332,9 +7400,9 @@ function showHelp(fromTitle){
    +"★ Gana las <b>8 medallas</b> de los guardianes de los ocho pueblos. Cada medalla devuelve palabras robadas por <b>El Silencio</b>.<br>"
    +"🌈 Sin medalla, un pueblo está en <b>blanco y negro</b> y su música suena apagada — pero su <b>gente</b> y los <b>objetos brillantes</b> guardan su color. Gana la medalla y todo el <b>color y la música</b> vuelven. 🌫️ La niebla de El Silencio cierra los caminos a pueblos demasiado lejanos: sigue el orden del círculo.<br>"
    +"🏡 Al final… <b>vuelve a casa</b>. El círculo se cierra.<br><br>"
-   +'<span style="color:#5b7a76">Your character is yours: set your name and change your hair, skin and clothes in Pause or at any Centro. Drag anywhere to move (the floating joystick appears under your thumb), or use arrows/WASD. Tap a person, sign, door, sparkling item, tree, or the water and Pollito walks over to talk, enter, or tell you what it is in Spanish and English — tapping empty ground does nothing. Up close, face something and press the action button (or E): it changes with what you face — Talk, Read, Enter, Pick up, or Look. Tall grass hides wild criaturas. The island keeps your local time: dawn, day, dusk, and firefly night, and house clocks show your real time — or pick always day or always night in Pause. The island is huge and closed in by hedges, rocks, and rivers: look for passes marked with flowers, cross rivers by bridges or fords, and tunnels under the mountains hide dark criaturas. Every road has a pretty sendero and hidden clearings, and Lago Central sits in the island\'s heart — explore! '
+   +'<span style="color:#5b7a76">Your character is yours: set your name and change your hair, skin and clothes in Pause or at any Centro. Drag anywhere to move (the floating joystick appears under your thumb), or use arrows/WASD. Tap a person, sign, door, sparkling item, tree, or the water and Pollito walks over to talk, enter, or tell you what it is in Spanish and English — tapping empty ground does nothing. Up close, face something and press the action button (or E): it changes with what you face — Talk, Read, Enter, Pick up, or Look. Tall grass hides wild criaturas. The island keeps your local time: dawn, day, dusk, and firefly night, and house clocks show your real time — or pick always day or always night in Pause. The island is huge and closed in by hedges, rocks, and rivers: look for passes marked with flowers, cross rivers by bridges or fords, and long zigzag tunnels under the mountains hide crystals and dark criaturas. The sierra blocks the road to Desert Town — the Lake Tunnel is the only way through, and Bruno the miner guards its middle. Every road has a pretty sendero and hidden clearings, and Lago Central sits in the island\'s heart — explore! '
    +"Tap outside any text box or menu to close it. Your battle moves are Spanish words — answer right for a super attack, with over 1,000 different questions across four difficulty levels. Answer to throw a maíz ball and catch. "
-   +"Heal free at each Centro — walk into the door to enter, walk over the mat to leave. Houses are visitable too, and sometimes someone inside knows the town's secret. Every town has a problem: lost eggs, a thief monkey, silent bells… Help its people (look for the !), explore its whole territory — sometimes the clue is inside a house — and the gym opens; inside, trainers guard the guardian. Hidden huts on the paths keep big criaturas found nowhere else — help the hut folk and they join you. Win 8 medals to restore the words El Silencio stole. A town without its medal is black-and-white with muffled music — but its people and sparkling items keep their color. Win the medal and all the color and music return. The Silence's mist blocks roads to towns too far ahead, so follow the circle… then come home.</span></div>"
+   +"Trainers with a ! challenge you when you come close — be ready before you pass them! Heal free at each Centro — walk into the door to enter, walk over the mat to leave. Houses are visitable too, and sometimes someone inside knows the town's secret. Every town has a problem: lost eggs, a thief monkey, silent bells… Help its people (look for the !), explore its whole territory — sometimes the clue is inside a house — and the gym opens; inside, trainers guard the guardian. Hidden huts on the paths keep big criaturas found nowhere else — help the hut folk and they join you. Win 8 medals to restore the words El Silencio stole. A town without its medal is black-and-white with muffled music — but its people and sparkling items keep their color. Win the medal and all the color and music return. The Silence's mist blocks roads to towns too far ahead, so follow the circle… then come home.</span></div>"
    +'<button class="bigbtn" onclick="'+(fromTitle?"closePanelToTitle()":"closePanel()")+'">¡Entendido! · Got it!</button>',
    fromTitle?closePanelToTitle:null);
 }
@@ -8029,6 +8097,17 @@ function questObjective(town){
         "Find the "+egg.en+" egg — "+egg.clueEn);}
     if(st===2)return O(npcPos(0),"Lleva los huevos a <b>Abuela Rosa</b>","Take the eggs to Abuela Rosa");}
   if(id==="desierto"){
+    /* the sierra is in the way: point at the tunnel, not through rock */
+    if(st===0&&interior&&interior.kind==="cueva"&&
+       interior.hut==="tunel-del-lago"&&interior.town==="granja")
+      return O({x:interior.W/2,y:1.2},
+        "Cruza el <b>Túnel del Lago</b> hacia Pueblo Desierto",
+        "Cross the Lake Tunnel to Desert Town",true);
+    if(st===0&&!interior&&
+       (S.px-198)*-0.9643+(S.py-324)*-0.2647<-4)
+      return O({x:224,y:339.5},
+        "La sierra cierra el camino: cruza el <b>Túnel del Lago</b> a Pueblo Desierto",
+        "The sierra blocks the road: cross the Lake Tunnel to Desert Town");
     if(st===0)return O(npcPos(0),"Habla con <b>Don Pedro</b> en Pueblo Desierto","Talk to Don Pedro in Desert Town");
     if(st===1)return O(QUEST_SPOTS.oasis,"Llena la cantimplora en el <b>oasis</b> (noreste)","Fill the canteen at the oasis (northeast)");
     if(st===2)return O(npcPos(0),"Lleva el agua a <b>Don Pedro</b> — ¡sin luchar!","Carry the water to Don Pedro — no battling!");}
@@ -8085,7 +8164,7 @@ function questObjective(town){
 }
 
 /* ---------- interiors ---------- */
-const ROOM_SIZES={centro:[13,9],gimnasio:[13,11],casa:[11,8],cabana:[11,8],cueva:[13,22]};
+const ROOM_SIZES={centro:[13,9],gimnasio:[13,11],casa:[11,8],cabana:[11,8],cueva:[23,64]};
 /* Some quests send you inside a casa to talk to someone who knows
    something: la tía Lupita saw the hen hide the eggs, la marinera
    Coral saw the crab drag Alma's shoe, la campanera Petra knows the
@@ -8096,7 +8175,9 @@ const CASA_QUEST={
  playa:{name:"La marinera Coral",flag:"coral",skin:"#8a5a3b",outfit:"#118ab2",hat:"cap"},
  volcan:{name:"La campanera Petra",flag:"petra",skin:"#f2c49b",outfit:"#e9c46a",hat:"bun"}};
 function buildInterior(kind,townId,hutId){
-  const town=townById(townId),[W,H]=ROOM_SIZES[kind];
+  const town=townById(townId);
+  let[W,H]=ROOM_SIZES[kind];
+  if(kind==="cueva"){W=23;H=caveById(hutId).h;}
   const skins=["#f2c49b","#c98a5e","#8a5a3b","#ffe0bd"];
   const people=[],props=[];
   const prop=(x,y,w,h,icon,es,en,bodyEs,bodyEn,draw)=>props.push(
@@ -8135,7 +8216,7 @@ function buildInterior(kind,townId,hutId){
     const ti=TOWNS.indexOf(town);
     people.push({id:"guardian-"+townId,kind:"guardian",name:town.guardian,
       town:townId,x:W/2,y:2.2,skin:skins[ti%4],outfit:town.color,hat:"star"});
-    const spots=[[3.2,5.2],[W-3.2,6.6],[W/2,8.2]];
+    const spots=[[3.2,5.2],[W-3.2,6.6],[W/2,7.4]];
     GYM_TRAINERS[townId].forEach((tr,i)=>{
       people.push({id:"gym-"+townId+"-"+i,kind:"gymTrainer",name:tr[0],
         town:townId,team:tr[1],x:spots[i][0],y:spots[i][1],
@@ -8242,46 +8323,102 @@ function buildInterior(kind,townId,hutId){
       "Una silla junto al fuego. El mejor lugar de la cabaña.",
       "A chair by the fire. The best seat in the hut.","chair");
   }else if(kind==="cueva"){
-    const cv=caveById(hutId),flip=CAVES.indexOf(cv)%2===1;
-    /* winding passage: rock bars with alternating gaps, so the way
-       through zigzags like the old tunnels. South mouth at the
-       bottom, north mouth at the top. */
-    const bars=[[5,flip],[9,!flip],[13,flip],[17,!flip]];
-    for(const [by,gapRight] of bars)
-      prop(gapRight?0.4:4.6,by,gapRight?8.2:8.0,1.15,"🪨","la pared de roca","the rock wall",
-        "Es una pared de roca del túnel. El camino sigue por el hueco, al otro lado.",
-        "It's a rock wall in the tunnel. The way goes through the gap, on the other side.","rockwall");
+    const cv=caveById(hutId),ci=CAVES.indexOf(cv),flip=ci%2===1;
+    /* A real cave to walk through: chambers stacked south to north,
+       rock bars between them with gaps that zigzag left, right and
+       center, stub walls making dead-end alcoves, and crystals and
+       lanterns all the way through — never the whole tunnel on one
+       screen. The trainer stands in the one narrow gap midway, so
+       nobody slips past: beat them and they step aside. South mouth
+       at the bottom, north mouth at the top. */
+    const gapSeq=flip?[18.8,4.2,11.5,4.2,18.8,11.5,18.8,4.2]
+                       :[4.2,18.8,11.5,18.8,4.2,11.5,4.2,18.8];
+    const bars=[];   /* south to north: {y,gx} */
+    for(let y=H-9,i=0;y>6;y-=8,i++)
+      bars.push({y:y,gx:gapSeq[i%gapSeq.length]});
+    const trainerBar=Math.floor(bars.length/2);
+    const rock=(x,y,w)=>prop(x,y,w,1.15,"🪨","la pared de roca","the rock wall",
+      "Es una pared de roca del túnel. El camino sigue por el hueco, al otro lado.",
+      "It's a rock wall in the tunnel. The way goes through the gap, on the other side.","rockwall");
+    const crystal=(x,y,nearExit)=>prop(x,y,1.7,1.1,"💎","los cristales","the crystals",
+      nearExit?"Cristales cerca de la salida. La luz del día los despierta."
+        :"Cristales de la cueva. Brillan con luz propia, como palabras dormidas.",
+      nearExit?"Crystals near the exit. Daylight wakes them."
+        :"Cave crystals. They shine with their own light, like sleeping words.","crystal");
+    const lantern=(x,y)=>prop(x,y,0.9,1.1,"🏮","la linterna","the lantern",
+      "Una linterna del túnel. Su luz dice: «por aquí, viajero».",
+      "A tunnel lantern. Its light says: 'this way, traveler'.","lantern");
+    bars.forEach((bar,i)=>{
+      const gapW=i===trainerBar?1.15:3.4;
+      const gl=bar.gx-gapW/2,gr=bar.gx+gapW/2;
+      if(gl>0.45)rock(0.4,bar.y,gl-0.4);
+      if(gr<W-0.45)rock(gr,bar.y,W-0.4-gr);
+      /* a lantern marks every gap; at the trainer's gap it hangs on
+         the north side, clear of where they step aside. A crystal
+         cluster glows on the other side of the gap, so the crystals
+         run all the way through the cave, not just in the alcoves */
+      lantern(bar.gx+(bar.gx<W/2?2.3:-3.2),
+        i===trainerBar?bar.y-2.8:bar.y+1.7);
+      crystal(bar.gx+(bar.gx<W/2?-3.4:1.9),bar.y+1.7,false);
+    });
+    /* chambers between the bars, south to north */
+    const chambers=[];
+    for(let i=0;i<=bars.length;i++){
+      const yTop=i===bars.length?1.75:bars[i].y+1.15;
+      const yBot=i===0?H:bars[i-1].y;
+      const gapBelow=i===0?W/2:bars[i-1].gx;
+      const gapAbove=i===bars.length?W/2:bars[i].gx;
+      chambers.push({yTop:yTop,yBot:yBot,gapBelow:gapBelow,gapAbove:gapAbove});}
+    const prizeChamber=chambers.length-2;   /* a dead end near the far mouth */
+    chambers.forEach((ch,i)=>{
+      const yMid=(ch.yTop+ch.yBot)/2;
+      if(i===0||i===chambers.length-1){
+        /* mouth chambers: crystals flank the way in and out */
+        crystal(6.0,i===0?H-2.9:2.6,i!==0);
+        crystal(W-7.7,i===0?H-2.9:2.6,i!==0);
+        return;}
+      const routeMid=(ch.gapBelow+ch.gapAbove)/2;
+      const stubLeft=routeMid>W/2||(routeMid===W/2&&(i+ci)%2===0);
+      /* stub wall: a dead-end alcove behind it, off the zigzag route */
+      rock(stubLeft?0.4:W-5.4,yMid-0.55,5.0);
+      const alcoveX=stubLeft?1.1:W-2.8,alcoveY=yMid-2.5;
+      if(i===prizeChamber||i===1){
+        /* sparkling prizes hide in the alcoves, early and late */
+        prop(alcoveX,alcoveY,1.3,1.0,"✨","algo brillante","something sparkling",
+          "Algo brilla entre las rocas…","Something sparkles among the rocks…","caveitem");
+        props[props.length-1].item=i===prizeChamber
+          ?{id:"item-cave-"+cv.id,kind:cv.item.kind,amount:cv.item.amount}
+          :{id:"item-cave2-"+cv.id,kind:ci%2?"balls":"potion",
+            amount:ci%2?2:1};
+      }else crystal(alcoveX,alcoveY,false);
+      crystal(stubLeft?W-2.8:1.1,ch.yBot-2.0,false);
+      if(i%3===1)
+        prop(routeMid>W/2?8.2:12.8,yMid+1.5,2.0,1.25,"💧",
+          "el lago subterráneo","the underground lake",
+          "Un lago subterráneo, quieto y frío. Una gota cae: «plip… plip…».",
+          "An underground lake, still and cold. A drop falls: 'plip… plip…'.","pool");
+      if(i%2===0)
+        prop(stubLeft?6.2:W-7.5,yMid+1.3,1.3,1.4,"🪨",
+          "la estalagmita","the stalagmite",
+          "Es una estalagmita: la cueva la hizo gota a gota, durante mil años.",
+          "It's a stalagmite: the cave made it drop by drop, over a thousand years.","stalagmite");
+    });
+    lantern(W/2+1.9,H-2.9);
+    prop(8.4,H-3.2,1.15,1.0,"🪧","el letrero del túnel","the tunnel sign",
+      "«"+cv.name+"». Al sur: "+townById(cv.a.town).name+". Al norte: "+
+        townById(cv.b.town).name+". El camino zigzaguea entre cristales, y "+
+        cv.trainer+" guarda el paso en el centro. En la oscuridad viven criaturas salvajes.",
+      cv.en+". South: "+townById(cv.a.town).en+". North: "+
+        townById(cv.b.town).en+". The way zigzags between crystals, and "+
+        cv.trainer+" guards the middle. Wild criaturas live in the dark.","cavesign");
+    const tb=bars[trainerBar];
+    const asideX=tb.gx+(tb.gx<W/2?2.6:-2.6),asideY=tb.y+2.1;
+    const beaten=!!S.trainers["cave-"+cv.id];
     people.push({id:"cave-"+cv.id,kind:"caveTrainer",name:cv.trainer,
       town:townId,cave:cv.id,team:cv.team,
-      x:flip?3.4:W-3.4,y:11.2,skin:"#c98a5e",outfit:"#5e5049",hat:"cap"});
-    prop(1.1,19.6,1.7,1.1,"💎","los cristales","the crystals",
-      "Cristales de la cueva. Brillan con luz propia, como palabras dormidas.",
-      "Cave crystals. They shine with their own light, like sleeping words.","crystal");
-    prop(W-2.9,2.6,1.8,1.1,"💎","los cristales","the crystals",
-      "Más cristales, cerca de la salida norte. La luz del día los despierta.",
-      "More crystals, near the north exit. Daylight wakes them.","crystal");
-    prop(flip?W-3.1:1.2,7.2,2.0,1.25,"💧","el lago subterráneo","the underground lake",
-      "Un lago subterráneo, quieto y frío. Una gota cae: «plip… plip…».",
-      "An underground lake, still and cold. A drop falls: 'plip… plip…'.","pool");
-    prop(flip?1.3:W-2.6,15.2,1.4,1.5,"🪨","la estalagmita","the stalagmite",
-      "Es una estalagmita: la cueva la hizo gota a gota, durante mil años.",
-      "It's a stalagmite: the cave made it drop by drop, over a thousand years.","stalagmite");
-    prop(2.2,20.4,0.9,1.1,"🏮","la linterna","the lantern",
-      "Una linterna del túnel. Alguien cuida este camino oscuro.",
-      "A tunnel lantern. Someone looks after this dark road.","lantern");
-    prop(W-3.1,4.2,0.9,1.1,"🏮","la linterna","the lantern",
-      "Otra linterna. Su luz dice: «por aquí, viajero».",
-      "Another lantern. Its light says: 'this way, traveler'.","lantern");
-    prop(W/2-2.6,18.6,1.15,1.0,"🪧","el letrero del túnel","the tunnel sign",
-      "«"+cv.name+"». Al sur: "+townById(cv.a.town).name+". Al norte: "+
-        townById(cv.b.town).name+". En la oscuridad viven criaturas salvajes.",
-      cv.en+". South: "+townById(cv.a.town).en+". North: "+
-        townById(cv.b.town).en+". Wild criaturas live in the dark.","cavesign");
-    /* the sparkling prize, tucked in an alcove off the passage */
-    prop(flip?1.4:W-2.8,11.0,1.3,1.0,"✨","algo brillante","something sparkling",
-      "Algo brilla entre las rocas…","Something sparkles among the rocks…","caveitem");
-    props[props.length-1].item={id:"item-cave-"+cv.id,
-      kind:cv.item.kind,amount:cv.item.amount};
+      x:beaten?asideX:tb.gx,y:beaten?asideY:tb.y+0.55,
+      blockX:tb.gx,blockY:tb.y+0.55,asideX:asideX,asideY:asideY,
+      skin:"#c98a5e",outfit:"#5e5049",hat:"cap"});
   }
   return{kind:kind,town:townId,hut:hutId||null,W:W,H:H,people:people,props:props};
 }
@@ -8293,13 +8430,13 @@ function enterInterior(b){
       es:gate.es+(obj?" Mientras tanto: "+obj.es.replace(/<[^>]+>/g,"")+".":""),
       en:gate.en+(obj?" Meanwhile: "+obj.en+".":"")}]);
     return;}
-  cancelControls();
+  cancelControls();trainerSightGrace(1800);
   if(b.kind==="cueva"){
     const cv=caveById(b.cave);
     interior=buildInterior("cueva",b.town,b.cave);
     interior.rx=cv.a.x+2;interior.ry=cv.a.y+3.55;      /* south mouth */
     interior.rx2=cv.b.x+2;interior.ry2=cv.b.y+3.55;    /* north mouth */
-    S.inside={kind:"cueva",town:b.town,hut:b.cave,
+    S.inside={kind:"cueva",town:b.town,hut:b.cave,v:2,
       rx:interior.rx,ry:interior.ry,rx2:interior.rx2,ry2:interior.ry2};
     if(b.end==="a"){S.px=interior.W/2;S.py=interior.H-0.9;S.dir="up";}
     else{S.px=interior.W/2;S.py=2.6;S.dir="down";}
@@ -8358,7 +8495,7 @@ function exitInterior(which){
   }
   const wasCave=interior.kind==="cueva";
   S.px=dest.x;S.py=dest.y;S.dir="down";
-  interior=null;S.inside=null;
+  interior=null;S.inside=null;trainerSightGrace(1800);
   if(wasCave&&S.qdata.burro&&qStage("montana")===1)
     burroPos=canStand(dest.x+1.7,dest.y+0.5)
       ?{x:dest.x+1.7,y:dest.y+0.5}:{x:dest.x,y:dest.y+1.2};
@@ -8370,9 +8507,24 @@ function restoreInterior(){
   interior=buildInterior(S.inside.kind,S.inside.town,S.inside.hut);
   interior.rx=S.inside.rx;interior.ry=S.inside.ry;
   interior.rx2=S.inside.rx2;interior.ry2=S.inside.ry2;
+  if(interior.kind==="cueva"&&S.inside.v!==2){
+    /* saved inside the old one-screen tunnel: wake at the mouth
+       you came in by, in the long cave that replaced it */
+    const cv=caveById(interior.hut);
+    if(S.inside.town===cv.b.town){S.px=interior.W/2;S.py=2.6;S.dir="down";}
+    else{S.px=interior.W/2;S.py=interior.H-0.9;S.dir="up";}
+    S.inside.v=2;save();
+  }
   if(S.px<0.5||S.px>interior.W-0.5||S.py<1||S.py>interior.H){
     S.px=interior.W/2;S.py=interior.H-0.7;}
-  followerTrail=[];followerPos=null;
+  if(interiorSolid(S.px,S.py)){
+    /* never wake up inside a rock: spiral to the nearest clear spot */
+    outer:for(let r=0.5;r<=6;r+=0.5)
+      for(let k=0;k<16;k++){
+        const a=k/16*Math.PI*2,cx=S.px+Math.cos(a)*r,cy=S.py+Math.sin(a)*r;
+        if(!interiorSolid(cx,cy)){S.px=cx;S.py=cy;break outer;}}
+  }
+  followerTrail=[];followerPos=null;trainerSightGrace(1800);
 }
 function interiorSolid(x,y){
   if(!interior)return false;
@@ -8387,10 +8539,13 @@ function interiorSolid(x,y){
 }
 function interiorView(){
   if(interior.kind==="cueva"){
-    /* the tunnel is taller than the screen: the camera follows you */
-    const tp=clamp(Math.min(VW/(interior.W+1.6),VH/12.5),30,64);
+    /* the cave is far bigger than the screen, both ways: same tile
+       size as outdoors, camera following you through the zigzags */
+    const tp=tilePx();
+    const ox=interior.W*tp<=VW?(VW-interior.W*tp)/2
+      :clamp(VW/2-S.px*tp,VW-(interior.W+0.8)*tp,tp*0.8);
     const oy=clamp(VH/2-S.py*tp,VH-(interior.H+0.8)*tp,tp*1.9);
-    return{tp:tp,ox:(VW-interior.W*tp)/2,oy:oy};}
+    return{tp:tp,ox:ox,oy:oy};}
   const tp=clamp(Math.min(VW/(interior.W+1.6),VH/(interior.H+3.2)),30,76);
   return{tp:tp,ox:(VW-interior.W*tp)/2,oy:(VH-interior.H*tp)/2+tp*0.4};
 }
@@ -8430,7 +8585,7 @@ function casaQuestTalk(p){
     dialogue([{name:p.name,es:"«"+lines.after[0]+"»",en:lines.after[1]}]);
   }
 }
-function talkInteriorPerson(p){
+function talkInteriorPerson(p,spotted){
   const town=townById(p.town);
   if(p.kind==="nurse"){showCentro(town);return;}
   if(p.kind==="patient"){
@@ -8451,9 +8606,9 @@ function talkInteriorPerson(p){
       dialogue([{name:p.name,
         es:"«El túnel es tuyo, viajero. Los cristales cantan bajito… ¿los oyes?»",
         en:"The tunnel is yours, traveler. The crystals sing softly… can you hear them?"}]);return;}
-    dialogue([{name:p.name,
-      es:"«¡Alto! Soy "+p.name+", y cuido el "+cv.name+". Para pasar bajo la montaña, primero luchas conmigo. ¡En la oscuridad, las palabras brillan más!»",
-      en:"Stop! I'm "+p.name+", keeper of the "+cv.en+". To pass under the mountain, you battle me first!"}],
+    dialogue([{name:(spotted?"❗ ":"")+p.name,
+      es:"«"+(spotted?"¡Te vi, viajero! ":"¡Alto! ")+"Soy "+p.name+", y cuido el "+cv.name+". Para pasar bajo la montaña, primero luchas conmigo. ¡En la oscuridad, las palabras brillan más!»",
+      en:(spotted?"I saw you, traveler! ":"Stop! ")+"I'm "+p.name+", keeper of the "+cv.en+". To pass under the mountain, you battle me first!"}],
       ()=>startBattle({kind:"trainer",name:p.name,biome:town.biome,npcId:p.id,
         team:p.team.map(t=>newMon(t[0],t[1]))}));
     return;}
@@ -8461,9 +8616,9 @@ function talkInteriorPerson(p){
     if(S.trainers[p.id]){
       dialogue([{name:p.name,es:"«¡Buena lucha! El guardián te espera al fondo.»",
         en:"Good battle! The guardian waits at the back."}]);return;}
-    dialogue([{name:p.name,
-      es:"«¡Hola, {nombre}! Soy "+p.name+", entrenador/a del gimnasio de "+town.name+". Para llegar a "+town.guardian+", primero luchas conmigo. ¡Mis criaturas saben muchas palabras!»",
-      en:"Hi! I'm "+p.name+", a gym trainer in "+town.en+". To reach "+town.guardian+", you battle me first!"}],
+    dialogue([{name:(spotted?"❗ ":"")+p.name,
+      es:"«"+(spotted?"¡Te vi, {nombre}! ":"¡Hola, {nombre}! ")+"Soy "+p.name+", entrenador/a del gimnasio de "+town.name+". Para llegar a "+town.guardian+", primero luchas conmigo. ¡Mis criaturas saben muchas palabras!»",
+      en:(spotted?"I saw you! ":"Hi! ")+"I'm "+p.name+", a gym trainer in "+town.en+". To reach "+town.guardian+", you battle me first!"}],
       ()=>startBattle({kind:"trainer",name:p.name,biome:town.biome,npcId:p.id,
         team:p.team.map(t=>newMon(t[0],t[1]))}));
     return;}
@@ -8987,17 +9142,20 @@ function drawInterior(){
   const ctx=wctx;ctx.setTransform(DPR,0,0,DPR,0,0);
   const town=townById(interior.town),{tp,ox,oy}=interiorView();
   const W=interior.W,H=interior.H;
+  /* visible tile range: the cave is huge, paint only what shows */
+  const vx0=Math.max(0,Math.floor(-ox/tp)-1),vx1=Math.min(W-1,Math.ceil((VW-ox)/tp)+1);
+  const vy0=Math.max(0,Math.floor(-oy/tp)-1),vy1=Math.min(H-1,Math.ceil((VH-oy)/tp)+1);
   /* dark surround + floor */
   ctx.fillStyle="#241d33";ctx.fillRect(0,0,VW,VH);
   const floorCols={centro:["#fdf3e3","#f7e3c3"],gimnasio:["#f7e8d0","#eed9b8"],
     casa:["#f3e2c8","#e8d0ac"],cabana:["#d8b88a","#c9a876"],
     cueva:["#5e5049","#54463f"]}[interior.kind];
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  for(let y=vy0;y<=vy1;y++)for(let x=vx0;x<=vx1;x++){
     ctx.fillStyle=floorCols[(x+y)%2];
     ctx.fillRect(ox+x*tp,oy+y*tp,tp+1,tp+1);}
   if(interior.kind==="cueva"){
-    /* worn stone: pebbles, cracks, and a paler trodden way */
-    for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    /* worn stone: pebbles and cracks */
+    for(let y=vy0;y<=vy1;y++)for(let x=vx0;x<=vx1;x++){
       const hh=thash(x,y,95);
       if(hh>0.55){ctx.fillStyle=hh>0.82?"rgba(255,240,220,.14)":"rgba(0,0,0,.18)";
         ell(ctx,ox+(x+0.25+hh*0.5)*tp,oy+(y+0.3+((hh*7)%0.5))*tp,tp*0.09,tp*0.055);
@@ -9005,9 +9163,7 @@ function drawInterior(){
       if(hh<0.14){ctx.strokeStyle="rgba(0,0,0,.3)";ctx.lineWidth=1.8;
         ctx.beginPath();ctx.moveTo(ox+(x+0.2)*tp,oy+(y+0.7)*tp);
         ctx.lineTo(ox+(x+0.55)*tp,oy+(y+0.45)*tp);
-        ctx.lineTo(ox+(x+0.85)*tp,oy+(y+0.62)*tp);ctx.stroke();}}
-    ctx.fillStyle="rgba(255,243,200,.07)";
-    rr(ctx,ox+(W/2-1.15)*tp,oy,tp*2.3,H*tp,tp*0.8);ctx.fill();}
+        ctx.lineTo(ox+(x+0.85)*tp,oy+(y+0.62)*tp);ctx.stroke();}}}
   if(interior.kind==="cabana"){ /* wood planks */
     ctx.strokeStyle="rgba(122,74,38,.35)";ctx.lineWidth=2;
     for(let y=1;y<H;y++){ctx.beginPath();ctx.moveTo(ox,oy+y*tp);
@@ -9177,7 +9333,7 @@ function drawInterior(){
   ctx.fillRect(ox+W*tp,oy-tp*0.3,tp*0.3,H*tp+tp*0.6);
   if(interior.kind==="cueva"){
     /* boulder columns squeeze the passage */
-    for(let y=0;y<H;y++)for(const sideX of [ox-tp*0.12,ox+W*tp+tp*0.12]){
+    for(let y=vy0;y<=vy1;y++)for(const sideX of [ox-tp*0.12,ox+W*tp+tp*0.12]){
       ctx.fillStyle=y%2?"#5e5049":"#6e5f5a";
       ell(ctx,sideX,oy+(y+0.5)*tp,tp*0.34,tp*0.52);ctx.fill();
       ctx.fillStyle="rgba(255,255,255,.1)";
@@ -9216,9 +9372,10 @@ function drawInterior(){
   rr(ctx,ox+(W/2+0.58)*tp,oy+(H-0.62)*tp,tp*0.09,tp*1.15,tp*0.04);ctx.fill();
   /* entities sorted by feet */
   const ents=[];
-  for(const pr of interior.props)
+  for(const pr of interior.props){
+    if(pr.x+pr.w<vx0-1||pr.x>vx1+1||pr.y+pr.h<vy0-1||pr.y>vy1+1)continue;
     ents.push({y:pr.y+pr.h,fn:()=>paintInteriorProp(ctx,pr,
-      ox+pr.x*tp,oy+pr.y*tp,pr.w*tp,pr.h*tp,tp,town)});
+      ox+pr.x*tp,oy+pr.y*tp,pr.w*tp,pr.h*tp,tp,town)});}
   if(interior.kind==="cabana"){
     const hut=HUTS[interior.hut];
     if(!S.caught[hut.sp])
@@ -9239,7 +9396,7 @@ function drawInterior(){
       ctx.fillStyle="rgba(255,250,235,.92)";
       rr(ctx,ox+p.x*tp-tw/2,oy+p.y*tp-tp*1.62,tw,tp*0.44,tp*0.2);ctx.fill();
       ctx.fillStyle="#14524e";ctx.fillText(label,ox+p.x*tp,oy+p.y*tp-tp*1.62+tp*0.33);
-      if((p.kind==="gymTrainer"&&!S.trainers[p.id])||
+      if(((p.kind==="gymTrainer"||p.kind==="caveTrainer")&&!S.trainers[p.id])||
          (p.kind==="guardian"&&!S.medallas.includes(p.town)&&gymTrainersLeft(p.town)===0)||
          (p.kind==="casaQuest"&&qStage(p.town)===1&&!S.qdata[CASA_QUEST[p.town].flag])||
          (p.kind==="hutPerson"&&!S.caught[HUTS[p.hut].sp])){
@@ -9623,10 +9780,16 @@ function buildingInfo(b,probe){
   if(b.kind==="cueva"){const cv=caveById(b.cave);
     const other=b.end==="a"?cv.b:cv.a;
     return{icon:"🕳️",es:"el "+cv.name,en:"the "+cv.en,
-      bodyEs:"Es la boca del "+cv.name+". El túnel cruza bajo la montaña hasta "+
-        townById(other.town).name+". Dentro viven criaturas salvajes y un entrenador guarda el paso. Camina hacia la boca para entrar.",
-      bodyEn:"It's the mouth of the "+cv.en+". The tunnel crosses under the mountain to "+
-        townById(other.town).en+". Wild criaturas live inside and a trainer guards the way. Walk into the mouth to enter."};}
+      bodyEs:"Es la boca del "+cv.name+". El túnel zigzaguea bajo la montaña hasta "+
+        townById(other.town).name+
+        (cv.id==="tunel-del-lago"?". Es el único camino: la sierra cierra todo lo demás.":".")+
+        " Dentro hay cristales y criaturas salvajes, y "+cv.trainer+
+        " guarda el paso en el centro. Camina hacia la boca para entrar.",
+      bodyEn:"It's the mouth of the "+cv.en+". The tunnel zigzags under the mountain to "+
+        townById(other.town).en+
+        (cv.id==="tunel-del-lago"?". It is the only way through: the sierra closes everything else.":".")+
+        " Inside are crystals and wild criaturas, and "+cv.trainer+
+        " guards the middle. Walk into the mouth to enter."};}
   if(b.kind==="cabana"){const hut=HUTS[b.hut];
     return{icon:"🏚️",es:"la cabaña",en:"the hut",
       bodyEs:"Es la cabaña de "+hut.person+", lejos del pueblo. Algo grande y especial vive aquí… Camina por la puerta para entrar.",
@@ -9806,7 +9969,7 @@ function townSignTalk(t){
     +(townRestored(t.id)?" · ★ "+t.medalla+" ganada":" · Medalla: "+t.medalla)}]);
 }
 function enterBuilding(b){enterInterior(b);}
-function talkTo(n){
+function talkTo(n,spotted){
   /* nobody battles or chats across El Silencio's mist */
   if(mistBlockedAt(n.x,n.y)){unreachableToast({x:n.x,y:n.y});return;}
   if(n.kind==="profesora"){
@@ -9829,8 +9992,9 @@ function talkTo(n){
   if(n.kind==="trainer"){
     if(S.trainers[n.id]){dialogue([{name:n.name,
       es:"«¡Buena lucha! Tus palabras son fuertes.»",en:"Good battle! Your words are strong."}]);return;}
-    dialogue([{name:n.name,es:"«¡Hola, {nombre}! Soy "+n.name+". ¿Luchamos? ¡Mis criaturas saben muchas palabras!»",
-      en:"Hi, {nombre}! I'm "+n.name+". Battle? My criaturas know lots of words!"}],
+    dialogue([{name:(spotted?"❗ ":"")+n.name,
+      es:"«"+(spotted?"¡Te vi, {nombre}! ":"¡Hola, {nombre}! ")+"Soy "+n.name+". ¿Luchamos? ¡Mis criaturas saben muchas palabras!»",
+      en:(spotted?"I saw you, {nombre}! ":"Hi, {nombre}! ")+"I'm "+n.name+". Battle? My criaturas know lots of words!"}],
       ()=>startBattle({kind:"trainer",name:n.name,
         team:n.team.map(t=>newMon(t[0],scaledLv(t[1]))),
         npcId:n.id,biome:nearestTown(S.px,S.py).biome}));
@@ -9912,6 +10076,38 @@ function cancelFloatingJoy(){worldPointer=null;joyVec={x:0,y:0};
 function cancelControls(){walkPlan=null;cancelFloatingJoy();}
 function faceToward(x,y){const dx=x-S.px,dy=y-S.py;
   S.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?"left":"right"):(dy<0?"up":"down");}
+/* Trainers challenge you when you step into their sight radius —
+   route, gym and tunnel trainers alike (the ! over their head is
+   the warning). A short grace after entering a building, leaving
+   one, finishing a battle or closing a menu keeps the challenge
+   fair: nobody jumps you the instant you appear. Guardians still
+   wait to be spoken to — their battle is a story moment. */
+let sightGraceUntil=0;
+function trainerSightGrace(ms){
+  sightGraceUntil=Math.max(sightGraceUntil,performance.now()+ms);}
+function updateTrainerSight(){
+  if(mode!=="world"||inputBlocked||!S||!S.flags.introDone)return;
+  if(performance.now()<sightGraceUntil)return;
+  if(!S.team.some(m=>m.hp>0))return;
+  if(interior){
+    for(const p of interior.people){
+      if(p.kind!=="gymTrainer"&&p.kind!=="caveTrainer")continue;
+      if(S.trainers[p.id])continue;
+      const radius=p.kind==="caveTrainer"?3.4:2.8;
+      if(Math.hypot(p.x-S.px,p.y-S.py)<=radius){
+        cancelControls();faceToward(p.x,p.y);sfx("encounter");
+        talkInteriorPerson(p,true);return;}
+    }
+    return;
+  }
+  for(const n of npcs){
+    if(n.kind!=="trainer"||S.trainers[n.id]||!npcVisible(n))continue;
+    if(mistBlockedAt(n.x,n.y))continue;
+    if(Math.hypot(n.x-S.px,n.y-S.py)<=3.6){
+      cancelControls();faceToward(n.x,n.y);sfx("encounter");
+      talkTo(n,true);return;}
+  }
+}
 window.addEventListener("keydown",e=>{
   if(e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA"))return;
   if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();
@@ -10098,23 +10294,71 @@ function buildWalkPlan(c){
   }
   return null;
 }
+/* Walk-to inside a room — in the long caves this is a real BFS
+   through the zigzags, so tapping Bruno, a crystal or the far
+   mouth routes you around the rock bars instead of into them. */
+function interiorPath(face,range){
+  const cell=0.5,nx=Math.ceil(interior.W/cell),ny=Math.ceil(interior.H/cell);
+  const passPoint=(x,y)=>{
+    if(interiorSolid(x,y))return false;
+    return !interior.people.some(p=>
+      Math.hypot(p.x-x,p.y-y)<0.62&&Math.hypot(p.x-S.px,p.y-S.py)>=0.62);};
+  const passCell=(i,j)=>i>=0&&j>=0&&i<nx&&j<ny&&
+    passPoint((i+0.5)*cell,(j+0.5)*cell);
+  const si=clamp(Math.floor(S.px/cell),0,nx-1),
+        sj=clamp(Math.floor(S.py/cell),0,ny-1);
+  const dist=new Int32Array(nx*ny).fill(-1),prev=new Int32Array(nx*ny).fill(-1);
+  const queue=[sj*nx+si];dist[sj*nx+si]=0;
+  for(let head=0;head<queue.length;head++){
+    const cur=queue[head],ci=cur%nx,cj=(cur/nx)|0;
+    for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1]]){
+      const ni=ci+di,nj=cj+dj;
+      if(!passCell(ni,nj)||dist[nj*nx+ni]>=0)continue;
+      dist[nj*nx+ni]=dist[cur]+1;prev[nj*nx+ni]=cur;queue.push(nj*nx+ni);}}
+  let best=null,bestD=1e9,bestCell=-1;
+  for(const g of ringPoints(face.x,face.y,range-0.15,12,0)){
+    if(!passPoint(g.x,g.y))continue;
+    const gi=clamp(Math.floor(g.x/cell),0,nx-1),
+          gj=clamp(Math.floor(g.y/cell),0,ny-1);
+    for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){
+      const ni=gi+di,nj=gj+dj;
+      if(ni<0||nj<0||ni>=nx||nj>=ny)continue;
+      const d=dist[nj*nx+ni];
+      if(d>=0&&d<bestD){bestD=d;best=g;bestCell=nj*nx+ni;}}}
+  if(!best)return null;
+  const cells=[];
+  for(let cur=bestCell;cur>=0;cur=prev[cur])
+    cells.push({x:(cur%nx+0.5)*cell,y:(((cur/nx)|0)+0.5)*cell});
+  cells.reverse();cells.push(best);
+  /* shortcut with line-of-sight so the walk looks natural */
+  const clearSeg=(a,b)=>{
+    const d=Math.hypot(b.x-a.x,b.y-a.y),steps=Math.max(1,Math.ceil(d/0.11));
+    for(let i=0;i<=steps;i++){const t=i/steps;
+      if(!passPoint(lerp(a.x,b.x,t),lerp(a.y,b.y,t)))return false;}
+    return true;};
+  const pts=[];let from={x:S.px,y:S.py},idx=0;
+  while(idx<cells.length){
+    let j=cells.length-1;
+    while(j>idx&&!clearSeg(from,cells[j]))j--;
+    pts.push(cells[j]);from=cells[j];idx=j+1;}
+  return pts.length?pts:[best];
+}
 function startWalkTo(c){
   if(interior){
     let face,action,range=1.25;
     if(c.kind==="inNpc"){face={x:c.p.x,y:c.p.y};action=()=>talkInteriorPerson(c.p);}
     else if(c.kind==="inProp"){face={x:c.pr.x+c.pr.w/2,y:c.pr.y+c.pr.h/2};
-      action=()=>inspectSay(c.pr);range=1.6;}
-    else{face={x:interior.W/2,y:interior.H+0.2};action=()=>exitInterior();range=1.1;}
-    let goal=null,gd=1e9;
-    for(const g of ringPoints(face.x,face.y,range-0.15,10,0)){
-      if(interiorSolid(g.x,g.y))continue;
-      if(interior.people.some(p=>Math.hypot(p.x-g.x,p.y-g.y)<0.62))continue;
-      const d=Math.hypot(g.x-S.px,g.y-S.py);if(d<gd){gd=d;goal=g;}}
-    if(!goal)goal={x:S.px,y:S.py};
+      action=c.pr.item?()=>inspectItem(c.pr.item):()=>inspectSay(c.pr);range=1.6;}
+    else if(c.kind==="inDoorN"){face={x:interior.W/2,y:0.9};
+      action=()=>exitInterior("norte");range=1.1;}
+    else{face={x:interior.W/2,y:interior.H+0.2};
+      action=()=>exitInterior(interior.kind==="cueva"?"sur":undefined);range=1.1;}
+    const pts=interiorPath(face,range);
+    if(!pts){unreachableToast(face);return;}
     walkPlan={kind:"interior",label:"",face:face,faceRange:range,action:action,
-      points:[goal],i:0,retry:null,replans:0,
-      deadline:performance.now()+6000,checkT:performance.now(),
-      checkX:S.px,checkY:S.py};
+      points:pts,i:0,retry:null,replans:0,
+      deadline:performance.now()+clamp(pathLength(pts)/3.6+5,6,32)*1000,
+      checkT:performance.now(),checkX:S.px,checkY:S.py};
     hideControlHint();sfx("blip");return;
   }
   const plan=buildWalkPlan(c);
@@ -10155,6 +10399,8 @@ function tapInteractable(clientX,clientY){
         considerI({kind:"inProp",pr:pr},1.4);}
     if(Math.abs(wx-interior.W/2)<1&&wy>interior.H-1.1)
       considerI({kind:"inDoor"},1.2);
+    if(interior.kind==="cueva"&&Math.abs(wx-interior.W/2)<1.2&&wy<2.2)
+      considerI({kind:"inDoorN"},1.2);
     return best?best.cand:null;
   }
   const tp=tilePx(),wx=(clientX+camX)/tp,wy=(clientY+camY)/tp;
@@ -10324,13 +10570,14 @@ function updatePlayer(dt){
     if(interior.kind==="cueva"&&S.py<1.3&&Math.abs(S.px-interior.W/2)<0.9){
       exitInterior("norte");return;}
     S.py=clamp(S.py,interior.kind==="cueva"?0.95:1.75,interior.H+0.15);
-    /* criaturas live in the tunnel dark, away from the mouths */
+    /* criaturas live in the tunnel dark, away from the mouths —
+       a gentle rate for a long walk: a battle or two per crossing */
     if(interior.kind==="cueva"&&S.flags.introDone){
       const tk2=Math.floor(S.px)+","+Math.floor(S.py);
       if(tk2!==lastTileKey){lastTileKey=tk2;
         if(encounterCooldown>0)encounterCooldown--;
-        else if(S.py>3.4&&S.py<interior.H-3.4&&Math.random()<0.035){
-          encounterCooldown=18;
+        else if(S.py>3.4&&S.py<interior.H-3.4&&Math.random()<0.02){
+          encounterCooldown=22;
           const cv=caveById(interior.hut);
           startWildBattle(choice(cv.wild),
             scaledLv(townById(interior.town).lv+4),townById(interior.town).biome);}}}
@@ -10501,7 +10748,7 @@ function fleeChance(p,e,attempts){
    Attack power picks the tier (moveTier); catching scales with the
    wild criatura's level (catchTier). */
 async function startWildBattle(spId,lv,biome){
-  if(mode!=="world"||interior)return;
+  if(mode!=="world"||(interior&&interior.kind!=="cueva"))return;
   if(qStage("desierto")===2){qSet("desierto",1);
     setTimeout(()=>toast("💧 ¡El agua se derramó!","The water spilled! Refill at the oasis."),900);}
   cancelControls();
@@ -11059,7 +11306,14 @@ async function winBattle(){
   let reward=0,after=null;
   if(B.kind==="wild"){reward=irnd(8,18);S.semillas+=reward;}
   else if(B.kind==="trainer"){reward=35+B.enemy.lv*2;S.semillas+=reward;
-    if(B.npcId)S.trainers[B.npcId]=1;}
+    if(B.npcId)S.trainers[B.npcId]=1;
+    /* a beaten tunnel trainer steps out of the narrow gap */
+    if(interior&&interior.kind==="cueva"){
+      const keeper=interior.people.find(p=>p.id===B.npcId);
+      if(keeper&&keeper.asideX!==undefined)after=()=>{
+        keeper.x=keeper.asideX;keeper.y=keeper.asideY;
+        toast("🕳️ "+keeper.name+" se aparta del paso",
+          keeper.name+" steps aside — the way through is open!");};}}
   else if(B.kind==="guardian"){
     const town=townById(B.town);reward=80+town.lv*3;S.semillas+=reward;
     const first=!S.medallas.includes(town.id);
@@ -11086,7 +11340,7 @@ async function loseBattle(){
   S.px=town.x-4.5;S.py=town.y-0.2;S.dir="down";
   S.team.forEach(m=>m.hp=maxHp(m));
   S.semillas=Math.max(0,S.semillas-Math.floor(S.semillas*0.1));
-  followerTrail=[];camX=0;camY=0;save();
+  followerTrail=[];camX=0;camY=0;save();trainerSightGrace(1800);
   endBattle();
   dialogue([{name:"Centro ✚",es:"«Descansa, {nombre}. Tu equipo está curado. ¡Inténtalo otra vez!»",
     en:"Rest, {nombre}. Your team is healed. Try again!"}]);
@@ -11094,7 +11348,7 @@ async function loseBattle(){
 async function finishBattle(after){
   /* level-up + evolution announcements */
   const ups=B.xpQueue.slice(),evos=B.evoQueue.slice();
-  endBattle();
+  endBattle();trainerSightGrace(1800);
   for(const u of ups){
     sfx("level");
     await new Promise(res=>dialogue([{name:"⭐ ¡Nivel "+u.lv+"!",
@@ -11905,7 +12159,7 @@ function loop(now){
   updateColorState();
   if(mode==="title")drawTitle();
   else if(mode==="battle")drawBattle();
-  else{updatePlayer(dt);updateFollower(dt);updateQuestWorld(dt);
+  else{updatePlayer(dt);updateTrainerSight();updateFollower(dt);updateQuestWorld(dt);
     updateGrassInteraction(dt);
     if(now-lastLabelT>140){lastLabelT=now;updateInteractLabel();}
     if(now-lastHudT>15000){lastHudT=now;updateHUD();}
@@ -11963,8 +12217,12 @@ function init(){
     hero:()=>S.hero,playerLook,drawPerson,
     questProps,questObjective,currentObjective,enterBuilding,exitInterior,CAVES,questSpotPoints,
     talkTo,talkInteriorPerson,hutTalk,HUTS,GYM_TRAINERS,
-    interior:()=>interior?{kind:interior.kind,town:interior.town,
-      people:interior.people.map(p=>p.name)}:null,
+    buildInterior,interiorSolid,interiorPath,startWalkTo,updateTrainerSight,
+    nearestTown,trainerSightGrace,
+    interior:()=>interior?{kind:interior.kind,town:interior.town,hut:interior.hut,
+      W:interior.W,H:interior.H,props:interior.props.length,
+      people:interior.people.map(p=>({name:p.name,kind:p.kind,
+        x:+p.x.toFixed(2),y:+p.y.toFixed(2)}))}:null,
     facing:()=>{const t=facingTarget();
       return{kind:t.kind,label:t.label,verb:t.verbEs,
         score:+t.score.toFixed(2)};},
