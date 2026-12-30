@@ -1947,7 +1947,8 @@ const HERO_BOTTOM_COLORS=["#33526b","#263238","#7a4a26","#e63946","#3fae4a",
 const HERO_GENDERS=[["nino","👦 Niño","Boy"],["nina","👧 Niña","Girl"],
   ["neutral","🌈 Neutral","Neutral"]];
 const HERO_HAIR_STYLES=[["corto","Corto","Short"],["largo","Largo","Long"],
-  ["coleta","Coleta","Ponytail"],["mono","Moño","Bun"],["rizado","Rizado","Curly"],
+  ["ondulado","Ondulado","Wavy"],["rizado","Rizado","Curly"],
+  ["coleta","Coleta","Ponytail"],["mono","Moño","Bun"],
   ["trenzas","Trenzas","Braids"],["gorra","Gorra","Cap"]];
 const HERO_HATS=[["ninguno","🚫 Sin sombrero","No hat"],["gorra","🧢 Gorra","Cap"],
   ["sombrero","👒 Sombrero","Sun hat"],["gorro","🧶 Gorro","Beanie"],
@@ -5209,7 +5210,7 @@ function isSolid(x,y){
 function canStand(x,y){const r=0.32;
   return !isSolid(x-r,y-r)&&!isSolid(x+r,y-r)&&!isSolid(x-r,y+r)&&!isSolid(x+r,y+r);}
 let rocoSpawned=false;   /* Roco steps onto the shore at push-off */
-let ridingBike=false,bikeSpin=0;   /* session only: reload starts on foot */
+let ridingBike=false,bikeSpin=0,pedalPhase=0;   /* session only: reload starts on foot */
 let fishingState=null;   /* {tx,ty,phase,biteAt,endsAt} while casting */
 function npcVisible(n){
   if(n.kind==="silencio"||n.kind==="sombra")
@@ -6233,7 +6234,50 @@ function drawPerson(ctx,x,y,tp,o,t){
   /* long hair / ponytail fall behind the body */
   if(style==="largo"||style==="trenzas"){
     ctx.fillStyle=grad(ctx,0,-tp*0.4,tp*0.85,shade(hair,22),shade(hair,-24));
-    rr(ctx,-tp*0.36,-tp*0.96,tp*0.72,tp*1.14,tp*0.3);ctx.fill();}
+    rr(ctx,-tp*0.36,-tp*0.96,tp*0.72,tp*1.14,tp*0.3);ctx.fill();
+    /* strand lines so the back panel reads as hair, not a cape */
+    ctx.strokeStyle=shade(hair,-32);ctx.lineWidth=tp*0.026;ctx.lineCap="round";
+    ctx.globalAlpha=0.55;
+    [-0.22,0,0.22].forEach(o2=>{ctx.beginPath();
+      ctx.moveTo(o2*tp,-tp*0.9);
+      ctx.quadraticCurveTo(o2*tp*1.15,-tp*0.35,o2*tp*0.95,tp*0.1);
+      ctx.stroke();});
+    ctx.globalAlpha=1;}
+  if(style==="ondulado"){
+    /* wavy: a scalloped mass behind the shoulders — each side
+       bulges and pinches in S-curves, ends in soft points at
+       different heights, never the straight panel of largo and
+       never the round puffs of rizado */
+    ctx.fillStyle=grad(ctx,0,-tp*0.4,tp*0.85,shade(hair,22),shade(hair,-24));
+    ctx.beginPath();
+    ctx.moveTo(-tp*0.3,-tp*0.92);
+    ctx.quadraticCurveTo(-tp*0.45,-tp*0.7,-tp*0.34,-tp*0.52);
+    ctx.quadraticCurveTo(-tp*0.47,-tp*0.34,-tp*0.35,-tp*0.16);
+    ctx.quadraticCurveTo(-tp*0.46,tp*0.02,-tp*0.32,tp*0.22);
+    ctx.quadraticCurveTo(-tp*0.2,tp*0.1,-tp*0.12,tp*0.26);
+    ctx.quadraticCurveTo(0,tp*0.13,tp*0.12,tp*0.26);
+    ctx.quadraticCurveTo(tp*0.2,tp*0.1,tp*0.32,tp*0.22);
+    ctx.quadraticCurveTo(tp*0.46,tp*0.02,tp*0.35,-tp*0.16);
+    ctx.quadraticCurveTo(tp*0.47,-tp*0.34,tp*0.34,-tp*0.52);
+    ctx.quadraticCurveTo(tp*0.45,-tp*0.7,tp*0.3,-tp*0.92);
+    ctx.quadraticCurveTo(0,-tp*1.05,-tp*0.3,-tp*0.92);
+    ctx.closePath();ctx.fill();
+    /* wavy strand lines following the same S-curves */
+    ctx.lineCap="round";
+    [-0.2,0,0.2].forEach((o2,i)=>{
+      ctx.strokeStyle=shade(hair,-32);ctx.lineWidth=tp*0.026;
+      ctx.globalAlpha=0.5;
+      ctx.beginPath();ctx.moveTo(o2*tp,-tp*0.9);
+      ctx.quadraticCurveTo((o2+0.07)*tp,-tp*0.62,(o2-0.05)*tp,-tp*0.38);
+      ctx.quadraticCurveTo((o2+0.07)*tp,-tp*0.14,o2*tp,tp*0.14);
+      ctx.stroke();
+      ctx.strokeStyle=shade(hair,40);ctx.lineWidth=tp*0.02;
+      ctx.globalAlpha=0.45;
+      ctx.beginPath();ctx.moveTo((o2+0.045)*tp,-tp*0.88);
+      ctx.quadraticCurveTo((o2+0.11)*tp,-tp*0.6,(o2-0.01)*tp,-tp*0.36);
+      ctx.quadraticCurveTo((o2+0.11)*tp,-tp*0.12,(o2+0.045)*tp,tp*0.1);
+      ctx.stroke();});
+    ctx.globalAlpha=1;}
   if(style==="coleta"){
     const side=o.dir==="left"?1:-1;
     ctx.fillStyle=grad(ctx,side*tp*0.3,-tp*0.6,tp*0.6,shade(hair,22),shade(hair,-24));
@@ -6501,14 +6545,56 @@ function drawPerson(ctx,x,y,tp,o,t){
   else if(style==="rizado"){
     ctx.fillStyle=hairGrad;
     [[-0.25,-0.85,0.13],[-0.1,-0.94,0.16],[0.08,-0.96,0.16],[0.25,-0.85,0.13],
-     [-0.31,-0.7,0.11],[0.31,-0.7,0.11],[0,-0.91,0.16]].forEach(c=>{
+     [-0.31,-0.7,0.11],[0.31,-0.7,0.11],[0,-0.91,0.16],
+     [-0.3,-0.53,0.09],[0.3,-0.53,0.09]].forEach(c=>{
       ell(ctx,c[0]*tp,c[1]*tp,c[2]*tp,c[2]*tp);ctx.fill();});}
   else if(style==="largo"){
     hairCap();
     ctx.fillStyle=hairGrad;
     rr(ctx,-tp*0.37,-tp*0.86,tp*0.13,tp*0.7,tp*0.06);ctx.fill();
     rr(ctx,tp*0.24,-tp*0.86,tp*0.13,tp*0.7,tp*0.06);ctx.fill();
+    /* tapered points instead of square-cut ends */
+    ell(ctx,-tp*0.305,-tp*0.14,tp*0.055,tp*0.09);ctx.fill();
+    ell(ctx,tp*0.305,-tp*0.14,tp*0.055,tp*0.09);ctx.fill();
     if(o.dir==="up"){ell(ctx,0,-tp*0.7,tp*0.31,tp*0.3);ctx.fill();}}
+  else if(style==="ondulado"){
+    /* wavy: soft scalloped hairline, then a thick S-curve lock
+       down each side past the shoulders with a shine line riding
+       the wave — loose waves, not straight, not curls */
+    hairCap();
+    ctx.fillStyle=hairGrad;
+    [[-0.18,-0.845],[0,-0.875],[0.18,-0.845]].forEach(c=>{
+      ell(ctx,c[0]*tp,c[1]*tp,tp*0.135,tp*0.075);ctx.fill();});
+    ctx.lineCap="round";
+    [-1,1].forEach(sd=>{
+      const lock=(inset)=>{ctx.beginPath();
+        ctx.moveTo(sd*(tp*0.3-inset),-tp*0.84);
+        ctx.quadraticCurveTo(sd*(tp*0.41-inset),-tp*0.66,sd*(tp*0.32-inset),-tp*0.5);
+        ctx.quadraticCurveTo(sd*(tp*0.42-inset),-tp*0.34,sd*(tp*0.33-inset),-tp*0.18);
+        ctx.quadraticCurveTo(sd*(tp*0.41-inset),-tp*0.04,sd*(tp*0.31-inset),tp*0.12);
+        ctx.stroke();};
+      ctx.strokeStyle=hairGrad;ctx.lineWidth=tp*0.15;lock(0);
+      ctx.strokeStyle=shade(hair,42);ctx.lineWidth=tp*0.04;
+      ctx.globalAlpha=0.5;lock(tp*0.035);ctx.globalAlpha=1;});
+    if(o.dir==="up"){
+      /* from behind the whole head is waves running down the back */
+      ctx.fillStyle=hairGrad;
+      ell(ctx,0,-tp*0.7,tp*0.31,tp*0.3);ctx.fill();
+      ctx.lineCap="round";
+      [-0.17,0,0.17].forEach(o2=>{
+        ctx.strokeStyle=shade(hair,-32);ctx.lineWidth=tp*0.028;
+        ctx.globalAlpha=0.55;
+        ctx.beginPath();ctx.moveTo(o2*tp,-tp*0.94);
+        ctx.quadraticCurveTo((o2+0.07)*tp,-tp*0.66,(o2-0.05)*tp,-tp*0.42);
+        ctx.quadraticCurveTo((o2+0.06)*tp,-tp*0.18,o2*tp,tp*0.08);
+        ctx.stroke();
+        ctx.strokeStyle=shade(hair,40);ctx.lineWidth=tp*0.02;
+        ctx.globalAlpha=0.45;
+        ctx.beginPath();ctx.moveTo((o2+0.045)*tp,-tp*0.92);
+        ctx.quadraticCurveTo((o2+0.11)*tp,-tp*0.64,(o2-0.01)*tp,-tp*0.4);
+        ctx.quadraticCurveTo((o2+0.1)*tp,-tp*0.16,(o2+0.045)*tp,tp*0.04);
+        ctx.stroke();});
+      ctx.globalAlpha=1;}}
   else if(style==="coleta"){
     hairCap();
     ctx.fillStyle="#e63946";
@@ -6538,7 +6624,7 @@ function drawPerson(ctx,x,y,tp,o,t){
      mass fills the head under any hat down to the nape (length by
      style); from the side, a back patch shows under the hat; from
      the front, a fringe peeks under the brim */
-  if(o.dir==="up"&&style!=="largo"&&style!=="trenzas"){
+  if(o.dir==="up"&&style!=="largo"&&style!=="trenzas"&&style!=="ondulado"){
     const nape=style==="corto"?-tp*0.5:style==="rizado"?-tp*0.44:-tp*0.42;
     ctx.fillStyle=hairGrad;
     ctx.beginPath();
@@ -6560,7 +6646,8 @@ function drawPerson(ctx,x,y,tp,o,t){
       ctx.fillStyle=hairGrad;ell(ctx,0,-tp*1.02,tp*0.13,tp*0.13);ctx.fill();
       ctx.fillStyle="#ff8fab";ell(ctx,tp*0.1,-tp*1.06,tp*0.06,tp*0.06);ctx.fill();}
   }
-  if(hatOn&&style!=="largo"&&style!=="trenzas"&&style!=="rizado"){
+  if(hatOn&&style!=="largo"&&style!=="trenzas"&&style!=="rizado"
+     &&style!=="ondulado"){
     ctx.fillStyle=hairGrad;
     if(o.dir==="left"||o.dir==="right"){
       /* back-of-head hair under the hat, length by style: corto
@@ -7314,7 +7401,9 @@ function drawRipples(ctx,x,y,tp,phase){
 function drawBikeRider(ctx,x,y,tp){
   const side=S.dir==="left"||S.dir==="right";
   const flip=S.dir==="left"?-1:1;
-  const pa=bikeSpin*1.6; /* pedal phase: feet and pegs share it */
+  const pa=pedalPhase; /* pedal phase: feet and pegs share it, geared
+     to ground actually covered (see movement) so the cadence stays
+     a calm ~1.5 turns a second at full speed instead of a blur */
   const bob=Math.abs(Math.sin(pa))*tp*0.025;
   ctx.fillStyle="rgba(20,50,40,.3)";
   ell(ctx,x,y+tp*0.5,tp*(side?0.62:0.34),tp*0.11);ctx.fill();
@@ -7553,21 +7642,46 @@ function drawAmbient(ctx,tp,x0,x1,y0,y1){
   const dayPh=localDayPhase();
   const biome=nearestTown(S.px,S.py).biome;
   if(dayPh.dark<0.45){
-    /* birds circling high over the road */
-    for(let i=0;i<3;i++){
-      const a=gameT*0.14+i*2.2,r=tp*(4.5+i*1.6);
-      const bx=S.px*tp-camX+Math.cos(a)*r;
-      const by=S.py*tp-camY-tp*3.4+Math.sin(a)*r*0.32
-        +Math.sin(gameT*2+i)*tp*0.15;
-      if(bx<-30||bx>VW+30||by<-30||by>VH+30)continue;
-      const flap=Math.sin(gameT*9+i*2)*tp*0.11;
-      ctx.strokeStyle="rgba(38,50,56,.75)";ctx.lineWidth=tp*0.045;
-      ctx.lineCap="round";
-      ctx.beginPath();
-      ctx.moveTo(bx-tp*0.26,by-flap);
-      ctx.quadraticCurveTo(bx-tp*0.1,by+tp*0.05,bx,by);
-      ctx.quadraticCurveTo(bx+tp*0.1,by+tp*0.05,bx+tp*0.26,by-flap);
-      ctx.stroke();}
+    /* Birds belong to places, not to you: each flock circles its
+       own home patch of sky (a fixed spot on the island, hashed
+       from a 30-tile grid — some patches have no flock at all).
+       Ride through and they wheel overhead; keep riding and you
+       leave that flock behind and meet a different one down the
+       road. They never track your twists and turns. */
+    const CELL=30;
+    const ccx=Math.floor(S.px/CELL),ccy=Math.floor(S.py/CELL);
+    for(let gy=ccy-1;gy<=ccy+1;gy++)for(let gx=ccx-1;gx<=ccx+1;gx++){
+      if(thash(gx,gy,401)>0.62)continue; /* empty sky here */
+      const cx=(gx+0.18+thash(gx,gy,402)*0.64)*CELL;
+      const cy=(gy+0.18+thash(gx,gy,403)*0.64)*CELL;
+      const dirSign=thash(gx,gy,404)<0.5?-1:1;
+      const baseR=3.2+thash(gx,gy,405)*2.6;
+      const omega=dirSign*(0.09+thash(gx,gy,406)*0.05);
+      const phase0=thash(gx,gy,407)*Math.PI*2;
+      const count=2+Math.floor(thash(gx,gy,408)*3); /* 2-4 birds */
+      for(let i=0;i<count;i++){
+        /* trailing arc: each bird a little behind and outside
+           the one ahead, the way a loose flock strings out */
+        const a=phase0+gameT*omega-i*0.52*dirSign;
+        const r=baseR+i*0.55;
+        const wx=cx+Math.cos(a)*r;
+        const wy=cy+Math.sin(a)*r*0.55-2.6-i*0.35;
+        const bx=wx*tp-camX;
+        const by=wy*tp-camY+Math.sin(gameT*2+i*1.7+phase0)*tp*0.15;
+        if(bx<-40||bx>VW+40||by<-40||by>VH+40)continue;
+        const s=1-i*0.13; /* farther birds in the string, smaller */
+        const flap=Math.sin(gameT*9+i*2+phase0)*tp*0.11*s;
+        /* gentle bank into the turn, from the bird's own heading */
+        const bank=clamp(Math.cos(a)*dirSign,-1,1)*0.2;
+        ctx.save();ctx.translate(bx,by);ctx.rotate(bank);
+        ctx.strokeStyle="rgba(38,50,56,"+(0.75-i*0.1)+")";
+        ctx.lineWidth=tp*0.045*s;ctx.lineCap="round";
+        ctx.beginPath();
+        ctx.moveTo(-tp*0.26*s,-flap);
+        ctx.quadraticCurveTo(-tp*0.1*s,tp*0.05*s,0,0);
+        ctx.quadraticCurveTo(tp*0.1*s,tp*0.05*s,tp*0.26*s,-flap);
+        ctx.stroke();
+        ctx.restore();}}
     /* butterflies over the flowers */
     for(let i=0;i<4;i++){
       const hh=thash(i,7,302);
@@ -14363,7 +14477,6 @@ function updatePlayer(dt){
   const speed=(swimming?(keys["shift"]?6.6:4.9)
     :ridingBike?11.5
     :(keys["shift"]?9.2:6.6))*dt;   /* longer roads, quicker feet; water is slower */
-  if(ridingBike)bikeSpin+=speed*2.6;
   const startX=S.px,startY=S.py;
   const nx=S.px+vx*speed,ny=S.py+vy*speed;
   if(interior){
@@ -14423,6 +14536,16 @@ function updatePlayer(dt){
     if(mistBlock(S.px,ny))mistBump();
     else if(lagoBlock(S.px,ny))lagoBump();else S.py=ny;}
   S.px=clamp(S.px,1.2,MW-1.2);S.py=clamp(S.py,1.2,MH-1.2);
+  /* wheels and pedals turn with ground actually covered, never
+     with intended speed: bump into a hedge and your feet stop
+     with the bike. Pedals are geared down hard — 0.8 rad per tile
+     is about 1.5 pedal turns a second at full riding speed, a
+     touch calmer than the walking stride, the way gears feel. */
+  if(ridingBike){
+    const covered=Math.hypot(S.px-startX,S.py-startY);
+    bikeSpin+=covered*1.9;
+    pedalPhase+=covered*0.8;
+  }
   /* walk-through doors: step into a building's door tile (south wall,
      center) moving north and you go straight in — no interact press
      needed. The ¡Entrar! label/button still works up close. Edge-
@@ -16195,6 +16318,7 @@ function init(){
     brisa:()=>brisaTalk(),aurora:()=>auroraTalk(),borderObjective,
     canStandSwim,lagoGateAt,enterSwim,exitSwim,playerInWater,swimMon,shineMon,
     living:()=>({bicicleta:!!S.flags.bicicleta,riding:ridingBike,
+      pedalPhase:+pedalPhase.toFixed(3),bikeSpin:+bikeSpin.toFixed(3),
       biciStage:qStage("bicicleta"),shop:BICI_SHOP,cadena:CADENA_POS,
       cana:!!S.flags.cana,peces:S.qdata.peces||0,beto:BETO_POS,
       fishing:fishingState?fishingState.phase:null,
