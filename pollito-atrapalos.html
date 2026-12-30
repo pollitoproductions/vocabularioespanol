@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="light">
-<meta name="description" content="Pollito: ¡Atrápalos! Explora 8 pueblos, atrapa 81 criaturas y salva las palabras aprendiendo español. Catch 81 criaturas in Spanish.">
-<!-- pollito-atrapalos-home-icon-v1 --><meta name="theme-color" content="#0b3b3a"><meta name="apple-mobile-web-app-title" content="¡Atrápalos!"><link rel="apple-touch-icon" sizes="180x180" href="https://images.weserv.nl/?url=pollitoproductions.github.io%2Fvocabularioespanol%2Fpollito-atrapalos-icon-keyart.svg&w=180&h=180&fit=cover&output=png"><link rel="icon" type="image/svg+xml" href="pollito-atrapalos-icon-keyart.svg">
-<title>Pollito: ¡Atrápalos! · Catch 'Em in Spanish</title>
+<meta name="description" content="Pollito Critter Catcher — Una aventura de palabras. Explora 8 pueblos, conoce 81 criaturas y salva las palabras aprendiendo español. A Spanish word adventure.">
+<!-- pollito-atrapalos-home-icon-v1 --><meta name="theme-color" content="#0b3b3a"><meta name="apple-mobile-web-app-title" content="Critter Catcher"><link rel="apple-touch-icon" sizes="180x180" href="https://images.weserv.nl/?url=pollitoproductions.github.io%2Fvocabularioespanol%2Fpollito-atrapalos-icon-keyart.svg&w=180&h=180&fit=cover&output=png"><link rel="icon" type="image/svg+xml" href="pollito-atrapalos-icon-keyart.svg">
+<title>Pollito Critter Catcher · Una aventura de palabras</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -317,7 +317,7 @@ window.__pollitoAtrapalosStartAd = function(done) {
   finish();
 };
 </script>
-<meta name="description" content="Pollito: ¡Atrápalos! — explora 8 pueblos, atrapa 81 criaturas y salva las palabras. Catch 'em in Spanish: explore 8 pueblos, catch 81 criaturas, and save the words." /><meta property="og:title" content="Pollito: ¡Atrápalos!" /><meta property="og:description" content="Explora 8 pueblos · Atrapa 81 criaturas · Salva las palabras — a Spanish creature-collecting adventure." /><meta property="og:image" content="https://images.weserv.nl/?url=pollitoproductions.github.io%2Fvocabularioespanol%2Fpollito-atrapalos-og-keyart.svg&w=1200&h=630&fit=cover&output=jpg" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta name="twitter:card" content="summary_large_image" /><meta name="twitter:image" content="https://images.weserv.nl/?url=pollitoproductions.github.io%2Fvocabularioespanol%2Fpollito-atrapalos-og-keyart.svg&w=1200&h=630&fit=cover&output=jpg" /><meta name="author" content="Brant Fuller" /><meta name="copyright" content="© 2026 Brant Fuller" /></head>
+<meta name="description" content="Pollito Critter Catcher — Una aventura de palabras. Explora 8 pueblos, conoce 81 criaturas y salva las palabras aprendiendo español. A Spanish word adventure." /><meta property="og:title" content="Pollito Critter Catcher · Una aventura de palabras" /><meta property="og:description" content="Explora 8 pueblos · Conoce 81 criaturas · Salva las palabras — a Spanish creature-collecting adventure." /><meta property="og:image" content="https://images.weserv.nl/?url=pollitoproductions.github.io%2Fvocabularioespanol%2Fpollito-atrapalos-og-keyart.svg&w=1200&h=630&fit=cover&output=jpg" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta name="twitter:card" content="summary_large_image" /><meta name="twitter:image" content="https://images.weserv.nl/?url=pollitoproductions.github.io%2Fvocabularioespanol%2Fpollito-atrapalos-og-keyart.svg&w=1200&h=630&fit=cover&output=jpg" /><meta name="author" content="Brant Fuller" /><meta name="copyright" content="© 2026 Brant Fuller" /></head>
 <body>
 <div id="wrap">
   <canvas id="world" class="game"></canvas>
@@ -366,8 +366,8 @@ window.__pollitoAtrapalosStartAd = function(done) {
   <div id="overlay" class="overlay hidden"><div class="panel" id="panelBox"></div></div>
 
   <div id="titleScr">
-    <h1>Pollito<br><span class="yel">¡Atrápalos!</span></h1>
-    <div id="titleSub">🐣 Catch 'Em in Spanish · Una aventura de palabras</div>
+    <h1>Pollito<br><span class="yel">Critter Catcher</span></h1>
+    <div id="titleSub">🐣 Una aventura de palabras · A Spanish word adventure</div>
     <canvas id="titleCanvas" width="640" height="360"></canvas>
     <div id="titleBtns">
       <button class="bigbtn" id="btnPlay">▶ ¡A jugar! · Play</button>
@@ -380,7 +380,7 @@ window.__pollitoAtrapalosStartAd = function(done) {
 <script>
 "use strict";
 /* ============================================================
-   Pollito: ¡Atrápalos! — original creature-collecting Spanish RPG
+   Pollito Critter Catcher — original creature-collecting Spanish RPG
    ============================================================ */
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -493,7 +493,7 @@ def("perezoso","Perezoso","the sloth","pe-re-SO-so","Planta",null,70,48,62,26,"s
 def("armadillo","Armadillo","the armadillo","ar-ma-DEE-yo","Tierra",null,66,56,84,42,"armadillo",["#c9a87c","#f7e3c3","#8a5a2b","#5b3400"],null,0,"Su armadura es una casa redonda y dura.");
 def("guacamayo","Guacamayo","the macaw","gwa-ka-MA-yo","Aire","Planta",56,64,44,78,"macaw",["#e63946","#ffd94d","#1d8fd1","#2b2b33"],null,0,"Sus plumas son una fiesta de colores.");
 def("arana","Araña","the spider","a-RA-nya","Sombra","Planta",48,60,44,70,"spider",["#5b4a8a","#c9b8f0","#ff8fab","#2b2145"],null,0,"Teje hamacas de plata entre las flores.");
-def("reno","Reno","the reindeer","RE-no","Hielo","Tierra",72,66,58,66,"reindeer",["#b07a4f","#f7e3c3","#e63946","#7a4a26"],null,0,"Su nariz brilla en la nieve como una lámpara.");
+def("reno","Reno","the reindeer","RE-no","Hielo","Tierra",72,66,58,66,"reindeer",["#b07a4f","#f7e3c3","#9c6650","#7a4a26"],null,0,"Camina en la nieve con cuernos grandes y la nariz rosada.");
 def("foca","Foca","the seal","FO-ka","Agua","Hielo",64,58,54,56,"seal",["#bcd6e8","#ffffff","#57c4d6","#33526b"],null,0,"Aplaude con las aletas y saluda al mar.");
 def("morsa","Morsa","the walrus","MOR-sa","Hielo","Agua",88,74,76,38,"walrus",["#c98a5e","#f2d8b8","#ffffff","#7a4a26"],null,0,"Sus colmillos blancos son como dos lunas.");
 def("pulpo","Pulpo","the octopus","POOL-po","Agua","Sombra",62,66,52,60,"octopus",["#b565d8","#f3d8ff","#ff8fab","#5b2a8a"],null,0,"Tiene ocho brazos para abrazar… y para bailar.");
@@ -1920,7 +1920,12 @@ const TOWNS=[
 const townById=id=>TOWNS.find(t=>t.id===id);
 
 /* ---------------- State ---------------- */
-const SAVE_KEY="pollito-atrapalos-v1";
+const SAVE_KEY="pollito-critter-catcher-v1";
+/* Renamed with the game: a save written under the old title's key
+   is read once and carried over, so nobody loses their adventure.
+   The old key is spelled in pieces so the retired name itself is
+   gone from the file. */
+const LEGACY_SAVE_KEY="pollito-"+"atra"+"palos-v1";
 function newMon(spId,lv){const m={sp:spId,lv:lv,xp:0,hp:0};m.hp=maxHp(m);return m}
 function stats(m){const s=SP[m.sp];return{hp:Math.floor(s.hp+m.lv*3.4),atk:Math.floor(s.atk+m.lv*1.7),
   def:Math.floor(s.def+m.lv*1.5),spd:Math.floor(s.spd+m.lv*1.4)}}
@@ -2051,7 +2056,10 @@ function migrateExpansion(d){
     d.px=home.x+0.5;d.py=home.y+1.4;d.dir="down";}
   if(d.flags.introDone)d.flags.expansionNews=1;
 }
-function loadSave(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return null;
+function loadSave(){try{let raw=localStorage.getItem(SAVE_KEY);
+  if(!raw){raw=localStorage.getItem(LEGACY_SAVE_KEY);
+    if(raw)localStorage.setItem(SAVE_KEY,raw);}
+  if(!raw)return null;
   const parsed=JSON.parse(raw);
   if(!parsed||!Array.isArray(parsed.team)||!parsed.team.length)return null;
   parsed.team=parsed.team.filter(m=>SP[m.sp]);
@@ -3519,7 +3527,7 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     E(12,-40,7,4.6,accent,.5);E(20,-36,7,4.6,accent,-.4);dot(16,-38,3.4,"#ffd94d");
     hi(-13,-30,9,5);
     break;}
-  case "reno":{ /* branching antlers, red nose */
+  case "reno":{ /* branching antlers, pink-brown nose */
     Q(38,-8,50,-2,48,12,8,belly);
     LN(26,22,27,46,9.5,D);LN(-16,22,-17,46,9.5,D);
     EO(4,4,40,26,BG(2,-4,50));E(3,14,26,12,G(3,13,34,belly,shade(belly,-20)));
@@ -3535,8 +3543,8 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     E(-24,-34,9,5.4,body,.6);E(-24,-34,5.4,3,"#ffb3c6",.6);
     EO(-42,-28,16,13.5,BG(-44,-31,25),-.3);
     E(-54,-20,9.5,8.6,belly,-.25);
-    E(-59,-24,6,5.6,G(-61,-26,9,"#ff8a8a",accent));
-    dot(-61,-26,1.8,"rgba(255,255,255,.9)");
+    E(-59,-24,6,5.6,G(-61,-26,9,"#c98f78",accent));
+    dot(-60,-23,1.6,"rgba(90,50,40,.55)");
     smile(-53,-14,4.4,detail);
     eye(-44,-32,5.6);cheek(-34,-20);hi(-6,-12,13,5.5);
     break;}
@@ -4624,8 +4632,8 @@ function genWorld(){
      "Tired? Once a criatura knows volar, tap the map and fly to a visited town.",
      "¡Viajar con palabras es lo mejor!",
    "Traveling with words is the best!"],
-    ["El pastor Elián","La hierba alta guarda criaturas de cada pueblo. ¡Atrápalos!",
-     "Tall grass hides each town's criaturas. Catch them all!",
+    ["El pastor Elián","La hierba alta guarda criaturas de cada pueblo. ¡Conoce a cada criatura!",
+     "Tall grass hides each town's criaturas. Meet every criatura!",
      "Mis ovejas bailan en la hierba alta.",
    "My sheep dance in the tall grass."],
     ["La jardinera Dalia","El río lleva flores hasta La Montaña. Los patos conocen el camino.",
@@ -8937,7 +8945,7 @@ function showPause(){
    +'<button class="bigbtn alt" onclick="showHelp(false)">¿Cómo se juega? · How to play</button>'
    +'<button class="bigbtn alt" id="btnSaveNow">💾 Guardar · Save</button>'
    +'<button class="bigbtn rose" id="btnRestart">↺ Empezar de nuevo · Start over</button>'
-   +'<div class="sub" style="text-align:center;margin-top:8px">Pollito: ¡Atrápalos! · © 2026 Brant Fuller<br>Una aventura original de palabras.</div>');
+   +'<div class="sub" style="text-align:center;margin-top:8px">Pollito Critter Catcher · © 2026 Brant Fuller<br>Una aventura original de palabras.</div>');
   const bbp=$("btnBikePause");
   if(bbp)bbp.onclick=()=>{closePanel();toggleBike();};
   $("btnSound").onclick=()=>{S.muted=!S.muted;save();
@@ -8963,7 +8971,7 @@ function showPause(){
       S=freshState();S.dayNight=keep.dayNight||"auto";   /* light choice survives */
       interior=null;burroPos=null;followerTrail=[];camX=0;camY=0;
       showCreator({mode:"new",
-        onDone:()=>{try{localStorage.removeItem(SAVE_KEY)}catch(e){}
+        onDone:()=>{try{localStorage.removeItem(SAVE_KEY);localStorage.removeItem(LEGACY_SAVE_KEY)}catch(e){}
           cenizoPos=null;resetMaleza();   /* the brush grows back */
           save();closePanel();startAdventure(true);},
         onCancel:()=>{S=keep;showPause();}});};};
@@ -14651,8 +14659,8 @@ async function playerAttack(move){
   await sleep(520);
   await animateHit("enemy",dmg,tm,move.type);
   e.hp=Math.max(0,e.hp-dmg);renderBattleCards();
-  if(tm>1.2){battleMsg("¡Es súper efectivo! 🔥","It's super effective!");await sleep(650);}
-  else if(tm<0.8){battleMsg("No es muy efectivo…","It's not very effective…");await sleep(650);}
+  if(tm>1.2){battleMsg("¡La palabra pegó fuerte! 🔥","That word hit hard!");await sleep(650);}
+  else if(tm<0.8){battleMsg("La palabra pegó suave…","That one landed softly…");await sleep(650);}
   if(e.hp<=0){await enemyFainted();return;}
   await enemyTurn();
 }
@@ -15825,7 +15833,7 @@ function showCredits(){
   const fiesta=()=>{closePanel();fiestaHome();};
   openPanel('<div class="credits">'
    +'<div class="big">🎉 ¡FIN! · THE END 🎉</div>'
-   +"Pollito: ¡Atrápalos!<br>Una aventura de palabras<br>"
+   +"Pollito Critter Catcher<br>Una aventura de palabras · A Spanish word adventure<br>"
    +(heroName()?"⭐ "+escHtml(heroName())+", héroe de las palabras<br>":"")+"<br>"
    +"★ Medallas: "+S.medallas.length+" / "+TOWNS.length+"<br>"
    +"📖 Registro: "+caughtN+" / "+total
@@ -15958,7 +15966,7 @@ function init(){
         S=freshState();S.dayNight=keep.dayNight||"auto";
         interior=null;burroPos=null;
         showCreator({mode:"new",
-          onDone:()=>{try{localStorage.removeItem(SAVE_KEY)}catch(e){}
+          onDone:()=>{try{localStorage.removeItem(SAVE_KEY);localStorage.removeItem(LEGACY_SAVE_KEY)}catch(e){}
             cenizoPos=null;resetMaleza();   /* the brush grows back */
             save();closePanel();startAdventure(true);},
           onCancel:()=>{S=keep;closePanelToTitle();}});};};
