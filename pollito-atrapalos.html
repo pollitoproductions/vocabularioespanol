@@ -568,7 +568,13 @@ const REGISTRO_ORDER=Object.keys(SP);
            preterite recognition, word order, listening,
            false friends (best attacks)
    Spanish 1 scope: no subjunctive, no imperfect.
-   Shuffle-bag per tier + last-30 no-repeat window. */
+   Shuffle-bag per tier + last-30 no-repeat window.
+   Audited Dec 30, 2026 (all 1,077): every item has exactly one
+   defensible answer among its three choices — word-order
+   distractors are ungrammatical, not just unusual («La escuela
+   cerca está…» was defensible and is gone), ser/estar items are
+   pinned by context, and exact synonyms never distract each
+   other. Keep new items to that bar. */
 const QPOOLS={1:[],2:[],3:[],4:[]};
 const QBAGS={1:[],2:[],3:[],4:[]};
 const QRECENT=[];               /* keys of last 30 questions asked */
@@ -705,8 +711,8 @@ const VOCAB_CLUES={
  "la celebración":"Es cuando celebras algo bueno, como ganar un partido.",
  "la invitación":"Te la dan para decirte «ven a mi fiesta».",
  "la conversación":"Es cuando dos personas hablan y se escuchan.",
- "la historia":"Cuenta cosas del pasado, o es un cuento que lees.",
- "el arte":"Pinturas, esculturas y dibujos bonitos son ___.",
+ "la historia":"Cuenta cosas del pasado de un país o de una persona.",
+ "el arte":"La pintura y el dibujo son formas de ___.",
  "la clase":"Es la hora con tu profesor, o el grupo de estudiantes.",
  "el número":"Lo usas para contar: uno, dos, tres…",
  "la fiesta":"Hay música, comida y amigos que bailan y ríen.",
@@ -767,7 +773,7 @@ const VOCAB_CLUES={
  "el huevo":"La gallina lo pone; lo comes en el desayuno.",
  "el maíz":"Es amarillo y con él se hacen las tortillas.",
  "el arroz":"Son granos blancos pequeños que se cocinan en agua.",
- "el pollo":"Es el ave de la granja que da huevos y carne.",
+ "el pollo":"Es el ave de la granja; su carne se come mucho.",
  "la carne":"Viene de animales como la vaca; la comes en tacos.",
  "el pescado":"Es el pez ya cocinado, listo para comer.",
  "la fresa":"Es una fruta pequeña, roja y dulce con semillas por fuera.",
@@ -906,7 +912,7 @@ const VOCAB_CLUES={
  "buenas noches":"Saludas o te despides así cuando ya es de noche.",
  "el amigo":"Es una persona que quieres y con quien juegas y hablas.",
  "adiós":"Lo dices cuando te vas o alguien se va.",
- "bienvenido":"Se lo dices a alguien que llega a tu casa o pueblo.",
+ "bienvenido":"Se lo dices a un amigo que llega a tu casa o pueblo.",
  "perdón":"Lo dices cuando chocas con alguien o cometes un error.",
  "hoy":"Es este día, no ayer ni mañana.",
  "ayer":"Fue el día antes de hoy.",
@@ -922,11 +928,16 @@ function vocabHint(es,theme){
   return ' <span class="pista">💡 Tema: '+parts[0]
     +(parts[1]?" · theme: "+parts[1]:"")+"</span>";
 }
+/* exact synonyms never distract each other: «terrible» and
+   «horrible» both translate "terrible", so either would be a
+   defensible answer if they ever shared a question */
+const VOCAB_SYNONYMS=[["terrible","horrible"]];
 function vocabItems(tier,theme,pairs){
   pairs.forEach(p=>{
     const es=p[0],en=p[1];
+    const syn=VOCAB_SYNONYMS.filter(g=>g.includes(es)).flat();
     qAdd(tier,"v:"+es,()=>{
-      const d=shuffle(pairs.filter(x=>x[0]!==es)).slice(0,2);
+      const d=shuffle(pairs.filter(x=>x[0]!==es&&!syn.includes(x[0]))).slice(0,2);
       if(Math.random()<0.45)
         return qObj(tier,'¿Cómo se dice "'+en+'" en español?',
           "How do you say it in Spanish?"+vocabHint(es,theme),
@@ -1157,7 +1168,7 @@ sentItems(3,"serestar",[
  ["Ellos ___ en la playa.","están",["son","estamos"],"They are at the beach. (ser or estar?)"],
  ["La puerta ___ abierta.","está",["es","están"],"The door is open. (ser or estar?)"],
  ["Mi mamá ___ en la cocina.","está",["es","son"],"My mom is in the kitchen. (ser or estar?)"],
- ["El agua ___ fría.","está",["es","están"],"The water is cold. (ser or estar?)"],
+ ["El agua ___ fría hoy.","está",["es","están"],"The water is cold today. (ser or estar?)"],
  ["Nosotros ___ listos.","estamos",["somos","están"],"We are ready. (ser or estar?)"],
  ["¿Cómo ___ tú?","estás",["eres","estoy"],"How are you? (ser or estar?)"]]);
 /* --- tener --- */
@@ -1293,7 +1304,7 @@ sentItems(4,"porpara",[
  ["Este libro es ___ mi hermana.","para",["por","con"],"This book is for my sister. (por or para?)"],
  ["Trabajo ___ la mañana.","por",["para","con"],"I work in the morning. (por or para?)"],
  ["La tarea es ___ mañana.","para",["por","con"],"The homework is for tomorrow. (por or para?)"],
- ["Viajamos ___ avión.","por",["para","con"],"We travel by plane. (por or para?)"],
+ ["El paquete llega ___ avión.","por",["para","con"],"The package arrives by plane. (por or para?)"],
  ["Ella corre ___ el bosque.","por",["para","con"],"She runs through the forest. (por or para?)"],
  ["Compro flores ___ mi mamá.","para",["por","con"],"I buy flowers for my mom. (por or para?)"],
  ["Pagué diez dólares ___ el libro.","por",["para","con"],"I paid ten dollars for the book. (por or para?)"],
@@ -1349,7 +1360,7 @@ const WORD_ORDER=[
  ["¿cómo / te / llamas?","¿Cómo te llamas?",["¿Cómo llamas te?","¿Te cómo llamas?"],"What is your name?"],
  ["me / gusta / el / chocolate","Me gusta el chocolate.",["Gusta me el chocolate.","Me el chocolate gusta."],"I like chocolate."],
  ["los / libros / grandes","Los libros grandes.",["Libros los grandes.","Grandes los libros."],"the big books"],
- ["¿dónde / está / el / gato?","¿Dónde está el gato?",["¿Dónde el gato está?","¿Está dónde el gato?"],"Where is the cat?"],
+ ["¿dónde / está / el / gato?","¿Dónde está el gato?",["¿Dónde gato el está?","¿Está dónde el gato?"],"Where is the cat?"],
  ["no / me / gusta / la / sopa","No me gusta la sopa.",["Me no gusta la sopa.","No gusta me la sopa."],"I do not like soup."],
  ["se / llama / Ana","Se llama Ana.",["Llama se Ana.","Se Ana llama."],"Her name is Ana."],
  ["las / casas / blancas","Las casas blancas.",["Casas las blancas.","Blancas casas las."],"the white houses"],
@@ -1417,7 +1428,7 @@ Object.assign(VOCAB_CLUES,{
  "la nieta":"Para tu abuela, la hija de su hija es su ___.",
  /* tier 1 · números */
  "cero":"No hay nada: es el número ___.",
- "uno":"Dos menos uno es ___.",
+ "uno":"Es el primer número cuando cuentas: ___, dos, tres.",
  "dos":"Uno más uno son ___.",
  "tres":"Dos más uno son ___.",
  "cuatro":"Dos más dos son ___.",
@@ -1808,7 +1819,7 @@ const TRANSLATE_EN_ES_2=[
  ["My friend lives far from here.","Mi amigo vive lejos de aquí.",
   ["Mi amigo vive cerca de aquí.","Mi amigo vive lejos de allí."]],
  ["The soup is hot and delicious.","La sopa está caliente y deliciosa.",
-  ["La sopa es caliente y deliciosa.","La sopa está fría y deliciosa."]],
+  ["La sopa está caliente y fea.","La sopa está fría y deliciosa."]],
  ["They go to the market on Saturdays.","Ellos van al mercado los sábados.",
   ["Ellos van al mercado los domingos.","Nosotros vamos al mercado los sábados."]]];
 TRANSLATE_ES_EN_2.forEach((r,i)=>{
@@ -1831,8 +1842,8 @@ sentItems(4,"porpara2",[
  ["Necesito dinero ___ comprar un libro.","para",["por","con"],"I need money to buy a book. (por or para?)"]]);
 /* --- irregular tú commands --- */
 const COMMANDS_2=[["venir","¡Ven!","Come!","vienes"],["salir","¡Sal!","Go out!","sales"],
- ["poner","¡Pon!","Put!","pones"],["tener","¡Ten!","Take!","tienes"],
- ["decir","¡Di!","Tell!","dices"],["hacer","¡Haz!","Do!","haces"],
+ ["poner","¡Pon!","Put!","pones"],["tener","¡Ten!","Here, take this!","tienes"],
+ ["decir","¡Di!","Say!","dices"],["hacer","¡Haz!","Do!","haces"],
  ["ir","¡Ve!","Go!","vas"],["cerrar","¡Cierra!","Close!","cierras"]];
 COMMANDS_2.forEach(c=>{
   qAdd(4,"cmd2:mean:"+c[0],()=>{
@@ -1864,11 +1875,11 @@ const WORD_ORDER_2=[
  ["los / niños / juegan / en / el / parque","Los niños juegan en el parque.",["Los niños en juegan el parque.","Niños los juegan parque el en."],"the children play in the park"],
  ["¿qué / hora / es?","¿Qué hora es?",["¿Hora qué es?","¿Es qué hora?"],"what time is it?"],
  ["yo / tengo / un / perro / pequeño","Yo tengo un perro pequeño.",["Yo un tengo perro pequeño.","Yo tengo pequeño un perro."],"I have a small dog"],
- ["la / escuela / está / cerca / de / mi / casa","La escuela está cerca de mi casa.",["La escuela cerca está de mi casa.","Está la escuela mi casa de cerca."],"the school is near my house"],
+ ["la / escuela / está / cerca / de / mi / casa","La escuela está cerca de mi casa.",["La escuela está de cerca mi casa.","Está la escuela mi casa de cerca."],"the school is near my house"],
  ["nosotros / vamos / a / la / playa","Nosotros vamos a la playa.",["Nosotros a vamos la playa.","Vamos nosotros playa la a."],"we go to the beach"],
- ["el / libro / nuevo / es / interesante","El libro nuevo es interesante.",["Interesante el libro nuevo es.","El libro es nuevo interesante."],"the new book is interesting"],
+ ["el / libro / nuevo / es / interesante","El libro nuevo es interesante.",["Libro el nuevo interesante es.","El es libro nuevo interesante."],"the new book is interesting"],
  ["me / levanto / a / las / seis","Me levanto a las seis.",["Levanto me a las seis.","Me a las seis levanto."],"I get up at six"],
- ["tú / y / yo / somos / amigos","Tú y yo somos amigos.",["Yo y tú amigos somos.","Tú yo y somos amigos."],"you and I are friends"]];
+ ["tú / y / yo / somos / amigos","Tú y yo somos amigos.",["Tú amigos y yo somos.","Tú yo y somos amigos."],"you and I are friends"]];
 WORD_ORDER_2.forEach((r,i)=>{
   qAdd(4,"order2:"+i,()=>qObj(4,"Ordena las palabras: "+r[0],
     "Put the words in order: "+r[3],r[1],[r[1]].concat(r[2]),
