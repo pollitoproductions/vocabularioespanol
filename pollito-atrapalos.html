@@ -4139,6 +4139,24 @@ const SECRET_CAVE_POS={x:262,y:317.6}; /* the secret cave's doorstep */
 const BRISA_POS={x:434.5,y:104.5};  /* Capitana Brisa, Playa east shore */
 const AURORA_POS={x:442.5,y:350.5}; /* Doña Aurora, by the dark tunnel */
 const HEART_ISLAND={x:300,y:218};   /* la Isla del Corazón, Lago Central */
+/* La Isla Reserva: a small preserve island in the sea north of
+   Pueblo Playa, visible from the beach at the end of the sandy
+   sendero. You swim out with nadar (earned from Capitana Brisa
+   after the Medalla Ola), so it opens as a late reward for the
+   encanto, never as a border bypass: the Nieve–Playa rock wall
+   still runs through the water to the west, and the Playa–Volcán
+   wall closes the east coast. Inside there are no battles — rare
+   criaturas roam in the open, and you calm them with words, maíz
+   and the occasional piedra. Befriend three and the shrine at the
+   island's north end gives up La Concha Cantante. Optional always:
+   no medalla or story beat ever waits on the Reserva. */
+const RESERVA={x:400,y:38,rx:16,ry:9.5,
+  landing:{x:400.5,y:46.5},shrine:{x:400.5,y:32.5},
+  keeper:{x:394.5,y:60.5},beachSign:{x:406.5,y:60.5},
+  islandSign:{x:402.8,y:44.8},
+  homes:[{x:391.5,y:36.5},{x:409.5,y:36.5},{x:394.5,y:42.5},
+         {x:406.5,y:42.5},{x:400.5,y:40.5},{x:396.5,y:33.5}]};
+const RESERVA_PASOS=60,RESERVA_MAIZ=10,RESERVA_AMIGOS=3;
 /* Living-world touches: Beto fishes the south shore of Lago
    Central and gives you a caña de pescar; Don Pedal's bicicletería
    stands at Pueblo Selva's east edge (town three), and the chain
@@ -4152,7 +4170,9 @@ function questSpotPoints(){
     [QUEST_SPOTS.oasis,QUEST_SPOTS.burro,MALEZA_DON,MALEZA_BURRO,
      MALEZA_CHISPA,PLUMA_POS,SECRET_CAVE_POS,BRISA_POS,AURORA_POS,
      BETO_POS,CADENA_POS,{x:BICI_SHOP.doorX,y:BICI_SHOP.doorY},
-     {x:HEART_ISLAND.x,y:HEART_ISLAND.y+9.5}].concat(MALEZA_CLUES));}
+     {x:HEART_ISLAND.x,y:HEART_ISLAND.y+9.5},
+     RESERVA.landing,RESERVA.shrine,RESERVA.keeper,RESERVA.beachSign,
+     RESERVA.islandSign].concat(MALEZA_CLUES,RESERVA.homes));}
 /* Cave tunnels through the ridges, the old way: a rock mouth on each
    side of a territory border, and between them a long zigzagging
    cave — at least as far to walk as the mouths are apart on the map
@@ -4277,6 +4297,12 @@ function genWorld(){
   stampEllipse(132,176,12,8,3,false);           /* poza de la selva */
   stampEllipse(168,116,14,8,3,false);           /* lago helado */
   stampEllipse(456,60,18,10,3,false);           /* bahía de la playa */
+  /* el mar de la Reserva: open sea north of Pueblo Playa, joining
+     the bahía. The island itself is dressed late (below), so no
+     scatter, hedge or seto ever plants on it; the border walls
+     still plant their rock through this water, so swimming here
+     is never a way around a frontier. */
+  stampEllipse(408,20,88,38,3,false);
   stampEllipse(536,192,20,14,4,false);stampEllipse(448,272,14,11,4,false);
   stampEllipse(564,280,12,8,4,false);
   /* Rivers: real water barriers across the territories. Stamped
@@ -4919,6 +4945,60 @@ function genWorld(){
     kind:"potion",amount:1});
   items.push({id:"item-corazon-2",x:HEART_ISLAND.x+7.5,y:HEART_ISLAND.y-5.5,
     kind:"balls",amount:5});
+  /* ---- La Isla Reserva dressing ----
+     The sea was stamped early, so the island ground is laid down
+     only now: sand, two tall-grass groves where the criaturas
+     roam in the open, a sendero from the landing to the shrine
+     plaza, standing stones around the plaza (gap to the south),
+     palms and flowers. On the mainland, a sandy sendero runs
+     north from Pueblo Playa to the beach camp — la guardiana
+     Coral, a carved sign, and the island on the horizon. */
+  for(let y=Math.floor(RESERVA.y-RESERVA.ry)-1;y<=RESERVA.y+RESERVA.ry+1;y++)
+    for(let x=Math.floor(RESERVA.x-RESERVA.rx)-1;x<=RESERVA.x+RESERVA.rx+1;x++){
+      const q=((x+0.5-RESERVA.x)/RESERVA.rx)**2
+             +((y+0.5-RESERVA.y)/RESERVA.ry)**2;
+      if(q<=1)setTile(x,y,0);}
+  stampEllipse(391,36,4.6,3,2,false);           /* west grove */
+  stampEllipse(409,36,4.6,3,2,false);           /* east grove */
+  stampEllipse(400,43.5,5.4,2,2,false);         /* south meadow */
+  stampPath(RESERVA.landing.x,RESERVA.landing.y,400.5,35,1.6,0.6);
+  stampPath(400,40,391.5,36.5,1.15,0.5);
+  stampPath(400,40,408.5,36.5,1.15,0.5);
+  stampEllipse(400.5,33.5,4.6,3.2,5,false);     /* shrine plaza */
+  stampPath(400.5,60.5,400.5,75,1.4,0.8);       /* beach sendero */
+  /* the beach camp clearing: no tall grass under Coral or the sign */
+  for(let y=57;y<=64;y++)for(let x=390;x<=411;x++)
+    if(tileAt(x,y)===2)setTile(x,y,0);
+  /* no scattered palm or rock plugs the senderos or the plaza */
+  const reservaClear=[[400.5,40,2.2],[400.5,46.5,2.4],[400.5,33.5,3.4],
+    [400.5,67,2.6],[394.5,60.5,2.2],[406.5,60.5,2.2]];
+  for(let i=decoList.length-1;i>=0;i--){const d=decoList[i];
+    if(d.kind==="flower"||d.kind==="tuft")continue;
+    if(d.kind==="fence"||d.kind==="fenceV"||d.kind==="garden")continue;
+    if(reservaClear.some(c=>Math.hypot(d.x+0.5-c[0],d.y+0.5-c[1])<c[2])){
+      deco.delete(d.x+","+d.y);decoList.splice(i,1);}}
+  for(let i=0;i<9;i++){const a=i/9*Math.PI*2;
+    if(Math.abs(a-Math.PI/2)<0.4)continue;      /* the south gap */
+    addDeco(RESERVA.shrine.x+Math.cos(a)*5.4,
+            RESERVA.shrine.y+Math.sin(a)*3.8,"rock");}
+  [[388,33],[412,33],[386,42],[414,42],[392.5,29.5],[407.5,29.5],
+   [390.5,58.5],[410.5,58.5]].forEach(p=>addDeco(p[0],p[1],"palm"));
+  [[387,38],[413,38],[395,45],[405,45],[397,35],[403,35],
+   [392,62],[409,62],[398,63],[403,63]].forEach((p,i)=>
+    addDeco(p[0],p[1],i%2?"tuft":"flower"));
+  npcs.push({id:"guardiana-coral",x:RESERVA.keeper.x,y:RESERVA.keeper.y,
+    name:"La guardiana Coral",kind:"reserva",town:"playa",
+    skin:"#c98a5e",outfit:"#ff8fab",hat:"bun"});
+  npcs.push({id:"sign-reserva-playa",x:RESERVA.beachSign.x,y:RESERVA.beachSign.y,
+    name:"La Isla Reserva",kind:"sign",town:"playa",
+    es:"«La Isla Reserva». Al norte, en el mar, hay una isla pequeña donde las criaturas raras viven tranquilas: allí no se lucha. Nada con una criatura que sepa nadar — la Capitana Brisa enseña nadar tras la Medalla Ola — y habla con la guardiana Coral antes de cruzar.",
+    en:"La Isla Reserva — the Reserve Island. North, out at sea, a small island where rare criaturas live in peace: no battles there. Swim with a criatura who knows nadar — Capitana Brisa teaches it after the Wave Medal — and talk to Coral the keeper before you cross."});
+  npcs.push({id:"sign-reserva-isla",x:RESERVA.islandSign.x,y:RESERVA.islandSign.y,
+    name:"La Isla Reserva",kind:"sign",town:"playa",
+    es:"«La Isla Reserva». Aquí no se lucha: acércate despacio, responde con palabras y lanza maíz para calmar a las criaturas — o una piedra cerca, para que salten más cerca. Tienes "+RESERVA_PASOS+" pasos y "+RESERVA_MAIZ+" bolas de maíz por visita. Hazte amigo/a de "+RESERVA_AMIGOS+" criaturas y el altar del norte te dará un tesoro que canta.",
+    en:"La Isla Reserva. No battles here: approach slowly, answer with words, and toss maíz to calm the criaturas — or a stone nearby, so they hop closer. You have "+RESERVA_PASOS+" steps and "+RESERVA_MAIZ+" maíz balls per visit. Befriend "+RESERVA_AMIGOS+" criaturas and the north shrine will give you a treasure that sings."});
+  items.push({id:"item-reserva-1",x:390.5,y:39.5,kind:"balls",amount:5});
+  items.push({id:"item-reserva-2",x:410.5,y:39.5,kind:"potion",amount:1});
   /* El Silencio waits on the heart island for the finale, and
      La Sombra — his shadow, made of stolen words — beside him */
   npcs.push({id:"silencio",x:HEART_ISLAND.x+0.5,y:HEART_ISLAND.y-2.4,
@@ -5187,7 +5267,8 @@ function plantBorderWalls(){
    fence, and never into another pueblo's land, so every border
    stays an event and quemar stays quemar. A sign or item planted
    in lava or water moves to the nearest shore of its pueblo. The
-   heart island is exempt: it is reached by swimming, on purpose. */
+   heart island is exempt: it is reached by swimming, on purpose.
+   La Isla Reserva is audited from its own landing instead. */
 function ensureReachable(){
   const N=MW*MH;
   const solid=new Uint8Array(N);  /* 0 standable, 1 removable, 2 never */
@@ -5282,11 +5363,30 @@ function ensureReachable(){
   npcs.forEach(n=>{
     /* the heart island is reached by swimming, on purpose */
     if(n.kind==="silencio"||n.kind==="sombra"||n.id==="sign-corazon")return;
+    /* the Reserva island sign likewise: audited from its landing */
+    if(n.id==="sign-reserva-isla")return;
     add(n.x,n.y,n.town||nearestTown(n.x,n.y).id,
       n.kind==="sign"?1.5:1.35,n.kind==="sign"?n:null);});
   items.forEach(it=>{
     if(it.id.indexOf("item-corazon")===0)return;       /* by swimming */
+    if(it.id.indexOf("item-reserva")===0)return;       /* by swimming */
     add(it.x,it.y,nearestTown(it.x,it.y).id,1.2,it);});
+  /* La Isla Reserva: reached by swimming, on purpose — but once
+     ashore, everything on it must be walkable from the landing:
+     the shrine, the island sign, both sparkling items and every
+     roamer's home grove are audited against the landing's pocket,
+     and a paso is cut through island hedge if one ever seals. */
+  const reservaComp=label[Math.floor(RESERVA.landing.y)*MW
+    +Math.floor(RESERVA.landing.x)];
+  if(reservaComp>=0){
+    const addR=(x,y,rad)=>targets.push({x:x,y:y,comp:reservaComp,
+      rad:rad||1.35,move:null});
+    addR(RESERVA.shrine.x,RESERVA.shrine.y,1.6);
+    addR(RESERVA.islandSign.x,RESERVA.islandSign.y,1.5);
+    items.forEach(it=>{
+      if(it.id.indexOf("item-reserva")===0)addR(it.x,it.y,1.2);});
+    RESERVA.homes.forEach(h=>addR(h.x,h.y,1.6));
+  }
   buildings.forEach(b=>add(b.x+b.w/2,b.y+b.h+0.55,b.town,0.95));
   TOWNS.forEach(t=>add(t.x+0.5,t.y+0.5,t.id,1.6));
   /* Cut a paso: Dijkstra from the target to its pueblo's land,
@@ -7478,6 +7578,11 @@ function drawNpcSprite(ctx,n,tp){
       {skin:n.skin,outfit:n.outfit,hat:n.hat,phase:n.x,dir:S.px<n.x?"left":"right"},gameT);
     drawCreature(ctx,"delfin",(n.x+1.3)*tp-camX,(n.y+0.3)*tp-camY,tp*0.85,
       {t:gameT,phase:5});}
+  else if(n.kind==="reserva"){
+    drawPerson(ctx,n.x*tp-camX,n.y*tp-camY,tp,
+      {skin:n.skin,outfit:n.outfit,hat:n.hat,phase:n.x,dir:S.px<n.x?"left":"right"},gameT);
+    drawCreature(ctx,"cangrejo",(n.x+1.2)*tp-camX,(n.y+0.3)*tp-camY,tp*0.8,
+      {t:gameT,phase:2});}
   else if(n.kind==="aurora"){
     drawPerson(ctx,n.x*tp-camX,n.y*tp-camY,tp,
       {skin:n.skin,outfit:n.outfit,hat:n.hat,phase:n.x,dir:S.px<n.x?"left":"right"},gameT);
@@ -7530,6 +7635,7 @@ function drawNpcSprite(ctx,n,tp){
       ||(n.kind==="pluma"&&qStage("vuelo")===0&&S.medallas.includes("selva"))
       ||(n.kind==="brisa"&&!S.flags.nadar&&S.medallas.includes("playa"))
       ||(n.kind==="pescador"&&!S.flags.cana)
+      ||(n.kind==="reserva"&&S.flags.nadar&&!hasConcha())
       ||(n.kind==="aurora"&&!S.flags.brillar&&S.medallas.includes("jardin")))){
     ctx.font="700 "+tp*0.6+"px Fredoka,sans-serif";ctx.textAlign="center";
     const my=n.y*tp-camY-tp*1.75+Math.sin(gameT*5)*3;
@@ -8068,6 +8174,12 @@ function drawWorld(){
       ctx.strokeStyle="#6f4525";ctx.lineWidth=2.6;ctx.stroke();
       ctx.font=(tp*0.42)+"px serif";ctx.textAlign="center";ctx.textBaseline="middle";
       ctx.fillText("🪧",gx,gy-tp*0.6);ctx.textBaseline="alphabetic";}});});
+  /* La Isla Reserva: criaturas roaming in the open, no battles */
+  if(reservaVisit)for(const r of reservaVisit.roamers){
+    if(r.gone||r.x<x0-2||r.x>x1+2||r.y<y0-2||r.y>y1+2)continue;
+    ents.push({y:r.y+0.38,fn:()=>drawReservaRoamer(ctx,r,tp)});
+    ents.push({y:r.y+0.4,fn:()=>drawCharVeil(ctx,r.x,r.y+0.38,tp)});}
+  if(reservaFx.length)ents.push({y:S.py+0.9,fn:()=>drawReservaFx(ctx,tp)});
   /* mist-wall gates on routes to pueblos too far ahead */
   GATES.forEach(gt=>{
     if(gt.x<x0-9||gt.x>x1+9||gt.y<y0-9||gt.y>y1+9)return;
@@ -8148,6 +8260,10 @@ function drawWorld(){
     qprops.forEach(q=>{
       if(q.x<x0-2||q.x>x1+2||q.y<y0-2||q.y>y1+2)return;
       heroEnts.push({x:q.x,y:q.y+0.3,fn:()=>drawQuestSprite(octx,q,tp)});});
+    if(reservaVisit)for(const r of reservaVisit.roamers){
+      if(r.gone||r.x<x0-2||r.x>x1+2||r.y<y0-2||r.y>y1+2)continue;
+      heroEnts.push({x:r.x,y:r.y+0.38,char:true,
+        fn:()=>drawReservaRoamer(octx,r,tp)});}
     if(S.qdata.burro&&burroPos&&qStage("montana")===1)
       heroEnts.push({x:burroPos.x,y:burroPos.y+0.35,char:true,fn:()=>drawCreature(octx,"burro",
         burroPos.x*tp-camX,burroPos.y*tp-camY,tp*1.0,
@@ -8343,6 +8459,20 @@ function currentObjective(){
      &&!S.medallas.includes("selva")
      &&(S.medallas.includes("desierto")||qStage("maleza")>0)){
     const mo=malezaObjective();if(mo)return mo;}
+  if(!interior&&inReservaLand(S.px,S.py)){
+    if(!hasConcha()&&reservaAmigos()>=RESERVA_AMIGOS)
+      return{x:RESERVA.shrine.x,y:RESERVA.shrine.y,
+        es:"🐚 ¡El <b>altar del norte</b> te espera! Escucha la concha",
+        en:"The north shrine awaits you! Listen to the shell"};
+    if(!hasConcha())
+      return{es:"🏝️ <b>La Isla Reserva</b>: hazte amigo/a de criaturas con palabras y maíz — "
+          +reservaAmigos()+" de "+RESERVA_AMIGOS
+          +(reservaVisit?" · 👣 "+reservaVisit.pasos+" pasos · 🌽 "+reservaVisit.maiz:""),
+        en:"Befriend criaturas with words and maíz — "
+          +reservaAmigos()+" of "+RESERVA_AMIGOS};
+    return{es:"🏝️ <b>La Isla Reserva</b>: sin luchar, con palabras"
+        +(reservaVisit?" · 👣 "+reservaVisit.pasos+" pasos · 🌽 "+reservaVisit.maiz:""),
+      en:"The Reserve Island: no battles, only words"};}
   const vo=vueloObjective();if(vo)return vo;
   if(!interior){const bo=borderObjective();if(bo)return bo;}
   for(const t of TOWNS){
@@ -8391,7 +8521,11 @@ function updateHUD(){
   const dayPh=localDayPhase();
   const onHeart=!interior&&Math.hypot(S.px-HEART_ISLAND.x,S.py-HEART_ISLAND.y)<13
     &&tileAt(Math.floor(S.px),Math.floor(S.py))!==3;
-  $("townPill").textContent=(onHeart?"💗 Isla del Corazón"
+  const onReserva=!interior&&inReservaLand(S.px,S.py);
+  $("townPill").textContent=(onReserva
+    ?"🏝️ La Isla Reserva"+(reservaVisit
+      ?" · 👣 "+reservaVisit.pasos+" · 🌽 "+reservaVisit.maiz:"")
+    :onHeart?"💗 Isla del Corazón"
     :playerInWater()?"🏊 Nadando · Swimming"
     :interior
     ?(interior.kind==="casa"?"🏠 Casa"
@@ -8467,7 +8601,9 @@ function monCard(m,i,extraBtn){
   return '<div class="card" data-card="'+i+'"><span class="artSlot"></span><div style="flex:1;min-width:0">'
    +'<div class="nm">'+sp.name+' <span style="color:#e76f51;font-size:14px">Nv. '+m.lv+"</span> "
    +typeBadge(sp.type)+(sp.type2?" "+typeBadge(sp.type2):"")+"</div>"
-   +'<div class="gl">'+sp.gloss+" · "+sp.pron+"</div>"
+   +'<div class="gl">'+sp.gloss+" · "+sp.pron
+   +(m.dorada?' · <span style="color:#e8a33d">✨ dorada · golden</span>':"")
+   +"</div>"
    +'<div class="hpbar"><div class="hpfill '+hpClass(f)+'" style="width:'+(f*100)+'%"></div></div>'
    +'<div class="gl">PS '+Math.max(0,m.hp)+" / "+mx+" · XP "+m.xp+" / "+xpNext(m.lv)+"</div>"
    +encantoBadges(m)+"</div>"
@@ -8480,6 +8616,7 @@ function statLine(){return '<div class="statLine">🌽 Bolas de maíz: '+S.balls
   +" &nbsp;·&nbsp; 📖 Registro: "+registroCount()+" / "+REGISTRO_ORDER.length
   +(S.flags.bicicleta?" &nbsp;·&nbsp; 🚲 Bicicleta":"")
   +(S.flags.cana?" &nbsp;·&nbsp; 🎣 Caña · peces: "+(S.qdata.peces||0):"")
+  +(hasConcha()?" &nbsp;·&nbsp; 🐚 Concha Cantante":"")
   +"</div>";}
 function showTeam(){
   let html='<button class="closeX" onclick="closePanel()">✕</button>'
@@ -8520,7 +8657,11 @@ const FISH_ONLY={
 function habitatsOf(id){
   if(FISH_ONLY[id])return FISH_ONLY[id].towns.map(townById);
   if(HUT_OF_SPECIES[id])return[townById(HUT_OF_SPECIES[id])];
-  if(HAB[id])return HAB[id];
+  if(HAB[id]){
+    const list=HAB[id].slice();
+    if(RESERVA_SPECIES.has(id)&&!list.some(tw=>tw.id==="playa"))
+      list.push(townById("playa"));
+    return list;}
   for(const k in SP)if(SP[k].evo===id||SP[k].altEvo===id)return habitatsOf(k);
   return[TOWNS[0]];}
 function showRegistro(filter){
@@ -8590,6 +8731,9 @@ function showRegistroDetail(id,filter){
        +townById(HUT_OF_SPECIES[id]).name+"<br>Lives in a hidden hut — help the hut folk and it joins you.</p>"
      :'<p style="font-weight:800;text-align:center;color:#5b7a76">🏡 Vive cerca de · Lives near: '
        +habitatsOf(id).map(tw=>tw.name).join(" · ")+"</p>")
+   +(RESERVA_SPECIES.has(id)
+     ?'<p style="font-weight:800;text-align:center;color:#c9184a">🏝️ También vive en la <b>Isla Reserva</b>, al norte de Pueblo Playa: nada con nadar y cálmala con palabras y maíz.<br>Also lives on la Isla Reserva, north of Beach Town: swim out with nadar and calm it with words and maíz.</p>'
+     :"")
    +'<button class="bigbtn" id="registroHear">🔊 Oír el nombre · Hear it</button>'
    +'<button class="bigbtn alt" onclick="showRegistro(\''+(filter||"todos")+'\')">← Volver · Back</button>';
   openPanel(html);$("registroArt").appendChild(creatureCanvas(id,180));
@@ -8622,6 +8766,7 @@ function showMap(){
    +'⛰️ La cordillera cierra el camino a Pueblo Nieve: el Túnel de la Nieve pasa por debajo, pero unas rocas enormes lo cierran por dentro · The cordillera closes the road to Snow Town: the Snow Tunnel goes underneath, but huge boulders block it inside<br>'
    +'⛰️ Ninguna frontera se cruza caminando: Nieve→Playa por el Túnel del Norte (Úrsula), Playa→Volcán por el Túnel del Volcán (Gervasio), Volcán→Jardín por el Túnel de las Campanas (Baltasar, rocas para empujar), Jardín→Montaña por el Túnel de la Montaña, sin luz (Anacleto), y Montaña→Granja por el Túnel del Viento, también oscuro, o volando · No border is a stroll: every crossing is a tunnel with a challenger inside<br>'
    +'🏊 La Capitana Brisa (Pueblo Playa) enseña <b>nadar</b> tras la Medalla Ola · ✨ Doña Aurora (El Jardín del Río) enseña <b>brillar</b> tras la Medalla Flor, para los túneles oscuros<br>'
+   +'🏝️ Al norte de Pueblo Playa, en el mar, está la <b>Isla Reserva</b>: nada hasta allí con <b>nadar</b> y calma a las criaturas raras con palabras y maíz — allí no se lucha. Hazte amigo/a de tres y el altar te dará <b>La Concha Cantante</b> 🐚 · North of Beach Town sits the Reserve Island: swim out and calm rare criaturas with words and maíz — no battles there. Befriend three for the Singing Shell<br>'
    +'💗 En el centro del Lago Central está la <b>Isla del Corazón</b>, con forma de corazón. Las corrientes de El Silencio la cierran hasta ganar las ocho medallas: después, nada hasta allí… <b>La Sombra</b> espera · The heart-shaped island opens after all eight medals: swim there — La Sombra waits<br>'
    +'✨ Encantos: quemar (Don Silvestre), volar (Doña Pluma, junto al túnel), empujar (Doña Petra, en la cueva secreta), nadar (Capitana Brisa) y brillar (Doña Aurora). Vuelve con cada maestro para encantar a otra criatura de tu equipo · Return to each teacher to enchant another criatura<br>'
    +'🏚️ Cabañas escondidas guardan criaturas únicas · Hidden huts hold unique criaturas<br>'
@@ -8913,6 +9058,19 @@ function showMap(){
   cactus(g,68,320,1);cactus(g,240,332,0.8);cactus(g,94,402,0.75);
   rock(g,252,372,0.9,"#c98a5e");rock(g,54,356,0.8,"#c98a5e");
   palm(g,214,298,0.85,true);palm(g,250,290,0.65,false);
+  /* la Isla Reserva in the bay north of Playa: sand, palms, the
+     shrine shell — swim out with nadar, no battles inside */
+  E(g,330,21,36,12,"rgba(10,70,90,.3)");
+  E(g,330,18,36,12,"#f7e3ae");
+  E(g,330,16.5,27,8.5,"#79c765");
+  palm(g,308,19,0.58,false);palm(g,352,19,0.54,true);
+  E(g,330,12,6.5,5,"#ffb3c6");E(g,330,12,3.2,2.4,"#fff0f4");
+  flowers(g,7,306,10,354,24,940);
+  g.font="700 11.5px Fredoka,sans-serif";g.textAlign="right";
+  g.lineWidth=4;g.strokeStyle="rgba(255,250,240,.9)";
+  g.strokeText("Isla Reserva",288,24);
+  g.fillStyle="#8a4a2b";g.fillText("Isla Reserva",288,24);
+  g.textAlign="center";
   /* playa palms, umbrella, dock */
   palm(g,246,114,0.9,false);palm(g,410,116,0.75,true);
   LN(g,274,132,266,106,4,"#7a4a26");
@@ -9040,6 +9198,7 @@ function showMap(){
       playa:[330,92,150,66],volcan:[500,150,104,96],
       jardin:[552,248,96,92],montana:[488,345,104,70]};
     const won=TOWNS.filter(t=>isWon(t.id)).map(t=>REGIONS[t.id]);
+    if(isWon("playa"))won.push([330,18,58,28]); /* la Isla Reserva */
     const img=g.getImageData(0,0,base.width,base.height),d=img.data;
     for(let py=0;py<base.height;py++){
       const ly=py/SC;
@@ -9390,12 +9549,13 @@ function showHelp(fromTitle){
    +"💗 En el centro del Lago Central hay una isla con forma de corazón: la <b>Isla del Corazón</b>. Las corrientes de El Silencio empujan de vuelta a quien nada… hasta ganar las ocho medallas. Después, nada hasta el corazón de la isla: <b>La Sombra</b> te espera. Y al final… <b>vuelve a casa</b>. El círculo se cierra.<br>"
    +"🎣 <b>El pescador Beto</b>, en la orilla sur del Lago Central, te da una <b>caña de pescar</b>: mira al agua, toca <b>¡Pescar!</b>, espera el <b>¡!</b> y toca <b>¡Tirar!</b> rápido. Hay peces nuevos que solo pican con la caña: la <b>trucha</b> en aguas frías, el <b>bagre</b> en la poza de la selva y el <b>pez globo</b> en el mar de Pueblo Playa.<br>"
    +"🚲 En <b>Pueblo Selva</b> está la <b>bicicletería de Don Pedal</b>: ayúdalo con su cadena perdida y la <b>bicicleta roja</b> es tuya. Botón 🚲 o tecla <b>B</b> para pedalear y bajar — en la hierba alta casi no te atacan.<br>"
+   +"🏝️ Al norte de <b>Pueblo Playa</b>, en el mar, está la <b>Isla Reserva</b>: nada hasta allí con <b>nadar</b>. Allí <b>no se lucha</b>: las criaturas raras caminan en la hierba y se calman con <b>palabras y maíz</b> — o una piedra cerca, para que salten más cerca. Cada visita tienes <b>60 pasos</b> y <b>10 bolas de maíz</b> de la guardiana Coral. Hazte amigo/a de <b>tres</b> criaturas y el altar del norte te dará <b>La Concha Cantante</b> 🐚: los peces pican antes y los raros pican más, las criaturas salvajes te miran con calma y el maíz arropa mejor.<br>"
    +"🏁 Tu rival <b>Roco</b> te espera en la orilla cuando empujes hacia la Isla del Corazón: una última lucha antes de nadar.<br>"
    +"📖 <b>Completa el Registro</b>: atrapa las <b>"+REGISTRO_ORDER.length+" criaturas</b> — hierba, agua, cabañas, evolución y caña de pescar. Abuela Rosa tiene un premio tejido para ti. 🧶<br><br>"
    +'<span style="color:#5b7a76">Your character is yours: set your name and change your hair, skin and clothes in Pause or at any Centro. Drag anywhere to move (the floating joystick appears under your thumb), or use arrows/WASD. Tap a person, sign, door, sparkling item, tree, or the water and Pollito walks over to talk, enter, or tell you what it is in Spanish and English — tapping empty ground does nothing. Up close, face something and press the action button (or E): it changes with what you face — Talk, Read, Enter, Pick up, or Look. Tall grass hides wild criaturas. The island keeps your local time: dawn, day, dusk, and firefly night, and house clocks show your real time — or pick always day or always night in Pause. The island is huge and closed in by hedges, rocks, and rivers: look for passes marked with flowers, cross rivers by bridges or fords, and long zigzag tunnels under the mountains hide crystals and dark criaturas. The sierra blocks the road to Desert Town — the Lake Tunnel is the only way through, and Bruno the miner guards its middle. Every road has a pretty sendero and hidden clearings, and Lago Central sits in the island\'s heart — explore! '
    +"Tap outside any text box or menu to close it. Your battle moves are Spanish words — answer right for a super attack, with over 1,000 different questions across four difficulty levels. Answer to throw a maíz ball and catch. "
    +"Challengers with a ! challenge you when you come close — be ready before you pass them! Heal free at each Centro — walk into the door to enter, walk over the mat to leave. Houses are visitable too, and sometimes someone inside knows the town's secret. Every town has a problem: lost eggs, a thief monkey, silent bells… Help its people (look for the !), explore its whole territory — sometimes the clue is inside a house — and the medal house opens; inside, challengers guard the guardian. Hidden huts on the paths keep big criaturas found nowhere else — help the hut folk and they join you. Between Desert Town and Jungle Town, dry brush closes the road: Don Silvestre camps beside it — help him with his donkey Cenizo and his fox Chispa, and Chispa will teach you quemar, to burn. With a criatura who knows quemar on your team, face the dry brush and tap Burn! to open a path — then douse the embers. Criaturas learn five encantos for exploring: quemar, volar (to fly), empujar (to push), nadar (to swim), and brillar (to shine). Each has a teacher who stays in the world: Don Silvestre (quemar), Doña Pluma by the Snow Tunnel (volar, taught to your Gallito first), Doña Petra in the secret cave near La Granja (empujar, for many strong criaturas), Capitana Brisa in Beach Town (nadar, after the Wave Medal — face water and tap Swim), and Doña Aurora in the Garden (brillar, after the Flower Medal, for the lightless tunnels). No border is crossed by strolling: every town is closed by rock, brush, or water, and the one passage is a tunnel or an encanto with a challenger inside. If your roster changes, return to the teacher and enchant another criatura. Between Jungle Town and Snow Town the cordillera closes the road and huge boulders block the tunnel: fly home, ask Abuela Rosa, and learn strength. Win 8 medals to restore the words El Silencio stole. A town without its medal is black-and-white with muffled music — but its people, the criaturas and sparkling items keep their color. Win the medal and all the color and music return. The Silence's mist blocks roads to towns too far ahead, so follow the circle. In the center of Lago Central sits the heart-shaped Isla del Corazón: the Silence's currents push swimmers back until all eight medals are won — then swim to the island's heart, where La Sombra waits… and then come home. "
-   +"Beto the fisherman, on Lago Central's south shore, gives you a fishing rod: face water, tap Fish!, wait for the !, then Reel in! fast. New fish only bite on the rod: trout in cold water, catfish in the jungle pool, pufferfish in the sea at Pueblo Playa. In Pueblo Selva, Don Pedal's bicycle shop: help him find his lost chain and the red bicycle is yours — 🚲 button or B to ride. Your rival Roco waits on the shore when you push off for the heart island: one last battle before the swim. And complete the Registro: catch all "+REGISTRO_ORDER.length+" criaturas — grass, water, huts, transformation, and rod. Abuela Rosa has a knitted prize for you.</span></div>"
+   +"North of Beach Town, out at sea, sits la Isla Reserva: swim there with nadar. No battles inside — rare criaturas roam in the open and are calmed with words and maíz, or a stone tossed nearby so they hop closer. Each visit you have 60 steps and 10 maíz balls from Coral the keeper. Befriend three criaturas and the north shrine gives you the Singing Shell: fish bite sooner and rare fish bite more, wild criaturas meet you calmly, and maíz balls tuck surer. Beto the fisherman, on Lago Central's south shore, gives you a fishing rod: face water, tap Fish!, wait for the !, then Reel in! fast. New fish only bite on the rod: trout in cold water, catfish in the jungle pool, pufferfish in the sea at Pueblo Playa. In Pueblo Selva, Don Pedal's bicycle shop: help him find his lost chain and the red bicycle is yours — 🚲 button or B to ride. Your rival Roco waits on the shore when you push off for the heart island: one last battle before the swim. And complete the Registro: catch all "+REGISTRO_ORDER.length+" criaturas — grass, water, huts, transformation, and rod. Abuela Rosa has a knitted prize for you.</span></div>"
    +'<button class="bigbtn" onclick="'+(fromTitle?"closePanelToTitle()":"closePanel()")+'">¡Entendido! · Got it!</button>',
    fromTitle?closePanelToTitle:null);
 }
@@ -9416,10 +9576,11 @@ function showPause(){
       +(S.flags.brillar?'✨ <b>brillar</b> en los túneles oscuros — con una criatura que sepa brillar en el equipo, su luz abre el camino. Doña Aurora, en El Jardín del Río, encanta a otra criatura de luz.<br>':"")
       +'<span style="color:#7a9691">Return to each teacher any time to enchant another criatura for your changing roster.</span></div>'
      :"")
-   +((S.flags.bicicleta||S.flags.cana)
+   +((S.flags.bicicleta||S.flags.cana||hasConcha())
      ?'<div class="sub">🎒 <b>Tu mochila</b> · Your bag<br>'
       +(S.flags.bicicleta?'🚲 <b>La bicicleta roja</b> — botón 🚲 o tecla B para pedalear y bajar. En la hierba alta casi no te atacan.<br>':"")
       +(S.flags.cana?'🎣 <b>La caña de pescar</b> de Beto — mira al agua y toca ¡Pescar!; espera el ¡! y toca ¡Tirar! Peces pescados: '+(S.qdata.peces||0)+'<br>':"")
+      +(hasConcha()?'🐚 <b>La Concha Cantante</b> de la Isla Reserva — los peces pican antes y los raros pican más, las criaturas salvajes te miran con calma y el maíz arropa mejor. Amigos de la Reserva: '+reservaAmigos()+'<br>':"")
       +'<span style="color:#7a9691">Registro: '+registroCount()+" / "+REGISTRO_ORDER.length
       +(registroCount()>=REGISTRO_ORDER.length?" 🏆 ¡Completo!":" — ¡complétalo!")+'</span></div>'
      :"")
@@ -9990,6 +10151,9 @@ function brisaTalk(){
                  es:"«¡Eso es! "+SP[m.sp].name+" nada como un pez feliz. Ahora mira el agua, toca ¡Nadar! y "+SP[m.sp].name+" te lleva. Camina sobre el agua con tu palanca, y sal a la orilla cuando quieras.»",
                  en:"That's it! "+SP[m.sp].name+" swims like a happy fish. Now face the water, tap Swim!, and "+SP[m.sp].name+" will carry you. Steer with your joystick, and climb out at any shore."},
                 {name:"Capitana Brisa",
+                 es:"«Y mira al norte, desde la playa del pueblo: en el mar hay una isla pequeña, la Isla Reserva. Allí no se lucha — las criaturas raras se calman con palabras y maíz. La guardiana Coral te espera en la arena.»",
+                 en:"And look north from the town beach: out at sea sits a small island, la Isla Reserva. No battles there — rare criaturas are calmed with words and maíz. Coral the keeper waits on the sand."},
+                {name:"Capitana Brisa",
                  es:"«Después, al Túnel del Volcán, al sureste: Gervasio te espera en el centro. Y recuerda la isla del corazón… nadarás hasta ella al final del círculo.»",
                  en:"Then, to the Volcano Tunnel, southeast: Gervasio waits in its middle. And remember the heart island… you will swim to it at the circle's end."}],
                 ()=>toast("🏊 ¡Al Túnel del Volcán!","Swim a little — then the Volcano Tunnel, southeast"));},
@@ -9999,8 +10163,8 @@ function brisaTalk(){
     return;}
   dialogue([
     {name:"Capitana Brisa",
-     es:"«¡El mar te conoce ya! ¿Tu equipo cambió? Vuelve cuando quieras: le enseño nadar a otra criatura de Agua. Y la isla del corazón sigue esperando en el Lago Central…»",
-     en:"The sea knows you now! Your team changed? Come back any time: I'll teach nadar to another Water criatura. And the heart island still waits in Lago Central…"}],
+     es:"«¡El mar te conoce ya! ¿Tu equipo cambió? Vuelve cuando quieras: le enseño nadar a otra criatura de Agua. Y no olvides la Isla Reserva, al norte de la playa… ni la isla del corazón, que sigue esperando en el Lago Central.»",
+     en:"The sea knows you now! Your team changed? Come back any time: I'll teach nadar to another Water criatura. And don't forget la Isla Reserva, north of the beach… or the heart island, still waiting in Lago Central."}],
     ()=>showEnchant("Capitana Brisa","nadar",{}));
 }
 /* ---------- Doña Aurora & brillar ----------
@@ -10450,6 +10614,49 @@ function questProps(){
           ell(ctx,sx+f[1]*tp,sy+f[2]*tp,tp*0.11,tp*0.11);ctx.fill();
           ctx.fillStyle="#fff7df";
           ell(ctx,sx+f[1]*tp,sy+f[2]*tp,tp*0.045,tp*0.045);ctx.fill();});});
+  /* La Isla Reserva: the north shrine and its singing shell —
+     always there to listen to, earned or not */
+  add(RESERVA.shrine.x,RESERVA.shrine.y,"🐚","el altar de la concha",
+    "Escuchar","Listen",()=>shrineTalk(),
+    (ctx,sx,sy,tp)=>{
+      /* stone pedestal */
+      ctx.fillStyle="rgba(20,50,40,.25)";
+      ell(ctx,sx,sy+tp*0.42,tp*0.55,tp*0.15);ctx.fill();
+      ctx.fillStyle="#b8c4bf";
+      rr(ctx,sx-tp*0.42,sy+tp*0.08,tp*0.84,tp*0.34,tp*0.08);ctx.fill();
+      ctx.fillStyle="#d8e2de";
+      rr(ctx,sx-tp*0.5,sy-tp*0.02,tp*1.0,tp*0.16,tp*0.07);ctx.fill();
+      ctx.strokeStyle="#7d8f8a";ctx.lineWidth=2.4;ctx.stroke();
+      if(hasConcha()){
+        /* flowers where the shell slept */
+        [["#ff8fab",-0.24],["#ffd94d",0],["#c77dff",0.24]].forEach(f=>{
+          ctx.fillStyle=f[0];
+          ell(ctx,sx+f[1]*tp,sy-tp*0.12,tp*0.12,tp*0.12);ctx.fill();
+          ctx.fillStyle="#fff3b0";
+          ell(ctx,sx+f[1]*tp,sy-tp*0.12,tp*0.05,tp*0.05);ctx.fill();});
+        return;}
+      /* la Concha Cantante: a big pink spiral shell, humming */
+      const bob=reducedMotion()?0:Math.sin(gameT*2.2)*tp*0.035;
+      const cy=sy-tp*0.34+bob;
+      ctx.fillStyle=grad(ctx,sx,cy,tp*0.55,"#ffd9e8","#ff8fab");
+      ell(ctx,sx,cy,tp*0.42,tp*0.36);ctx.fill();
+      ctx.strokeStyle="#c9184a";ctx.lineWidth=2.6;ctx.stroke();
+      ctx.strokeStyle="rgba(201,24,74,.65)";ctx.lineWidth=tp*0.045;
+      [0.3,0.21,0.12].forEach(rr2=>{
+        ctx.beginPath();
+        ctx.arc(sx-tp*0.08,cy,tp*rr2,Math.PI*0.7,Math.PI*2.15);ctx.stroke();});
+      ctx.fillStyle="#fff0f4";
+      ell(ctx,sx+tp*0.24,cy+tp*0.1,tp*0.17,tp*0.22);ctx.fill();
+      ctx.strokeStyle="#c9184a";ctx.lineWidth=2.2;ctx.stroke();
+      /* song notes drifting up */
+      ctx.font="700 "+tp*0.34+"px Fredoka,sans-serif";ctx.textAlign="center";
+      for(let i=0;i<3;i++){
+        const k=((gameT*0.32+i/3)%1);
+        ctx.globalAlpha=0.85*(1-k);
+        ctx.fillStyle="#c9184a";
+        ctx.fillText("♪",sx+Math.sin(k*5+i*2)*tp*0.3,
+          cy-tp*(0.45+k*0.75));}
+      ctx.globalAlpha=1;});
   return out;
 }
 function questMarkerFor(n){
@@ -13368,6 +13575,13 @@ function tileInfo(tx,ty){
       [168,116,18,12,"❄️","el lago helado","the frozen lake",
        "Es el lago helado. El hielo es un espejo y los pingüinos patinan aquí.",
        "It's the frozen lake. The ice is a mirror and penguins skate here."],
+      [400,38,34,24,"🏝️","el mar de la Reserva","the Reserva sea",
+       S.flags.nadar
+         ?"Es el mar de la Reserva. Al norte está la Isla Reserva, donde las criaturas raras viven tranquilas: allí no se lucha, se calma con palabras y maíz. La guardiana Coral espera en la playa."
+         :"Es el mar de la Reserva. Al norte se ve una isla pequeña donde las criaturas raras viven tranquilas… pero para cruzar necesitas nadar: la Capitana Brisa enseña nadar tras la Medalla Ola.",
+       S.flags.nadar
+         ?"It's the Reserva sea. North sits la Isla Reserva, where rare criaturas live in peace: no battles there, only words and maíz. Coral the keeper waits on the beach."
+         :"It's the Reserva sea. North you can see a small island where rare criaturas live in peace… but crossing needs nadar: Capitana Brisa teaches it after the Wave Medal."],
       [448,60,24,16,"🌊","la bahía","the bay",
        "Es la bahía. El agua abraza la playa y huele a sal y a sol.",
        "It's the bay. The water hugs the beach and smells of salt and sun."]];
@@ -13411,6 +13625,10 @@ function tileInfo(tx,ty){
     bodyEs:"Es la arena del desierto. Está caliente con el sol.",
     bodyEn:"It's desert sand. It is hot in the sun."};
   if(biome==="playa"){
+    if(inReservaLand(tx+0.5,ty+0.5))return{icon:"🏝️",
+      es:"la arena de la Reserva",en:"the Reserva sand",
+      bodyEs:"Es la arena de la Isla Reserva. Camina despacio: las criaturas raras te miran, tranquilas. Aquí no se lucha.",
+      bodyEn:"It's the sand of la Isla Reserva. Walk slowly: rare criaturas watch you, calm. No battles here."};
     const nearWater=[[1,0],[-1,0],[0,1],[0,-1]]
       .some(o=>tileAt(tx+o[0],ty+o[1])===3);
     return nearWater
@@ -13655,6 +13873,11 @@ function facingTarget(){
     if(mistBlockedAt(q.x,q.y))continue;
     consider({kind:"quest",label:q.label,verbEs:q.verbEs,verbEn:q.verbEn,
       icon:q.icon,run:q.run},q.x,q.y,1.9,0.42,0.85,0.3);}
+  if(reservaVisit)for(const r of reservaVisit.roamers){
+    if(r.gone)continue;
+    consider({kind:"reserva",label:SP[r.sp].name,
+      verbEs:"Acercarse",verbEn:"Approach",icon:"🌿",
+      run:()=>reservaEncounter(r)},r.x,r.y,2.1,0.5,0.9,0.3);}
   for(const it of items){
     if(S.items[it.id]||mistBlockedAt(it.x,it.y))continue;
     consider({kind:"item",label:itemInfo(it).es,
@@ -13813,6 +14036,7 @@ function talkTo(n,spotted){
     dialogue([{name:n.name,es:"«"+(use2?n.es2:n.es)+"»",
       en:use2?(n.en2||n.en):n.en}]);return;}
   if(n.kind==="pescador"){pescadorTalk();return;}
+  if(n.kind==="reserva"){reservaTalk();return;}
   if(n.kind==="rocoOrilla"){rocoShoreTalk();return;}
   if(n.kind==="silvestre"){silvestreTalk();return;}
   if(n.kind==="pluma"){plumaTalk();return;}
@@ -13982,6 +14206,8 @@ function toggleBike(){
     toast("🚲 Te bajas de la bicicleta","You get off the bicycle");return;}
   if(interior){toast("🚲 Aquí no, ¡es una casa!","Not indoors!");return;}
   if(playerInWater()){toast("🚲 ¡La bicicleta no nada!","The bicycle can't swim!");return;}
+  if(inReservaLand(S.px,S.py)){toast("🚲 En la Reserva se camina despacio",
+    "In the Reserva we walk slowly.");return;}
   ridingBike=true;sfx("bell");
   if(!S.flags.biciUsada){S.flags.biciUsada=1;save();
     toast("🚲 ¡A pedalear! Botón 🚲 o tecla B para bajar",
@@ -13990,7 +14216,7 @@ function toggleBike(){
 function updateBikeButton(){
   const b=$("btnBike");if(!b)return;
   const show=S&&S.flags.bicicleta&&mode==="world"&&!interior
-    &&!playerInWater()&&!fishingState;
+    &&!playerInWater()&&!fishingState&&!inReservaLand(S.px,S.py);
   b.classList.toggle("hidden",!show);
   if(show)b.innerHTML=ridingBike
     ?"🚲 ¡Bajar!<small>Get off · B</small>"
@@ -14037,7 +14263,11 @@ function pescadorTalk(){
 function fishingPool(tx,ty){
   const town=nearestTown(tx+0.5,ty+0.5);
   const inLago=((tx+0.5-300)/34)**2+((ty+0.5-220)/24)**2<=1;
-  const w=arr=>{let tot=0;arr.forEach(a=>tot+=a[1]);
+  const w=arr=>{
+    /* La Concha Cantante: rare rod fish answer its song more often */
+    if(hasConcha())arr=arr.map(a=>
+      [a[0],a[1]*(["trucha","bagre","pezGlobo"].includes(a[0])?1.9:1)]);
+    let tot=0;arr.forEach(a=>tot+=a[1]);
     let r=Math.random()*tot;
     for(const a of arr){r-=a[1];if(r<=0)return a[0];}
     return arr[0][0];};
@@ -14064,7 +14294,8 @@ function startFishing(tx,ty){
   ridingBike=false;cancelControls();faceToward(tx+0.5,ty+0.5);
   inputBlocked=true;
   fishingState={tx:tx,ty:ty,phase:"cast",
-    biteAt:performance.now()+1400+Math.random()*2600,endsAt:0};
+    biteAt:performance.now()+(hasConcha()
+      ?800+Math.random()*1600:1400+Math.random()*2600),endsAt:0};
   sfx("splash");
   $("btnInteract").innerHTML="🎣 …<small>Wait for the !</small>";
   toast("🎣 Lanzas la caña… espera el ¡!","You cast… wait for the !");
@@ -14078,7 +14309,7 @@ function updateFishing(now){
   if(!fishingState)return;
   const f=fishingState;
   if(f.phase==="cast"&&now>=f.biteAt){
-    f.phase="bite";f.endsAt=now+950;sfx("splash");
+    f.phase="bite";f.endsAt=now+(hasConcha()?1300:950);sfx("splash");
     $("btnInteract").innerHTML="🎣 ¡Tirar!<small>Reel in!</small>";
   }else if(f.phase==="bite"&&now>f.endsAt){
     sfx("bad");
@@ -14096,11 +14327,11 @@ function reelIn(){
     return;}
   sfx("reel");
   const roll=Math.random();
-  if(roll<0.1){
+  if(roll<(hasConcha()?0.05:0.1)){
     endFishing("🐟 ¡Casi! El pez saltó y se fue.",
       "So close! The fish jumped free.");
     return;}
-  if(roll<0.22){
+  if(roll<(hasConcha()?0.27:0.22)){
     const gift=choice(["semillas","bolas","jugo"]);
     if(gift==="semillas"){const n=irnd(15,35);S.semillas+=n;
       endFishing("✨ ¡Una bolsa de "+n+" semillas en el agua!",
@@ -14180,6 +14411,411 @@ function fiestaHome(){
          :"When you complete it, the whole island will sing your name.")},
     {name:"Roco",es:"«La próxima aventura es mía, ¿eh? …Bueno, nuestra. ¡A comer!»",
      en:"The next adventure is mine, okay? …Ours. Let's eat!"}]);
+}
+
+/* ---------------- La Isla Reserva ----------------
+   The preserve off Pueblo Playa: swim out with nadar, and inside
+   there are no battles. Rare criaturas roam in the open — some
+   found nowhere near Playa — and you approach them slowly:
+   answer a Spanish word to toss maíz (calm) or a piedra nearby
+   (startle it closer), then tuck it in with the sprout, or greet
+   a calm one and simply become friends. A visit is limited:
+   RESERVA_PASOS steps on the island and RESERVA_MAIZ maíz balls
+   from la guardiana Coral; swim back to the beach and return for
+   a fresh visit. Befriend RESERVA_AMIGOS criaturas (caught or
+   greeted, counted across visits) and the north shrine gives La
+   Concha Cantante, the Singing Shell: fish bite sooner and rarer
+   fish bite more, wild criaturas meet you more calmly, and maíz
+   balls tuck a little surer. It lives in S.flags.conchaCantante
+   and shows in your mochila; old saves simply haven't earned it. */
+const RESERVA_POOL=[["flamenco",10],["tortuga",10],["gaviota",10],
+  ["estrella",9],["pulpo",9],["delfin",9],["capibara",8],["foca",8],
+  ["iguana",8],["mariposa",7],["ajolote",7],["pato",7],
+  ["tortugon",3],["ajoloton",3]];
+const RESERVA_SPECIES=new Set(RESERVA_POOL.map(p=>p[0]));
+let reservaVisit=null;   /* {pasos,maiz,roamers:[...]} while ashore */
+let reservaFx=[];        /* sprout / heart / kernel flourishes */
+function inReservaLand(x,y){
+  if(interior)return false;
+  const q=((x-RESERVA.x)/RESERVA.rx)**2+((y-RESERVA.y)/RESERVA.ry)**2;
+  return q<=1.08&&tileAt(Math.floor(x),Math.floor(y))!==3;}
+function reservaAmigos(){return (S.qdata&&S.qdata.reservaAmigos)||0;}
+function hasConcha(){return !!(S&&S.flags&&S.flags.conchaCantante);}
+function reservaPickSpecies(used){
+  let tot=0;RESERVA_POOL.forEach(p=>tot+=p[1]);
+  for(let tries=0;tries<10;tries++){
+    let r=Math.random()*tot,pick=RESERVA_POOL[0][0];
+    for(const p of RESERVA_POOL){r-=p[1];if(r<=0){pick=p[0];break;}}
+    if(!used.has(pick)||tries===9)return pick;}
+  return RESERVA_POOL[0][0];}
+function startReservaVisit(){
+  const used=new Set(),homes=shuffle(RESERVA.homes);
+  reservaVisit={pasos:RESERVA_PASOS,maiz:RESERVA_MAIZ,
+    roamers:homes.map((h,i)=>{
+      const sp=reservaPickSpecies(used);used.add(sp);
+      return{sp:sp,lv:scaledLv(27),x:h.x,y:h.y,home:h,
+        calm:0,anger:0,closer:0,dorada:Math.random()<0.12,
+        flip:Math.random()<0.5,phase:i*1.7,waitT:rnd(0.5,3),
+        tx:h.x,ty:h.y,hopT:-9,fleeCd:0,done:false,gone:false};})};
+  ridingBike=false;
+  if(!S.flags.reservaSeen){S.flags.reservaSeen=1;save();sfx("medal");
+    dialogue([
+      {name:"🏝️ La Isla Reserva",
+       es:"¡Llegaste! Aquí no se lucha: las criaturas raras viven tranquilas y se acercan a quien habla con palabras.",
+       en:"You made it! No battles here: rare criaturas live in peace and come to those who speak with words."},
+      {name:"🏝️ La Isla Reserva",
+       es:"Tienes "+RESERVA_PASOS+" pasos y "+RESERVA_MAIZ+" bolas de maíz en esta visita. Acércate despacio a una criatura y toca ¡Acercarse! Hazte amigo/a de "+RESERVA_AMIGOS+" y el altar del norte te dará un tesoro que canta. 🐚",
+       en:"You have "+RESERVA_PASOS+" steps and "+RESERVA_MAIZ+" maíz balls this visit. Approach a criatura slowly and tap Approach! Befriend "+RESERVA_AMIGOS+" and the north shrine will give you a treasure that sings."}]);
+  }else{
+    sfx("splash");
+    toast("🏝️ La Isla Reserva · "+RESERVA_PASOS+" pasos · 🌽 "+RESERVA_MAIZ,
+      "No battles here — calm them with words and maíz.");}
+  updateHUD();}
+function endReservaVisit(){
+  if(!reservaVisit)return;
+  reservaVisit=null;updateHUD();}
+function updateReserva(dt){
+  if(mode!=="world"||interior)return;
+  const ashore=inReservaLand(S.px,S.py);
+  if(ashore&&!reservaVisit)startReservaVisit();
+  if(!ashore&&reservaVisit)endReservaVisit();
+  if(!reservaVisit||inputBlocked)return;
+  for(const r of reservaVisit.roamers){
+    if(r.gone)continue;
+    const dP=Math.hypot(S.px-r.x,S.py-r.y);
+    if(dP<4.4)r.flip=S.px>r.x;      /* it watches you approach */
+    if(!r.done&&r.calm===0&&dP<1.25&&gameT>r.fleeCd){
+      /* too close, too fast: a startled hop away */
+      r.fleeCd=gameT+2.2;r.hopT=gameT;
+      const dx=r.x-S.px,dy=r.y-S.py,d=Math.hypot(dx,dy)||1;
+      r.tx=clamp(r.x+dx/d*2.6,RESERVA.x-13,RESERVA.x+13);
+      r.ty=clamp(r.y+dy/d*2.6,RESERVA.y-7,RESERVA.y+7);
+      r.waitT=0;sfx("blip");}
+    if(dP<4.4&&r.calm>0)continue;   /* calm ones wait for you */
+    if(r.waitT>0){r.waitT-=dt;continue;}
+    const dx=r.tx-r.x,dy=r.ty-r.y,d=Math.hypot(dx,dy);
+    if(d<0.18){
+      r.waitT=rnd(1.4,4.2);
+      for(let tries=0;tries<8;tries++){
+        const nx=r.home.x+rnd(-3.4,3.4),ny=r.home.y+rnd(-2.4,2.4);
+        const q=((nx-RESERVA.x)/(RESERVA.rx-2.5))**2
+               +((ny-RESERVA.y)/(RESERVA.ry-2))**2;
+        if(q>1)continue;
+        if(Math.hypot(nx-RESERVA.shrine.x,ny-RESERVA.shrine.y)<3.2)continue;
+        if(!canStand(nx,ny))continue;
+        r.tx=nx;r.ty=ny;break;}
+      continue;}
+    const sp=Math.min(d,(gameT-r.hopT<0.45?3.4:0.95)*dt);
+    const nx=r.x+dx/d*sp,ny=r.y+dy/d*sp;
+    if(canStand(nx,ny)&&inReservaLand(nx,ny)){r.x=nx;r.y=ny;
+      if(Math.abs(dx)>0.05)r.flip=dx>0;}
+    else{r.tx=r.x;r.ty=r.y;r.waitT=rnd(0.6,1.6);}
+  }
+  reservaFx=reservaFx.filter(f=>gameT-f.t0<1.4);}
+function drawReservaRoamer(ctx,r,tp){
+  const hop=gameT-r.hopT<0.45
+    ?Math.sin((gameT-r.hopT)/0.45*Math.PI)*tp*0.34:0;
+  const sx=r.x*tp-camX,sy=r.y*tp-camY-hop;
+  ctx.fillStyle="rgba(20,50,40,.28)";
+  ell(ctx,sx,r.y*tp-camY+tp*0.36,tp*0.4,tp*0.12);ctx.fill();
+  if(r.dorada){
+    const pulse=0.5+0.5*Math.sin(gameT*3.4+r.phase);
+    ctx.fillStyle="rgba(255,217,77,"+(0.3+0.25*pulse)+")";
+    ell(ctx,sx,sy-tp*0.1,tp*0.62,tp*0.62);ctx.fill();
+    ctx.fillStyle="#ffd94d";
+    for(let i=0;i<3;i++){const a=gameT*1.8+i*2.1+r.phase;
+      ell(ctx,sx+Math.cos(a)*tp*0.55,sy-tp*0.25+Math.sin(a)*tp*0.34,
+        tp*0.05,tp*0.05);ctx.fill();}}
+  drawCreature(ctx,r.sp,sx,sy,tp*0.98,{t:gameT,flip:r.flip,phase:r.phase});
+  const d=Math.hypot(S.px-r.x,S.py-r.y);
+  if(d<7){
+    const label=SP[r.sp].name+(r.dorada?" ✨":"")
+      +(r.done?" 💗":r.calm>0?" "+"💗".repeat(r.calm):"");
+    ctx.font="700 "+Math.max(11,tp*0.3)+"px Fredoka,sans-serif";
+    ctx.textAlign="center";
+    const tw=ctx.measureText(label).width+14;
+    ctx.fillStyle="rgba(255,250,235,.94)";
+    rr(ctx,sx-tw/2,sy-tp*1.42,tw,tp*0.44,tp*0.2);ctx.fill();
+    ctx.strokeStyle="rgba(20,82,78,.55)";ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle="#14524e";ctx.fillText(label,sx,sy-tp*1.42+tp*0.33);}}
+function drawReservaFx(ctx,tp){
+  for(const f of reservaFx){
+    const age=gameT-f.t0;if(age<0||age>1.4)continue;
+    const sx=f.x*tp-camX,sy=f.y*tp-camY;
+    if(f.kind==="sprout"){
+      const g=easeOut(clamp(age/0.55,0,1));
+      ctx.strokeStyle="#2ea84f";ctx.lineWidth=tp*0.07;ctx.lineCap="round";
+      ctx.beginPath();ctx.moveTo(sx,sy+tp*0.3);
+      ctx.quadraticCurveTo(sx+tp*0.06,sy+tp*0.05,sx,sy-tp*0.34*g);
+      ctx.stroke();
+      ctx.fillStyle="#3fae4a";
+      ell(ctx,sx-tp*0.2*g,sy-tp*0.3*g,tp*0.22*g,tp*0.11*g);ctx.fill();
+      ell(ctx,sx+tp*0.2*g,sy-tp*0.38*g,tp*0.22*g,tp*0.11*g);ctx.fill();
+      if(age>0.6){ctx.fillStyle="#ff8fab";
+        ell(ctx,sx,sy-tp*0.46,tp*0.13,tp*0.13);ctx.fill();
+        ctx.fillStyle="#fff3b0";
+        ell(ctx,sx,sy-tp*0.46,tp*0.06,tp*0.06);ctx.fill();}
+    }else if(f.kind==="heart"){
+      ctx.font=(tp*0.5)+"px serif";ctx.textAlign="center";
+      ctx.globalAlpha=clamp(1.4-age,0,1);
+      ctx.fillText("💗",sx,sy-tp*(0.7+age*0.55));
+      ctx.globalAlpha=1;
+    }else{ /* maíz kernels scattered where the ball landed */
+      ctx.fillStyle="#ffd94d";
+      for(let i=0;i<7;i++){const a=i*2.4+f.x;
+        ell(ctx,sx+Math.cos(a)*tp*0.3,sy+tp*0.28+Math.sin(a)*tp*0.1,
+          tp*0.055,tp*0.075);ctx.fill();}}}}
+function reservaCatchChance(r){
+  return clamp(0.32+r.calm*0.21+(r.closer?0.16:0)-r.anger*0.17
+    +(hasConcha()?0.1:0),0.08,0.95);}
+function reservaEncounter(r){
+  if(!reservaVisit||r.gone)return;
+  if(Math.hypot(S.px-r.x,S.py-r.y)>3.4){
+    toast("🌿 Se alejó un poco… acércate despacio",
+      "It wandered off a little… approach slowly.");return;}
+  S.seen[r.sp]=1;save();
+  const sp=SP[r.sp],v=reservaVisit;
+  const hearts="💗".repeat(r.calm)+"🤍".repeat(Math.max(0,3-r.calm));
+  openPanel('<button class="closeX" onclick="closePanel()">✕</button>'
+    +'<h2 style="text-align:center">'+sp.name
+    +(r.dorada?' <span style="color:#e8a33d">✨ dorada</span>':"")
+    +' <span class="en">'+sp.gloss+" · Nv. "+r.lv+"</span></h2>"
+    +'<div class="sub" style="text-align:center">'
+    +(r.done?"Ya son amigos. 💗 · Already friends."
+      :"Está tranquila, mirándote. Sin luchar: palabras y maíz.<br>"
+       +"Calm and watching you. No battling: words and maíz.")
+    +"<br>Calma · Calm: "+hearts
+    +(r.closer?" · 🪨 cerca · close":"")
+    +"<br>👣 Pasos · Steps: <b>"+v.pasos+"</b> &nbsp; 🌽 Maíz: <b>"
+    +v.maiz+"</b> &nbsp; 💗 Amigos · Friends: <b>"+reservaAmigos()
+    +" / "+RESERVA_AMIGOS+"</b></div>"
+    +"<div style='text-align:center' id='reservaArt'></div>"
+    +(r.done
+      ?'<button class="bigbtn" onclick="closePanel()">¡Hola, amigo/a! · Hello, friend!</button>'
+      :'<button class="bigbtn" id="rvMaiz"'+(v.maiz>0?"":" disabled")
+       +'>🌽 Lanzar maíz<small> Toss maíz · calma · una palabra</small></button>'
+       +'<button class="bigbtn alt" id="rvPiedra"'+(r.closer?" disabled":"")
+       +'>🪨 Lanzar una piedra cerca<small> Toss a stone nearby · salta más cerca · una palabra</small></button>'
+       +'<button class="bigbtn alt" id="rvCatch"'+(v.maiz>0?"":" disabled")
+       +'>🌸 Atrapar con la flor<small> Sprout-catch · '
+       +Math.round(reservaCatchChance(r)*100)+'% · 1 🌽</small></button>'
+       +(r.calm>=2
+         ?'<button class="bigbtn alt" id="rvGreet">👋 Saludar y ser amigos<small> Greet it · befriend without catching</small></button>'
+         :"")
+       +'<button class="bigbtn alt" onclick="closePanel()">Dejarla en paz · Leave it in peace</button>'));
+  $("reservaArt").appendChild(creatureCanvas(r.sp,132));
+  const bm=$("rvMaiz");if(bm)bm.onclick=()=>reservaAsk(r,"maiz");
+  const bp=$("rvPiedra");if(bp)bp.onclick=()=>reservaAsk(r,"piedra");
+  const bc=$("rvCatch");if(bc)bc.onclick=()=>reservaCatch(r);
+  const bg=$("rvGreet");if(bg)bg.onclick=()=>{closePanel();
+    reservaBefriend(r,false);};
+}
+function reservaAsk(r,kind){
+  const q=drawQuestion(kind==="maiz"?2:3),sp=SP[r.sp];
+  openPanel('<h2>'+(kind==="maiz"?"🌽 El maíz":"🪨 La piedra")
+    +' <span class="en">· '+(kind==="maiz"?"the maíz":"the stone")
+    +"</span></h2>"
+    +'<div class="sub" style="font-size:16.5px">'
+    +(kind==="maiz"
+      ?"Di la palabra y el maíz caerá suave, junto a "+sp.name+"."
+      :"Di la palabra y la piedra caerá cerca — "+sp.name+" saltará más cerca, curiosa.")
+    +"<br><span style='color:#7a9691'>Say the word: "
+    +(kind==="maiz"?"the maíz lands softly beside it."
+      :"the stone lands nearby and it hops closer, curious.")
+    +"</span></div>"
+    +'<div class="sub" style="font-size:17px"><span class="qtier">'
+    +tierStars(q.tier)+"</span> "+q.es
+    +"<br><span style='color:#7a9691'>"+q.en+"</span> "
+    +(q.speak?'<button class="mini" id="rvHear">🔊 Oír</button>':"")
+    +"</div>"
+    +q.choices.map((c,i)=>'<button class="bigbtn alt" data-rvq="'+i+'">'
+      +c+"</button>").join(""),
+    ()=>closePanel());
+  const hb=$("rvHear");if(hb)hb.onclick=()=>speak(q.speak);
+  $("panelBox").querySelectorAll("[data-rvq]").forEach(b=>
+    b.onclick=()=>{
+      const ok=q.choices[+b.dataset.rvq]===q.answer;
+      if(kind==="maiz"&&reservaVisit)reservaVisit.maiz--;
+      sfx(ok?"good":"bad");
+      let es,en;
+      if(kind==="maiz"&&ok){
+        r.calm=Math.min(3,r.calm+1);r.hopT=gameT;
+        reservaFx.push({x:r.x,y:r.y,t0:gameT,kind:"maiz"});
+        es="✅ ¡Correcto! "+sp.name+" come el maíz, tranquila. Calma 💗×"+r.calm+".";
+        en="Correct! It eats the maíz calmly. Calm up.";
+      }else if(kind==="maiz"){
+        r.anger++;reservaFx.push({x:r.x,y:r.y,t0:gameT,kind:"maiz"});
+        es="💡 La respuesta es: <b>"+q.answer+"</b>. El maíz cae en la hierba y "
+          +sp.name+" se asusta un poco.";
+        en="The maíz lands in the grass and it startles a little.";
+      }else if(ok){
+        r.closer=1;r.anger++;r.hopT=gameT;
+        es="✅ ¡Correcto! La piedra cae cerca… ¡y "+sp.name+" salta más cerca, curiosa!";
+        en="Correct! The stone lands nearby… and it hops closer, curious!";
+      }else{
+        r.anger++;
+        es="💡 La respuesta es: <b>"+q.answer+"</b>. La piedra salpica y "
+          +sp.name+" se asusta.";
+        en="The stone splashes and it startles.";
+      }
+      if(q.explain)en+=" "+q.explain;
+      updateHUD();
+      if(r.anger>=3){closePanel();reservaFlee(r);return;}
+      openPanel('<h2>'+sp.name+"</h2>"
+        +'<div class="sub" style="font-size:16.5px">'+es
+        +"<br><span style='color:#7a9691'>"+en+"</span></div>"
+        +"<div style='text-align:center' id='reservaArt'></div>"
+        +'<button class="bigbtn" id="rvNext">Seguir · Keep going</button>',
+        ()=>closePanel());
+      $("reservaArt").appendChild(creatureCanvas(r.sp,118));
+      $("rvNext").onclick=()=>reservaEncounter(r);
+    });
+}
+function reservaFlee(r){
+  r.gone=true;r.hopT=gameT;sfx("bad");
+  dialogue([{name:"💨 "+SP[r.sp].name,
+    es:"Se asustó y corrió entre las palmeras… La guardiana Coral dice que mañana habrá otras. Nada el regreso y vuelve cuando quieras.",
+    en:"It got scared and ran among the palms… Coral says there will be others. Swim back and return any time."}]);
+}
+function reservaBefriend(r,caught){
+  if(!r.done){
+    r.done=true;
+    S.qdata.reservaAmigos=reservaAmigos()+1;save();}
+  r.hopT=gameT;
+  reservaFx.push({x:r.x,y:r.y,t0:gameT,kind:"heart"});
+  sfx("catch");updateHUD();
+  const n=reservaAmigos();
+  dialogue([{name:"💗 ¡Amigos! · Friends!",
+    es:(caught?"":"Saludas despacio… y "+SP[r.sp].name+" se acerca, feliz. ")
+      +"Ya son amigos: "+n+" de "+RESERVA_AMIGOS+"."
+      +(n>=RESERVA_AMIGOS&&!hasConcha()
+        ?" ¡El altar del norte te espera! 🐚":""),
+    en:"You are friends now: "+n+" of "+RESERVA_AMIGOS+"."
+      +(n>=RESERVA_AMIGOS&&!hasConcha()
+        ?" The north shrine awaits you!":"")}],
+    ()=>flushRegistro());
+}
+function reservaCatch(r){
+  if(!reservaVisit||reservaVisit.maiz<=0)return;
+  reservaVisit.maiz--;updateHUD();
+  closePanel();sfx("throw");
+  const sp=SP[r.sp];
+  reservaFx.push({x:r.x,y:r.y,t0:gameT,kind:"maiz"});
+  reservaFx.push({x:r.x,y:r.y,t0:gameT+0.45,kind:"sprout"});
+  const caught=Math.random()<reservaCatchChance(r);
+  const visit=reservaVisit;
+  setTimeout(()=>{
+    if(reservaVisit!==visit||r.gone||mode!=="world")return;
+    if(caught){
+      r.gone=true;
+      noteCaught(r.sp);
+      const mon=newMon(r.sp,r.lv);
+      if(r.dorada)mon.dorada=1;
+      const toTeam=S.team.length<6;
+      (toTeam?S.team:S.box).push(mon);
+      if(r.dorada)S.semillas+=30;
+      save();sfx("catch");
+      for(let i=0;i<26;i++)confetti.push({
+        x:r.x+rnd(-1.2,1.2),y:r.y-rnd(0.8,2),vx:rnd(-0.6,0.6),
+        vy:rnd(0.6,1.4),r:rnd(3,6),rot:rnd(0,6.28),vr:rnd(-4,4),
+        col:choice(["#ffd94d","#ff8fab","#57cc5e","#57c4d6"]),
+        t0:gameT,life:rnd(1.4,2.2)});
+      dialogue([{name:"🌸 ¡La flor se abrió!",
+        es:sp.name+" se queda contigo"
+          +(r.dorada?" — ¡y es dorada! ✨ (+30 ✨ semillas)":"")+". "
+          +(toTeam?"¡Bienvenido a tu equipo!":"Va a La Granja (equipo lleno)."),
+        en:"The sprout bloomed — "+sp.name+" ("+sp.gloss+") is staying with you"
+          +(r.dorada?", golden and all! (+30 seeds)":"")+". "
+          +(toTeam?"Welcome to your team!":"Sent to the farm (team full).")}],
+        ()=>reservaBefriend(r,true));
+    }else{
+      r.anger++;r.calm=Math.max(0,r.calm-1);r.hopT=gameT;sfx("bad");
+      if(r.anger>=3){reservaFlee(r);return;}
+      dialogue([{name:"🌱 ¡Casi!",
+        es:sp.name+" saltó fuera del nido de maíz. Más calma, más cerca… y otra palabra.",
+        en:sp.name+" hopped out of the maíz nest. More calm, closer… and another word."}],
+        ()=>reservaEncounter(r));
+    }
+  },reducedMotion()?250:1150);
+}
+function conchaSong(){
+  if(!AC||S.muted)return;
+  const t=AC.currentTime;
+  [523,659,784,1046,880,1046].forEach((f,i)=>
+    tone(f,t+i*0.22,0.5,"sine",0.15));}
+function shrineTalk(){
+  if(hasConcha()){
+    conchaSong();
+    dialogue([
+      {name:"🐚 El altar · The shrine",
+       es:"El altar está vacío y lleno de flores. Tu Concha Cantante canta bajito en tu mochila: el mar entero la escucha.",
+       en:"The shrine is empty and full of flowers. Your Singing Shell hums in your bag: the whole sea listens."},
+      {name:"🐚 La Concha Cantante",
+       es:"Con ella, los peces pican antes y los raros pican más; las criaturas salvajes te miran con calma y el maíz arropa mejor.",
+       en:"With it, fish bite sooner and rare fish bite more; wild criaturas meet you calmly and maíz tucks surer."}]);
+    return;}
+  const n=reservaAmigos();
+  if(n<RESERVA_AMIGOS){
+    dialogue([
+      {name:"🐚 El altar · The shrine",
+       es:"En el altar de piedra duerme una concha grande y rosada. De vez en cuando… canta una nota.",
+       en:"On the stone shrine sleeps a big pink shell. Every so often… it sings one note."},
+      {name:"🐚 El altar · The shrine",
+       es:"La guardiana Coral dice que la concha es para quien se hace amigo/a de "+RESERVA_AMIGOS+" criaturas de la Reserva. Llevas "+n+" de "+RESERVA_AMIGOS+".",
+       en:"Coral the keeper says the shell is for whoever befriends "+RESERVA_AMIGOS+" Reserva criaturas. You have "+n+" of "+RESERVA_AMIGOS+"."}]);
+    return;}
+  S.flags.conchaCantante=1;save();sfx("medal");conchaSong();
+  for(let i=0;i<70;i++)confetti.push({
+    x:RESERVA.shrine.x+rnd(-2.6,2.6),y:RESERVA.shrine.y-rnd(1,3.4),
+    vx:rnd(-0.7,0.7),vy:rnd(0.7,1.6),r:rnd(3,6.5),rot:rnd(0,6.28),
+    vr:rnd(-4,4),col:choice(["#ff8fab","#ffd94d","#57c4d6","#57cc5e","#c77dff"]),
+    t0:gameT,life:rnd(1.8,2.8)});
+  updateHUD();
+  dialogue([
+    {name:"🐚 ¡La Concha Cantante!",
+     es:"La concha se despierta cantando… y rueda hasta tus manos. ¡Es tuya, {nombre}! La guardas en tu mochila. 🎒",
+     en:"The shell wakes up singing… and rolls into your hands. It's yours! You keep it in your bag."},
+    {name:"🐚 La Concha Cantante · The Singing Shell",
+     es:"Su canción llega a todo el mar: los peces pican antes y los raros pican más 🎣, las criaturas salvajes te miran con calma 🌿, y tus bolas de maíz arropan mejor 🌽.",
+     en:"Its song reaches the whole sea: fish bite sooner and rare fish bite more, wild criaturas meet you calmly, and your maíz balls tuck surer."},
+    {name:"La guardiana Coral",
+     es:"«Lo sabías, ¿verdad? La Reserva no da tesoros a quien lucha. Los da a quien escucha.»",
+     en:"You knew, didn't you? The Reserva gives no treasure to fighters. It gives to listeners."}]);
+}
+function reservaTalk(){
+  const n=reservaAmigos();
+  if(hasConcha()){
+    dialogue([
+      {name:"La guardiana Coral",
+       es:"«¡{nombre}! Escucho tu concha desde la playa. Las criaturas de la Reserva preguntan por ti.»",
+       en:"I can hear your shell from the beach. The Reserva criaturas ask after you."},
+      {name:"La guardiana Coral",
+       es:"«Vuelve cuando quieras: cada visita, "+RESERVA_PASOS+" pasos y "+RESERVA_MAIZ+" bolas de maíz. A veces aparece una criatura dorada… ✨»",
+       en:"Come back any time: every visit, "+RESERVA_PASOS+" steps and "+RESERVA_MAIZ+" maíz balls. Sometimes a golden criatura appears…"}]);
+    return;}
+  if(!S.flags.nadar){
+    dialogue([
+      {name:"La guardiana Coral",
+       es:"«¡Hola, {nombre}! Soy Coral, guardiana de la Isla Reserva. ¿Ves la isla, al norte, en el mar? Allí las criaturas raras viven tranquilas: no se lucha, se habla.»",
+       en:"Hi! I'm Coral, keeper of the Reserve Island. See the island north, out at sea? Rare criaturas live there in peace: no battling, only talking."},
+      {name:"La guardiana Coral",
+       es:"«Para cruzar necesitas nadar. La Capitana Brisa, en la caleta del este, enseña nadar a las criaturas de Agua después de la Medalla Ola. Después vuelve: te doy maíz y te cuento las reglas.»",
+       en:"To cross you need nadar. Capitana Brisa, at the east cove, teaches Water criaturas to swim after the Wave Medal. Then come back: I'll give you maíz and tell you the rules."}]);
+    return;}
+  dialogue([
+    {name:"La guardiana Coral",
+     es:"«¡Ya sabes nadar! La Isla Reserva te espera al norte. Nada despacio y desembarca en la arena del sur.»",
+     en:"You can swim! The Reserve Island waits north. Swim slowly and land on the south sand."},
+    {name:"La guardiana Coral",
+     es:"«Las reglas son suaves: "+RESERVA_PASOS+" pasos y "+RESERVA_MAIZ+" bolas de maíz por visita. Acércate a una criatura, responde una palabra y lanza maíz para calmarla — o una piedra cerca, para que salte más cerca. Con calma, la flor la arropa… o salúdala y serán amigos sin atraparla.»",
+     en:"The rules are gentle: "+RESERVA_PASOS+" steps and "+RESERVA_MAIZ+" maíz balls per visit. Approach a criatura, answer a word, and toss maíz to calm it — or a stone nearby so it hops closer. Once calm, the sprout tucks it in… or greet it and be friends without catching."},
+    {name:"La guardiana Coral",
+     es:n>=RESERVA_AMIGOS
+       ?"«Ya tienes "+n+" amigos de la Reserva. ¡El altar del norte de la isla te espera, {nombre}! 🐚»"
+       :"«Hazte amigo/a de "+RESERVA_AMIGOS+" criaturas — llevas "+n+" — y el altar del norte te dará La Concha Cantante. Su canción ayuda a pescar y calma a las criaturas salvajes.»",
+     en:n>=RESERVA_AMIGOS
+       ?"You already have "+n+" Reserva friends. The island's north shrine awaits you!"
+       :"Befriend "+RESERVA_AMIGOS+" criaturas — you have "+n+" — and the north shrine will give you the Singing Shell. Its song helps you fish and calms wild criaturas."}]);
 }
 
 /* ---------------- Movement & input ----------------
@@ -14385,6 +15021,11 @@ function describeCandidate(c){
   if(c.kind==="town"){const t=c.t,sign={x:t.x+0.5,y:t.y+0.5};
     return{kind:"town",label:t.name,face:sign,faceRange:1.4,ignoreNpc:null,
       goals:ringPoints(sign.x,sign.y,0.92,8,0),action:()=>townSignTalk(t)};}
+  if(c.kind==="reserva"){const r=c.r;
+    return{kind:"reserva",label:SP[r.sp].name,face:{x:r.x,y:r.y},
+      faceRange:1.9,ignoreNpc:null,
+      goals:ringPoints(r.x,r.y,1.35,8,Math.PI/2),
+      action:()=>reservaEncounter(r)};}
   if(c.kind==="inspect"){
     return{kind:"inspect",label:c.label,face:{x:c.x,y:c.y},
       faceRange:c.faceRange,ignoreNpc:null,goals:c.goals,action:c.action};}
@@ -14569,6 +15210,12 @@ function tapInteractable(clientX,clientY){
     const dx=(wx-(t.x+0.5))*tp,dy=(wy-(t.y+0.12))*tp;
     const score=(dx/(tp*0.82))**2+(dy/(tp*1.02))**2;
     if(score<=1||Math.hypot(dx,dy)<=42)consider({kind:"town",t:t},score);
+  }
+  if(reservaVisit)for(const r of reservaVisit.roamers){
+    if(r.gone)continue;
+    const dx=(wx-r.x)*tp,dy=(wy-(r.y-0.2))*tp;
+    const score=(dx/Math.max(42,tp*0.9))**2+(dy/Math.max(42,tp*0.9))**2;
+    if(score<=1)consider({kind:"reserva",r:r},score*0.7);
   }
   for(const q of questProps()){
     if(mistBlockedAt(q.x,q.y))continue;
@@ -14892,6 +15539,23 @@ function onEnterTile(){
   wasInGrass=inGrass;
   if(encounterCooldown>0)encounterCooldown--;
   collectItems();
+  /* La Isla Reserva: pasos count down ashore; when they run out
+     the criaturas scatter and the visit ends — swim back to Coral
+     and return for a fresh visit. No wild battles on the island. */
+  const onReserva=inReservaLand(S.px,S.py);
+  if(onReserva&&reservaVisit){
+    reservaVisit.pasos--;
+    if(reservaVisit.pasos===15)toast("👣 Te quedan 15 pasos en la Reserva",
+      "15 steps left in the Reserva.");
+    if(reservaVisit.pasos<=0){
+      /* exhausted until you swim back: no fresh visit by standing still */
+      reservaVisit={pasos:0,maiz:0,roamers:[],exhausted:true};
+      updateHUD();
+      dialogue([{name:"🏝️ La Isla Reserva",
+        es:"Se acabaron tus pasos por esta visita. Las criaturas se esconden entre las palmeras… Nada de vuelta a la playa y vuelve cuando quieras: la guardiana Coral te dará más maíz.",
+        en:"Your steps for this visit are done. The criaturas hide among the palms… Swim back to the beach and return any time: Coral will give you more maíz."}]);
+      return;}
+    if(reservaVisit.pasos%5===0)updateHUD();}
   /* town discovery */
   const t=nearestTown(S.px,S.py);
   if(Math.hypot(t.x-S.px,t.y-S.py)<10&&!S.visited.includes(t.id)){
@@ -14910,7 +15574,7 @@ function onEnterTile(){
     toast("💗 ¡La Isla del Corazón!","The heart island! La Sombra waits at the standing stones…");}
   /* wild criaturas live in the water too */
   if(tileAt(tx,ty)===3&&encounterCooldown===0&&S.flags.introDone
-     &&Math.random()<0.03){
+     &&Math.random()<(hasConcha()?0.019:0.03)){
     encounterCooldown=18;
     const town=nearestTown(S.px,S.py);
     const waterEnc=town.enc.filter(id=>SP[id].type==="Agua"||SP[id].type2==="Agua");
@@ -14919,8 +15583,8 @@ function onEnterTile(){
     return;}
   /* wild encounter: gentle rate (~1 per 22 grass tiles) so exploring
      a pueblo's territory isn't a battle every two steps */
-  if(inGrass&&encounterCooldown===0&&S.flags.introDone
-     &&Math.random()<(ridingBike?0.02:0.045)){
+  if(inGrass&&!onReserva&&encounterCooldown===0&&S.flags.introDone
+     &&Math.random()<(ridingBike?0.02:0.045)*(hasConcha()?0.65:1)){
     encounterCooldown=18;
     const town=nearestTown(S.px,S.py);
     const spId=choice(town.enc);
@@ -15455,7 +16119,7 @@ async function tryCatch(){
         life:0.4,t:0,color:"#ffd94d",r:3.4,shape:"dot",rot:0,vr:0});}});
   B.catchHop=0;
   const f=e.hp/maxHp(e);
-  const chance=clamp(0.5+(1-f)*0.55,0,0.96);
+  const chance=clamp(0.5+(1-f)*0.55+(hasConcha()?0.08:0),0,0.96);
   const caught=Math.random()<chance;
   /* A sprout grows over the kernel nest and its leaves tuck the
      criatura in at full size, settling down under the green. */
@@ -16478,7 +17142,7 @@ function loop(now){
   updateColorState();
   if(mode==="title")drawTitle();
   else if(mode==="battle")drawBattle();
-  else{updateFishing(now);updatePlayer(dt);updateTrainerSight();updateFollower(dt);updateQuestWorld(dt);
+  else{updateFishing(now);updatePlayer(dt);updateTrainerSight();updateFollower(dt);updateQuestWorld(dt);updateReserva(dt);
     updateGrassInteraction(dt);
     if(now-lastLabelT>140){lastLabelT=now;updateInteractLabel();}
     if(now-lastHudT>15000){lastHudT=now;updateHUD();}
@@ -16560,6 +17224,14 @@ function init(){
       bufanda:!!S.flags.bufandaDorada,
       rocoFinale:!!S.flags.rocoFinale,rocoSpawned:rocoSpawned}),
     toggleBike,startFishing,reelIn,pedalTalk,pescadorTalk,
+    reserva:()=>({island:RESERVA,amigos:reservaAmigos(),
+      concha:hasConcha(),visit:reservaVisit?{pasos:reservaVisit.pasos,
+        maiz:reservaVisit.maiz,exhausted:!!reservaVisit.exhausted,
+        roamers:reservaVisit.roamers.filter(r=>!r.gone).map(r=>
+          ({sp:r.sp,lv:r.lv,x:+r.x.toFixed(1),y:+r.y.toFixed(1),
+            calm:r.calm,anger:r.anger,dorada:r.dorada,done:r.done}))}:null,
+      ashore:inReservaLand(S.px,S.py)}),
+    reservaTalk,shrineTalk,reservaEncounter,inReservaLand,
     rocoShoreIntercept,fiestaHome,showCredits,registroCount,fishingPool,
     darkBlockedStep,bouldersMoved,caveById,
     vuelo:()=>({stage:qStage("vuelo"),volar:!!S.flags.volar,
