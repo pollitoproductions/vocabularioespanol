@@ -52,6 +52,9 @@ canvas.game{position:absolute;inset:0;width:100%;height:100%;display:block}
 #btnInteract{position:absolute;right:16px;bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:20;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe98a,#ffb703 60%,#fb8500);border:4px solid #14524e;color:#5b3400;font-family:Fredoka;font-weight:700;font-size:14.5px;box-shadow:0 5px 0 rgba(20,82,78,.55);line-height:1.1;padding:6px}
 #btnInteract:active{transform:translateY(3px);box-shadow:none}
 #btnInteract small{display:block;font-size:11px;font-weight:600}
+#btnBike{position:absolute;left:14px;bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:20;width:68px;height:68px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b8f1e8,#2a9d8f 62%,#146b52);border:4px solid #14524e;color:#fff;font-family:Fredoka;font-weight:700;font-size:13px;box-shadow:0 5px 0 rgba(20,82,78,.55);line-height:1.05;padding:5px}
+#btnBike:active{transform:translateY(3px);box-shadow:none}
+#btnBike small{display:block;font-size:10px;font-weight:600}
 #toast{position:absolute;left:50%;top:16%;transform:translateX(-50%) translateY(-8px);background:#14524e;color:#fff7df;padding:10px 18px;border-radius:16px;font-family:Fredoka;font-weight:600;font-size:16px;z-index:60;opacity:0;pointer-events:none;transition:.25s;text-align:center;max-width:88vw;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 #toast small{display:block;font-family:Nunito;font-size:12.5px;opacity:.85}
@@ -328,6 +331,7 @@ window.__pollitoAtrapalosStartAd = function(done) {
   </div>
   <div id="joy" class="hidden"><div id="joyKnob"></div></div>
   <div id="controlHint">🕹️ Arrastra para moverte · Toca a alguien o algo para mirarlo<small>Drag to move · Tap a person or a thing to look at it</small></div>
+  <button id="btnBike" class="hidden">🚲 ¡Pedalear!<small>Ride · B</small></button>
   <button id="btnInteract" class="hidden">🔎 ¡Mirar!<small>Look · E</small></button>
   <div id="toast"></div>
 
@@ -363,7 +367,7 @@ window.__pollitoAtrapalosStartAd = function(done) {
       <button class="bigbtn alt hidden" id="btnContinue">Continuar · Continue</button>
       <button class="bigbtn alt" id="btnHow">¿Cómo se juega? · How to play</button>
     </div>
-    <div id="titleFoot">Explora 8 pueblos · Atrapa 78 criaturas · Salva las palabras<br>© 2026 Brant Fuller</div>
+    <div id="titleFoot">Explora 8 pueblos · Atrapa 81 criaturas · Salva las palabras<br>© 2026 Brant Fuller</div>
   </div>
 </div>
 <script>
@@ -499,6 +503,14 @@ def("ballena","Ballena","the whale","ba-YE-na","Agua",null,98,78,80,48,"whale",[
 def("quetzal","Quetzal","the quetzal","ket-SAL","Aire","Planta",86,84,68,96,"quetzal",["#12b76a","#d8f7c8","#e63946","#0b6b4f"],null,0,"Su cola verde es más larga que su cuerpo. Su canto devuelve las palabras a la selva.");
 def("salamandra","Salamandra","the fire salamander","sa-la-MAN-dra","Fuego","Tierra",92,90,78,62,"salamandra",["#2b2b33","#ffe98a","#ffb703","#f2600c"],null,0,"Duerme en las brasas de la fragua y sueña con chiles.");
 def("condor","Cóndor","the condor","KON-dor","Aire","Luz",90,88,72,98,"condor",["#3a3a44","#ffffff","#ff8fab","#1d1d24"],null,0,"El rey del viento. Desde la cumbre ve los ocho pueblos.");
+/* ---- Fishing fish (79-81): three criaturas that never show in
+   tall grass or while swimming — they only bite on Beto's caña.
+   Trucha in cold lakes and rivers, bagre in the poza and slow
+   water, pez globo in the sea. Completing the Registro means
+   fishing every shore. ---- */
+def("trucha","Trucha","the trout","TROO-cha","Agua",null,58,64,48,78,"fish",["#7ab8a5","#f7ead2","#ff8fab","#2a6b5e"],null,0,"Salta fuera del agua fría como una flecha de plata y rosa.");
+def("bagre","Bagre","the catfish","BA-gre","Agua","Tierra",72,62,66,40,"fish",["#6b7a8a","#e8e3d0","#3d4a56","#f2d8b8"],null,0,"Tiene bigotes largos y conoce el fondo de la poza.");
+def("pezGlobo","Pez globo","the pufferfish","pes GLO-bo","Agua","Luz",64,58,72,44,"fish",["#f2c94c","#fff3b0","#f2600c","#b07a1e"],null,0,"Cuando se asusta, se infla como un globo con espinas.");
 const REGISTRO_ORDER=Object.keys(SP);
 
 /* ---------------- Question engine ----------------
@@ -2190,7 +2202,10 @@ function sfx(name){if(!AC||S.muted)return;const t=AC.currentTime;
     [0.05,0.16,0.28,0.42].forEach((o,i)=>tone(700+i*180,t+o,0.09,"square",0.035,300));}
   else if(name==="splash"){tone(520,t,0.28,"sine",0.1,190);
     [0.04,0.11,0.18].forEach(o=>tone(rnd(700,980),t+o,0.07,"sine",0.045));}
-  else if(name==="step")tone(rnd(300,380),t,0.05,"sine",0.025);}
+  else if(name==="step")tone(rnd(300,380),t,0.05,"sine",0.025);
+  else if(name==="bell"){tone(1568,t,0.16,"sine",0.14);tone(2093,t+0.09,0.2,"sine",0.12)}
+  else if(name==="reel"){tone(700,t,0.3,"sine",0.08,1400);
+    [0.05,0.13,0.21].forEach(o=>tone(1100,t+o,0.05,"square",0.04));}}
 const SCALES={title:{bpm:112,root:261.63,mel:[0,4,7,12,7,4,2,4,0,4,7,9,7,4,2,0],bass:[0,-5,5,7]},
  world:{bpm:124,root:293.66,mel:[0,2,4,7,4,2,4,0,0,2,4,9,7,4,2,0],bass:[0,7,5,7]},
  battle:{bpm:152,root:220,mel:[0,0,3,5,7,5,3,0,0,0,3,5,10,7,5,3],bass:[0,0,8,10]},
@@ -2249,7 +2264,7 @@ const LOCO_FLY=["buho","lechuza","mariposa","abeja","reina","aguila","aguilaReal
  "murcielago","tucan","buitre","guacamayo","gaviota","dragon","fenix","quetzal",
  "condor","sombra"];
 const LOCO_SWIM=["pez","tiburon","ajolote","ajoloton","foca","morsa","pulpo",
- "estrella","delfin","ballena"];
+ "estrella","delfin","ballena","trucha","bagre","pezGlobo"];
 const LOCO_HOP=["rana","sapo","conejo","liebre"];
 const LOCO_CRAWL=["culebra","serpiente","oruga","capullo","arana","escorpion",
  "cangrejo"];
@@ -2829,6 +2844,42 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     ell(ctx,-48*s,-22*s,6.4*s,6.4*s);ctx.stroke();
     ell(ctx,-37*s,-36*s,4.4*s,4.4*s);ctx.stroke();
     dot(-50,-24,1.8,"rgba(255,255,255,.9)");hi(-20,-14,11,5.5);
+    break;}
+  case "trucha":{ /* silver-pink trout, speckled, forked tail */
+    P([[30,2],[56,-20],[48,4],[56,28]],AG(44,4,30));
+    P([[-8,-18],[6,-36],[18,-16]],accent);
+    P([[4,24],[18,40],[24,20]],accent);
+    EO(-4,5,40,25,BG(-8,-2,50));E(-7,15,29,13,G(-7,14,34,"#ffffff",belly));
+    ctx.fillStyle=accent;rr(ctx,-34*s,-2*s,62*s,7*s,3.5*s);ctx.fill();
+    [[-24,-12],[-6,-16],[12,-10],[-16,12],[4,14],[20,6]].forEach(d=>
+      dot(d[0],d[1],2.6,detail));
+    ARC(14,5,16,Math.PI*0.74,Math.PI*1.26,3.4,"rgba(255,255,255,.45)");
+    eye(-27,-4,6.2);
+    E(-40,8,4,5.2,"#fff");ARC(-40,8,4.6,0,Math.PI*2,2.6,accent);
+    cheek(-30,9);hi(-18,-15,11,5.5);
+    break;}
+  case "bagre":{ /* catfish: flat head, long whiskers, wide mouth */
+    P([[28,4],[54,-14],[50,6],[54,26]],AG(42,6,30));
+    P([[-2,-16],[14,-32],[24,-12]],accent);
+    P([[6,24],[20,38],[26,18]],accent);
+    EO(-2,7,42,26,BG(-6,0,52));E(-5,17,30,13,G(-5,16,34,"#ffffff",belly));
+    E(-34,6,17,15,shade(body,-8));
+    Q(-44,2,-58,-6,-64,-14,3.4,detail);Q(-45,8,-60,8,-68,4,3.4,detail);
+    Q(-43,14,-56,20,-62,28,3.4,detail);
+    ARC(-38,12,9,Math.PI*0.15,Math.PI*0.85,3.4,detail);
+    eye(-32,-4,5.6);eye(-20,-6,4.6);
+    cheek(-26,10);hi(-14,-13,11,5.5);
+    break;}
+  case "pezGlobo":{ /* puffer: round, spiky, tiny fins, surprised O mouth */
+    P([[30,0],[50,-14],[46,2],[50,18]],AG(40,2,26));
+    P([[-4,-26],[10,-42],[20,-22]],accent);
+    EO(-4,4,36,34,BG(-8,-4,52));E(-6,17,26,15,G(-6,16,32,"#ffffff",belly));
+    [[-30,-18],[-12,-26],[8,-22],[20,-8],[16,14],[-2,24],[-26,16]].forEach(d=>{
+      P([[d[0]-4,d[1]+4],[d[0],d[1]-8],[d[0]+5,d[1]+4]],accent);});
+    [[-20,-8],[2,-12],[12,4],[-12,10]].forEach(d=>dot(d[0],d[1],3,detail));
+    eye(-24,-8,6.6);
+    E(-38,8,5,6.4,"#fff");ARC(-38,8,5.6,0,Math.PI*2,3,accent);
+    cheek(-28,10);hi(-16,-20,11,6);
     break;}
   case "tiburon":{
     P([[36,0],[56,-21],[50,2],[56,26]],AG(46,2,30));
@@ -3932,11 +3983,19 @@ const SECRET_CAVE_POS={x:262,y:317.6}; /* the secret cave's doorstep */
 const BRISA_POS={x:434.5,y:104.5};  /* Capitana Brisa, Playa east shore */
 const AURORA_POS={x:442.5,y:350.5}; /* Doña Aurora, by the dark tunnel */
 const HEART_ISLAND={x:300,y:218};   /* la Isla del Corazón, Lago Central */
+/* Living-world touches: Beto fishes the south shore of Lago
+   Central and gives you a caña de pescar; Don Pedal's bicicletería
+   stands at Pueblo Selva's east edge (town three), and the chain
+   for your bicycle glitters by the poza de la selva. */
+const BETO_POS={x:303.5,y:241.5};
+const BICI_SHOP={x:97,y:150,w:5,h:4,doorX:99.5,doorY:154.55};
+const CADENA_POS={x:120.5,y:184.5};
 function questSpotPoints(){
   return QUEST_SPOTS.eggs.concat(QUEST_SPOTS.mono,QUEST_SPOTS.dig,
     QUEST_SPOTS.bells,QUEST_SPOTS.flowers,
     [QUEST_SPOTS.oasis,QUEST_SPOTS.burro,MALEZA_DON,MALEZA_BURRO,
      MALEZA_CHISPA,PLUMA_POS,SECRET_CAVE_POS,BRISA_POS,AURORA_POS,
+     BETO_POS,CADENA_POS,{x:BICI_SHOP.doorX,y:BICI_SHOP.doorY},
      {x:HEART_ISLAND.x,y:HEART_ISLAND.y+9.5}].concat(MALEZA_CLUES));}
 /* Cave tunnels through the ridges, the old way: a rock mouth on each
    side of a territory border, and between them a long zigzagging
@@ -4147,6 +4206,11 @@ function genWorld(){
     buildings.push({x:t.x+southCasaEX[ti],y:t.y+9,w:4,h:3,kind:"casa",casa:8,town:t.id,label:"",color:"#f3e8ff",roof:t.roof});
     buildings.push({x:t.x+edgeCasaX[ti],y:t.y+2,w:4,h:3,kind:"casa",casa:9,town:t.id,label:"",color:"#e8f6ff",roof:t.roof});
   });
+  /* Don Pedal's bicicletería at Pueblo Selva's east edge — a real
+     shop you walk into, by town three, where the bicycle quest lives */
+  buildings.push({x:BICI_SHOP.x,y:BICI_SHOP.y,w:BICI_SHOP.w,h:BICI_SHOP.h,
+    kind:"bicicleteria",town:"selva",label:"BICICLETERÍA 🚲",
+    color:"#d8f3e8",roof:"#146b52"});
   /* the three cabañas: small wood huts off the senderos */
   buildings.push({x:80,y:188,w:4,h:3,kind:"cabana",town:"selva",hut:"quetzal",
     label:"CABAÑA",color:"#c98a5e",roof:"#5e7a36"});
@@ -4252,6 +4316,12 @@ function genWorld(){
     yard([-8,-5],12,13);                   /* sur-oeste garden */
     yard([seX,seX+3],12,13);               /* sur-este garden */
     yard([edgeX,edgeX+3],5,6);             /* borde garden */
+    if(t.id==="selva"){
+      /* walkway from the bicicletería door south to the calle del sur,
+         with a little fenced garden either side of the gate */
+      stampStreet(99,154,100,158);
+      addYard(97,154,"garden");addYard(97,155,"fence");
+      addYard(101,154,"garden");addYard(101,155,"fence");}
   });
   /* cabañas get the same courtesy: walkway, garden, fence */
   for(const b of buildings)if(b.kind==="cabana"){
@@ -4702,6 +4772,16 @@ function genWorld(){
     skin:"#3a3355",outfit:"#221d3a",hat:"hood"});
   npcs.push({id:"profesora",x:TOWNS[0].x-2.5,y:TOWNS[0].y-1.2,name:"Profesora Loti",kind:"profesora",
     skin:"#ffb3c6",outfit:"#2a9d8f",hat:"bun"});
+  /* Beto fishes the south shore of Lago Central, where the Camino
+     del Lago meets the water — he gives you the caña de pescar */
+  npcs.push({id:"pescador-beto",x:BETO_POS.x,y:BETO_POS.y,
+    name:"El pescador Beto",kind:"pescador",town:"granja",
+    skin:"#8a5a3b",outfit:"#118ab2",hat:"cap"});
+  /* Roco waits for the finish line: he only steps onto the shore
+     when you first push off for the Isla del Corazón (rocoSpawned) */
+  npcs.push({id:"roco-orilla",x:296.5,y:241.5,name:"Roco",
+    kind:"rocoOrilla",town:"granja",
+    skin:"#c98a5e",outfit:"#e76f51",hat:"cap"});
   const keepClear=npcs.concat(items);
   for(let i=decoList.length-1;i>=0;i--){const d=decoList[i];
     if(d.kind==="flower"||d.kind==="tuft")continue;
@@ -4973,9 +5053,14 @@ function isSolid(x,y){
 }
 function canStand(x,y){const r=0.32;
   return !isSolid(x-r,y-r)&&!isSolid(x+r,y-r)&&!isSolid(x-r,y+r)&&!isSolid(x+r,y+r);}
+let rocoSpawned=false;   /* Roco steps onto the shore at push-off */
+let ridingBike=false,bikeSpin=0;   /* session only: reload starts on foot */
+let fishingState=null;   /* {tx,ty,phase,biteAt,endsAt} while casting */
 function npcVisible(n){
   if(n.kind==="silencio"||n.kind==="sombra")
     return S.medallas.length>=TOWNS.length&&!S.flags.completed;
+  if(n.kind==="rocoOrilla")
+    return rocoSpawned&&S.medallas.length>=TOWNS.length&&!S.flags.completed;
   return true;
 }
 /* ---- nadar: swimming is a field ability, not walking on water.
@@ -6093,6 +6178,20 @@ function drawPerson(ctx,x,y,tp,o,t){
     ctx.fillStyle=skin;ell(ctx,hx,hy+tp*0.02,tp*0.08*handS,tp*0.08*handS);ctx.fill();});
   if(o.backpack){ctx.fillStyle="#e76f51";rr(ctx,-tp*0.22,-tp*0.36,tp*0.44,tp*0.44,tp*0.14);ctx.fill();
     ctx.fillStyle="#ffd94d";ell(ctx,0,-tp*0.14,tp*0.11,tp*0.11);ctx.fill();}
+  /* la bufanda dorada: Abuela Rosa's Registro-completion scarf */
+  if(o.scarf){
+    const flut=o.walking?Math.sin(t*9)*tp*0.05:Math.sin(t*2.4)*tp*0.02;
+    ctx.fillStyle=grad(ctx,0,-tp*0.3,tp*0.4,"#ffe98a","#f2a007");
+    rr(ctx,-tp*0.24,-tp*0.46,tp*0.48,tp*0.17,tp*0.08);ctx.fill();
+    ctx.strokeStyle="#b07a1e";ctx.lineWidth=2;ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(tp*0.14,-tp*0.34);
+    ctx.quadraticCurveTo(tp*0.34+flut,-tp*0.12,tp*0.28+flut,tp*0.14);
+    ctx.lineTo(tp*0.1,tp*0.1);
+    ctx.quadraticCurveTo(tp*0.12,-tp*0.14,tp*0.02,-tp*0.32);
+    ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.strokeStyle="#fff3b0";ctx.lineWidth=tp*0.03;
+    ctx.beginPath();ctx.moveTo(-tp*0.2,-tp*0.38);ctx.lineTo(tp*0.2,-tp*0.38);ctx.stroke();}
   /* head */
   ctx.fillStyle=grad(ctx,0,-tp*0.68,tp*0.42,shade(skin,25),shade(skin,-18));
   ell(ctx,0,-tp*0.68,tp*0.3,tp*0.3);ctx.fill();
@@ -6297,6 +6396,7 @@ function playerLook(extra){
   return Object.assign({skin:h.skin,outfit:h.topColor,pants:h.bottomColor,
     hair:h.hairColor,hairStyle:h.hairStyle,capColor:h.hatColor,
     hatStyle:h.hat,hatColor:h.hatColor,
+    scarf:!!(S&&S.flags&&S.flags.bufandaDorada),
     top:h.top,bottom:h.bottom,gender:h.gender},extra||{});}
 let camX=0,camY=0,followerTrail=[];
 /* Distance-driven gait for anything that follows you — your lead
@@ -6824,6 +6924,23 @@ function drawNpcSprite(ctx,n,tp){
     ctx.strokeStyle="#6f4525";ctx.lineWidth=2.6;ctx.stroke();
     ctx.font=(tp*0.42)+"px serif";ctx.textAlign="center";ctx.textBaseline="middle";
     ctx.fillText("🪧",gx,gy-tp*0.6);ctx.textBaseline="alphabetic";}
+  else if(n.kind==="pescador"){
+    drawPerson(ctx,n.x*tp-camX,n.y*tp-camY,tp,
+      {skin:n.skin,outfit:n.outfit,hat:n.hat,phase:n.x,dir:"up"},gameT);
+    /* his caña, line out over Lago Central, bobber bobbing */
+    const hx=n.x*tp-camX+tp*0.3,hy=n.y*tp-camY-tp*0.15;
+    const tipx=hx+tp*0.55,tipy=hy-tp*1.15;
+    const bobx=n.x*tp-camX+tp*1.5,
+      boby=n.y*tp-camY-tp*1.7+Math.sin(gameT*2.2)*tp*0.05;
+    ctx.strokeStyle="#7a4a26";ctx.lineWidth=tp*0.055;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(hx-tp*0.18,hy+tp*0.22);
+    ctx.quadraticCurveTo(hx+tp*0.25,hy-tp*0.55,tipx,tipy);ctx.stroke();
+    ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=1.8;
+    ctx.beginPath();ctx.moveTo(tipx,tipy);
+    ctx.quadraticCurveTo((tipx+bobx)/2,(tipy+boby)/2+tp*0.22,bobx,boby);ctx.stroke();
+    ctx.fillStyle="#e63946";ell(ctx,bobx,boby,tp*0.09,tp*0.07);ctx.fill();
+    ctx.fillStyle="#fff";ell(ctx,bobx,boby+tp*0.045,tp*0.09,tp*0.04);ctx.fill();
+    drawRipples(ctx,bobx,boby-tp*0.28,tp*0.8,0.25);}
   else drawPerson(ctx,n.x*tp-camX,n.y*tp-camY,tp,
     {skin:n.skin,outfit:n.outfit,hat:n.hat,phase:n.x,dir:S.px<n.x?"left":"right"},gameT);
   const d=Math.hypot(S.px-n.x,S.py-n.y);
@@ -6840,6 +6957,7 @@ function drawNpcSprite(ctx,n,tp){
       ||(n.kind==="silvestre"&&(qStage("maleza")===0||qStage("maleza")===4))
       ||(n.kind==="pluma"&&qStage("vuelo")===0&&S.medallas.includes("selva"))
       ||(n.kind==="brisa"&&!S.flags.nadar&&S.medallas.includes("playa"))
+      ||(n.kind==="pescador"&&!S.flags.cana)
       ||(n.kind==="aurora"&&!S.flags.brillar&&S.medallas.includes("jardin")))){
     ctx.font="700 "+tp*0.6+"px Fredoka,sans-serif";ctx.textAlign="center";
     const my=n.y*tp-camY-tp*1.75+Math.sin(gameT*5)*3;
@@ -6936,6 +7054,116 @@ function drawRipples(ctx,x,y,tp,phase){
     ctx.strokeStyle="rgba(255,255,255,"+(0.55*(1-k))+")";
     ctx.lineWidth=2.4;
     ell(ctx,x,y+tp*0.3,tp*(0.34+k*0.5),tp*(0.13+k*0.2));ctx.stroke();}}
+/* La bicicleta roja: side view with spinning spokes and a flower
+   basket; front/back view up and down the road. */
+function drawBikeRider(ctx,x,y,tp){
+  const side=S.dir==="left"||S.dir==="right";
+  const flip=S.dir==="left"?-1:1;
+  ctx.fillStyle="rgba(20,50,40,.3)";
+  ell(ctx,x,y+tp*0.5,tp*(side?0.62:0.34),tp*0.11);ctx.fill();
+  ctx.lineCap="round";
+  if(side){
+    const wy=y+tp*0.24,r=tp*0.27;
+    const rear=x-flip*tp*0.46,front=x+flip*tp*0.46;
+    [rear,front].forEach(wx=>{
+      ctx.strokeStyle="#263238";ctx.lineWidth=tp*0.06;
+      ell(ctx,wx,wy,r,r);ctx.stroke();
+      ctx.strokeStyle="rgba(120,140,150,.85)";ctx.lineWidth=tp*0.028;
+      for(let k=0;k<4;k++){const a=bikeSpin+k*Math.PI/4;
+        ctx.beginPath();
+        ctx.moveTo(wx-Math.cos(a)*r*0.92,wy-Math.sin(a)*r*0.92);
+        ctx.lineTo(wx+Math.cos(a)*r*0.92,wy+Math.sin(a)*r*0.92);ctx.stroke();}
+      ctx.fillStyle="#8a97a3";ell(ctx,wx,wy,tp*0.05,tp*0.05);ctx.fill();});
+    const seat={x:x-flip*tp*0.2,y:y-tp*0.28};
+    const crank={x:x-flip*tp*0.02,y:wy-tp*0.02};
+    const bars={x:x+flip*tp*0.34,y:y-tp*0.34};
+    ctx.strokeStyle="#e63946";ctx.lineWidth=tp*0.075;
+    ctx.beginPath();
+    ctx.moveTo(rear,wy);ctx.lineTo(seat.x,seat.y);
+    ctx.lineTo(bars.x,bars.y);ctx.lineTo(front,wy);
+    ctx.moveTo(seat.x,seat.y);ctx.lineTo(crank.x,crank.y);
+    ctx.lineTo(bars.x,bars.y);ctx.stroke();
+    ctx.strokeStyle="#5b3400";ctx.lineWidth=tp*0.09;
+    ctx.beginPath();ctx.moveTo(seat.x-tp*0.13,seat.y-tp*0.05);
+    ctx.lineTo(seat.x+tp*0.13,seat.y-tp*0.05);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(bars.x-flip*tp*0.12,bars.y-tp*0.1);
+    ctx.lineTo(bars.x+flip*tp*0.1,bars.y-tp*0.1);ctx.stroke();
+    /* pedals turning with the wheels */
+    const pa=bikeSpin*1.6;
+    ctx.strokeStyle="#5e6a72";ctx.lineWidth=tp*0.045;
+    ctx.beginPath();
+    ctx.moveTo(crank.x+Math.cos(pa)*tp*0.17,crank.y+Math.sin(pa)*tp*0.17);
+    ctx.lineTo(crank.x-Math.cos(pa)*tp*0.17,crank.y-Math.sin(pa)*tp*0.17);
+    ctx.stroke();
+    /* flower basket + golden bell */
+    const bx=front+flip*tp*0.1,by=y-tp*0.3;
+    ctx.fillStyle="#c98a3d";
+    ctx.beginPath();ctx.moveTo(bx-tp*0.17,by);ctx.lineTo(bx+tp*0.17,by);
+    ctx.lineTo(bx+tp*0.12,by+tp*0.24);ctx.lineTo(bx-tp*0.12,by+tp*0.24);
+    ctx.closePath();ctx.fill();
+    ctx.strokeStyle="#9e6a26";ctx.lineWidth=2;ctx.stroke();
+    [["#ff8fab",-0.1],["#ffd94d",0.02],["#ff6b9d",0.12]].forEach(f=>{
+      ctx.fillStyle=f[0];ell(ctx,bx+f[1]*tp,by-tp*0.05,tp*0.07,tp*0.07);ctx.fill();
+      ctx.fillStyle="#fff3b0";ell(ctx,bx+f[1]*tp,by-tp*0.05,tp*0.03,tp*0.03);ctx.fill();});
+    ctx.fillStyle="#ffd94d";ell(ctx,bars.x,bars.y-tp*0.16,tp*0.06,tp*0.05);ctx.fill();
+    drawPerson(ctx,x-flip*tp*0.06,y-tp*0.42,tp,
+      playerLook({dir:S.dir,walking:playerMoving}),gameT);
+  }else{
+    const wy=y+tp*0.26;
+    ctx.strokeStyle="#263238";ctx.lineWidth=tp*0.06;
+    ell(ctx,x,wy,tp*0.13,tp*0.27);ctx.stroke();
+    ctx.strokeStyle="rgba(120,140,150,.85)";ctx.lineWidth=tp*0.028;
+    for(let k=0;k<3;k++){const a=bikeSpin+k*Math.PI/3;
+      ctx.beginPath();
+      ctx.moveTo(x,wy);ctx.lineTo(x+Math.sin(a)*tp*0.11,wy+Math.cos(a)*tp*0.24);
+      ctx.stroke();}
+    ctx.strokeStyle="#e63946";ctx.lineWidth=tp*0.07;
+    ctx.beginPath();ctx.moveTo(x,wy-tp*0.24);ctx.lineTo(x,y-tp*0.3);ctx.stroke();
+    ctx.strokeStyle="#5b3400";ctx.lineWidth=tp*0.08;
+    ctx.beginPath();ctx.moveTo(x-tp*0.34,y-tp*0.36);
+    ctx.lineTo(x+tp*0.34,y-tp*0.36);ctx.stroke();
+    ctx.fillStyle="#ffd94d";ell(ctx,x+tp*0.2,y-tp*0.42,tp*0.06,tp*0.05);ctx.fill();
+    if(S.dir==="down"){
+      ctx.fillStyle="#c98a3d";
+      rr(ctx,x-tp*0.2,y-tp*0.24,tp*0.4,tp*0.24,tp*0.05);ctx.fill();
+      [["#ff8fab",-0.11],["#ffd94d",0.01],["#ff6b9d",0.12]].forEach(f=>{
+        ctx.fillStyle=f[0];ell(ctx,x+f[1]*tp,y-tp*0.28,tp*0.07,tp*0.07);ctx.fill();});}
+    drawPerson(ctx,x,y-tp*0.4,tp,
+      playerLook({dir:S.dir,walking:playerMoving,backpack:S.dir==="up"}),gameT);
+  }
+}
+function drawFishingGear(ctx,x,y,tp){
+  if(!fishingState)return;
+  const f=fishingState;
+  const bx=(f.tx+0.5)*tp-camX;
+  const by=(f.ty+0.5)*tp-camY+Math.sin(gameT*2.4)*tp*0.04
+    -(f.phase==="bite"?tp*0.12:0);
+  const vec={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[S.dir]||[0,1];
+  const hx=x+vec[0]*tp*0.3,hy=y-tp*0.1+vec[1]*tp*0.1;
+  const tipx=hx+vec[0]*tp*0.95,tipy=hy-tp*0.95+vec[1]*tp*0.3;
+  ctx.strokeStyle="#7a4a26";ctx.lineWidth=tp*0.055;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(hx-vec[0]*tp*0.22,hy+tp*0.2);
+  ctx.quadraticCurveTo(hx+vec[0]*tp*0.45,hy-tp*0.55,tipx,tipy);ctx.stroke();
+  ctx.strokeStyle="rgba(255,255,255,.8)";ctx.lineWidth=1.8;
+  ctx.beginPath();ctx.moveTo(tipx,tipy);
+  ctx.quadraticCurveTo((tipx+bx)/2,(tipy+by)/2+tp*0.2,bx,by);ctx.stroke();
+  drawRipples(ctx,bx,by-tp*0.28,tp*0.85,0.1);
+  ctx.fillStyle="#e63946";ell(ctx,bx,by,tp*0.1,tp*0.08);ctx.fill();
+  ctx.fillStyle="#fff";ell(ctx,bx,by+tp*0.05,tp*0.1,tp*0.045);ctx.fill();
+  if(f.phase==="bite"){
+    ctx.font="700 "+tp*0.72+"px Fredoka,sans-serif";ctx.textAlign="center";
+    const my=by-tp*0.62+Math.sin(gameT*14)*3;
+    ctx.lineWidth=5;ctx.strokeStyle="#fffaf0";ctx.strokeText("!",bx,my);
+    ctx.fillStyle="#e63946";ctx.fillText("!",bx,my);}
+}
+function drawPlayerWorld(ctx,tp){
+  const x=S.px*tp-camX,y=S.py*tp-camY;
+  if(playerInWater())drawSwimmerPerson(ctx,x,y,tp);
+  else if(ridingBike)drawBikeRider(ctx,x,y,tp);
+  else drawPerson(ctx,x,y,tp,
+    playerLook({dir:S.dir,walking:playerMoving,backpack:S.dir==="up"}),gameT);
+  drawFishingGear(ctx,x,y,tp);
+}
 function drawSwimmerPerson(ctx,x,y,tp){
   const bob=reducedMotion()?0:Math.sin(gameT*2.6)*tp*0.045;
   drawRipples(ctx,x,y,tp,0);
@@ -6955,6 +7183,78 @@ function drawSwimmerCreature(ctx,sp,x,y,tp,flip){
   ctx.restore();
   ctx.fillStyle="rgba(87,194,224,.45)";
   ell(ctx,x,y+tp*0.28,tp*0.44,tp*0.14);ctx.fill();}
+/* Small living-world touches: shore ripples where fish rise,
+   daytime birds and butterflies, and each pueblo's weather —
+   selva rain, nieve snow, volcán ash, jardín petals. */
+function drawAmbient(ctx,tp,x0,x1,y0,y1){
+  if(reducedMotion())return;
+  /* fish-rise ripples on shore water */
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+    if(tileAt(x,y)!==3)continue;
+    const hh=thash(x,y,301);if(hh>0.16)continue;
+    if(tileAt(x+1,y)===3&&tileAt(x-1,y)===3
+       &&tileAt(x,y+1)===3&&tileAt(x,y-1)===3)continue;
+    const k=(gameT*0.35+hh*7)%1;
+    ctx.strokeStyle="rgba(255,255,255,"+(0.5*(1-k)).toFixed(2)+")";
+    ctx.lineWidth=2.2;
+    ell(ctx,(x+0.5)*tp-camX,(y+0.55)*tp-camY,
+      tp*(0.1+k*0.34),tp*(0.04+k*0.13));ctx.stroke();}
+  const dayPh=localDayPhase();
+  const biome=nearestTown(S.px,S.py).biome;
+  if(dayPh.dark<0.45){
+    /* birds circling high over the road */
+    for(let i=0;i<3;i++){
+      const a=gameT*0.14+i*2.2,r=tp*(4.5+i*1.6);
+      const bx=S.px*tp-camX+Math.cos(a)*r;
+      const by=S.py*tp-camY-tp*3.4+Math.sin(a)*r*0.32
+        +Math.sin(gameT*2+i)*tp*0.15;
+      if(bx<-30||bx>VW+30||by<-30||by>VH+30)continue;
+      const flap=Math.sin(gameT*9+i*2)*tp*0.11;
+      ctx.strokeStyle="rgba(38,50,56,.75)";ctx.lineWidth=tp*0.045;
+      ctx.lineCap="round";
+      ctx.beginPath();
+      ctx.moveTo(bx-tp*0.26,by-flap);
+      ctx.quadraticCurveTo(bx-tp*0.1,by+tp*0.05,bx,by);
+      ctx.quadraticCurveTo(bx+tp*0.1,by+tp*0.05,bx+tp*0.26,by-flap);
+      ctx.stroke();}
+    /* butterflies over the flowers */
+    for(let i=0;i<4;i++){
+      const hh=thash(i,7,302);
+      const bx=(S.px+Math.sin(gameT*0.5+i*2.6)*(2.5+hh*3))*tp-camX;
+      const by=(S.py-1+Math.cos(gameT*0.42+i*1.9)*2.2)*tp-camY
+        +Math.sin(gameT*3.1+i)*tp*0.14;
+      if(bx<-20||bx>VW+20||by<-20||by>VH+20)continue;
+      const w=Math.abs(Math.sin(gameT*11+i*2))*tp*0.13+tp*0.03;
+      ctx.fillStyle=["#ff8fab","#ffd94d","#b8a9e8","#7ad0f7"][i];
+      ell(ctx,bx-w*0.7,by,w,tp*0.09);ctx.fill();
+      ell(ctx,bx+w*0.7,by,w,tp*0.09);ctx.fill();
+      ctx.fillStyle="#263238";ell(ctx,bx,by,tp*0.03,tp*0.09);ctx.fill();}}
+  /* biome weather, in gentle spells */
+  const spell=(gameT/53)%1;
+  const conf={selva:spell<0.4?"rain":null,nieve:"snow",
+    volcan:"ash",jardin:spell<0.55?"petal":null}[biome];
+  if(!conf)return;
+  const n=conf==="rain"?70:34;
+  for(let i=0;i<n;i++){
+    const s1=thash(i,21,303),s2=thash(i,22,304),s3=thash(i,23,305);
+    let x,y;
+    if(conf==="rain"){
+      x=((s1+gameT*0.05)%1)*(VW+60)-30;
+      y=((s2+gameT*(0.55+s3*0.3))%1)*(VH+40)-20;
+      ctx.strokeStyle="rgba(190,225,245,.55)";ctx.lineWidth=1.8;
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-4,y+13);ctx.stroke();
+    }else{
+      const fall=conf==="snow"?0.045:conf==="ash"?0.03:0.038;
+      x=((s1+gameT*0.012*(0.5+s3))%1)*(VW+40)-20
+        +Math.sin(gameT*1.7+i*2.1)*12;
+      y=((s2+gameT*fall*(0.6+s3))%1)*(VH+30)-15;
+      if(conf==="snow"){ctx.fillStyle="rgba(255,255,255,.9)";
+        ell(ctx,x,y,2+s3*2.4,2+s3*2.4);ctx.fill();}
+      else if(conf==="ash"){ctx.fillStyle="rgba(120,110,115,.65)";
+        ell(ctx,x,y,1.8+s3*2,1.5+s3*1.6);ctx.fill();}
+      else{ctx.fillStyle=i%2?"rgba(255,175,204,.85)":"rgba(255,217,77,.8)";
+        ctx.save();ctx.translate(x,y);ctx.rotate(gameT*2+i);
+        ell(ctx,0,0,4.4,2.6);ctx.fill();ctx.restore();}}}}
 function drawWorld(){
   if(interior){drawInterior();return;}
   const ctx=wctx;ctx.setTransform(DPR,0,0,DPR,0,0);
@@ -7074,11 +7374,7 @@ function drawWorld(){
   GATES.forEach(gt=>{
     if(gt.x<x0-9||gt.x>x1+9||gt.y<y0-9||gt.y>y1+9)return;
     ents.push({y:gt.y+2.4,fn:()=>drawGate(ctx,gt,tp,camX,camY)});});
-  ents.push({y:S.py+0.42,fn:()=>playerInWater()
-    ?drawSwimmerPerson(ctx,S.px*tp-camX,S.py*tp-camY,tp)
-    :drawPerson(ctx,S.px*tp-camX,S.py*tp-camY,tp,
-      playerLook({dir:S.dir,
-       walking:playerMoving,backpack:S.dir==="up"}),gameT)});
+  ents.push({y:S.py+0.42,fn:()=>drawPlayerWorld(ctx,tp)});
   /* your own veil sorts a hair after you, before anything nearer */
   ents.push({y:S.py+0.45,fn:()=>drawCharVeil(ctx,S.px,S.py+0.42,tp)});
   /* painter's depth: everything sorts by its feet/base line, so a
@@ -7086,6 +7382,7 @@ function drawWorld(){
      wall, and a player south of it paints over the doorstep */
   ents.forEach((e,i)=>e.i=i);
   ents.sort((a,b)=>(a.y-b.y)||(a.i-b.i)).forEach(e=>e.fn());
+  drawAmbient(ctx,tp,x0,x1,y0,y1);
   /* vignette */
   const vg=ctx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*0.55,VW/2,VH/2,Math.max(VW,VH)*0.78);
   vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(10,40,40,.20)");
@@ -7168,12 +7465,7 @@ function drawWorld(){
         :drawCreature(octx,lead.sp,followerDraw.x*tp-camX,
           followerDraw.y*tp-camY,tp*0.92,
           {t:gameT,flip:followerFlip,gait:gaitTrack.follower})});
-    heroEnts.push({x:S.px,y:S.py+0.42,char:true,fn:()=>
-      playerInWater()
-        ?drawSwimmerPerson(octx,S.px*tp-camX,S.py*tp-camY,tp)
-        :drawPerson(octx,S.px*tp-camX,S.py*tp-camY,tp,
-          playerLook({dir:S.dir,
-           walking:playerMoving,backpack:S.dir==="up"}),gameT)});
+    heroEnts.push({x:S.px,y:S.py+0.42,char:true,fn:()=>drawPlayerWorld(octx,tp)});
     heroEnts.sort((a,b)=>a.y-b.y).forEach(e=>{e.fn();
       eraseOccluders(octx,e.x,e.y,tp);eraseGrassVeil(octx,e.x,e.y,tp,e.char);});}
   /* people share the night, a little more gently */
@@ -7343,6 +7635,12 @@ function borderObjective(){
 function currentObjective(){
   if(!S.flags.introDone)return{x:TOWNS[0].x-2.5,y:TOWNS[0].y-1.2,
     es:"Habla con la <b>Profesora Loti</b>",en:"Talk to Professor Loti"};
+  if(qStage("bicicleta")===1)return{x:CADENA_POS.x,y:CADENA_POS.y,
+    es:"🚲 Busca la <b>cadena</b> de Don Pedal junto a la <b>poza de la selva</b>, al sureste",
+    en:"Find Don Pedal's chain by the jungle pool, southeast of Pueblo Selva"};
+  if(qStage("bicicleta")===2)return{x:BICI_SHOP.doorX,y:BICI_SHOP.doorY,
+    es:"🚲 Lleva la cadena a <b>Don Pedal</b> en la bicicletería de Pueblo Selva",
+    en:"Take the chain back to Don Pedal at the bicycle shop"};
   if(!interior&&qStage("maleza")<9&&questDone("desierto")
      &&!S.medallas.includes("selva")
      &&(S.medallas.includes("desierto")||qStage("maleza")>0)){
@@ -7377,11 +7675,17 @@ function currentObjective(){
     if(!swimMon())return{x:TOWNS[4].x-4.5,y:TOWNS[4].y-0.2,
       es:"Trae una criatura que sepa <b>nadar</b>, con salud — cúrala o cámbiala en cualquier Centro ✚",
       en:"Bring a healthy criatura who knows nadar — heal or swap it at any Centro"};
+    if(!S.flags.rocoFinale)return{x:BETO_POS.x-7,y:BETO_POS.y,
+      es:"🏊 Empuja desde la orilla del <b>Lago Central</b> hacia la <b>Isla del Corazón</b>… alguien te espera en la orilla",
+      en:"Push off from Lago Central's shore toward the heart island… someone is waiting for you there"};
     return{x:HEART_ISLAND.x+0.5,y:HEART_ISLAND.y-2.4,
       es:"🏊 <b>Nada</b> por el Lago Central hasta la <b>Isla del Corazón</b>: <b>La Sombra</b> y <b>El Silencio</b> te esperan…",
       en:"Swim Lago Central to the heart island: La Sombra and The Silence wait for you…"};}
-  return{es:"¡Fiesta en La Granja! Atrapa todas las criaturas del Registro y nada a la Isla del Corazón cuando quieras 🎉",
-    en:"Fiesta at the farm! Catch every creature in the Registro and swim to the heart island whenever you like"};
+  const falta=Object.keys(SP).length-registroCount();
+  if(falta>0)return{es:"📖 Completa el <b>Registro</b>: te faltan <b>"+falta+"</b> criaturas. ¡Pesca, explora, atrapa!",
+    en:"Complete the Registro: "+falta+" criaturas to go. Fish, explore, catch!"};
+  return{es:"🏆 ¡Registro completo! Fiesta en La Granja, maestro/a de palabras 🎉",
+    en:"Registro complete! Fiesta at the farm, word master"};
 }
 function updateHUD(){
   const t=interior?townById(interior.town):nearestTown(S.px,S.py);
@@ -7394,7 +7698,8 @@ function updateHUD(){
     :interior
     ?(interior.kind==="casa"?"🏠 Casa"
       :(interior.kind==="cueva"?"🕳️ "+caveById(interior.hut).name
-        :{centro:"✚ Centro",gimnasio:"★ Gimnasio",cabana:"🏚️ Cabaña"}[interior.kind])
+        :{centro:"✚ Centro",gimnasio:"★ Gimnasio",cabana:"🏚️ Cabaña",
+          bicicleteria:"🚲 Bicicletería"}[interior.kind])
         +(interior.kind==="cueva"?"":" · "+t.name))
     :near?("🏡 "+t.name):"🛤️ El camino · The road")
     +"  "+dayPh.icon+" "+dayPh.time;
@@ -7473,7 +7778,11 @@ function fillArt(container,mons){container.querySelectorAll(".artSlot").forEach(
   if(mons[i])el.appendChild(creatureCanvas(mons[i].sp,74));});}
 function statLine(){return '<div class="statLine">🌽 Bolas de maíz: '+S.balls
   +" &nbsp;·&nbsp; 🧃 Jugos: "+S.potions+" &nbsp;·&nbsp; ✨ Semillas: "+S.semillas
-  +" &nbsp;·&nbsp; ★ Medallas: "+S.medallas.length+" / "+TOWNS.length+"</div>";}
+  +" &nbsp;·&nbsp; ★ Medallas: "+S.medallas.length+" / "+TOWNS.length
+  +" &nbsp;·&nbsp; 📖 Registro: "+registroCount()+" / "+REGISTRO_ORDER.length
+  +(S.flags.bicicleta?" &nbsp;·&nbsp; 🚲 Bicicleta":"")
+  +(S.flags.cana?" &nbsp;·&nbsp; 🎣 Caña · peces: "+(S.qdata.peces||0):"")
+  +"</div>";}
 function showTeam(){
   let html='<button class="closeX" onclick="closePanel()">✕</button>'
    +'<h2>'+(heroName()?"Equipo de "+escHtml(heroName()):"Tu equipo")
@@ -7499,7 +7808,19 @@ function showTeam(){
 /* where each criatura lives: wild pools, evolutions inherit,
    Pollito's line and El Silencio belong to La Granja */
 const HAB={};TOWNS.forEach(tw=>tw.enc.forEach(id=>{(HAB[id]=HAB[id]||[]).push(tw)}));
+/* the three fish that only bite on Beto's caña de pescar */
+const FISH_ONLY={
+  trucha:{towns:["nieve","jardin","montana"],
+    es:"🎣 Solo pica con la caña de pescar, en lagos y ríos fríos: el Lago Central, el río del Jardín, el lago de la nieve.",
+    en:"Only bites on the fishing rod, in cold lakes and rivers: Lago Central, the Garden river, the snow lake."},
+  bagre:{towns:["selva","granja","jardin"],
+    es:"🎣 Solo pica con la caña de pescar, en aguas tranquilas: la poza de la selva, el Lago Central, el río del Jardín.",
+    en:"Only bites on the fishing rod, in slow water: the jungle pool, Lago Central, the Garden river."},
+  pezGlobo:{towns:["playa","volcan"],
+    es:"🎣 Solo pica con la caña de pescar, en el mar de Pueblo Playa.",
+    en:"Only bites on the fishing rod, in the sea at Pueblo Playa."}};
 function habitatsOf(id){
+  if(FISH_ONLY[id])return FISH_ONLY[id].towns.map(townById);
   if(HUT_OF_SPECIES[id])return[townById(HUT_OF_SPECIES[id])];
   if(HAB[id])return HAB[id];
   for(const k in SP)if(SP[k].evo===id||SP[k].altEvo===id)return habitatsOf(k);
@@ -7512,7 +7833,15 @@ function showRegistro(filter){
   let html='<button class="closeX" onclick="closePanel()">✕</button>'
    +'<h2>El Registro <span class="en">· Creatures</span></h2>'
    +'<div class="sub">Has atrapado <b>'+caughtN+"</b> de "+REGISTRO_ORDER.length+" criaturas · Vistas: "+seenN
-   +"<br>You've caught "+caughtN+" of "+REGISTRO_ORDER.length+". Toca una para oír su nombre.</div>"
+   +(caughtN>=REGISTRO_ORDER.length
+     ?"<br>🏆 <b>¡Registro completo!</b> Maestro/a de palabras."
+     :"<br>Te faltan <b>"+(REGISTRO_ORDER.length-caughtN)+"</b> criaturas. ¡Completa el Registro!")
+   +"<br>You've caught "+caughtN+" of "+REGISTRO_ORDER.length
+   +(caughtN>=REGISTRO_ORDER.length?". Registro complete! 🎉"
+     :". "+(REGISTRO_ORDER.length-caughtN)+" to go — complete the Registro!")
+   +" Toca una para oír su nombre.</div>"
+   +'<div class="hpbar" style="height:14px;margin:4px 2px 10px"><div class="hpfill" style="width:'
+   +Math.round(caughtN/REGISTRO_ORDER.length*100)+'%;background:linear-gradient(90deg,#2ea84f,#ffd94d)"></div></div>'
    +'<div class="registroFilters"><button class="registroChip'+(filter==="todos"?" on":"")
    +'" data-registrofilter="todos">Todas · All</button>'
    +TOWNS.map(tw=>'<button class="registroChip'+(filter===tw.id?" on":"")
@@ -7536,9 +7865,13 @@ function showRegistro(filter){
 function showRegistroDetail(id,filter){
   const sp=SP[id],seen=S.seen[id];
   let html='<button class="closeX" onclick="closePanel()">✕</button>';
-  if(!seen){html+="<h2>¿ ? ?</h2><div class=\"sub\">"+(HUT_OF_SPECIES[id]
+  if(!seen){html+="<h2>¿ ? ?</h2><div class=\"sub\">"+(FISH_ONLY[id]
+      ?"Todavía no has visto esta criatura. "+FISH_ONLY[id].es+"<br>"+FISH_ONLY[id].en
+      :HUT_OF_SPECIES[id]
       ?"Una cabaña escondida guarda este secreto… Ayuda a su gente y esta criatura única se unirá a ti.<br>A hidden hut keeps this secret… Help its folk and this unique criatura joins you."
-      :"Todavía no has visto esta criatura. ¡Busca en la hierba alta!<br>You haven't seen this one yet — search the tall grass!")+"</div>";
+      :"Todavía no has visto esta criatura. Vive cerca de "+habitatsOf(id).map(tw=>tw.name).join(" · ")
+       +". ¡Busca en la hierba alta y en el agua!<br>You haven't seen this one yet. It lives near "
+       +habitatsOf(id).map(tw=>tw.en).join(" · ")+" — search the tall grass and the water!")+"</div>"
     +'<div style="text-align:center" id="registroArt"></div>'
     +'<button class="bigbtn alt" onclick="showRegistro(\''+(filter||"todos")+'\')">← Volver · Back</button>';
     openPanel(html);$("registroArt").appendChild(creatureCanvas(id,170,true));return;}
@@ -7551,7 +7884,10 @@ function showRegistroDetail(id,filter){
       +(sp.altEvo?"</b> o <b>"+SP[sp.altEvo].name:"")
       +"</b> en el nivel "+sp.evoLv+"<br><span style='color:#7a9691'>Evolves into "+SP[sp.evo].name
       +(sp.altEvo?" or "+SP[sp.altEvo].name:"")+" at level "+sp.evoLv+"</span></p>":"")
-   +(HUT_OF_SPECIES[id]
+   +(FISH_ONLY[id]
+     ?'<p style="font-weight:800;text-align:center;color:#146b9e">'+FISH_ONLY[id].es
+       +"<br>"+FISH_ONLY[id].en+"</p>"
+     :HUT_OF_SPECIES[id]
      ?'<p style="font-weight:800;text-align:center;color:#5b7a76">🏚️ Vive en una cabaña escondida cerca de '
        +townById(HUT_OF_SPECIES[id]).name+"<br>Lives in a hidden hut — help the hut folk and it joins you.</p>"
      :'<p style="font-weight:800;text-align:center;color:#5b7a76">🏡 Vive cerca de · Lives near: '
@@ -8353,10 +8689,15 @@ function showHelp(fromTitle){
    +"✨ Las criaturas aprenden <b>encantos</b> para explorar: <b>quemar</b>, <b>volar</b>, <b>empujar</b>, <b>nadar</b> y <b>brillar</b>. Cada encanto tiene un maestro que se queda en el mundo: <b>Don Silvestre</b> (quemar), <b>Doña Pluma</b> junto al Túnel de la Nieve (volar, primero a tu Gallito), <b>Doña Petra</b> en la cueva secreta cerca de La Granja (empujar, para muchas criaturas fuertes), la <b>Capitana Brisa</b> en Pueblo Playa (nadar, tras la Medalla Ola: mira el agua y toca <b>¡Nadar!</b>; en el agua toca la orilla para salir) y <b>Doña Aurora</b> en El Jardín del Río (brillar, tras la Medalla Flor, para los túneles sin luz). Si tu equipo cambia, <b>vuelve con el maestro</b> y encanta a otra criatura. Entre Pueblo Selva y Pueblo Nieve, la <b>cordillera</b> cierra el camino y unas rocas enormes cierran el túnel: vuela a casa, pregunta a Abuela Rosa y aprende la fuerza.<br>"
    +"★ Gana las <b>8 medallas</b> de los guardianes de los ocho pueblos. Cada medalla devuelve palabras robadas por <b>El Silencio</b>.<br>"
    +"🌈 Sin medalla, un pueblo está en <b>blanco y negro</b> y su música suena apagada — pero su <b>gente</b>, las <b>criaturas</b> y los <b>objetos brillantes</b> guardan su color. Gana la medalla y todo el <b>color y la música</b> vuelven. 🌫️ La niebla de El Silencio cierra los caminos a pueblos demasiado lejanos: sigue el orden del círculo.<br>"
-   +"💗 En el centro del Lago Central hay una isla con forma de corazón: la <b>Isla del Corazón</b>. Las corrientes de El Silencio empujan de vuelta a quien nada… hasta ganar las ocho medallas. Después, nada hasta el corazón de la isla: <b>La Sombra</b> te espera. Y al final… <b>vuelve a casa</b>. El círculo se cierra.<br><br>"
+   +"💗 En el centro del Lago Central hay una isla con forma de corazón: la <b>Isla del Corazón</b>. Las corrientes de El Silencio empujan de vuelta a quien nada… hasta ganar las ocho medallas. Después, nada hasta el corazón de la isla: <b>La Sombra</b> te espera. Y al final… <b>vuelve a casa</b>. El círculo se cierra.<br>"
+   +"🎣 <b>El pescador Beto</b>, en la orilla sur del Lago Central, te da una <b>caña de pescar</b>: mira al agua, toca <b>¡Pescar!</b>, espera el <b>¡!</b> y toca <b>¡Tirar!</b> rápido. Hay peces nuevos que solo pican con la caña: la <b>trucha</b> en aguas frías, el <b>bagre</b> en la poza de la selva y el <b>pez globo</b> en el mar de Pueblo Playa.<br>"
+   +"🚲 En <b>Pueblo Selva</b> está la <b>bicicletería de Don Pedal</b>: ayúdalo con su cadena perdida y la <b>bicicleta roja</b> es tuya. Botón 🚲 o tecla <b>B</b> para pedalear y bajar — en la hierba alta casi no te atacan.<br>"
+   +"🏁 Tu rival <b>Roco</b> te espera en la orilla cuando empujes hacia la Isla del Corazón: una última lucha antes de nadar.<br>"
+   +"📖 <b>Completa el Registro</b>: atrapa las <b>"+REGISTRO_ORDER.length+" criaturas</b> — hierba, agua, cabañas, evolución y caña de pescar. Abuela Rosa tiene un premio tejido para ti. 🧶<br><br>"
    +'<span style="color:#5b7a76">Your character is yours: set your name and change your hair, skin and clothes in Pause or at any Centro. Drag anywhere to move (the floating joystick appears under your thumb), or use arrows/WASD. Tap a person, sign, door, sparkling item, tree, or the water and Pollito walks over to talk, enter, or tell you what it is in Spanish and English — tapping empty ground does nothing. Up close, face something and press the action button (or E): it changes with what you face — Talk, Read, Enter, Pick up, or Look. Tall grass hides wild criaturas. The island keeps your local time: dawn, day, dusk, and firefly night, and house clocks show your real time — or pick always day or always night in Pause. The island is huge and closed in by hedges, rocks, and rivers: look for passes marked with flowers, cross rivers by bridges or fords, and long zigzag tunnels under the mountains hide crystals and dark criaturas. The sierra blocks the road to Desert Town — the Lake Tunnel is the only way through, and Bruno the miner guards its middle. Every road has a pretty sendero and hidden clearings, and Lago Central sits in the island\'s heart — explore! '
    +"Tap outside any text box or menu to close it. Your battle moves are Spanish words — answer right for a super attack, with over 1,000 different questions across four difficulty levels. Answer to throw a maíz ball and catch. "
-   +"Trainers with a ! challenge you when you come close — be ready before you pass them! Heal free at each Centro — walk into the door to enter, walk over the mat to leave. Houses are visitable too, and sometimes someone inside knows the town's secret. Every town has a problem: lost eggs, a thief monkey, silent bells… Help its people (look for the !), explore its whole territory — sometimes the clue is inside a house — and the gym opens; inside, trainers guard the guardian. Hidden huts on the paths keep big criaturas found nowhere else — help the hut folk and they join you. Between Desert Town and Jungle Town, dry brush closes the road: Don Silvestre camps beside it — help him with his donkey Cenizo and his fox Chispa, and Chispa will teach you quemar, to burn. With a criatura who knows quemar on your team, face the dry brush and tap Burn! to open a path — then douse the embers. Criaturas learn five encantos for exploring: quemar, volar (to fly), empujar (to push), nadar (to swim), and brillar (to shine). Each has a teacher who stays in the world: Don Silvestre (quemar), Doña Pluma by the Snow Tunnel (volar, taught to your Gallito first), Doña Petra in the secret cave near La Granja (empujar, for many strong criaturas), Capitana Brisa in Beach Town (nadar, after the Wave Medal — face water and tap Swim), and Doña Aurora in the Garden (brillar, after the Flower Medal, for the lightless tunnels). No border is crossed by strolling: every town is closed by rock, brush, or water, and the one passage is a tunnel or an encanto with a trainer inside. If your roster changes, return to the teacher and enchant another criatura. Between Jungle Town and Snow Town the cordillera closes the road and huge boulders block the tunnel: fly home, ask Abuela Rosa, and learn strength. Win 8 medals to restore the words El Silencio stole. A town without its medal is black-and-white with muffled music — but its people, the criaturas and sparkling items keep their color. Win the medal and all the color and music return. The Silence's mist blocks roads to towns too far ahead, so follow the circle. In the center of Lago Central sits the heart-shaped Isla del Corazón: the Silence's currents push swimmers back until all eight medals are won — then swim to the island's heart, where La Sombra waits… and then come home.</span></div>"
+   +"Trainers with a ! challenge you when you come close — be ready before you pass them! Heal free at each Centro — walk into the door to enter, walk over the mat to leave. Houses are visitable too, and sometimes someone inside knows the town's secret. Every town has a problem: lost eggs, a thief monkey, silent bells… Help its people (look for the !), explore its whole territory — sometimes the clue is inside a house — and the gym opens; inside, trainers guard the guardian. Hidden huts on the paths keep big criaturas found nowhere else — help the hut folk and they join you. Between Desert Town and Jungle Town, dry brush closes the road: Don Silvestre camps beside it — help him with his donkey Cenizo and his fox Chispa, and Chispa will teach you quemar, to burn. With a criatura who knows quemar on your team, face the dry brush and tap Burn! to open a path — then douse the embers. Criaturas learn five encantos for exploring: quemar, volar (to fly), empujar (to push), nadar (to swim), and brillar (to shine). Each has a teacher who stays in the world: Don Silvestre (quemar), Doña Pluma by the Snow Tunnel (volar, taught to your Gallito first), Doña Petra in the secret cave near La Granja (empujar, for many strong criaturas), Capitana Brisa in Beach Town (nadar, after the Wave Medal — face water and tap Swim), and Doña Aurora in the Garden (brillar, after the Flower Medal, for the lightless tunnels). No border is crossed by strolling: every town is closed by rock, brush, or water, and the one passage is a tunnel or an encanto with a trainer inside. If your roster changes, return to the teacher and enchant another criatura. Between Jungle Town and Snow Town the cordillera closes the road and huge boulders block the tunnel: fly home, ask Abuela Rosa, and learn strength. Win 8 medals to restore the words El Silencio stole. A town without its medal is black-and-white with muffled music — but its people, the criaturas and sparkling items keep their color. Win the medal and all the color and music return. The Silence's mist blocks roads to towns too far ahead, so follow the circle. In the center of Lago Central sits the heart-shaped Isla del Corazón: the Silence's currents push swimmers back until all eight medals are won — then swim to the island's heart, where La Sombra waits… and then come home. "
+   +"Beto the fisherman, on Lago Central's south shore, gives you a fishing rod: face water, tap Fish!, wait for the !, then Reel in! fast. New fish only bite on the rod: trout in cold water, catfish in the jungle pool, pufferfish in the sea at Pueblo Playa. In Pueblo Selva, Don Pedal's bicycle shop: help him find his lost chain and the red bicycle is yours — 🚲 button or B to ride. Your rival Roco waits on the shore when you push off for the heart island: one last battle before the swim. And complete the Registro: catch all "+REGISTRO_ORDER.length+" criaturas — grass, water, huts, evolution, and rod. Abuela Rosa has a knitted prize for you.</span></div>"
    +'<button class="bigbtn" onclick="'+(fromTitle?"closePanelToTitle()":"closePanel()")+'">¡Entendido! · Got it!</button>',
    fromTitle?closePanelToTitle:null);
 }
@@ -8377,6 +8718,16 @@ function showPause(){
       +(S.flags.brillar?'✨ <b>brillar</b> en los túneles oscuros — con una criatura que sepa brillar en el equipo, su luz abre el camino. Doña Aurora, en El Jardín del Río, encanta a otra criatura de luz.<br>':"")
       +'<span style="color:#7a9691">Return to each teacher any time to enchant another criatura for your changing roster.</span></div>'
      :"")
+   +((S.flags.bicicleta||S.flags.cana)
+     ?'<div class="sub">🎒 <b>Tu mochila</b> · Your bag<br>'
+      +(S.flags.bicicleta?'🚲 <b>La bicicleta roja</b> — botón 🚲 o tecla B para pedalear y bajar. En la hierba alta casi no te atacan.<br>':"")
+      +(S.flags.cana?'🎣 <b>La caña de pescar</b> de Beto — mira al agua y toca ¡Pescar!; espera el ¡! y toca ¡Tirar! Peces pescados: '+(S.qdata.peces||0)+'<br>':"")
+      +'<span style="color:#7a9691">Registro: '+registroCount()+" / "+REGISTRO_ORDER.length
+      +(registroCount()>=REGISTRO_ORDER.length?" 🏆 ¡Completo!":" — ¡complétalo!")+'</span></div>'
+     :"")
+   +(S.flags.bicicleta&&!interior&&!playerInWater()
+     ?'<button class="bigbtn alt" id="btnBikePause">'
+      +(ridingBike?"🚲 ¡Bajar! · Get off":"🚲 ¡Pedalear! · Ride")+'</button>':"")
    +'<button class="bigbtn" onclick="closePanel()">▶ Seguir jugando · Keep playing</button>'
    +'<div class="rowbtns"><button class="bigbtn alt" id="btnSound">'
    +(S.muted?"🔇 Sonido: NO":"🔊 Sonido: SÍ")+'</button>'
@@ -8387,6 +8738,8 @@ function showPause(){
    +'<button class="bigbtn alt" id="btnSaveNow">💾 Guardar · Save</button>'
    +'<button class="bigbtn rose" id="btnRestart">↺ Empezar de nuevo · Start over</button>'
    +'<div class="sub" style="text-align:center;margin-top:8px">Pollito: ¡Atrápalos! · © 2026 Brant Fuller<br>Una aventura original de palabras.</div>');
+  const bbp=$("btnBikePause");
+  if(bbp)bbp.onclick=()=>{closePanel();toggleBike();};
   $("btnSound").onclick=()=>{S.muted=!S.muted;save();
     if(masterGain)masterGain.gain.value=S.muted?0:0.55;
     if(!S.muted){audioInit();nextNoteT=AC?AC.currentTime+0.1:0;sfx("good")}showPause();};
@@ -8539,7 +8892,7 @@ function askChoice(name,es,en,choices,cb){
 }
 function giveEpic(spId,lv,cb,ab){
   const sp=SP[spId];
-  S.seen[spId]=1;S.caught[spId]=(S.caught[spId]||0)+1;
+  S.seen[spId]=1;noteCaught(spId);
   const toTeam=S.team.length<6;
   const mon=newMon(spId,lv);
   if(ab)enchant(mon,ab);
@@ -8553,9 +8906,9 @@ function giveEpic(spId,lv,cb,ab){
            :"Va a La Granja (equipo lleno). · Sent to the farm (team full).")
     +"</div><div style='text-align:center' id='epicArt'></div>"
     +'<button class="bigbtn" id="epicOk">¡Increíble! · Amazing!</button>',
-    ()=>{closePanel();if(cb)cb();});
+    ()=>{closePanel();flushRegistro(cb);});
   $("epicArt").appendChild(creatureCanvas(spId,210));
-  $("epicOk").onclick=()=>{closePanel();updateHUD();if(cb)cb();};
+  $("epicOk").onclick=()=>{closePanel();updateHUD();flushRegistro(cb);};
 }
 
 /* ---------- Encantos: quemar, volar, empujar, nadar, brillar ----------
@@ -9094,6 +9447,43 @@ function questProps(){
           en:"So close! The monkey runs down the south path… toward a hidden hut in the trees. The hat goes with it."}],
           ()=>toast("🏚️ Sigue al mono al sur","Follow the monkey south to the cabaña"));}
     },(ctx,sx,sy,tp)=>drawCreature(ctx,"mono",sx,sy,tp*0.95,{t:gameT,phase:2}));}
+  /* Bicicletería: la cadena perdida junto a la poza de la selva */
+  if(qStage("bicicleta")===1)
+    add(CADENA_POS.x,CADENA_POS.y,"⛓️","algo brillante entre las hojas","Mirar","Look",()=>{
+      askChoice("⛓️ Algo brillante · Something shiny",
+        "Entre las hojas hay una cadena brillante, con una flor encima. La cadena es de ____.",
+        "In the leaves is a shiny chain, with a flower on top. The chain is made of ____.",
+        ["metal · metal","madera · wood","queso · cheese"],i=>{
+          if(i===0){qSet("bicicleta",2);sfx("good");
+            dialogue([{name:"⛓️ ¡La cadena! · The chain!",
+              es:"¡Sí! Es la cadena de la bicicleta roja, de metal y todavía con grasa. Llévala a Don Pedal en la bicicletería.",
+              en:"Yes! It's the red bicycle's chain, metal and still greasy. Take it back to Don Pedal at the shop."}]);
+          }else dialogue([{name:"⛓️ Algo brillante",
+            es:"Mmm… no. Tócala: es fría y dura, como una cuchara. ¡Inténtalo otra vez!",
+            en:"Hmm… no. Touch it: cold and hard, like a spoon. Try once more!"}]);
+        });},
+      (ctx,sx,sy,tp)=>{
+        /* a coiled silver chain with a gear, sparkling in the leaves */
+        ctx.fillStyle="rgba(20,60,35,.25)";ell(ctx,sx,sy+tp*0.3,tp*0.44,tp*0.13);ctx.fill();
+        ctx.strokeStyle="#9fb3bd";ctx.lineWidth=tp*0.07;
+        ell(ctx,sx-tp*0.08,sy+tp*0.08,tp*0.3,tp*0.2);ctx.stroke();
+        ctx.strokeStyle="#c7d6de";ctx.lineWidth=tp*0.05;
+        ell(ctx,sx-tp*0.08,sy+tp*0.08,tp*0.2,tp*0.12);ctx.stroke();
+        ctx.strokeStyle="#7d939e";ctx.lineWidth=tp*0.06;
+        ell(ctx,sx+tp*0.3,sy-tp*0.05,tp*0.16,tp*0.16);ctx.stroke();
+        for(let k=0;k<8;k++){const a=k/8*Math.PI*2;
+          ctx.beginPath();
+          ctx.moveTo(sx+tp*0.3+Math.cos(a)*tp*0.16,sy-tp*0.05+Math.sin(a)*tp*0.16);
+          ctx.lineTo(sx+tp*0.3+Math.cos(a)*tp*0.23,sy-tp*0.05+Math.sin(a)*tp*0.23);
+          ctx.stroke();}
+        const tw=0.6+0.4*Math.sin(gameT*5);
+        ctx.fillStyle="rgba(255,240,170,"+tw.toFixed(2)+")";
+        [[-0.34,-0.24],[0.42,-0.34],[0.05,-0.42]].forEach(d=>{
+          const x=sx+d[0]*tp,y=sy+d[1]*tp,r=tp*0.09;
+          ctx.beginPath();ctx.moveTo(x,y-r);ctx.lineTo(x+r*0.3,y-r*0.3);
+          ctx.lineTo(x+r,y);ctx.lineTo(x+r*0.3,y+r*0.3);ctx.lineTo(x,y+r);
+          ctx.lineTo(x-r*0.3,y+r*0.3);ctx.lineTo(x-r,y);ctx.lineTo(x-r*0.3,y-r*0.3);
+          ctx.closePath();ctx.fill();});});
   /* Playa: buscar el zapato en la arena — tres montones repartidos
      por la costa: suroeste, sur y este junto a la bahía */
   if(qStage("playa")===1&&S.qdata.coral){
@@ -9756,7 +10146,8 @@ function questObjective(town){
 }
 
 /* ---------- interiors ---------- */
-const ROOM_SIZES={centro:[13,9],gimnasio:[13,11],casa:[11,8],cabana:[11,8],cueva:[23,64]};
+const ROOM_SIZES={centro:[13,9],gimnasio:[13,11],casa:[11,8],cabana:[11,8],
+ bicicleteria:[13,9],cueva:[23,64]};
 /* Some quests send you inside a casa to talk to someone who knows
    something: la tía Lupita saw the hen hide the eggs, la marinera
    Coral saw the crab drag Alma's shoe, la campanera Petra knows the
@@ -10374,6 +10765,32 @@ function buildInterior(kind,townId,hutId,casaIdx){
       prop(x,y,w,h,c[0],c[1],c[2],c[3],c[4],kind2);};
     for(const p of layout.props)casaProp(p[0],p[1],p[2],p[3],p[4]);
     casaProp(folk[1],layout.sig[0],layout.sig[1],layout.sig[2],layout.sig[3]);
+  }else if(kind==="bicicleteria"){
+    /* Don Pedal's shop: bikes on the rack, tires in the corner,
+       tools on the bench, and one red bicycle waiting for a chain */
+    people.push({id:"don-pedal",kind:"pedal",name:"Don Pedal",
+      town:townId,x:W/2,y:2.15,skin:"#8a5a3b",outfit:"#146b52",hat:"cap"});
+    prop(W/2-2.2,2.75,4.4,0.9,"🚲","el mostrador","the counter",
+      "Es el mostrador de Don Pedal. Habla con él: aquí se compran bolas y jugos… y se gana una bicicleta.",
+      "It's Don Pedal's counter. Talk to him: balls and juices are sold here… and a bicycle is earned.","bikecounter");
+    prop(0.9,2.5,3.4,1.15,"🚲","las bicicletas","the bicycles",
+      "Tres bicicletas de colores: roja, azul y verde. Tienen dos ruedas, un timbre y mucha prisa.",
+      "Three colored bicycles: red, blue, and green. Two wheels, a bell, and lots of hurry.","bikes");
+    prop(W-4.3,2.5,3.4,1.15,"🔧","el banco de trabajo","the workbench",
+      "El banco de trabajo de Don Pedal: llaves, cadenas, timbres y un vaso de limonada.",
+      "Don Pedal's workbench: wrenches, chains, bells, and a glass of lemonade.","workbench");
+    prop(1.1,4.6,1.7,1.05,"🛞","las llantas","the tires",
+      "Una torre de llantas negras. Huelen a camino y a lluvia.",
+      "A tower of black tires. They smell of road and rain.","tires");
+    prop(W-2.8,4.6,1.7,1.05,"🖼️","el cartel","the poster",
+      "Un cartel de la tienda: «¡Pedalea y di las palabras en voz alta!»",
+      "A shop poster: 'Pedal and say the words out loud!'","poster");
+    prop(W-2.3,6.6,1.7,0.9,"🪑","las sillas","the chairs",
+      "Sillas para esperar mientras Don Pedal arregla tu bicicleta.",
+      "Chairs for waiting while Don Pedal fixes your bicycle.","bench");
+    prop(1.2,6.7,1,1,"🪴","la planta","the plant",
+      "Una planta de la selva en una maceta con forma de rueda.",
+      "A jungle plant in a wheel-shaped pot.","plant");
   }else if(kind==="cabana"){
     const hut=HUTS[hutId];
     people.push({id:"hut-"+hutId,kind:"hutPerson",name:hut.person,hut:hutId,
@@ -10534,7 +10951,7 @@ function enterInterior(b){
       es:gate.es+(obj?" Mientras tanto: "+obj.es.replace(/<[^>]+>/g,"")+".":""),
       en:gate.en+(obj?" Meanwhile: "+obj.en+".":"")}]);
     return;}
-  cancelControls();trainerSightGrace(1800);
+  cancelControls();trainerSightGrace(1800);ridingBike=false;
   if(b.kind==="cueva"){
     const cv=caveById(b.cave);
     interior=buildInterior("cueva",b.town,b.cave);
@@ -10566,10 +10983,11 @@ function enterInterior(b){
   S.px=interior.W/2;S.py=interior.H-0.7;S.dir="up";
   followerTrail=[];followerPos=null;camX=0;camY=0;
   sfx(b.kind==="centro"?"heal":"blip");save();updateHUD();
-  const names={centro:"Centro ✚",gimnasio:"Gimnasio ★",
+  const names={centro:"Centro ✚",gimnasio:"Gimnasio ★",bicicleteria:"🚲 Bicicletería de Don Pedal",
     casa:"🏠 Casa de "+CASA_FOLK[b.town][b.casa||0][0],cabana:"La cabaña"};
   toast(names[b.kind]+" — "+town.name,
-    b.kind==="gimnasio"?"Beat the trainers, then the guardian!":null);
+    b.kind==="gimnasio"?"Beat the trainers, then the guardian!"
+    :b.kind==="bicicleteria"?"Don Pedal's bicycle shop":null);
 }
 function exitInterior(which){
   if(!interior)return;
@@ -10708,6 +11126,7 @@ function casaQuestTalk(p){
 function talkInteriorPerson(p,spotted){
   const town=townById(p.town);
   if(p.kind==="nurse"){showCentro(town);return;}
+  if(p.kind==="pedal"){pedalTalk();return;}
   if(p.kind==="patient"||p.kind==="resident"){
     /* each neighbor has their own lines; talk again for the next one */
     const n=casaTalkCount[p.id]||0;casaTalkCount[p.id]=n+1;
@@ -11571,6 +11990,66 @@ function paintInteriorProp(ctx,pr,sx,sy,w,h,tp,town){
     ctx.fillStyle="#ffd94d";ell(ctx,cx+swing,base-tp*0.36,tp*0.14,tp*0.14);ctx.fill();
     ctx.strokeStyle="#b07a1e";ctx.lineWidth=2;ctx.stroke();
     break;}
+  case "bikecounter":{
+    box(sx,sy+tp*0.18,w,h-tp*0.18,"#e8f6ee",tp*0.08);
+    box(sx-tp*0.06,sy,w+tp*0.12,tp*0.24,wood,tp*0.08);
+    /* a little bike emblem + service bell on the counter front */
+    ctx.strokeStyle="#146b52";ctx.lineWidth=tp*0.045;ctx.lineCap="round";
+    ell(ctx,cx-tp*0.34,sy+tp*0.66,tp*0.17,tp*0.17);ctx.stroke();
+    ell(ctx,cx+tp*0.34,sy+tp*0.66,tp*0.17,tp*0.17);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cx-tp*0.34,sy+tp*0.66);
+    ctx.lineTo(cx-tp*0.08,sy+tp*0.42);ctx.lineTo(cx+tp*0.24,sy+tp*0.44);
+    ctx.lineTo(cx+tp*0.34,sy+tp*0.66);ctx.moveTo(cx-tp*0.08,sy+tp*0.42);
+    ctx.lineTo(cx+tp*0.02,sy+tp*0.66);ctx.lineTo(cx+tp*0.24,sy+tp*0.44);ctx.stroke();
+    ctx.fillStyle="#ffd94d";ell(ctx,sx+w*0.86,sy-tp*0.02,tp*0.13,tp*0.1);ctx.fill();
+    ctx.strokeStyle="#b07a1e";ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle="#5b3400";ell(ctx,sx+w*0.86,sy-tp*0.13,tp*0.035,tp*0.035);ctx.fill();
+    break;}
+  case "bikes":{
+    /* three bicycles leaning on a rack, red blue green */
+    box(sx,sy+h*0.72,w,tp*0.12,woodD,tp*0.05);
+    ["#e63946","#1d8fd1","#2ea84f"].forEach((col,i)=>{
+      const bx=sx+w*(0.2+i*0.3),by=base-tp*0.3,r=tp*0.24;
+      ctx.strokeStyle="#263238";ctx.lineWidth=tp*0.055;
+      ell(ctx,bx-r*1.15,by,r,r);ctx.stroke();
+      ell(ctx,bx+r*1.15,by,r,r);ctx.stroke();
+      ctx.strokeStyle=col;ctx.lineWidth=tp*0.06;ctx.lineCap="round";
+      ctx.beginPath();ctx.moveTo(bx-r*1.15,by);
+      ctx.lineTo(bx-r*0.25,by-r*1.25);ctx.lineTo(bx+r*0.8,by-r*1.15);
+      ctx.lineTo(bx+r*1.15,by);ctx.moveTo(bx-r*0.25,by-r*1.25);
+      ctx.lineTo(bx+r*0.05,by);ctx.lineTo(bx+r*0.8,by-r*1.15);ctx.stroke();
+      ctx.strokeStyle="#5b3400";ctx.lineWidth=tp*0.07;
+      ctx.beginPath();ctx.moveTo(bx-r*0.45,by-r*1.38);
+      ctx.lineTo(bx-r*0.05,by-r*1.38);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(bx+r*0.62,by-r*1.42);
+      ctx.lineTo(bx+r*0.98,by-r*1.42);ctx.stroke();
+      ctx.fillStyle="#ffd94d";ell(ctx,bx+r*0.8,by-r*1.5,tp*0.055,tp*0.055);ctx.fill();});
+    break;}
+  case "workbench":{
+    box(sx+tp*0.12,base-tp*0.34,tp*0.14,tp*0.34,woodD,tp*0.04);
+    box(sx+w-tp*0.26,base-tp*0.34,tp*0.14,tp*0.34,woodD,tp*0.04);
+    box(sx,sy,w,h*0.6,woodL,tp*0.09);
+    /* tools, a spare chain loop, bells, lemonade */
+    ctx.strokeStyle="#8a97a3";ctx.lineWidth=tp*0.06;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(sx+w*0.16,sy+h*0.42);
+    ctx.lineTo(sx+w*0.3,sy+h*0.16);ctx.stroke();
+    ell(ctx,sx+w*0.14,sy+h*0.46,tp*0.07,tp*0.07);ctx.stroke();
+    ctx.strokeStyle="#5e6a72";ctx.lineWidth=tp*0.04;
+    ell(ctx,sx+w*0.52,sy+h*0.3,tp*0.24,tp*0.15);ctx.stroke();
+    ell(ctx,sx+w*0.52,sy+h*0.3,tp*0.16,tp*0.09);ctx.stroke();
+    ctx.fillStyle="#ffd94d";
+    ell(ctx,sx+w*0.76,sy+h*0.36,tp*0.09,tp*0.07);ctx.fill();
+    ell(ctx,sx+w*0.86,sy+h*0.42,tp*0.07,tp*0.06);ctx.fill();
+    box(sx+w*0.9,sy+h*0.08,tp*0.16,tp*0.3,"#ffe98a",tp*0.04);
+    break;}
+  case "tires":{
+    for(let i=0;i<3;i++){
+      const ty=base-tp*(0.22+i*0.3);
+      ctx.fillStyle=i%2?"#3d464d":"#263238";
+      ell(ctx,cx,ty,w*0.42,tp*0.17);ctx.fill();
+      ctx.fillStyle="#8a97a3";ell(ctx,cx,ty,w*0.2,tp*0.08);ctx.fill();
+      ctx.fillStyle="#5e6a72";ell(ctx,cx,ty,w*0.09,tp*0.04);ctx.fill();}
+    break;}
   default:{
     box(sx,sy,w,h,woodL,tp*0.1);
     break;}
@@ -11588,7 +12067,7 @@ function drawInterior(){
   const casaStyle=interior.kind==="casa"?interior.style:null;
   const floorCols=casaStyle?[casaStyle.pal[0],casaStyle.pal[1]]
     :{centro:["#fdf3e3","#f7e3c3"],gimnasio:["#f7e8d0","#eed9b8"],
-    cabana:["#d8b88a","#c9a876"],
+    cabana:["#d8b88a","#c9a876"],bicicleteria:["#e3f2e8","#cfe8d8"],
     cueva:["#5e5049","#54463f"]}[interior.kind];
   for(let y=vy0;y<=vy1;y++)for(let x=vx0;x<=vx1;x++){
     ctx.fillStyle=floorCols[(x+y)%2];
@@ -11776,10 +12255,11 @@ function drawInterior(){
     const sign=interior.kind==="cueva"
       ?caveById(interior.hut).name.toUpperCase()+" 🕳️"
       :{centro:"CENTRO ✚",gimnasio:"GIMNASIO ★ "+town.name.toUpperCase(),
-        cabana:"LA CABAÑA"}[interior.kind];
+        cabana:"LA CABAÑA",bicicleteria:"BICICLETERÍA 🚲"}[interior.kind];
     ctx.font="700 "+Math.max(13,tp*0.42)+"px Fredoka,sans-serif";ctx.textAlign="center";
     const sw=ctx.measureText(sign).width+26;
     ctx.fillStyle=interior.kind==="centro"?"#e63946"
+      :interior.kind==="bicicleteria"?"#146b52"
       :interior.kind==="cueva"?"#3a3355":town.roof;
     rr(ctx,ox+W*tp/2-sw/2,oy-wallH+tp*0.3,sw,tp*0.62,tp*0.2);ctx.fill();
     ctx.fillStyle="#fff7df";ctx.fillText(sign,ox+W*tp/2,oy-wallH+tp*0.74);}
@@ -11887,6 +12367,7 @@ function drawInterior(){
       if(((p.kind==="gymTrainer"||p.kind==="caveTrainer")&&!S.trainers[p.id])||
          (p.kind==="guardian"&&!S.medallas.includes(p.town)&&gymTrainersLeft(p.town)===0)||
          (p.kind==="casaQuest"&&qStage(p.town)===1&&!S.qdata[CASA_QUEST[p.town].flag])||
+         (p.kind==="pedal"&&!S.flags.bicicleta&&(qStage("bicicleta")===0||qStage("bicicleta")===2))||
          (p.kind==="hutPerson"&&!S.caught[HUTS[p.hut].sp])){
         ctx.font="700 "+tp*0.6+"px Fredoka,sans-serif";
         const my2=oy+p.y*tp-tp*1.78+Math.sin(gameT*5)*3;
@@ -12166,21 +12647,27 @@ function tileInfo(tx,ty){
       [448,60,24,16,"🌊","la bahía","the bay",
        "Es la bahía. El agua abraza la playa y huele a sal y a sol.",
        "It's the bay. The water hugs the beach and smells of salt and sun."]];
+    const fishEs=S.flags.cana
+      ?" Con tu caña de pescar, mírala y toca 🎣 ¡Pescar!"
+      :" El pescador Beto, en la orilla sur del Lago Central, regala cañas de pescar.";
+    const fishEn=S.flags.cana
+      ?" With your fishing rod, face it and tap 🎣 Fish!"
+      :" Beto the fisherman, on Lago Central's south shore, gives away fishing rods.";
     for(const m of marks){
       const q=((tx+0.5-m[0])/m[2])**2+((ty+0.5-m[1])/m[3])**2;
-      if(q<=1)return{icon:m[4],es:m[5],en:m[6],bodyEs:m[7],bodyEn:m[8]};}
+      if(q<=1)return{icon:m[4],es:m[5],en:m[6],bodyEs:m[7]+fishEs,bodyEn:m[8]+fishEn};}
     if(biome==="jardin")return{icon:"🌸",es:"el río",en:"the river",
-      bodyEs:"Es el Río de las Flores. El agua canta y los patos nadan aquí."+(swimMon()?" Con tu criatura que sabe nadar, mírala y toca ¡Nadar!":S.flags.nadar?" Trae una criatura que sepa nadar, con salud, para cruzar.":" Todavía no sabes nadar: la Capitana Brisa, en Pueblo Playa, enseña nadar después de la Medalla Ola."),
-      bodyEn:"It's the River of Flowers. The water sings and ducks swim here."+(swimMon()?" With your swimmer, face it and tap Swim!":S.flags.nadar?" Bring a healthy criatura who knows nadar to cross.":" You can't swim yet: Capitana Brisa in Beach Town teaches nadar after the Wave Medal.")};
+      bodyEs:"Es el Río de las Flores. El agua canta y los patos nadan aquí."+(swimMon()?" Con tu criatura que sabe nadar, mírala y toca ¡Nadar!":S.flags.nadar?" Trae una criatura que sepa nadar, con salud, para cruzar.":" Todavía no sabes nadar: la Capitana Brisa, en Pueblo Playa, enseña nadar después de la Medalla Ola.")+fishEs,
+      bodyEn:"It's the River of Flowers. The water sings and ducks swim here."+(swimMon()?" With your swimmer, face it and tap Swim!":S.flags.nadar?" Bring a healthy criatura who knows nadar to cross.":" You can't swim yet: Capitana Brisa in Beach Town teaches nadar after the Wave Medal.")+fishEn};
     if(biome==="montana")return{icon:"⛰️",es:"el lago de la montaña",en:"the mountain lake",
-      bodyEs:"Es el lago de la montaña. El agua es fría y dulce."+(swimMon()?" Con tu criatura que sabe nadar, mírala y toca ¡Nadar!":S.flags.nadar?" Trae una criatura que sepa nadar, con salud, para cruzar.":" Todavía no sabes nadar: la Capitana Brisa, en Pueblo Playa, enseña nadar después de la Medalla Ola."),
-      bodyEn:"It's the mountain lake. The water is cold and sweet."+(swimMon()?" With your swimmer, face it and tap Swim!":S.flags.nadar?" Bring a healthy criatura who knows nadar to cross.":" You can't swim yet: Capitana Brisa in Beach Town teaches nadar after the Wave Medal.")};
+      bodyEs:"Es el lago de la montaña. El agua es fría y dulce."+(swimMon()?" Con tu criatura que sabe nadar, mírala y toca ¡Nadar!":S.flags.nadar?" Trae una criatura que sepa nadar, con salud, para cruzar.":" Todavía no sabes nadar: la Capitana Brisa, en Pueblo Playa, enseña nadar después de la Medalla Ola.")+fishEs,
+      bodyEn:"It's the mountain lake. The water is cold and sweet."+(swimMon()?" With your swimmer, face it and tap Swim!":S.flags.nadar?" Bring a healthy criatura who knows nadar to cross.":" You can't swim yet: Capitana Brisa in Beach Town teaches nadar after the Wave Medal.")+fishEn};
     if(biome==="playa")return{icon:"🌊",es:"el mar",en:"the sea",
-      bodyEs:"Es el mar. Las olas cantan y los peces nadan."+(swimMon()?" Con tu criatura que sabe nadar, mírala y toca ¡Nadar!":S.flags.nadar?" Trae una criatura que sepa nadar, con salud, para cruzar.":" Todavía no sabes nadar: la Capitana Brisa, en Pueblo Playa, enseña nadar después de la Medalla Ola."),
-      bodyEn:"It's the sea. The waves sing and the fish swim."+(swimMon()?" With your swimmer, face it and tap Swim!":S.flags.nadar?" Bring a healthy criatura who knows nadar to cross.":" You can't swim yet: Capitana Brisa in Beach Town teaches nadar after the Wave Medal.")};
+      bodyEs:"Es el mar. Las olas cantan y los peces nadan."+(swimMon()?" Con tu criatura que sabe nadar, mírala y toca ¡Nadar!":S.flags.nadar?" Trae una criatura que sepa nadar, con salud, para cruzar.":" Todavía no sabes nadar: la Capitana Brisa, en Pueblo Playa, enseña nadar después de la Medalla Ola.")+fishEs,
+      bodyEn:"It's the sea. The waves sing and the fish swim."+(swimMon()?" With your swimmer, face it and tap Swim!":S.flags.nadar?" Bring a healthy criatura who knows nadar to cross.":" You can't swim yet: Capitana Brisa in Beach Town teaches nadar after the Wave Medal.")+fishEn};
     return{icon:"💧",es:"el lago",en:"the lake",
-      bodyEs:"Es un lago. El agua está tranquila y fría."+(swimMon()?" Con tu criatura que sabe nadar, mírala y toca ¡Nadar!":S.flags.nadar?" Trae una criatura que sepa nadar, con salud, para cruzar.":" Todavía no sabes nadar: la Capitana Brisa, en Pueblo Playa, enseña nadar después de la Medalla Ola."),
-      bodyEn:"It's a lake. The water is calm and cold."+(swimMon()?" With your swimmer, face it and tap Swim!":S.flags.nadar?" Bring a healthy criatura who knows nadar to cross.":" You can't swim yet: Capitana Brisa in Beach Town teaches nadar after the Wave Medal.")};}
+      bodyEs:"Es un lago. El agua está tranquila y fría."+(swimMon()?" Con tu criatura que sabe nadar, mírala y toca ¡Nadar!":S.flags.nadar?" Trae una criatura que sepa nadar, con salud, para cruzar.":" Todavía no sabes nadar: la Capitana Brisa, en Pueblo Playa, enseña nadar después de la Medalla Ola.")+fishEs,
+      bodyEn:"It's a lake. The water is calm and cold."+(swimMon()?" With your swimmer, face it and tap Swim!":S.flags.nadar?" Bring a healthy criatura who knows nadar to cross.":" You can't swim yet: Capitana Brisa in Beach Town teaches nadar after the Wave Medal.")+fishEn};}
   if(t===4)return{icon:"🌋",es:"la lava",en:"lava",
     bodyEs:"¡Es lava! Está muy, muy caliente. No la toques, ¿eh?",
     bodyEn:"It's lava! It is very, very hot. Don't touch it, okay?"};
@@ -12304,8 +12791,10 @@ function buildingInfo(b,probe){
   const atDoor=probe&&Math.abs(probe.x-(b.x+b.w/2))<0.62&&probe.y>b.y+b.h-1.35;
   if(atDoor){
     const what=b.kind==="centro"?"del Centro":b.kind==="gimnasio"?"del gimnasio":
+      b.kind==="bicicleteria"?"de la bicicletería":
       b.kind==="cabana"?"de la cabaña":b.kind==="cueva"?"del túnel":"de la casa";
     const whatEn=b.kind==="centro"?"the Center door":b.kind==="gimnasio"?"the gym door":
+      b.kind==="bicicleteria"?"the bicycle shop door":
       b.kind==="cabana"?"the hut door":b.kind==="cueva"?"the tunnel mouth":"the house door";
     return{icon:"🚪",es:"la puerta "+what,en:whatEn,
       bodyEs:"Es la puerta "+what+" de "+town.name+". Camina hacia la puerta para entrar.",
@@ -12320,6 +12809,13 @@ function buildingInfo(b,probe){
     bodyEn:questDone(b.town)
       ?"It's the gym in "+town.en+". Inside, trainers guard "+town.guardian+" and the medal. Go in the door!"
       :"It's the gym in "+town.en+". "+gymGate(b.town).en};
+  if(b.kind==="bicicleteria")return{icon:"🚲",es:"la bicicletería",en:"the bicycle shop",
+    bodyEs:S.flags.bicicleta
+      ?"Es la bicicletería de Don Pedal. Tu bicicleta roja salió de aquí, con su campana y su canasta de flores. Dentro, Don Pedal vende bolas de maíz y jugo de mango."
+      :"Es la bicicletería de Don Pedal, al este de Pueblo Selva. Hay bicicletas en la ventana y una roja preciosa que espera dueño. Camina hacia la puerta para entrar.",
+    bodyEn:S.flags.bicicleta
+      ?"It's Don Pedal's bicycle shop. Your red bicycle came from here, bell and flower basket and all. Inside, Don Pedal sells maíz balls and mango juice."
+      :"It's Don Pedal's bicycle shop, east of Pueblo Selva. Bicycles in the window, and a beautiful red one waiting for an owner. Walk into the door to go in."};
   if(b.kind==="cueva"){const cv=caveById(b.cave);
     if(cv.secret)return{icon:"🕳️",es:"una cueva entre las rocas",
       en:"a cave among the rocks",
@@ -12393,6 +12889,10 @@ function followerInfo(){
 function enterSwim(tx,ty){
   const m=swimMon();
   if(!m){inspectTile(tx,ty);return;}
+  ridingBike=false;
+  if(S.medallas.length>=TOWNS.length&&!S.flags.completed&&!S.flags.rocoFinale
+     &&((tx+0.5-300)/31.5)**2+((ty+0.5-220)/21.5)**2<=1
+     &&!playerInWater()){rocoShoreIntercept();return;}
   if(lagoGateAt(tx+0.5,ty+0.5)&&!lagoGateAt(S.px,S.py)){lagoBump();return;}
   if(!canStandSwim(tx+0.5,ty+0.5)){inspectTile(tx,ty);return;}
   cancelControls();
@@ -12503,6 +13003,11 @@ function facingTarget(){
     if(dist>1.9)continue;
     const dot=dist<0.001?1:(dx*vec.x+dy*vec.y)/dist;
     if(dot<0.8&&!(t===2&&dist<=0.75))continue;
+    if(t===3&&S.flags.cana&&!playerInWater()){
+      cands.push({kind:"fish",label:"el agua",
+        verbEs:"Pescar",verbEn:"Fish",icon:"🎣",
+        score:dist-dot*0.45-0.36,
+        run:()=>swimMon()?waterChoice(tx,ty):startFishing(tx,ty)});continue;}
     if(t===3&&swimMon()&&!playerInWater()){
       cands.push({kind:"swim",label:tileInfo(tx,ty).es,
         verbEs:"Nadar",verbEn:"Swim",icon:"🏊",
@@ -12530,7 +13035,8 @@ function facingTarget(){
 }
 let interactLabelKey="";
 function updateInteractLabel(){
-  if(mode!=="world"||inputBlocked)return;
+  updateBikeButton();
+  if(mode!=="world"||inputBlocked||fishingState)return;
   const t=facingTarget();if(!t)return;
   const key=t.verbEs+"|"+t.icon;
   if(key===interactLabelKey)return;
@@ -12539,6 +13045,7 @@ function updateInteractLabel(){
     +"<small>"+t.verbEn+" · E</small>";
 }
 function interact(){
+  if(fishingState){audioInit();reelIn();return;}
   if(mode!=="world"||inputBlocked)return;
   audioInit();
   const t=facingTarget();
@@ -12581,6 +13088,8 @@ function talkTo(n,spotted){
   if(n.kind==="wanderer"){const use2=townRestored(n.town)&&n.es2;
     dialogue([{name:n.name,es:"«"+(use2?n.es2:n.es)+"»",
       en:use2?(n.en2||n.en):n.en}]);return;}
+  if(n.kind==="pescador"){pescadorTalk();return;}
+  if(n.kind==="rocoOrilla"){rocoShoreTalk();return;}
   if(n.kind==="silvestre"){silvestreTalk();return;}
   if(n.kind==="pluma"){plumaTalk();return;}
   if(n.kind==="brisa"){brisaTalk();return;}
@@ -12606,6 +13115,10 @@ function talkTo(n,spotted){
 function guardianTalk(n){
   const town=townById(n.town);
   if(n.town==="granja"&&S.flags.rivalDone&&!S.flags.completed){
+    if(S.medallas.length>=TOWNS.length&&!S.flags.rocoFinale){
+      dialogue([{name:"Roco",
+        es:"«¡Ocho medallas, {nombre}! Nos vemos en la orilla del Lago Central, antes de que empujes hacia la Isla del Corazón. ¡No tardes!»",
+        en:"Eight medals! See you on Lago Central's shore, before you push off for the heart island. Don't be late!"}]);return;}
     dialogue([{name:"Roco",es:"«Todavía no, amigo. Primero las medallas. ¡Yo te espero aquí!»",
       en:"Not yet, friend. Medals first. I'll wait for you here!"}]);return;}
   if(townRestored(n.town)){
@@ -12650,6 +13163,299 @@ function guardianTalk(n){
   const lines=intros[n.town].map(l=>({name:town.guardian+" ★",es:"«"+l[0]+"»",en:l[1]}));
   dialogue(lines,()=>startBattle({kind:"guardian",name:town.guardian,town:town.id,
     biome:town.biome,team:town.team.map(t=>newMon(t[0],t[1]))}));
+}
+
+/* ---------------- Living world: bicicleta, pesca, Registro ----------------
+   Don Pedal's shop in Pueblo Selva (town three) and the lost chain;
+   Beto the fisherman on Lago Central's south shore and his caña;
+   three fish that only bite on the rod; Roco's last stand at the
+   push-off; and the Registro as a goal worth finishing. */
+function registroCount(){return REGISTRO_ORDER.filter(id=>S.caught[id]).length;}
+let pendingRegistro=[];
+function noteCaught(spId){
+  const isNew=!S.caught[spId];
+  S.caught[spId]=(S.caught[spId]||0)+1;
+  if(!isNew)return;
+  const n=registroCount(),total=REGISTRO_ORDER.length;
+  if(n>=total&&!S.flags.registroCompleto){
+    S.flags.registroCompleto=1;S.flags.bufandaDorada=1;
+    S.balls+=20;S.potions+=5;S.semillas+=200;
+    pendingRegistro.push(
+      {name:"🏆 ¡REGISTRO COMPLETO!",
+       es:"¡"+n+" de "+total+"! Todas las criaturas de la isla están en tu Registro, {nombre}. ¡Eres maestro/a de palabras!",
+       en:n+" of "+total+"! Every criatura on the island is in your Registro. You are a word master!"},
+      {name:"Abuela Rosa 🧶",
+       es:"«Te tejí una bufanda dorada, mi niño/a. Para que todo el mundo sepa: este corazón conoce todos los nombres.» (+20 🌽, +5 🧃, +200 ✨)",
+       en:"I knitted you a golden scarf, so everyone knows: this heart knows every name. (+20 maíz balls, +5 juices, +200 seeds)"});
+  }else if([25,50,75].includes(n)){
+    pendingRegistro.push({name:"📖 El Registro · The Registro",
+      es:"¡"+n+" criaturas en el Registro! Te faltan "+(total-n)+". ¡Sigue atrapando, {nombre}!",
+      en:n+" criaturas in the Registro! "+(total-n)+" to go. Keep catching!"});}
+}
+function flushRegistro(cb){
+  if(!pendingRegistro.length){if(cb)cb();return;}
+  const lines=pendingRegistro;pendingRegistro=[];
+  sfx("medal");save();updateHUD();
+  dialogue(lines,cb||null);
+}
+function pedalTalk(){
+  const st=qStage("bicicleta");
+  if(S.flags.bicicleta){
+    openPanel('<button class="closeX" onclick="closePanel()">✕</button>'
+     +'<h2>🚲 Don Pedal <span class="en">· la bicicletería</span></h2>'
+     +'<div class="sub">«¡{nombre}! ¿Cómo va la roja? Recuerda: el botón 🚲 o la tecla B para pedalear y bajar.»<br>'
+     +'"How\'s the red one? The 🚲 button or the B key to ride and get off."</div>'
+     +statLine()
+     +'<div class="shopRow"><span>🌽 5 bolas de maíz</span><span>30 ✨</span>'
+     +'<button class="mini" id="pedalBalls"'+(S.semillas<30?" disabled":"")+'>Comprar</button></div>'
+     +'<div class="shopRow"><span>🧃 1 jugo de mango (cura)</span><span>25 ✨</span>'
+     +'<button class="mini" id="pedalJuice"'+(S.semillas<25?" disabled":"")+'>Comprar</button></div>'
+     +'<button class="bigbtn alt" onclick="closePanel()">¡Gracias! · Thank you!</button>');
+    const pb=$("pedalBalls");if(pb)pb.onclick=()=>{S.semillas-=30;S.balls+=5;save();sfx("good");pedalTalk();};
+    const pj=$("pedalJuice");if(pj)pj.onclick=()=>{S.semillas-=25;S.potions+=1;save();sfx("good");pedalTalk();};
+    return;}
+  if(st===0){
+    dialogue([
+      {name:"🚲 Don Pedal",
+       es:"«¡Hola, {nombre}! Soy Don Pedal. ¿Ves la bicicleta roja? Es la más bonita de la isla: campana de oro, canasta de flores… pero no tiene cadena.»",
+       en:"Hi! I'm Don Pedal. See the red bicycle? The prettiest on the island: golden bell, flower basket… but it has no chain."},
+      {name:"🚲 Don Pedal",
+       es:"«La cadena se me cayó junto a la poza de la selva, al sureste del pueblo, entre las hojas. Si me la traes, la bicicleta es tuya. ¡Trato?»",
+       en:"The chain fell by the jungle pool, southeast of town, in the leaves. Bring it to me and the bicycle is yours. Deal?"}],
+      ()=>{qSet("bicicleta",1);
+        toast("🚲 Busca la cadena junto a la poza","Find the chain by the jungle pool, southeast");});
+    return;}
+  if(st===1){
+    dialogue([{name:"🚲 Don Pedal",
+      es:"«La cadena está junto a la poza de la selva, al sureste, entre las hojas. Brilla al sol. ¡Tú puedes, {nombre}!»",
+      en:"The chain is by the jungle pool, southeast, in the leaves. It sparkles in the sun. You can do it!"}]);
+    return;}
+  if(st===2){
+    askChoice("🚲 Don Pedal",
+      "«¡Mi cadena! Antes de ponerla, una pregunta de mecánico: ¿cuántas ruedas tiene una bicicleta?»",
+      '"My chain! Before I put it on, a mechanic\'s question: how many wheels does a bicycle have?"',
+      ["dos · two","tres · three","cuatro · four"],i=>{
+        if(i===0){
+          S.flags.bicicleta=1;qSet("bicicleta",9);sfx("bell");
+          dialogue([
+            {name:"🚲 ¡La bicicleta es tuya!",
+             es:"«¡Dos ruedas, claro! Cadena puesta, campana lista… ¡La bicicleta roja es tuya, {nombre}!»",
+             en:"Two wheels, of course! Chain on, bell ready… the red bicycle is yours!"},
+            {name:"🚲 Don Pedal",
+             es:"«Fuera de la tienda, toca el botón 🚲 ¡Pedalear! (o la tecla B) para montar, y otra vez para bajar. En la hierba alta vas tan rápido que casi no te atacan. ¡A rodar!»",
+             en:"Outside, tap the 🚲 Ride button (or B) to mount, and again to get off. In tall grass you're so fast you're rarely attacked. Roll on!"}],
+            ()=>{save();updateHUD();});
+        }else dialogue([{name:"🚲 Don Pedal",
+          es:"«Mmm… mira la bicicleta roja, {nombre}. Cuenta las ruedas con el dedo. ¡Otra vez!»",
+          en:"Hmm… look at the red bicycle. Count the wheels with your finger. Once more!"}]);
+      });
+    return;}
+}
+function toggleBike(){
+  if(mode!=="world"||inputBlocked||fishingState)return;
+  if(!S.flags.bicicleta)return;
+  if(ridingBike){ridingBike=false;sfx("blip");
+    toast("🚲 Te bajas de la bicicleta","You get off the bicycle");return;}
+  if(interior){toast("🚲 Aquí no, ¡es una casa!","Not indoors!");return;}
+  if(playerInWater()){toast("🚲 ¡La bicicleta no nada!","The bicycle can't swim!");return;}
+  ridingBike=true;sfx("bell");
+  if(!S.flags.biciUsada){S.flags.biciUsada=1;save();
+    toast("🚲 ¡A pedalear! Botón 🚲 o tecla B para bajar",
+      "Ride! 🚲 button or B key to get off");}
+}
+function updateBikeButton(){
+  const b=$("btnBike");if(!b)return;
+  const show=S&&S.flags.bicicleta&&mode==="world"&&!interior
+    &&!playerInWater()&&!fishingState;
+  b.classList.toggle("hidden",!show);
+  if(show)b.innerHTML=ridingBike
+    ?"🚲 ¡Bajar!<small>Get off · B</small>"
+    :"🚲 ¡Pedalear!<small>Ride · B</small>";
+}
+function pescadorTalk(){
+  if(!S.flags.cana){
+    dialogue([
+      {name:"🎣 El pescador Beto",
+       es:"«¡Hola, {nombre}! Soy Beto. Pesco aquí, en la orilla sur del Lago Central, desde que era niño. El lago guarda peces que nunca salen a la hierba.»",
+       en:"Hi! I'm Beto. I fish here on Lago Central's south shore. The lake holds fish that never come out to the grass."},
+      {name:"🎣 El pescador Beto",
+       es:"«Tengo una caña de más para ti… si respondes mi pregunta de pescador.»",
+       en:"I have a spare rod for you… if you answer my fisherman's question."}],
+      ()=>askChoice("🎣 El pescador Beto",
+        "«Para pescar necesitas una ____.»",
+        '"To fish, you need a ____."',
+        ["caña de pescar · fishing rod","bicicleta · bicycle","sombrero · hat"],i=>{
+          if(i===0){S.flags.cana=1;save();sfx("medal");updateHUD();
+            dialogue([
+              {name:"🎣 ¡La caña de pescar!",
+               es:"«¡Eso! Una caña de pescar. Es tuya, {nombre}.»",
+               en:"That's it! A fishing rod. It's yours."},
+              {name:"🎣 El pescador Beto",
+               es:"«Mira al agua y toca 🎣 ¡Pescar! Espera… cuando el flotador salte con un ¡!, toca 🎣 ¡Tirar! rápido. Hay peces nuevos que solo pican con la caña: la trucha, el bagre y el pez globo.»",
+               en:"Face the water and tap 🎣 Fish! Wait… when the bobber jumps with a !, tap 🎣 Reel in! fast. New fish only bite on the rod: trout, catfish, and pufferfish."}]);
+          }else dialogue([{name:"🎣 El pescador Beto",
+            es:"«Ja, ja. No, {nombre}. Mira mis manos: ¿qué tengo en las manos? Pregúntame otra vez.»",
+            en:"Ha! No. Look at my hands: what am I holding? Ask me again."}]);
+        }));
+    return;}
+  const tips=[
+    ["«La trucha salta en aguas frías: este lago, el río del Jardín, el lago de la nieve. Es rosa y plata.»",
+     "Trout jump in cold water: this lake, the Garden river, the snow lake. Pink and silver."],
+    ["«El bagre tiene bigotes y vive en el fondo: la poza de la selva es su casa. También pica aquí, despacito.»",
+     "Catfish have whiskers and live on the bottom: the jungle pool is home. They bite here too, slowly."],
+    ["«El pez globo vive en el mar de Pueblo Playa. Cuando se asusta, ¡se infla como un globo!»",
+     "Pufferfish live in the sea at Pueblo Playa. When scared, they puff up like a balloon!"],
+    ["«¿Completas el Registro? Los peces de la caña cuentan también. ¡A pescar, {nombre}!»",
+     "Completing the Registro? Rod fish count too. Go fish!"]];
+  const i=(S.qdata.betoTip||0)%tips.length;S.qdata.betoTip=i+1;save();
+  dialogue([{name:"🎣 El pescador Beto",es:tips[i][0],en:tips[i][1]}]);
+}
+function fishingPool(tx,ty){
+  const town=nearestTown(tx+0.5,ty+0.5);
+  const inLago=((tx+0.5-300)/34)**2+((ty+0.5-220)/24)**2<=1;
+  const w=arr=>{let tot=0;arr.forEach(a=>tot+=a[1]);
+    let r=Math.random()*tot;
+    for(const a of arr){r-=a[1];if(r<=0)return a[0];}
+    return arr[0][0];};
+  if(inLago)return w([["pez",30],["rana",14],["ajolote",12],["tortuga",10],
+    ["pato",10],["trucha",12],["bagre",12]]);
+  switch(town.id){
+    case "selva":return w([["ajolote",24],["rana",20],["bagre",24],
+      ["pez",18],["capibara",14]]);
+    case "jardin":return w([["pato",22],["rana",20],["ajolote",18],
+      ["trucha",22],["bagre",18]]);
+    case "playa":return w([["pez",24],["cangrejo",16],["tortuga",14],
+      ["pulpo",14],["estrella",12],["pezGlobo",20]]);
+    case "volcan":return w([["pez",26],["pezGlobo",22],["cangrejo",16],
+      ["tortuga",16],["pulpo",20]]);
+    case "nieve":return w([["pez",34],["foca",26],["trucha",40]]);
+    case "montana":return w([["trucha",44],["pato",28],["rana",28]]);
+    case "desierto":return w([["rana",40],["pez",36],["bagre",24]]);
+    default:return w([["pez",34],["rana",22],["pato",18],["tortuga",14],
+      ["trucha",12]]);
+  }
+}
+function startFishing(tx,ty){
+  if(fishingState||mode!=="world")return;
+  ridingBike=false;cancelControls();faceToward(tx+0.5,ty+0.5);
+  inputBlocked=true;
+  fishingState={tx:tx,ty:ty,phase:"cast",
+    biteAt:performance.now()+1400+Math.random()*2600,endsAt:0};
+  sfx("splash");
+  $("btnInteract").innerHTML="🎣 …<small>Wait for the !</small>";
+  toast("🎣 Lanzas la caña… espera el ¡!","You cast… wait for the !");
+}
+function endFishing(es,en){
+  fishingState=null;inputBlocked=false;interactLabelKey="";
+  if(es)toast(es,en);
+  updateHUD();
+}
+function updateFishing(now){
+  if(!fishingState)return;
+  const f=fishingState;
+  if(f.phase==="cast"&&now>=f.biteAt){
+    f.phase="bite";f.endsAt=now+950;sfx("splash");
+    $("btnInteract").innerHTML="🎣 ¡Tirar!<small>Reel in!</small>";
+  }else if(f.phase==="bite"&&now>f.endsAt){
+    sfx("bad");
+    endFishing("🐟 ¡Se escapó! Tira cuando veas el ¡!",
+      "It got away! Reel in when you see the !");
+  }
+}
+function reelIn(){
+  if(!fishingState)return;
+  const f=fishingState;
+  if(f.phase!=="bite"){
+    sfx("bad");
+    endFishing("🎣 Muy temprano… el pez se asustó.",
+      "Too early… you scared the fish.");
+    return;}
+  sfx("reel");
+  const roll=Math.random();
+  if(roll<0.1){
+    endFishing("🐟 ¡Casi! El pez saltó y se fue.",
+      "So close! The fish jumped and got away.");
+    return;}
+  if(roll<0.22){
+    const gift=choice(["semillas","bolas","jugo"]);
+    if(gift==="semillas"){const n=irnd(15,35);S.semillas+=n;
+      endFishing("✨ ¡Una bolsa de "+n+" semillas en el agua!",
+        "A bag of "+n+" seeds in the water!");}
+    else if(gift==="bolas"){S.balls+=3;
+      endFishing("🌽 ¡3 bolas de maíz flotando!","3 maíz balls floating by!");}
+    else{S.potions+=1;
+      endFishing("🧃 ¡Un jugo de mango frío!","A cold mango juice!");}
+    sfx("good");save();return;}
+  const spId=fishingPool(f.tx,f.ty);
+  const town=nearestTown(f.tx+0.5,f.ty+0.5);
+  S.qdata.peces=(S.qdata.peces||0)+1;save();
+  fishingState=null;inputBlocked=false;interactLabelKey="";
+  toast("🎣 ¡Picó un "+SP[spId].name+"!","A "+SP[spId].name+" bit!");
+  startWildBattle(spId,scaledLv(town.lv+2),town.biome);
+}
+function waterChoice(tx,ty){
+  openPanel('<button class="closeX" onclick="closePanel()">✕</button>'
+   +'<h2>🌊 El agua <span class="en">· The water</span></h2>'
+   +'<div class="sub">¿Qué quieres hacer? · What do you want to do?</div>'
+   +'<button class="bigbtn" id="wcFish">🎣 ¡Pescar! · Fish</button>'
+   +'<button class="bigbtn alt" id="wcSwim">🏊 ¡Nadar! · Swim</button>'
+   +'<button class="bigbtn alt" id="wcLook">🔎 ¡Mirar! · Look</button>');
+  $("wcFish").onclick=()=>{closePanel();startFishing(tx,ty);};
+  $("wcSwim").onclick=()=>{closePanel();enterSwim(tx,ty);};
+  $("wcLook").onclick=()=>{closePanel();inspectTile(tx,ty);};
+}
+function rocoShoreTalk(){
+  dialogue([{name:"Roco",
+    es:"«Yo cuido tu bicicleta y tu caña desde la orilla. Tú nada, {nombre}. ¡La Isla del Corazón te espera!»",
+    en:"I'll watch your bicycle and rod from the shore. You swim — the heart island waits!"}]);
+}
+function rocoShoreIntercept(){
+  cancelControls();ridingBike=false;
+  const n=npcs.find(m=>m.kind==="rocoOrilla");
+  /* Roco steps out on the nearest standable shore by the player */
+  let best=null,bestD=1e9;
+  for(let r=1.6;r<=4.2&&!best;r+=0.4)
+    for(let k=0;k<24;k++){
+      const a=k/24*Math.PI*2,cx=S.px+Math.cos(a)*r,cy=S.py+Math.sin(a)*r;
+      if(!canStand(cx,cy))continue;
+      if(tileAt(Math.floor(cx),Math.floor(cy))===3)continue;
+      const d=Math.hypot(cx-S.px,cy-S.py);
+      if(d<bestD){bestD=d;best={x:cx,y:cy};}}
+  if(n&&best){n.x=best.x;n.y=best.y;}
+  rocoSpawned=true;
+  if(n)faceToward(n.x,n.y);
+  sfx("encounter");
+  dialogue([
+    {name:"Roco",es:"«¡Alto, {nombre}! ¿Creías que ibas a nadar a la Isla del Corazón sin mí?»",
+     en:"Stop! Did you think you'd swim to the heart island without me?"},
+    {name:"Roco",es:"«Te lo dije en La Granja: nos vemos en la meta. Pues esta es la meta. Una última lucha, amigo/a — y después, a nadar.»",
+     en:"I told you at the farm: see you at the finish. Well, this is the finish. One last battle — then you swim."},
+    {name:"Roco",es:"«Mi coyote, mi águila y mi gallo están listos. ¡Que gane el mejor corazón!»",
+     en:"My coyote, my eagle, and my rooster are ready. May the best heart win!"}],
+    ()=>startBattle({kind:"roco",name:"Roco",biome:"granja",
+      team:[newMon("coyote",42),newMon("aguila",43),newMon("gallo",44)]}));
+}
+function fiestaHome(){
+  interior=null;S.inside=null;ridingBike=false;fishingState=null;
+  S.px=TOWNS[0].x+0.5;S.py=TOWNS[0].y+4.5;S.dir="up";
+  followerTrail=[];followerPos=null;camX=0;camY=0;
+  save();updateHUD();sfx("medal");
+  dialogue([
+    {name:"🎉 La Granja",es:"¡La fiesta! Todo el pueblo está en la plaza: música, sopa, flores y palabras, palabras, palabras.",
+     en:"The fiesta! The whole town is in the plaza: music, soup, flowers, and words, words, words."},
+    {name:"Abuela Rosa 🧶",es:"«Saliste de casa, diste la vuelta al círculo… y volviste a casa, {nombre}. Come, mi niño/a. Hay sopa.»",
+     en:"You left home, went around the circle… and came back home. Eat, my child. There's soup."},
+    {name:"Profesora Loti 🩷",es:"«Y el Registro, {nombre}: "+registroCount()+" de "+REGISTRO_ORDER.length+". "
+       +(registroCount()>=REGISTRO_ORDER.length
+         ?"¡Completo! Todas las criaturas, todos los nombres."
+         :"Cuando lo completes, la isla entera va a cantar tu nombre.")
+       +"»",
+     en:"And the Registro: "+registroCount()+" of "+REGISTRO_ORDER.length+". "
+       +(registroCount()>=REGISTRO_ORDER.length
+         ?"Complete! Every criatura, every name."
+         :"When you complete it, the whole island will sing your name.")},
+    {name:"Roco",es:"«La próxima aventura es mía, ¿eh? …Bueno, nuestra. ¡A comer!»",
+     en:"The next adventure is mine, okay? …Ours. Let's eat!"}]);
 }
 
 /* ---------------- Movement & input ----------------
@@ -12713,11 +13519,16 @@ window.addEventListener("keydown",e=>{
   const dirs={arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0],arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1]};
   const d=dirs[e.key.toLowerCase()];
   if(d&&mode==="world"&&!inputBlocked){tapVec={x:d[0],y:d[1]};tapUntil=performance.now()+190;walkPlan=null;}
-  if((e.key==="e"||e.key==="E"||e.key===" ")&&mode==="world"&&!inputBlocked)interact();
-  if(e.key==="Escape"&&mode==="world"&&!inputBlocked)showPause();
+  if((e.key==="e"||e.key==="E"||e.key===" ")&&mode==="world"
+     &&(!inputBlocked||fishingState))interact();
+  if((e.key==="b"||e.key==="B")&&mode==="world"&&!inputBlocked)toggleBike();
+  if(e.key==="Escape"&&fishingState)
+    endFishing("🎣 Guardas la caña.","You put the rod away.");
+  else if(e.key==="Escape"&&mode==="world"&&!inputBlocked)showPause();
 });
 window.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false});
 $("btnInteract").addEventListener("click",()=>{audioInit();interact()});
+$("btnBike").addEventListener("click",()=>{audioInit();toggleBike()});
 
 /* ----- pathfinding for walk-to-talk (Dijkstra over the tile grid) ----- */
 function passableAt(x,y,ignoreNpc,npcR){
@@ -13076,12 +13887,15 @@ function tapInteractable(clientX,clientY){
   if((tt===2||tt===3||tt===4||tt===5)&&!mistBlockedAt(wx,wy)){
     const goals=ringPoints(tx+0.5,ty+0.5,1.12,8,0);
     if(tt===5)goals.unshift({x:tx+0.5,y:ty+0.5});
-    /* tapping water with a swimmer walks/swims you into it */
-    const swimTap=tt===3&&!!swimMon();
+    /* tapping water with a swimmer walks/swims you into it;
+       with Beto's caña it walks you to the shore to fish */
+    const fishTap=tt===3&&!!S.flags.cana&&!playerInWater();
+    const swimTap=tt===3&&!!swimMon()&&!fishTap;
     if(swimTap)goals.unshift({x:tx+0.5,y:ty+0.5});
     consider({kind:"inspect",label:tileInfo(tx,ty).es,x:tx+0.5,y:ty+0.5,
       faceRange:tt===5?1.0:swimTap?0.4:1.5,goals:goals,
-      action:swimTap?()=>{if(!playerInWater())enterSwim(tx,ty);}
+      action:fishTap?()=>swimMon()?waterChoice(tx,ty):startFishing(tx,ty)
+        :swimTap?()=>{if(!playerInWater())enterSwim(tx,ty);}
         :()=>inspectTile(tx,ty)},tt===5?1.9:1.55);
   }
   return best?best.cand:null;
@@ -13168,8 +13982,11 @@ function updatePlayer(dt){
   if(Math.abs(vx)>Math.abs(vy))S.dir=vx<0?"left":"right";
   else S.dir=vy<0?"up":"down";
   const swimming=playerInWater();
+  if(swimming)ridingBike=false;
   const speed=(swimming?(keys["shift"]?6.6:4.9)
+    :ridingBike?11.5
     :(keys["shift"]?9.2:6.6))*dt;   /* longer roads, quicker feet; water is slower */
+  if(ridingBike)bikeSpin+=speed*2.6;
   const startX=S.px,startY=S.py;
   const nx=S.px+vx*speed,ny=S.py+vy*speed;
   if(interior){
@@ -13215,6 +14032,13 @@ function updatePlayer(dt){
   const mistBlock=(x,y)=>!curBeyond&&regionBlocked(x,y);
   /* Lago Central's currents: the heart island opens last */
   const lagoBlock=(x,y)=>lagoGateAt(x,y)&&!lagoGateAt(S.px,S.py);
+  /* Roco's last stand: the first push-off toward the heart island
+     is his, whatever shore you push from */
+  if(S.medallas.length>=TOWNS.length&&!S.flags.completed&&!S.flags.rocoFinale){
+    const inLago=(x,y)=>((x-300)/31.5)**2+((y-220)/21.5)**2<=1;
+    const targetWater=tileAt(Math.floor(nx),Math.floor(ny))===3;
+    if(targetWater&&inLago(nx,ny)&&!(playerInWater()&&inLago(S.px,S.py))){
+      rocoShoreIntercept();return;}}
   if(canStandSwim(nx,S.py)&&!npcBlock(nx,S.py)){
     if(mistBlock(nx,S.py))mistBump();
     else if(lagoBlock(nx,S.py))lagoBump();else S.px=nx;}
@@ -13289,8 +14113,8 @@ function updateFollower(dt){
      plus a spring on the gap for catch-up; capped so it trots,
      never teleports */
   let vx=playerVel.x+gx*9,vy=playerVel.y+gy*9;
-  const sp=Math.hypot(vx,vy);
-  if(sp>12){vx*=12/sp;vy*=12/sp;}
+  const sp=Math.hypot(vx,vy),cap=ridingBike?16:12;
+  if(sp>cap){vx*=cap/sp;vy*=cap/sp;}
   let nx=followerPos.x+vx*dt,ny=followerPos.y+vy*dt;
   if(Math.hypot(playerVel.x,playerVel.y)<0.4&&
      Math.hypot(nx-desired.x,ny-desired.y)>gap){nx=desired.x;ny=desired.y;}
@@ -13355,7 +14179,8 @@ function onEnterTile(){
     return;}
   /* wild encounter: gentle rate (~1 per 22 grass tiles) so exploring
      a pueblo's territory isn't a battle every two steps */
-  if(inGrass&&encounterCooldown===0&&S.flags.introDone&&Math.random()<0.045){
+  if(inGrass&&encounterCooldown===0&&S.flags.introDone
+     &&Math.random()<(ridingBike?0.02:0.045)){
     encounterCooldown=18;
     const town=nearestTown(S.px,S.py);
     const spId=choice(town.enc);
@@ -13401,7 +14226,7 @@ async function startWildBattle(spId,lv,biome){
   startBattle({kind:"wild",name:"",team:[newMon(spId,lv)],biome});
 }
 function startBattle(cfg){
-  cancelControls();hideControlHint();
+  cancelControls();hideControlHint();ridingBike=false;fishingState=null;
   mode="battle";musicMode="battle";noteI=0;if(AC)nextNoteT=AC.currentTime+0.05;
   let ai=S.team.findIndex(m=>m.hp>0);if(ai<0)ai=0;
   B={kind:cfg.kind,name:cfg.name||"",team:cfg.team,enemyIdx:0,enemy:cfg.team[0],
@@ -13894,7 +14719,7 @@ async function tryCatch(){
     {const L=battleLayout(bs.clientWidth,bs.clientHeight);
      burst(L.ecx,L.ecy,"#ffd94d",30,"star");
      ringFx(L.ecx,bs.clientHeight*0.5,"#ffd94d");}
-    S.caught[e.sp]=(S.caught[e.sp]||0)+1;
+    noteCaught(e.sp);
     const toTeam=S.team.length<6;
     const newM={sp:e.sp,lv:e.lv,xp:0,hp:Math.max(1,e.hp)};
     if(toTeam)S.team.push(newM);else S.box.push(newM);
@@ -13967,6 +14792,14 @@ async function winBattle(){
     if(town.id==="granja")S.flags.rivalDone=true;
     after=()=>guardianVictory(town,first);
   }
+  else if(B.kind==="roco"){
+    reward=120;S.semillas+=reward;S.potions+=2;S.flags.rocoFinale=1;
+    after=()=>dialogue([
+      {name:"Roco",es:"«¡Ja! Me ganaste otra vez, {nombre}. Como en La Granja… pero ahora eres otra persona. Más palabras, más corazón.»",
+       en:"Ha! You beat me again. Like at the farm… but you're someone new now. More words, more heart."},
+      {name:"Roco",es:"«Yo te espero en la orilla y cuido tu bicicleta y tu caña. Tú nada a la Isla del Corazón y trae las palabras de vuelta. ¡Ve!» (+2 🧃)",
+       en:"I'll wait on the shore and watch your bicycle and rod. You swim to the heart island and bring the words back. Go! (+2 juices)"}],
+      ()=>{save();updateHUD();});}
   else if(B.kind==="silencio"){after=()=>endingSequence();}
   save();
   battleMsg("¡<b>Victoria</b>! 🎉"+(reward?" Ganaste "+reward+" ✨ semillas.":""),
@@ -14005,6 +14838,8 @@ async function finishBattle(after){
     await evolutionScene(m);
   }
   save();updateHUD();
+  if(pendingRegistro.length)
+    await new Promise(res=>flushRegistro(res));
   if(after)after();
 }
 /* living evolution portrait: pulsing glow, white flash and orbiting
@@ -14063,7 +14898,7 @@ function evolutionScene(m){
       const nw=SP[targetId];
       const frac=m.hp/maxHp(m);
       m.sp=targetId;m.hp=Math.max(1,Math.round(maxHp(m)*frac));
-      S.seen[m.sp]=1;S.caught[m.sp]=(S.caught[m.sp]||0)+1;save();
+      S.seen[m.sp]=1;noteCaught(m.sp);save();
       $("panelBox").innerHTML='<h2 style="text-align:center">🎉 ¡'+nw.name+"! 🎉</h2>"
         +'<div class="sub" style="text-align:center">'+old.name+" evolucionó a <b>"+nw.name
         +"</b> ("+nw.gloss+")<br>«"+nw.desc+"»</div>"
@@ -14717,24 +15552,36 @@ function endingSequence(){
   ],showCredits);
 }
 function showCredits(){
-  const caughtN=Object.keys(S.caught).length;
-  const done=()=>{closePanel();updateHUD();
-    toast("🎉 ¡Fiesta en La Granja!","The words are home. Swim back, hero — ¡felicidades!");};
+  const caughtN=registroCount(),total=REGISTRO_ORDER.length;
+  const keep=()=>{closePanel();updateHUD();
+    toast("🌽 ¡A seguir atrapando!","Keep catching — the Registro awaits!");};
+  const fiesta=()=>{closePanel();fiestaHome();};
   openPanel('<div class="credits">'
    +'<div class="big">🎉 ¡FIN! · THE END 🎉</div>'
    +"Pollito: ¡Atrápalos!<br>Una aventura de palabras<br>"
-   +(heroName()?"⭐ "+escHtml(heroName())+"<br>":"")+"<br>"
+   +(heroName()?"⭐ "+escHtml(heroName())+", héroe de las palabras<br>":"")+"<br>"
    +"★ Medallas: "+S.medallas.length+" / "+TOWNS.length+"<br>"
-   +"🌽 Criaturas atrapadas: "+caughtN+" / "+REGISTRO_ORDER.length+"<br>"
-   +"🏡 Pueblos visitados: "+S.visited.length+" / "+TOWNS.length+"<br><br>"
-   +"Saliste de casa…<br>diste la vuelta al círculo…<br>y volviste a casa. 🏡<br><br>"
+   +"📖 Registro: "+caughtN+" / "+total
+   +(caughtN>=total?" 🏆 ¡Completo!":" — te faltan "+(total-caughtN))+"<br>"
+   +"🏡 Pueblos visitados: "+S.visited.length+" / "+TOWNS.length+"<br>"
+   +(S.flags.cana?"🎣 Peces con la caña: "+(S.qdata.peces||0)+"<br>":"")
+   +(S.flags.bicicleta?"🚲 La bicicleta roja de Don Pedal<br>":"")
+   +(S.flags.bufandaDorada?"🧶 La bufanda dorada de Abuela Rosa<br>":"")
+   +"<br>Saliste de casa…<br>diste la vuelta al círculo…<br>y volviste a casa. 🏡<br><br>"
    +'<span style="color:#5b7a76">You left home, traveled the circle,<br>and came back home.</span><br><br>'
-   +"© 2026 Brant Fuller<br>¡Gracias por jugar! · Thanks for playing!</div>"
+   +"🐣 Pollito · Roco, el rival · Profesora Loti 🩷<br>"
+   +"Abuela Rosa · Don Silvestre y Chispa · Doña Pluma<br>"
+   +"Doña Petra · Capitana Brisa · Doña Aurora<br>"
+   +"🚲 Don Pedal · 🎣 El pescador Beto<br>"
+   +"Los ocho guardianes · Susurro y La Sombra 🌙<br>"
+   +"Los 80 vecinos · Las "+total+" criaturas<br><br>"
+   +"© 2026 Brant Fuller<br>"
+   +"¡Gracias por jugar en español! · Thanks for playing in Spanish!</div>"
    +'<button class="bigbtn" id="btnFiesta">🎉 ¡A la fiesta! · To the fiesta!</button>'
    +'<button class="bigbtn alt" id="btnKeepCatch">🌽 Seguir atrapando · Keep catching</button>',
-   done);
+   fiesta);
   sfx("medal");
-  $("btnFiesta").onclick=done;$("btnKeepCatch").onclick=done;
+  $("btnFiesta").onclick=fiesta;$("btnKeepCatch").onclick=keep;
 }
 
 /* ---------------- Title & main loop ---------------- */
@@ -14820,7 +15667,7 @@ function loop(now){
   updateColorState();
   if(mode==="title")drawTitle();
   else if(mode==="battle")drawBattle();
-  else{updatePlayer(dt);updateTrainerSight();updateFollower(dt);updateQuestWorld(dt);
+  else{updateFishing(now);updatePlayer(dt);updateTrainerSight();updateFollower(dt);updateQuestWorld(dt);
     updateGrassInteraction(dt);
     if(now-lastLabelT>140){lastLabelT=now;updateInteractLabel();}
     if(now-lastHudT>15000){lastHudT=now;updateHUD();}
@@ -14892,6 +15739,16 @@ function init(){
       S.px=x;S.py=y;followerPos=null;save();return "placed";},
     brisa:()=>brisaTalk(),aurora:()=>auroraTalk(),borderObjective,
     canStandSwim,lagoGateAt,enterSwim,exitSwim,playerInWater,swimMon,shineMon,
+    living:()=>({bicicleta:!!S.flags.bicicleta,riding:ridingBike,
+      biciStage:qStage("bicicleta"),shop:BICI_SHOP,cadena:CADENA_POS,
+      cana:!!S.flags.cana,peces:S.qdata.peces||0,beto:BETO_POS,
+      fishing:fishingState?fishingState.phase:null,
+      registro:registroCount(),registroTotal:REGISTRO_ORDER.length,
+      registroCompleto:!!S.flags.registroCompleto,
+      bufanda:!!S.flags.bufandaDorada,
+      rocoFinale:!!S.flags.rocoFinale,rocoSpawned:rocoSpawned}),
+    toggleBike,startFishing,reelIn,pedalTalk,pescadorTalk,
+    rocoShoreIntercept,fiestaHome,showCredits,registroCount,fishingPool,
     darkBlockedStep,bouldersMoved,caveById,
     vuelo:()=>({stage:qStage("vuelo"),volar:!!S.flags.volar,
       empujar:!!S.flags.empujar,rocas:!!S.qdata.rocasMovidas,
