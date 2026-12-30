@@ -1951,7 +1951,7 @@ const TOWNS=[
   sign:"El mar cuenta historias con olas."},
  {id:"volcan",name:"Pueblo Volcán",en:"Volcano Town",x:488,y:232,biome:"volcan",color:"#8a4a5e",roof:"#5e2a3a",lv:30,
   guardian:"El Herrero Brasa",gTitle:"guardián del volcán",gType:"Fuego",medalla:"Medalla Brasa",cat:"acciones",
-  team:[["murcielago",29],["leon",30],["aguila",31],["coyote",32]],enc:["murcielago","leonito","aguila","escorpion","caballo","jabali","dragon","fenix","buitre"],
+  team:[["murcielago",29],["fenix",30],["aguila",31],["dragon",32]],enc:["murcielago","leonito","aguila","escorpion","caballo","jabali","dragon","fenix","buitre"],
   sign:"La montaña respira fuego y sueños."},
  {id:"jardin",name:"El Jardín del Río",en:"River Garden",x:476,y:344,biome:"jardin",color:"#1f9e7a",roof:"#146b52",lv:33,
   guardian:"Doña Flora",gTitle:"guardiana del jardín del río",gType:"Planta",medalla:"Medalla Flor",cat:"flores",
@@ -2040,7 +2040,7 @@ function freshState(){return{
   team:[newMon("pollito",6)],box:[],balls:12,potions:3,semillas:60,
   bag:{sopa:0,miel:0,campanita:1},campanitaSteps:0,
   medallas:[],visited:["granja"],seen:{pollito:1},caught:{pollito:1},
-  flags:{expansion8:1},trainers:{},items:{},lastCentro:"granja",muted:false,started:false,
+  flags:{expansion8:1,trainerIdsV2:1},trainers:{},items:{},lastCentro:"granja",muted:false,started:false,
   dayNight:"auto",   /* "auto" = your real time · "day" · "night" (Pausa) */
   objectiveCollapsed:false,   /* tap the 🎯 box to tuck it into a pill */
   quests:{},qdata:{},inside:null,hero:defaultHero()};}
@@ -2130,6 +2130,37 @@ function loadSave(){try{let raw=localStorage.getItem(SAVE_KEY);
   if(d.inside&&(!d.inside.kind||typeof d.px!=="number"))d.inside=null;
   if(isOldWorld)migrateSave(d,parsed.worldV);
   migrateExpansion(d);
+  /* Route challenger ids are unique now: the sixteen road
+     challengers keep trainer-0..15, the twenty-four extras are
+     trainer-16..39. They used to be numbered from 12, so
+     trainer-12..15 each named two people (Justo/Otilia,
+     Leocadia/Primitivo, Máximo/Querubín, Natividad/Rosendo) and
+     beating either marked both beaten. One-time migration: an
+     old beaten extra id (12..35) moves +4 to its new id. For the
+     four shared ids, if the road challenger's pueblo was still
+     mist-closed (not visited, medallas short), that win could
+     only have been the extra's — it moves, and the road
+     challenger stays unbeaten for when you reach them. If both
+     could have been met, the save cannot say which one fell, so
+     both stay beaten: nobody is ambushed into a rematch, and a
+     route win gates nothing, so nothing is lost either way. */
+  d.trainers=d.trainers||{};
+  if(!d.flags.trainerIdsV2){
+    d.flags.trainerIdsV2=1;
+    const extraWins=[];
+    for(let old=16;old<=35;old++)
+      if(d.trainers["trainer-"+old])extraWins.push(old+4);
+    for(let old=16;old<=35;old++)delete d.trainers["trainer-"+old];
+    extraWins.forEach(n=>{d.trainers["trainer-"+n]=1;});
+    [[12,"jardin",6],[13,"montana",7],[14,"montana",7],[15,null,0]]
+    .forEach(pair=>{
+      const old=pair[0],townId=pair[1],medallas=pair[2];
+      if(!d.trainers["trainer-"+old])return;
+      const roadReachable=!townId||(d.visited||[]).includes(townId)
+        ||(d.medallas||[]).length>=medallas||!!d.flags.completed;
+      d.trainers["trainer-"+(old+4)]=1;   /* the extra's win */
+      if(!roadReachable)delete d.trainers["trainer-"+old];});
+  }
   /* La maleza seca is new: a save that already crossed to Pueblo
      Selva or beyond (visited, won, or standing north of the brush)
      is never trapped behind it — the road hole is already burned,
@@ -4739,9 +4770,12 @@ function genWorld(){
     npcs.push({id:"npc-"+t.id+"-d",x:t.x+12.85,y:t.y+outerCasaYE[ti]+3.6,name:vecinoD[ti],
       kind:"npc",town:t.id,skin:skins[ti%4],outfit:outfits[(ti+4)%6],hat:ti%2?"cap":"bun",slot:3});
   });
-  /* route challengers: the original twelve keep their ids, spots and teams
-     (old saves stay honest); eighteen more join them — three per route,
-     one of them waiting on the sendero. Thirty in all. */
+  /* route challengers: sixteen on the roads (trainer-0..15) and
+     twenty-four more (trainer-16..39) — three extra per route, one
+     of them waiting on the sendero. Forty in all, every id unique:
+     the extras used to be numbered from 12, so trainer-12..15 each
+     named two people and beating one marked both beaten (old saves
+     are migrated in loadSave). */
   const placeTrainer=(id,name,team,lv,px,py,route,tn)=>{
     outer:for(let r=0;r<14;r++)for(let oy=-r;oy<=r;oy++)for(let ox=-r;ox<=r;ox++){
       const cx=Math.floor(px)+ox,cy=Math.floor(py)+oy;
@@ -4752,10 +4786,15 @@ function genWorld(){
       team:team.map(sp=>[sp,lv+irnd(0,2)]),route:route});};
   const trainerNames=["Chuy","Paloma","Rutilo","Xóchitl","Benito","Amparo","Crescencio","Dolores",
     "Efraín","Guadalupe","Goyo","Inocencia","Justo","Leocadia","Máximo","Natividad"];
-  const trainerTeams=[["conejo","abeja"],["iguana","culebra"],["mono","mariposa"],["buho","conejo"],
-    ["pinguino","llama"],["lobo","buho"],["cangrejo","pez"],["gato","flamenco"],
-    ["murcielago","escorpion"],["caballo","jabali"],["oveja","cerdo"],["rana","ajolote"],
-    ["pato","mariposa"],["capibara","rana"],["burro","buitre"],["llama","aguila"]];
+  /* Every challenger fields criaturas from the territory they stand
+     in — the local pueblo's enc table. Route i runs TOWNS[i] to
+     TOWNS[i+1]; the first of each pair waits on the home side
+     (tt=0.36), the second on the far side (tt=0.68). Keep teams
+     inside those tables or a tucán ends up battling in the snow. */
+  const trainerTeams=[["conejo","abeja"],["iguana","culebra"],["lagarto","raton"],["guacamayo","mariposa"],
+    ["perezoso","culebra"],["lobo","buho"],["reno","foca"],["estrella","gaviota"],
+    ["cangrejo","tortuga"],["caballo","jabali"],["murcielago","buitre"],["rana","ajolote"],
+    ["pato","mariposa"],["oso","carnero"],["burro","buitre"],["oveja","vaca"]];
   let tn=0;
   for(let i=0;i<TOWNS.length;i++){const a=TOWNS[i],b=TOWNS[(i+1)%TOWNS.length];
     [0.36,0.68].forEach(tt=>{
@@ -4768,20 +4807,25 @@ function genWorld(){
   const extraNames=["Otilia","Primitivo","Querubín","Rosendo","Socorro","Trinidad","Urbano","Venancia",
     "Wilfrido","Ximena","Yadira","Zacarías","Abelardo","Bernardina","Candelario","Delfina",
     "Epifanio","Felícitas","Gumaro","Herlinda","Ifigenia","Jerónimo","Leobardo","Macaria"];
-  const extraTeams=[["potro","gato"],["cerdo","abeja"],["camello","conejo"],
-    ["escorpion","iguana"],["culebra","zorro"],["capibara","rana"],["panda","mono"],
-    ["tucan","mariposa"],["ajolote","rana"],["lobo","conejo"],["buho","llama"],
-    ["pinguino","zorroNieve"],["flamenco","pez"],["cangrejo","tortuga"],["gato","abeja"],
-    ["leonito","jabali"],["murcielago","caballo"],["aguila","coyote"],
-    ["arana","abeja"],["perezoso","ajolote"],["armadillo","pato"],
-    ["lagarto","burro"],["carnero","lobo"],["buitre","caballo"]];
+  /* Same rule, three per route: home side (tt=0.16), far side
+     (tt=0.84), sendero. Wilfrido (route 2 sendero) waits on the
+     nieve side of the selva/nieve border — at mid-arc he stood a
+     tile inside selva land with a snow búho and conejo. */
+  const extraTeams=[["potro","gato"],["zorro","buitre"],["pato","raton"],
+    ["escorpion","iguana"],["culebra","ajolote"],["capibara","rana"],
+    ["panda","mono"],["pinguino","llama"],["buho","conejo"],
+    ["lobo","conejo"],["delfin","foca"],["pinguino","zorroNieve"],
+    ["flamenco","pez"],["aguila","escorpion"],["capibara","pulpo"],
+    ["leonito","jabali"],["perezoso","burro"],["caballo","buitre"],
+    ["arana","abeja"],["llama","aguila"],["lobo","carnero"],
+    ["lagarto","burro"],["rana","oruga"],["buitre","caballo"]];
   let en=0;
   for(let i=0;i<TOWNS.length;i++){const a=TOWNS[i],b=TOWNS[(i+1)%TOWNS.length];
     const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy);
     [0.16,0.84].forEach(tt=>{
-      placeTrainer("trainer-"+(12+en),extraNames[en],extraTeams[en],
+      placeTrainer("trainer-"+(16+en),extraNames[en],extraTeams[en],
         Math.round(lerp(a.lv,b.lv,tt))+3,
-        lerp(a.x,b.x,tt)-dy/L*3.2,lerp(a.y,b.y,tt)+dx/L*3.2,i,12+en);
+        lerp(a.x,b.x,tt)-dy/L*3.2,lerp(a.y,b.y,tt)+dx/L*3.2,i,16+en);
       en++;});
     /* Sendero challengers wait mid-arc, except Trinidad (route 1) and Felícitas
        (route 5): at s=0.5 the mist boundary (nearest-pueblo line)
@@ -4791,10 +4835,13 @@ function genWorld(){
        Querubín (route 0) waits at s=0.36 for a different reason: at
        mid-arc he would be standing inside La Sierra del Lago. */
     /* routes 3/4/6 also wait off-midpoint: a rock wall now runs
-       down those borders, and nobody stands inside it */
-    const arc=arcPoint(a,b,[0.36,0.64,0.5,0.36,0.36,0.36,0.64,0.3][i]);
-    placeTrainer("trainer-"+(12+en),extraNames[en],extraTeams[en],
-      Math.round(lerp(a.lv,b.lv,0.5))+3,arc.x+arc.px*2.6,arc.y+arc.py*2.6,i,12+en);
+       down those borders, and nobody stands inside it. Route 2's
+       Wilfrido waits at s=0.64, well into nieve land, so his snow
+       team is never battled on selva ground (nor a selva team in
+       the snow). */
+    const arc=arcPoint(a,b,[0.36,0.64,0.64,0.36,0.36,0.36,0.64,0.3][i]);
+    placeTrainer("trainer-"+(16+en),extraNames[en],extraTeams[en],
+      Math.round(lerp(a.lv,b.lv,0.5))+3,arc.x+arc.px*2.6,arc.y+arc.py*2.6,i,16+en);
     en++;}
   /* sparkling items: the original fourteen (doubled spots, same ids),
      plus one in every spur clearing, on every sendero, and at the
@@ -10000,7 +10047,7 @@ const GYM_TRAINERS={
  playa:[["Cora",[["cangrejo",22],["pez",22]]],["Alondra",[["flamenco",23],["gaviota",23]]],
         ["Renzo",[["tortuga",24],["foca",24]]]],
  volcan:[["Genoveva",[["murcielago",27],["escorpion",27]]],["Darío",[["jabali",28],["aguila",28]]],
-        ["Vera",[["caballo",29],["coyote",29]]]],
+        ["Vera",[["caballo",29],["leonito",29]]]],
  jardin:[["Santi",[["pato",31],["abeja",31]]],["Lola",[["rana",32],["mariposa",32]]],
         ["Marco",[["capibara",33],["ajolote",33]]]],
  montana:[["Nora",[["burro",35],["lagarto",35]]],["Aurelia",[["buitre",36],["llama",36]]],
@@ -14352,9 +14399,12 @@ function talkTo(n,spotted){
     dialogue([{name:(spotted?"❗ ":"")+n.name,
       es:"«"+(spotted?"¡Te vi, {nombre}! ":"¡Hola, {nombre}! ")+"Soy "+n.name+". ¿Luchamos? ¡Mis criaturas saben muchas palabras!»",
       en:(spotted?"I saw you, {nombre}! ":"Hi, {nombre}! ")+"I'm "+n.name+". Battle? My criaturas know lots of words!"}],
+      /* the backdrop is the challenger's territory, not wherever
+         the player happens to stand: approached across a border,
+         a selva team still battles on selva ground, never snow */
       ()=>startBattle({kind:"trainer",name:n.name,
         team:n.team.map(t=>newMon(t[0],scaledLv(t[1]))),
-        npcId:n.id,biome:nearestTown(S.px,S.py).biome}));
+        npcId:n.id,biome:nearestTown(n.x,n.y).biome}));
     return;}
   if(questTalk(n))return;
   const lines=NPC_LINES[n.town][n.slot];
