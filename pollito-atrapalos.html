@@ -4380,10 +4380,11 @@ function genWorld(){
       end:e===cv.a?"a":"b",
       label:cv.secret?"":"TÚNEL",color:"#8a7a72",roof:"#5e5049"});
   const inBuilding=(x,y,pad)=>buildings.some(b=>x>=b.x-(pad||0)&&x<b.x+b.w+(pad||0)&&y>=b.y-(pad||0)&&y<b.y+b.h+(pad||0));
-  const addDeco=(x,y,kind)=>{x=Math.round(x);y=Math.round(y);
+  const addDeco=(x,y,kind,wall)=>{x=Math.round(x);y=Math.round(y);
     if(x<1||y<1||x>=MW-1||y>=MH-1||deco.has(x+","+y))return;
     if(tileAt(x,y)===3||tileAt(x,y)===4||inBuilding(x,y,0))return;
-    deco.set(x+","+y,kind);decoList.push({x:x,y:y,kind:kind});};
+    deco.set(x+","+y,kind);
+    decoList.push(wall?{x:x,y:y,kind:kind,wall:1}:{x:x,y:y,kind:kind});};
   /* ---- pueblo planning: streets, door walkways, fenced gardens ----
      Every pueblo gets the same believable block plan, dressed in its
      own biome: a main avenue east-west through the plaza (the town
@@ -4630,9 +4631,9 @@ function genWorld(){
     const cliffKind=nearestTown(b.x,b.y).biome==="nieve"?"pine":"rock";
     for(let x=b.x-1;x<=b.x+4;x++)
       if(tileAt(x,b.y-1)===0||tileAt(x,b.y-1)===2)addDeco(x,b.y-1,
-        thash(x,b.y,79)<0.3?"deadTree":cliffKind);
+        thash(x,b.y,79)<0.3?"deadTree":cliffKind,1);
     for(let y=b.y;y<=b.y+2;y++)for(const x of [b.x-1,b.x+4])
-      if(tileAt(x,y)===0||tileAt(x,y)===2)addDeco(x,y,cliffKind);}
+      if(tileAt(x,y)===0||tileAt(x,y)===2)addDeco(x,y,cliffKind,1);}
   /* reeds and flowers along every shore and riverbank */
   for(let i=0;i<9000;i++){
     const x=Math.floor(drand()*MW),y=Math.floor(drand()*MH);
@@ -4991,8 +4992,9 @@ function genWorld(){
       const kind=h<0.84?"rock":h<0.93?"deadTree":(off>0?"cactus":"tree");
       if(existing){
         const entry=decoList.find(d=>d.x===x&&d.y===y);
-        if(entry)entry.kind=kind;else decoList.push({x:x,y:y,kind:kind});
-      }else decoList.push({x:x,y:y,kind:kind});
+        if(entry){entry.kind=kind;entry.wall=1;}
+        else decoList.push({x:x,y:y,kind:kind,wall:1});
+      }else decoList.push({x:x,y:y,kind:kind,wall:1});
       deco.set(x+","+y,kind);
     }
   }
@@ -5006,6 +5008,7 @@ function genWorld(){
   plantMalezaWall();
   plantCordillera();
   plantBorderWalls();
+  ensureReachable();
   rebuildDecoBuckets();
 }
 /* The brush wall follows the Desierto–Selva territory border from
@@ -5034,8 +5037,9 @@ function plantMalezaWall(){
       if(tt===1||tt===2||tt===5)setTile(x,y,0);  /* road ends at the brush */
       if(existing){
         const entry=decoList.find(d=>d.x===x&&d.y===y);
-        if(entry)entry.kind="maleza";else decoList.push({x:x,y:y,kind:"maleza"});
-      }else decoList.push({x:x,y:y,kind:"maleza"});
+        if(entry){entry.kind="maleza";entry.wall=1;}
+        else decoList.push({x:x,y:y,kind:"maleza",wall:1});
+      }else decoList.push({x:x,y:y,kind:"maleza",wall:1});
       deco.set(x+","+y,"maleza");
     }
   }
@@ -5065,8 +5069,9 @@ function plantCordillera(){
     const kind=h<0.72?"rock":h<0.88?"pine":"deadTree";
     if(existing){
       const entry=decoList.find(d=>d.x===x&&d.y===y);
-      if(entry)entry.kind=kind;else decoList.push({x:x,y:y,kind:kind});
-    }else decoList.push({x:x,y:y,kind:kind});
+      if(entry){entry.kind=kind;entry.wall=1;}
+      else decoList.push({x:x,y:y,kind:kind,wall:1});
+    }else decoList.push({x:x,y:y,kind:kind,wall:1});
     deco.set(x+","+y,kind);
   }
 }
@@ -5104,8 +5109,9 @@ function plantBorderWalls(){
     if(existing&&existing!=="flower"&&existing!=="tuft")continue;
     if(tileAt(x,y)===1||tileAt(x,y)===2||tileAt(x,y)===5)setTile(x,y,0);
     if(existing){const entry=decoList.find(d=>d.x===x&&d.y===y);
-      if(entry)entry.kind=kind;else decoList.push({x:x,y:y,kind:kind});}
-    else decoList.push({x:x,y:y,kind:kind});
+      if(entry){entry.kind=kind;entry.wall=1;}
+      else decoList.push({x:x,y:y,kind:kind,wall:1});}
+    else decoList.push({x:x,y:y,kind:kind,wall:1});
     deco.set(x+","+y,kind);}
   for(let y=0;y<MH;y++)for(const x of[0,MW-1]){
     if(tileAt(x,y)===4)continue;
@@ -5116,8 +5122,9 @@ function plantBorderWalls(){
     if(existing&&existing!=="flower"&&existing!=="tuft")continue;
     if(tileAt(x,y)===1||tileAt(x,y)===2||tileAt(x,y)===5)setTile(x,y,0);
     if(existing){const entry=decoList.find(d=>d.x===x&&d.y===y);
-      if(entry)entry.kind=kind;else decoList.push({x:x,y:y,kind:kind});}
-    else decoList.push({x:x,y:y,kind:kind});
+      if(entry){entry.kind=kind;entry.wall=1;}
+      else decoList.push({x:x,y:y,kind:kind,wall:1});}
+    else decoList.push({x:x,y:y,kind:kind,wall:1});
     deco.set(x+","+y,kind);}
   for(const wall of BORDER_WALLS){
     const A=townById(wall.a),B=townById(wall.b);
@@ -5145,8 +5152,9 @@ function plantBorderWalls(){
         :h<0.68?wall.kinds[0]:h<0.88?wall.kinds[1]:wall.kinds[2];
       if(existing){
         const entry=decoList.find(d=>d.x===x&&d.y===y);
-        if(entry)entry.kind=kind;else decoList.push({x:x,y:y,kind:kind});
-      }else decoList.push({x:x,y:y,kind:kind});
+        if(entry){entry.kind=kind;entry.wall=1;}
+        else decoList.push({x:x,y:y,kind:kind,wall:1});
+      }else decoList.push({x:x,y:y,kind:kind,wall:1});
       deco.set(x+","+y,kind);
     }
   }
@@ -5160,6 +5168,231 @@ function plantBorderWalls(){
     if(d.kind==="flower"||d.kind==="tuft")continue;
     deco.delete(d.x+","+d.y);decoList.splice(i,1);
     if(tileAt(d.x,d.y)===0)setTile(d.x,d.y,1);}
+}
+/* ---- Every objective reachable, guaranteed ----
+   The barrier rings, spokes and setos are planted blind, and the
+   scatter is partly random per load (a tree where a flower grew
+   last time), so where they cross a river or a border wall they can
+   seal a pocket with a quest egg, a fisherman or a sparkling item
+   inside it — the blue egg north of La Granja was walled in exactly
+   that way, and Beto's shore with it. So the last step of genWorld
+   walks the island: every quest spot, teacher, vecino, challenger,
+   sign, item and doorstep must be standable-next-to from its own
+   pueblo's land, by a way a phone joystick can actually walk: a
+   one-tile pinch between two trees counts as sealed, because the
+   player's collision circle only fits it dead-center. Where a
+   pocket is sealed, the cheapest way out is cut as a flower-marked
+   paso through the hedge — never through a
+   border wall, the maleza, water, lava, a building or a garden
+   fence, and never into another pueblo's land, so every border
+   stays an event and quemar stays quemar. A sign or item planted
+   in lava or water moves to the nearest shore of its pueblo. The
+   heart island is exempt: it is reached by swimming, on purpose. */
+function ensureReachable(){
+  const N=MW*MH;
+  const solid=new Uint8Array(N);  /* 0 standable, 1 removable, 2 never */
+  const wall=new Set();
+  for(const d of decoList)if(d.wall)wall.add(d.y*MW+d.x);
+  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){
+    const k=y*MW+x,t=tiles[k];
+    if(t===3||t===4){solid[k]=2;continue;}
+    const d=deco.get(x+","+y);
+    if(!d||d==="flower"||d==="tuft")continue;
+    solid[k]=(wall.has(k)||d==="maleza"||d==="fence"||d==="fenceV"||
+      d==="garden"||d==="lamp")?2:1;}
+  for(const b of buildings)
+    for(let y=Math.max(0,Math.floor(b.y));y<Math.min(MH,b.y+b.h);y++)
+    for(let x=Math.max(0,Math.floor(b.x));x<Math.min(MW,b.x+b.w);x++)
+      if(x+0.5>=b.x&&x+0.5<b.x+b.w&&y+0.5>=b.y&&y+0.5<b.y+b.h-0.15)
+        solid[y*MW+x]=2;
+  /* a pinch: standable, but solid on both opposite sides, so the
+     collision circle fits only dead-center — a wall to a thumb */
+  const pinch=new Uint8Array(N);
+  for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){
+    const k=y*MW+x;
+    if(!solid[k]&&((solid[k-1]&&solid[k+1])||(solid[k-MW]&&solid[k+MW])))
+      pinch[k]=1;}
+  /* label every roomy pocket; each pueblo owns one label. A second
+     labeling counts pinch tiles as passable, to tell which pueblo's
+     land a sign or item is really standing in. */
+  const label=new Int32Array(N).fill(-1);
+  const tileLabel=new Int32Array(N).fill(-1);
+  const stack=[];
+  const flood=(seed,lab,merge)=>{
+    stack.length=0;stack.push(seed);label[seed]=lab;
+    while(stack.length){const k=stack.pop(),x=k%MW,y=(k/MW)|0;
+      const go=nk=>{if(solid[nk])return;
+        if(pinch[nk]&&!merge)return;
+        if(label[nk]===lab)return;
+        if(label[nk]>=0&&!merge)return;
+        label[nk]=lab;stack.push(nk);};
+      if(x>0)go(k-1);if(x<MW-1)go(k+1);
+      if(y>0)go(k-MW);if(y<MH-1)go(k+MW);}};
+  let nComp=0;
+  for(let k=0;k<N;k++)
+    if(!solid[k]&&!pinch[k]&&label[k]<0)flood(k,nComp++,false);
+  let nTile=0;
+  for(let s=0;s<N;s++){
+    if(solid[s]||tileLabel[s]>=0)continue;
+    stack.length=0;stack.push(s);tileLabel[s]=nTile;
+    while(stack.length){const k=stack.pop(),x=k%MW,y=(k/MW)|0;
+      const go=nk=>{if(solid[nk]||tileLabel[nk]>=0)return;
+        tileLabel[nk]=nTile;stack.push(nk);};
+      if(x>0)go(k-1);if(x<MW-1)go(k+1);
+      if(y>0)go(k-MW);if(y<MH-1)go(k+MW);}
+    nTile++;}
+  const compAt=(lab,t)=>{
+    const sx=Math.floor(t.x+0.5),sy=Math.floor(t.y+1.4);
+    for(let r=0;r<8;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){
+      const x=sx+dx,y=sy+dy;
+      if(x>=0&&y>=0&&x<MW&&y<MH&&lab[y*MW+x]>=0)return lab[y*MW+x];}
+    return -1;};
+  const townComp=TOWNS.map(t=>compAt(label,t));
+  const townTileComp=TOWNS.map(t=>compAt(tileLabel,t));
+  const nearComp=(x,y,comp,rad)=>{
+    for(let ty=Math.floor(y-rad);ty<=y+rad;ty++)
+    for(let tx=Math.floor(x-rad);tx<=x+rad;tx++){
+      if(tx<0||ty<0||tx>=MW||ty>=MH)continue;
+      if(label[ty*MW+tx]===comp&&
+         Math.hypot(tx+0.5-x,ty+0.5-y)<=rad)return true;}
+    return false;};
+  const targets=[];
+  const add=(x,y,townId,rad,move)=>targets.push({x:x,y:y,
+    comp:townComp[TOWNS.indexOf(townById(townId))],
+    rad:rad||1.35,move:move||null});
+  QUEST_SPOTS.eggs.forEach(e=>add(e.x,e.y,"granja"));
+  QUEST_SPOTS.mono.forEach(e=>add(e.x,e.y,"selva"));
+  QUEST_SPOTS.dig.forEach(e=>add(e.x,e.y,"playa"));
+  QUEST_SPOTS.bells.forEach(e=>add(e.x,e.y,"volcan"));
+  QUEST_SPOTS.flowers.forEach(e=>add(e.x,e.y,"jardin"));
+  add(QUEST_SPOTS.oasis.x,QUEST_SPOTS.oasis.y,"desierto",1.7);
+  add(QUEST_SPOTS.burro.x,QUEST_SPOTS.burro.y,"montana");
+  add(MALEZA_DON.x,MALEZA_DON.y,"desierto");
+  MALEZA_CLUES.forEach(e=>add(e.x,e.y,"desierto"));
+  add(MALEZA_BURRO.x,MALEZA_BURRO.y,"desierto",1.6);
+  add(MALEZA_CHISPA.x,MALEZA_CHISPA.y,"desierto");
+  add(PLUMA_POS.x,PLUMA_POS.y,"selva");
+  add(SECRET_CAVE_POS.x,SECRET_CAVE_POS.y,"granja");
+  add(BRISA_POS.x,BRISA_POS.y,"playa");
+  add(AURORA_POS.x,AURORA_POS.y,"jardin");
+  add(BETO_POS.x,BETO_POS.y,"granja");
+  add(296.5,241.5,"granja");          /* Roco's shore, at push-off */
+  add(CADENA_POS.x,CADENA_POS.y,"selva");
+  add(BICI_SHOP.doorX,BICI_SHOP.doorY,"selva",0.95);
+  npcs.forEach(n=>{
+    /* the heart island is reached by swimming, on purpose */
+    if(n.kind==="silencio"||n.kind==="sombra"||n.id==="sign-corazon")return;
+    add(n.x,n.y,n.town||nearestTown(n.x,n.y).id,
+      n.kind==="sign"?1.5:1.35,n.kind==="sign"?n:null);});
+  items.forEach(it=>{
+    if(it.id.indexOf("item-corazon")===0)return;       /* by swimming */
+    add(it.x,it.y,nearestTown(it.x,it.y).id,1.2,it);});
+  buildings.forEach(b=>add(b.x+b.w/2,b.y+b.h+0.55,b.town,0.95));
+  TOWNS.forEach(t=>add(t.x+0.5,t.y+0.5,t.id,1.6));
+  /* Cut a paso: Dijkstra from the target to its pueblo's land,
+     where stepping through removable deco costs dearly, so the cut
+     crosses a hedge at its thinnest, never along it. Another
+     pueblo's land is never entered or even touched by the cut —
+     a paso must not become a stroll around a border. */
+  const dist=new Int32Array(N),prev=new Int32Array(N);
+  const cutPaso=tg=>{
+    const sx=Math.floor(tg.x),sy=Math.floor(tg.y);
+    if(sx<0||sy<0||sx>=MW||sy>=MH)return false;
+    const start=sy*MW+sx;
+    if(solid[start]===2)return false;
+    if(label[start]>=0&&townComp.includes(label[start])&&
+       label[start]!==tg.comp)return false;
+    const touchesOtherTown=k=>{
+      const x=k%MW,y=(k/MW)|0;
+      const bad=nk=>label[nk]>=0&&label[nk]!==tg.comp&&
+        townComp.includes(label[nk]);
+      return (x>0&&bad(k-1))||(x<MW-1&&bad(k+1))||
+        (y>0&&bad(k-MW))||(y<MH-1&&bad(k+MW));};
+    dist.fill(1e9);prev.fill(-1);
+    const heapK=[],heapC=[];
+    const push=(k,c)=>{heapK.push(k);heapC.push(c);
+      let i=heapK.length-1;
+      while(i>0){const p=(i-1)>>1;if(heapC[p]<=heapC[i])break;
+        const tk=heapK[p];heapK[p]=heapK[i];heapK[i]=tk;
+        const tc=heapC[p];heapC[p]=heapC[i];heapC[i]=tc;i=p;}};
+    const pop=()=>{const top=heapK[0],lk=heapK.pop(),lc=heapC.pop();
+      if(heapK.length){heapK[0]=lk;heapC[0]=lc;let i=0;
+        for(;;){let m=i;const l=i*2+1,r=l+1;
+          if(l<heapK.length&&heapC[l]<heapC[m])m=l;
+          if(r<heapK.length&&heapC[r]<heapC[m])m=r;
+          if(m===i)break;
+          const tk=heapK[m];heapK[m]=heapK[i];heapK[i]=tk;
+          const tc=heapC[m];heapC[m]=heapC[i];heapC[i]=tc;i=m;}}
+      return top;};
+    dist[start]=(solid[start]===1||pinch[start])?30:0;
+    push(start,dist[start]);
+    let goal=-1;
+    while(heapK.length){
+      const k=pop(),x=k%MW,y=(k/MW)|0;
+      if(label[k]===tg.comp){goal=k;break;}
+      const step=nk=>{
+        if(solid[nk]===2)return;
+        if(label[nk]>=0&&label[nk]!==tg.comp&&
+           townComp.includes(label[nk]))return;
+        if((solid[nk]===1||pinch[nk])&&touchesOtherTown(nk))return;
+        const c=dist[k]+((solid[nk]===1||pinch[nk])?30:1);
+        if(c<dist[nk]){dist[nk]=c;prev[nk]=k;push(nk,c);}};
+      if(x>0)step(k-1);if(x<MW-1)step(k+1);
+      if(y>0)step(k-MW);if(y<MH-1)step(k+MW);}
+    if(goal<0)return false;
+    const carved=[];
+    for(let k=goal;k>=0;k=prev[k])
+      if(solid[k]===1||pinch[k])carved.push(k);
+    if(!carved.length)return false;
+    for(const k of carved){
+      const x=k%MW,y=(k/MW)|0;
+      if(solid[k]===1){
+        deco.delete(x+","+y);
+        const i=decoList.findIndex(d=>d.x===x&&d.y===y);
+        if(i>=0)decoList.splice(i,1);}
+      if(tiles[k]===0||tiles[k]===2)tiles[k]=1;
+      solid[k]=0;pinch[k]=0;}
+    /* widen with flowers, so the paso is easy to walk on a phone,
+       not a one-tile pinch between two trees */
+    for(const k of carved){
+      const x=k%MW,y=(k/MW)|0;
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+        const nx=x+dx,ny=y+dy;
+        if(nx<0||ny<0||nx>=MW||ny>=MH)continue;
+        const nk=ny*MW+nx;
+        if(solid[nk]!==1||touchesOtherTown(nk))continue;
+        const kind=(nx+ny)%2?"flower":"tuft";
+        deco.set(nx+","+ny,kind);
+        const entry=decoList.find(d=>d.x===nx&&d.y===ny);
+        if(entry)entry.kind=kind;
+        solid[nk]=0;pinch[nk]=0;}}
+    /* the pocket is pueblo land now */
+    for(const k of carved)flood(k,tg.comp,true);
+    return true;};
+  const relocate=tg=>{
+    let best=-1,bestD=1e18;
+    for(let k=0;k<N;k++){
+      if(label[k]!==tg.comp)continue;
+      const d=((k%MW)+0.5-tg.x)**2+(((k/MW)|0)+0.5-tg.y)**2;
+      if(d<bestD){bestD=d;best=k;}}
+    if(best<0)return false;
+    tg.move.x=(best%MW)+0.5;tg.move.y=((best/MW)|0)+0.5;
+    return true;};
+  for(const tg of targets){
+    if(tg.comp<0)continue;
+    /* a sign or item standing in another pueblo's land (the border
+       is not always where nearestTown thinks) gets its paso cut
+       from that side, instead of being moved across the island */
+    if(tg.move){
+      const k=Math.floor(tg.y)*MW+Math.floor(tg.x);
+      const ti=townTileComp.indexOf(tileLabel[k]);
+      if(ti>=0&&townComp[ti]!==tg.comp)tg.comp=townComp[ti];}
+    if(nearComp(tg.x,tg.y,tg.comp,tg.rad))continue;
+    if(cutPaso(tg)&&nearComp(tg.x,tg.y,tg.comp,tg.rad))continue;
+    /* sealed by wall, water or lava alone, but standing in another
+       pueblo's land: still reachable — the tunnels join them all */
+    if(townComp.some(c=>nearComp(tg.x,tg.y,c,tg.rad)))continue;
+    if(tg.move)relocate(tg);}
 }
 /* Burning a hole: clear the maleza in a small radius and leave a
    scorched path tile where the brush stood. Centers are saved in
