@@ -8021,18 +8021,40 @@ function drawAmbient(ctx,tp,x0,x1,y0,y1){
         ctx.quadraticCurveTo(tp*0.1*s,tp*0.05*s,tp*0.26*s,-flap);
         ctx.stroke();
         ctx.restore();}}
-    /* butterflies over the flowers */
-    for(let i=0;i<4;i++){
-      const hh=thash(i,7,302);
-      const bx=(S.px+Math.sin(gameT*0.5+i*2.6)*(2.5+hh*3))*tp-camX;
-      const by=(S.py-1+Math.cos(gameT*0.42+i*1.9)*2.2)*tp-camY
-        +Math.sin(gameT*3.1+i)*tp*0.14;
-      if(bx<-20||bx>VW+20||by<-20||by>VH+20)continue;
-      const w=Math.abs(Math.sin(gameT*11+i*2))*tp*0.13+tp*0.03;
-      ctx.fillStyle=["#ff8fab","#ffd94d","#b8a9e8","#7ad0f7"][i];
-      ell(ctx,bx-w*0.7,by,w,tp*0.09);ctx.fill();
-      ell(ctx,bx+w*0.7,by,w,tp*0.09);ctx.fill();
-      ctx.fillStyle="#263238";ell(ctx,bx,by,tp*0.03,tp*0.09);ctx.fill();}}
+    /* Butterflies belong to places too: each one flutters around
+       its own fixed patch of flowers (hashed from an 11-tile grid,
+       many patches empty, never over open water or lava). Walk or
+       ride past and they stay with their flowers — they don't
+       track your twists, turns, or speed. */
+    const BCELL=11;
+    const bcx=Math.floor(S.px/BCELL),bcy=Math.floor(S.py/BCELL);
+    for(let gy=bcy-1;gy<=bcy+1;gy++)for(let gx=bcx-1;gx<=bcx+1;gx++){
+      if(thash(gx,gy,501)>0.42)continue; /* no butterflies here */
+      const hx=(gx+0.15+thash(gx,gy,502)*0.7)*BCELL;
+      const hy=(gy+0.15+thash(gx,gy,503)*0.7)*BCELL;
+      const homeTile=tileAt(Math.floor(hx),Math.floor(hy));
+      if(homeTile===3||homeTile===4)continue; /* not over water/lava */
+      const bcount=thash(gx,gy,504)<0.35?2:1;
+      for(let i=0;i<bcount;i++){
+        const seed=gx*31+gy*17+i*7;
+        const ph=thash(seed,11,505)*Math.PI*2;
+        const drift=1.5+thash(seed,12,506)*1.4; /* tiles from home */
+        const spd=0.35+thash(seed,13,507)*0.3;
+        /* lazy lissajous wander around the home patch, on the
+           butterfly's own clock — nothing to do with the player */
+        const wx=hx+Math.sin(gameT*spd+ph)*drift
+          +Math.sin(gameT*spd*2.7+ph*2)*0.45;
+        const wy=hy+Math.cos(gameT*spd*0.83+ph*1.4)*drift*0.7
+          +Math.sin(gameT*spd*3.4+ph)*0.3;
+        const bx=wx*tp-camX;
+        const by=wy*tp-camY+Math.sin(gameT*3.1+ph)*tp*0.14;
+        if(bx<-20||bx>VW+20||by<-20||by>VH+20)continue;
+        const w=Math.abs(Math.sin(gameT*11+ph*3))*tp*0.13+tp*0.03;
+        ctx.fillStyle=["#ff8fab","#ffd94d","#b8a9e8","#7ad0f7"]
+          [Math.floor(thash(seed,14,508)*4)];
+        ell(ctx,bx-w*0.7,by,w,tp*0.09);ctx.fill();
+        ell(ctx,bx+w*0.7,by,w,tp*0.09);ctx.fill();
+        ctx.fillStyle="#263238";ell(ctx,bx,by,tp*0.03,tp*0.09);ctx.fill();}}}
   /* biome weather, in gentle spells */
   const spell=(gameT/53)%1;
   const conf={selva:spell<0.4?"rain":null,nieve:"snow",
