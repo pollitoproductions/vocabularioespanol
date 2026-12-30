@@ -2100,9 +2100,34 @@ function loadSave(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return 
         return sp.type==="Tierra"||sp.type2==="Tierra"||sp.atk>=66||sp.hp>=82;})
         ||allMons[0],"empujar");
   }
+  /* Border walls, nadar and brillar are new: a save already
+     beyond a passage is never sent backwards. Past Playa, a
+     Water criatura already knows nadar; past La Montaña, a
+     shining criatura already knows brillar; past the Jardín,
+     the Bell Tunnel boulders are already pushed aside. */
+  const beyondIdx=idx=>(d.visited||[]).some(id=>
+      townById(id)&&TOWNS.indexOf(townById(id))>=idx)
+    ||(d.medallas||[]).some(id=>
+      townById(id)&&TOWNS.indexOf(townById(id))>=idx)
+    ||(!d.inside&&typeof d.px==="number"
+      &&TOWNS.indexOf(nearestTown(d.px,d.py))>=idx);
+  if(beyondIdx(4)&&!d.flags.nadar){
+    d.flags.nadar=1;d.quests.nadar=1;
+    if(!allMons.some(m=>m.enc&&m.enc.nadar))
+      enchantMon(allMons.find(m=>SP[m.sp].type==="Agua"||SP[m.sp].type2==="Agua")
+        ||allMons[0],"nadar");}
+  if(beyondIdx(7)&&!d.flags.brillar){
+    d.flags.brillar=1;d.quests.brillar=1;
+    if(!allMons.some(m=>m.enc&&m.enc.brillar))
+      enchantMon(allMons.find(m=>SP[m.sp].type==="Luz"||SP[m.sp].type2==="Luz"
+        ||["buho","lechuza","reno","murcielago"].includes(m.sp))
+        ||allMons[0],"brillar");}
+  if(beyondIdx(6))d.qdata["rocasMovidas-tunel-de-las-campanas"]=1;
   /* the sierra (or any new rock) may now stand where an old save
-     was standing: nudge to the nearest standable tile */
-  if(!d.inside&&typeof d.px==="number"&&!canStand(d.px,d.py)){
+     was standing: nudge to the nearest standable tile. A save
+     swimming in open water stays swimming. */
+  if(!d.inside&&typeof d.px==="number"&&!canStand(d.px,d.py)
+     &&!(d.flags.nadar&&tileAt(Math.floor(d.px),Math.floor(d.py))===3)){
     let found=false;
     outer:for(let r=1;r<=16;r++)
       for(let oy=-r;oy<=r;oy++)for(let ox=-r;ox<=r;ox++){
@@ -2163,6 +2188,8 @@ function sfx(name){if(!AC||S.muted)return;const t=AC.currentTime;
   else if(name==="medal"){ [523,659,784,1046,784,1046].forEach((f,i)=>tone(f,t+i*0.14,0.3,"triangle",0.18)) }
   else if(name==="fire"){tone(160,t,0.7,"sawtooth",0.06,420);
     [0.05,0.16,0.28,0.42].forEach((o,i)=>tone(700+i*180,t+o,0.09,"square",0.035,300));}
+  else if(name==="splash"){tone(520,t,0.28,"sine",0.1,190);
+    [0.04,0.11,0.18].forEach(o=>tone(rnd(700,980),t+o,0.07,"sine",0.045));}
   else if(name==="step")tone(rnd(300,380),t,0.05,"sine",0.025);}
 const SCALES={title:{bpm:112,root:261.63,mel:[0,4,7,12,7,4,2,4,0,4,7,9,7,4,2,0],bass:[0,-5,5,7]},
  world:{bpm:124,root:293.66,mel:[0,2,4,7,4,2,4,0,0,2,4,9,7,4,2,0],bass:[0,7,5,7]},
@@ -3892,11 +3919,25 @@ const MALEZA_CHISPA={x:106.5,y:234.5};/* Chispa, hiding east by the river */
    cross the tunnel, and Pueblo Nieve is yours. */
 const PLUMA_POS={x:127.5,y:122.5};   /* Doña Pluma's camp, Selva side */
 const SECRET_CAVE_POS={x:262,y:317.6}; /* the secret cave's doorstep */
+/* The last two encantos, and the finale they unlock. Nadar is earned
+   at Pueblo Playa (town five of eight) from Capitana Brisa on the
+   east shore, so Volcán and Jardín still lie ahead before it is
+   needed in earnest. Brillar is earned at El Jardín del Río, the
+   town before La Montaña, from Doña Aurora by the tunnel mouth:
+   the Túnel de la Montaña (and the Túnel del Viento home) are
+   pitch dark without a criatura who can shine. And in the middle
+   of Lago Central, guarded by El Silencio's currents until all
+   eight medallas are won, sits a heart-shaped island — la Isla
+   del Corazón — where La Sombra waits. */
+const BRISA_POS={x:434.5,y:104.5};  /* Capitana Brisa, Playa east shore */
+const AURORA_POS={x:442.5,y:350.5}; /* Doña Aurora, by the dark tunnel */
+const HEART_ISLAND={x:300,y:218};   /* la Isla del Corazón, Lago Central */
 function questSpotPoints(){
   return QUEST_SPOTS.eggs.concat(QUEST_SPOTS.mono,QUEST_SPOTS.dig,
     QUEST_SPOTS.bells,QUEST_SPOTS.flowers,
     [QUEST_SPOTS.oasis,QUEST_SPOTS.burro,MALEZA_DON,MALEZA_BURRO,
-     MALEZA_CHISPA,PLUMA_POS,SECRET_CAVE_POS].concat(MALEZA_CLUES));}
+     MALEZA_CHISPA,PLUMA_POS,SECRET_CAVE_POS,BRISA_POS,AURORA_POS,
+     {x:HEART_ISLAND.x,y:HEART_ISLAND.y+9.5}].concat(MALEZA_CLUES));}
 /* Cave tunnels through the ridges, the old way: a rock mouth on each
    side of a territory border, and between them a long zigzagging
    cave — at least as far to walk as the mouths are apart on the map
@@ -3937,10 +3978,23 @@ const CAVES=[
   trainer:null,team:[],
   wild:["murcielago","lagarto"],item:{kind:"semillas",amount:40}},
  {id:"tunel-de-la-montana",name:"Túnel de la Montaña",en:"Mountain Tunnel",h:52,
+  dark:true,
   a:{town:"jardin",x:450,y:342,px:446,py:356},
   b:{town:"montana",x:410,y:362,px:420,py:368},
   trainer:"Anacleto el montañero",team:[["lagarto",36],["buho",37]],
-  wild:["murcielago","lagarto","arana"],item:{kind:"balls",amount:5}}];
+  wild:["murcielago","lagarto","arana"],item:{kind:"balls",amount:5}},
+ {id:"tunel-de-las-campanas",name:"Túnel de las Campanas",en:"Bell Tunnel",h:50,
+  boulders:true,
+  a:{town:"jardin",x:452,y:312,px:460,py:320},
+  b:{town:"volcan",x:462,y:264,px:470,py:258},
+  trainer:"Baltasar el campanero",team:[["escorpion",33],["murcielago",34]],
+  wild:["murcielago","escorpion","lagarto"],item:{kind:"potion",amount:1}},
+ {id:"tunel-del-viento",name:"Túnel del Viento",en:"Wind Tunnel",h:48,
+  dark:true,
+  a:{town:"granja",x:326,y:350,px:320,py:344},
+  b:{town:"montana",x:362,y:372,px:368,py:366},
+  trainer:"Aniceto el montañero",team:[["burro",38],["buitre",39]],
+  wild:["buitre","lagarto","murcielago"],item:{kind:"balls",amount:5}}];
 const caveById=id=>CAVES.find(c=>c.id===id);
 function genWorld(){
   seed=987654;
@@ -3988,6 +4042,20 @@ function genWorld(){
     if(Math.abs(x-t.x)<=9&&Math.abs(y-t.y)<=5)setTile(x,y,5);
   /* water & lava: the old landmarks, doubled, plus new ones per biome */
   stampEllipse(300,220,30,20,3,false);          /* Lago Central */
+  /* la Isla del Corazón: a heart-shaped island in the lake's
+     middle, point toward home (south), lobes to the north. Land
+     by the implicit heart curve; a cobbled plaza at its center,
+     a path down to the landing at the point. El Silencio's
+     currents guard the lake until the eight medallas are won,
+     so nobody swims out here early (see lagoGate). */
+  for(let y=202;y<=238;y++)for(let x=282;x<=318;x++){
+    const u=(x+0.5-HEART_ISLAND.x)/13,v=(HEART_ISLAND.y+0.5-(y+0.5))/11;
+    if(Math.pow(u*u+v*v-1,3)-u*u*v*v*v<=0)setTile(x,y,0);}
+  stampEllipse(HEART_ISLAND.x,HEART_ISLAND.y,4.2,3.2,5,false);
+  for(let y=HEART_ISLAND.y+2;y<=HEART_ISLAND.y+11;y++){
+    setTile(HEART_ISLAND.x-1,y,1);setTile(HEART_ISLAND.x,y,1);}
+  stampEllipse(HEART_ISLAND.x-7,HEART_ISLAND.y-6,3.4,2.4,2,false);
+  stampEllipse(HEART_ISLAND.x+7,HEART_ISLAND.y-6,3.4,2.4,2,false);
   stampEllipse(448,120,24,14,3,false);stampEllipse(144,204,18,12,3,false);
   stampEllipse(344,392,16,11,3,false);stampEllipse(248,120,14,9,3,false);
   stampEllipse(156,264,12,8,3,false);           /* oasis del desierto */
@@ -4416,7 +4484,9 @@ function genWorld(){
        pueblo's land (6+ tiles past the boundary) until it opens.
        Querubín (route 0) waits at s=0.36 for a different reason: at
        mid-arc he would be standing inside La Sierra del Lago. */
-    const arc=arcPoint(a,b,[0.36,0.64,0.5,0.5,0.5,0.36,0.5,0.3][i]);
+    /* routes 3/4/6 also wait off-midpoint: a rock wall now runs
+       down those borders, and nobody stands inside it */
+    const arc=arcPoint(a,b,[0.36,0.64,0.5,0.36,0.36,0.36,0.64,0.3][i]);
     placeTrainer("trainer-"+(12+en),extraNames[en],extraTeams[en],
       Math.round(lerp(a.lv,b.lv,0.5))+3,arc.x+arc.px*2.6,arc.y+arc.py*2.6,i,12+en);
     en++;}
@@ -4447,10 +4517,10 @@ function genWorld(){
      "Hedges and rocks close the fields, but there is always a pass marked with flowers. And tunnels cross under the mountains!",
      "¡El sendero tiene colores otra vez!",
    "The sendero has colors again!"],
-    ["El pescador Nilo","En el Lago Central, en el corazón de la isla, brillan objetos.",
-     "At Lago Central, in the island's heart, items sparkle.",
-     "Los peces cantan en el lago. ¡Cantan!",
-   "The fish sing in the lake. They sing!"],
+    ["El pescador Nilo","En el Lago Central hay una isla con forma de corazón. Las corrientes de El Silencio no dejan nadar hasta allí… todavía.",
+     "In Lago Central there is a heart-shaped island. The Silence's currents won't let anyone swim there… yet.",
+     "Los peces cantan en el lago. ¡Cantan! Y la isla del corazón también.",
+   "The fish sing in the lake. They sing! And the heart island does too."],
     ["La exploradora Uma","Los ríos se cruzan por los puentes del camino… o por los vados con flores. Los claros escondidos guardan objetos brillantes.",
      "Rivers are crossed by road bridges… or by fords marked with flowers. Hidden clearings keep sparkling items.",
      "¡Este claro es mi favorito de todo el círculo!",
@@ -4496,8 +4566,8 @@ function genWorld(){
       en:"A hidden clearing near "+town.en+". Sparkling items live here."});}
   });
   /* landmark signposts */
-  [["Lago Central",294.5,244.5,"El corazón de la isla. El Camino del Lago vuelve a La Granja.",
-    "The island's heart. The lake path leads back to La Granja."],
+  [["Lago Central",294.5,244.5,"En el centro del lago está la Isla del Corazón, con forma de corazón. Las corrientes de El Silencio la guardan: solo con las ocho medallas y una criatura que sepa nadar podrás cruzar. El Camino del Lago vuelve a La Granja.",
+    "In the lake's center sits the heart-shaped Isla del Corazón. The Silence's currents guard it: only with all eight medals and a criatura who knows nadar can you cross. The lake path leads back to La Granja."],
    ["Oasis",150,278,"Agua dulce en el desierto. Los camellos descansan aquí.",
     "Sweet water in the desert. Camels rest here."],
    ["Poza de la Selva",132,190,"La poza canta con ranas y capibaras.",
@@ -4527,19 +4597,23 @@ function genWorld(){
     npcs.push({id:"sign-"+cv.id+"-"+e.town,x:e.x-1.6,y:e.y+4.3,
       name:cv.name,kind:"sign",town:e.town,
       es:"«"+cv.name+"». Bajo la montaña, hasta "+townById(other.town).name+
-        (cv.id==="tunel-del-lago"
-          ?". Es el único camino: la sierra cierra todo lo demás."
-          :cv.boulders
-          ?". Es el único camino: la cordillera cierra todo lo demás, y unas rocas enormes cierran el túnel por dentro."
-          :".")+
+        ". Es el único camino: la roca cierra toda la frontera."+
+        (cv.boulders
+          ?" Unas rocas enormes lo cierran por dentro: hay que empujarlas."
+          :"")+
+        (cv.dark
+          ?" Dentro no hay luz: sin una criatura que sepa brillar, la oscuridad no te deja pasar. Doña Aurora, junto al Jardín, enseña brillar."
+          :"")+
         " Lleva una criatura fuerte: en la oscuridad viven criaturas salvajes, y "+
         cv.trainer+" guarda el paso.",
       en:cv.en+". Under the mountain to "+townById(other.town).en+
-        (cv.id==="tunel-del-lago"
-          ?". It is the only way through: the sierra closes everything else."
-          :cv.boulders
-          ?". It is the only way through: the cordillera closes everything else, and huge boulders block the tunnel inside."
-          :".")+
+        ". It is the only way through: rock closes the whole border."+
+        (cv.boulders
+          ?" Huge boulders block it inside: they must be pushed."
+          :"")+
+        (cv.dark
+          ?" There is no light inside: without a criatura who knows brillar, to shine, the darkness won't let you pass. Doña Aurora, by the Garden, teaches brillar."
+          :"")+
         " Bring a strong criatura: wild ones live in the dark, and "+
         cv.trainer+" guards the way."});}
   /* Don Silvestre camps by the road where the maleza seca closes
@@ -4560,8 +4634,71 @@ function genWorld(){
     kind:"sign",town:"selva",
     es:"La cordillera cierra el camino a Pueblo Nieve: roca alta y fría, sin paso. El único camino es el Túnel de la Nieve, al noreste… pero unas rocas enormes lo cierran por dentro. Doña Pluma acampa junto al camino: ella conoce el secreto del cielo.",
     en:"The cordillera closes the road to Snow Town: high, cold rock, no way through. The only way is the Snow Tunnel, northeast… but huge boulders block it inside. Doña Pluma camps by the road: she knows the secret of the sky."});
-  /* El Silencio waits at home for the finale */
-  npcs.push({id:"silencio",x:TOWNS[0].x+0.5,y:TOWNS[0].y-1.6,name:"El Silencio",kind:"silencio",
+  /* Capitana Brisa camps on Playa's east shore, between the town
+     and the Volcano Tunnel: after the Medalla Ola she teaches
+     nadar — two whole towns before the heart island needs it */
+  npcs.push({id:"capitana-brisa",x:BRISA_POS.x,y:BRISA_POS.y,
+    name:"Capitana Brisa",kind:"brisa",town:"playa",
+    skin:"#8a5a3b",outfit:"#1d8fd1",hat:"cap"});
+  npcs.push({id:"sign-brisa",x:BRISA_POS.x-3.2,y:BRISA_POS.y+2.6,
+    name:"La caleta de Brisa",kind:"sign",town:"playa",
+    es:"La caleta de la Capitana Brisa. Aquí las criaturas de Agua aprenden nadar: nadar en el mar, en los ríos y en los lagos. Gana la Medalla Ola y habla con ella.",
+    en:"Capitana Brisa's cove. Here Water criaturas learn nadar: to swim in the sea, the rivers, and the lakes. Win the Wave Medal and talk to her."});
+  /* Doña Aurora camps by the dark tunnel mouth in the Jardín:
+     after the Medalla Flor she teaches brillar, the light the
+     Túnel de la Montaña demands before the last town */
+  npcs.push({id:"dona-aurora",x:AURORA_POS.x,y:AURORA_POS.y,
+    name:"Doña Aurora",kind:"aurora",town:"jardin",
+    skin:"#f2c49b",outfit:"#e9a13b",hat:"bun"});
+  npcs.push({id:"sign-aurora",x:AURORA_POS.x-3.4,y:AURORA_POS.y+2.4,
+    name:"El farol de Aurora",kind:"sign",town:"jardin",
+    es:"El farol de Doña Aurora. El Túnel de la Montaña, al este, no tiene luz: sin brillar no se puede cruzar. Gana la Medalla Flor y habla con ella.",
+    en:"Doña Aurora's lantern. The Mountain Tunnel, to the east, has no light: without brillar it cannot be crossed. Win the Flower Medal and talk to her."});
+  /* a carved sign where each border road ends at its rock wall,
+     so the wall explains itself and points to the one passage */
+  [[304.1,76.3,"La cordillera del norte","nieve",
+    "La cordillera del norte cierra el camino a Pueblo Playa: roca y pinos de frontera a frontera. El único paso es el Túnel del Norte, al noroeste. Úrsula la espeleóloga guarda el centro del túnel.",
+    "The northern cordillera closes the road to Beach Town: rock and pines from border to border. The only way is the North Tunnel, northwest. Úrsula the caver guards its middle."],
+   [439.1,156.7,"La sierra de Brasa","playa",
+    "La sierra de Brasa cierra el camino a Pueblo Volcán. El único paso es el Túnel del Volcán, al sureste. Gervasio el herrero guarda el centro. Y antes de irte: la Capitana Brisa, en la caleta del este, enseña nadar.",
+    "The Brasa sierra closes the road to Volcano Town. The only way is the Volcano Tunnel, southeast. Gervasio the blacksmith guards its middle. And before you go: Capitana Brisa, at the east cove, teaches nadar, to swim."],
+   [478.8,284.0,"La sierra de las Campanas","volcan",
+    "La sierra de las Campanas cierra el camino a El Jardín del Río. El único paso es el Túnel de las Campanas, al suroeste… pero unas rocas enormes lo cierran por dentro: hay que empujarlas. Baltasar el campanero guarda el centro.",
+    "The Bell sierra closes the road to the River Garden. The only way is the Bell Tunnel, southwest… but huge boulders block it inside: they must be pushed. Baltasar the bell-ringer guards its middle."],
+   [435.9,357.3,"La cordillera de la Montaña","jardin",
+    "La cordillera cierra el camino a La Montaña, el último pueblo. El único paso es el Túnel de la Montaña, al noreste… y dentro no hay luz. Doña Aurora, junto al túnel, enseña brillar. Anacleto el montañero guarda el centro, en la oscuridad.",
+    "The cordillera closes the road to the Mountain, the last town. The only way is the Mountain Tunnel, northeast… and inside there is no light. Doña Aurora, by the tunnel, teaches brillar, to shine. Anacleto the mountaineer guards its middle, in the dark."],
+   [350.5,363.6,"La sierra del Viento","montana",
+    "La sierra del Viento cierra el camino de vuelta a La Granja. El único paso a pie es el Túnel del Viento, al suroeste, oscuro como la noche: lleva brillar. Aniceto el montañero guarda el centro. O vuela a casa, si tu Gallito quiere.",
+    "The Wind sierra closes the road back to the farm. The only way on foot is the Wind Tunnel, southwest, dark as night: bring brillar. Aniceto the mountaineer guards its middle. Or fly home, if your Gallito likes."]]
+  .forEach((sg,i)=>npcs.push({id:"sign-border-"+i,x:sg[0],y:sg[1],name:sg[2],
+    kind:"sign",town:sg[3],es:sg[4],en:sg[5]}));
+  /* la Isla del Corazón dressing: a ring of standing stones at
+     the plaza (gap to the south, where the path lands), trees on
+     the lobes, flowers everywhere, a sign at the point, and two
+     sparkling prizes for whoever finally swims out */
+  for(let i=0;i<10;i++){const a=i/10*Math.PI*2;
+    if(Math.abs(a-Math.PI/2)<0.35)continue;   /* the south gap */
+    addDeco(HEART_ISLAND.x+Math.cos(a)*4.6,HEART_ISLAND.y+Math.sin(a)*3.8,"rock");}
+  [[-8,-7],[8,-7],[-10,-2],[10,-2]].forEach(o=>
+    addDeco(HEART_ISLAND.x+o[0],HEART_ISLAND.y+o[1],"tree"));
+  [[-5,-9],[5,-9],[-3,4],[3,4],[-6,1],[6,1],[0,8]].forEach(o=>
+    addDeco(HEART_ISLAND.x+o[0],HEART_ISLAND.y+o[1],"flower"));
+  npcs.push({id:"sign-corazon",x:HEART_ISLAND.x+1.8,y:HEART_ISLAND.y+9.5,
+    name:"Isla del Corazón",kind:"sign",town:"granja",
+    es:"«Isla del Corazón». El corazón de la isla, dentro del lago. Aquí el silencio guardaba las palabras robadas… y aquí la Sombra espera a quien traiga las ocho medallas.",
+    en:"Isla del Corazón — Heart Island. The island's heart, inside the lake. Here the silence kept the stolen words… and here the Sombra waits for whoever brings the eight medals."});
+  items.push({id:"item-corazon-1",x:HEART_ISLAND.x-7.5,y:HEART_ISLAND.y-5.5,
+    kind:"potion",amount:1});
+  items.push({id:"item-corazon-2",x:HEART_ISLAND.x+7.5,y:HEART_ISLAND.y-5.5,
+    kind:"balls",amount:5});
+  /* El Silencio waits on the heart island for the finale, and
+     La Sombra — his shadow, made of stolen words — beside him */
+  npcs.push({id:"silencio",x:HEART_ISLAND.x+0.5,y:HEART_ISLAND.y-2.4,
+    name:"El Silencio",kind:"silencio",
+    skin:"#3a3355",outfit:"#221d3a",hat:"hood"});
+  npcs.push({id:"la-sombra",x:HEART_ISLAND.x+2.6,y:HEART_ISLAND.y-1.6,
+    name:"La Sombra",kind:"sombra",
     skin:"#3a3355",outfit:"#221d3a",hat:"hood"});
   npcs.push({id:"profesora",x:TOWNS[0].x-2.5,y:TOWNS[0].y-1.2,name:"Profesora Loti",kind:"profesora",
     skin:"#ffb3c6",outfit:"#2a9d8f",hat:"bun"});
@@ -4632,6 +4769,7 @@ function genWorld(){
      until a criatura learns empujar — is the only way to the snow. */
   plantMalezaWall();
   plantCordillera();
+  plantBorderWalls();
   rebuildDecoBuckets();
 }
 /* The brush wall follows the Desierto–Selva territory border from
@@ -4696,6 +4834,97 @@ function plantCordillera(){
     deco.set(x+","+y,kind);
   }
 }
+/* Every border is a passage, never a stroll. The sierra, the
+   maleza and the cordillera already wall Granja–Desierto,
+   Desierto–Selva and Selva–Nieve. These five walls finish the
+   circle: Nieve–Playa (Túnel del Norte, Úrsula), Playa–Volcán
+   (Túnel del Volcán, Gervasio — and Capitana Brisa teaches nadar
+   before you leave the shore), Volcán–Jardín (Túnel de las
+   Campanas, boulders to empujar, Baltasar), Jardín–Montaña
+   (Túnel de la Montaña, pitch dark without brillar, Anacleto)
+   and Montaña–Granja (Túnel del Viento, dark again, Aniceto —
+   or fly home). Each wall runs the whole territory bisector,
+   map edge to Lago Central, planting rock even in rivers and
+   the sea so nadar is no way around; at the lake it stops,
+   because El Silencio's currents guard the water until the
+   eight medallas are won (lagoGate). Roads and senderos end at
+   the rock; the tunnel mouths are the only doors. */
+const BORDER_WALLS=[
+ {id:"norte",a:"nieve",b:"playa",seed:161,kinds:["rock","pine","rock"]},
+ {id:"brasa",a:"playa",b:"volcan",seed:171,kinds:["rock","deadTree","rock"]},
+ {id:"campanas",a:"volcan",b:"jardin",seed:181,kinds:["rock","tree","rock"]},
+ {id:"montana",a:"jardin",b:"montana",seed:191,kinds:["rock","pine","rock"]},
+ {id:"viento",a:"montana",b:"granja",seed:201,kinds:["rock","pine","deadTree"]}];
+function plantBorderWalls(){
+  const keepClear=questSpotPoints();
+  /* the island's edge is cliff, not a highway: without this ring
+     a player could stroll around every wall along the map edge */
+  for(let x=0;x<MW;x++)for(const y of[0,MH-1]){
+    if(tileAt(x,y)===4)continue;
+    if(buildings.some(b=>x>=b.x-1&&x<b.x+b.w+1&&y>=b.y-1&&y<b.y+b.h+1))continue;
+    if(keepClear.some(q=>Math.hypot(q.x-(x+0.5),q.y-(y+0.5))<1.55))continue;
+    const kind=thash(x,y,211)<0.7?"rock":"pine";
+    const existing=deco.get(x+","+y);
+    if(existing&&existing!=="flower"&&existing!=="tuft")continue;
+    if(tileAt(x,y)===1||tileAt(x,y)===2||tileAt(x,y)===5)setTile(x,y,0);
+    if(existing){const entry=decoList.find(d=>d.x===x&&d.y===y);
+      if(entry)entry.kind=kind;else decoList.push({x:x,y:y,kind:kind});}
+    else decoList.push({x:x,y:y,kind:kind});
+    deco.set(x+","+y,kind);}
+  for(let y=0;y<MH;y++)for(const x of[0,MW-1]){
+    if(tileAt(x,y)===4)continue;
+    if(buildings.some(b=>x>=b.x-1&&x<b.x+b.w+1&&y>=b.y-1&&y<b.y+b.h+1))continue;
+    if(keepClear.some(q=>Math.hypot(q.x-(x+0.5),q.y-(y+0.5))<1.55))continue;
+    const kind=thash(x,y,223)<0.7?"rock":"pine";
+    const existing=deco.get(x+","+y);
+    if(existing&&existing!=="flower"&&existing!=="tuft")continue;
+    if(tileAt(x,y)===1||tileAt(x,y)===2||tileAt(x,y)===5)setTile(x,y,0);
+    if(existing){const entry=decoList.find(d=>d.x===x&&d.y===y);
+      if(entry)entry.kind=kind;else decoList.push({x:x,y:y,kind:kind});}
+    else decoList.push({x:x,y:y,kind:kind});
+    deco.set(x+","+y,kind);}
+  for(const wall of BORDER_WALLS){
+    const A=townById(wall.a),B=townById(wall.b);
+    const mx=(A.x+B.x)/2,my=(A.y+B.y)/2;
+    const dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy);
+    const ux=-dy/L,uy=dx/L;              /* along the wall */
+    const vx=dx/L,vy=dy/L;               /* across it */
+    for(let s=-280;s<=280;s+=0.55)for(const off of[-1.15,0,1.15]){
+      const jitter=(thash(Math.round(s*2),Math.round(off*10),wall.seed)-0.5)*0.7;
+      const x=Math.round(mx+ux*s+vx*(off+jitter));
+      const y=Math.round(my+uy*s+vy*(off+jitter));
+      if(x<1||y<1||x>=MW-1||y>=MH-1)continue;
+      /* the lake is its own gate: currents, not rock */
+      const lq=((x+0.5-300)/31.5)**2+((y+0.5-220)/21.5)**2;
+      if(lq<=1)continue;
+      const tt=tileAt(x,y);
+      if(tt===4)continue;                /* lava is wall enough */
+      if(buildings.some(b=>x>=b.x-1&&x<b.x+b.w+1&&y>=b.y-1&&y<b.y+b.h+1))continue;
+      if(keepClear.some(q=>Math.hypot(q.x-(x+0.5),q.y-(y+0.5))<1.55))continue;
+      const existing=deco.get(x+","+y);
+      if(existing&&existing!=="flower"&&existing!=="tuft")continue;
+      if(tt===1||tt===2||tt===5)setTile(x,y,0);  /* road ends at the rock */
+      const h=thash(x,y,wall.seed+1);
+      const kind=tt===3?"rock"
+        :h<0.68?wall.kinds[0]:h<0.88?wall.kinds[1]:wall.kinds[2];
+      if(existing){
+        const entry=decoList.find(d=>d.x===x&&d.y===y);
+        if(entry)entry.kind=kind;else decoList.push({x:x,y:y,kind:kind});
+      }else decoList.push({x:x,y:y,kind:kind});
+      deco.set(x+","+y,kind);
+    }
+  }
+  /* the Camino del Lago keeps its shore: the viento wall would
+     otherwise seal La Granja from Lago Central, and the swim to
+     the heart island starts at home. The shore pocket beyond
+     connects to no other pueblo on foot, and the currents still
+     guard the water until the eight medallas are won. */
+  for(let i=decoList.length-1;i>=0;i--){const d=decoList[i];
+    if(Math.hypot(d.x+0.5-300.5,d.y+0.5-268.5)>2.6)continue;
+    if(d.kind==="flower"||d.kind==="tuft")continue;
+    deco.delete(d.x+","+d.y);decoList.splice(i,1);
+    if(tileAt(d.x,d.y)===0)setTile(d.x,d.y,1);}
+}
 /* Burning a hole: clear the maleza in a small radius and leave a
    scorched path tile where the brush stood. Centers are saved in
    S.qdata.malezaBurned and re-applied on load, so holes stay open
@@ -4745,9 +4974,70 @@ function isSolid(x,y){
 function canStand(x,y){const r=0.32;
   return !isSolid(x-r,y-r)&&!isSolid(x+r,y-r)&&!isSolid(x-r,y+r)&&!isSolid(x+r,y+r);}
 function npcVisible(n){
-  if(n.kind==="silencio")return S.medallas.length>=TOWNS.length&&!S.flags.completed;
+  if(n.kind==="silencio"||n.kind==="sombra")
+    return S.medallas.length>=TOWNS.length&&!S.flags.completed;
   return true;
 }
+/* ---- nadar: swimming is a field ability, not walking on water.
+   With a healthy criatura who knows nadar on the team, water
+   tiles are standable (the criatura carries you); without one
+   they stay solid. If your swimmer faints mid-lake you can still
+   kick for shore — being in the water is always allowed out. */
+function inWaterAt(x,y){return !interior&&tileAt(Math.floor(x),Math.floor(y))===3;}
+function playerInWater(){return typeof interior!=="undefined"&&!interior
+  &&S&&inWaterAt(S.px,S.py);}
+function swimMon(){return (S&&S.flags&&S.flags.nadar)?teamKnows("nadar"):null;}
+function canStandSwim(x,y){
+  const r=0.32;
+  const ok=(px,py)=>{
+    const tx=Math.floor(px),ty=Math.floor(py),t=tileAt(tx,ty);
+    if(t===4)return false;
+    if(t===3&&!(swimMon()||playerInWater()))return false;
+    const d=deco.get(tx+","+ty);
+    if(d&&d!=="flower"&&d!=="tuft")return false;
+    for(const b of buildings)
+      if(px>=b.x&&px<b.x+b.w&&py>=b.y&&py<b.y+b.h-0.15)return false;
+    return true;};
+  return ok(x-r,y-r)&&ok(x+r,y-r)&&ok(x-r,y+r)&&ok(x+r,y+r);}
+/* El Silencio's currents guard Lago Central — and the heart
+   island in it — until all eight medallas are won. That is what
+   makes nadar a finale key instead of a border bypass: the lake
+   touches every territory, so it opens last, all at once. */
+function lagoGateAt(x,y){
+  if(!S||S.flags.completed||S.medallas.length>=TOWNS.length)return false;
+  const q=((x-300)/31.5)**2+((y-220)/21.5)**2;
+  return q<=1;}
+let lastLagoMsg=0;
+function lagoBump(){
+  walkPlan=null;
+  const now=performance.now();
+  if(now-lastLagoMsg<4200)return;lastLagoMsg=now;
+  sfx("splash");
+  toast("🌊 Las corrientes de El Silencio te empujan de vuelta…",
+    "The currents push you back. The heart island opens with all 8 medals — and nadar.");}
+/* ---- brillar: the dark tunnels. Without a healthy criatura who
+   knows brillar you may stand in the mouth chamber and no
+   farther; the darkness itself is the wall. */
+function darkCave(){return interior&&interior.kind==="cueva"
+  &&caveById(interior.hut).dark?caveById(interior.hut):null;}
+function shineMon(){return (S&&S.flags&&S.flags.brillar)?teamKnows("brillar"):null;}
+function darkBlockedStep(nx,ny){
+  const cv=darkCave();
+  if(!cv||shineMon())return false;
+  /* entry side: the mouth you came in by stays reachable, and
+     retreating toward it is always allowed (a brillar criatura
+     fainting mid-tunnel never strands you in the dark) */
+  const fromSouth=S.inside&&S.inside.town===cv.a.town;
+  if(fromSouth)return ny<S.py&&ny<interior.H-8.2;
+  return ny>S.py&&ny>8.2;}
+let lastDarkMsg=0;
+function darkBump(){
+  walkPlan=null;
+  const now=performance.now();
+  if(now-lastDarkMsg<4200)return;lastDarkMsg=now;
+  sfx("blip");
+  toast("🌑 La oscuridad es total… necesitas brillar",
+    "Total darkness. Doña Aurora, by the Garden tunnel, teaches brillar — to shine.");}
 
 /* ---------------- Day & night, on your own clock ----------------
    The island keeps the player's local time (their time zone): dawn
@@ -6511,6 +6801,22 @@ function drawNpcSprite(ctx,n,tp){
       {skin:n.skin,outfit:n.outfit,hat:n.hat,phase:n.x,dir:S.px<n.x?"left":"right"},gameT);
     drawCreature(ctx,"guacamayo",(n.x+1.15)*tp-camX,(n.y+0.25)*tp-camY,tp*0.85,
       {t:gameT,phase:3});}
+  else if(n.kind==="brisa"){
+    drawPerson(ctx,n.x*tp-camX,n.y*tp-camY,tp,
+      {skin:n.skin,outfit:n.outfit,hat:n.hat,phase:n.x,dir:S.px<n.x?"left":"right"},gameT);
+    drawCreature(ctx,"delfin",(n.x+1.3)*tp-camX,(n.y+0.3)*tp-camY,tp*0.85,
+      {t:gameT,phase:5});}
+  else if(n.kind==="aurora"){
+    drawPerson(ctx,n.x*tp-camX,n.y*tp-camY,tp,
+      {skin:n.skin,outfit:n.outfit,hat:n.hat,phase:n.x,dir:S.px<n.x?"left":"right"},gameT);
+    drawCreature(ctx,"estrella",(n.x+1.15)*tp-camX,(n.y+0.25)*tp-camY,tp*0.8,
+      {t:gameT,phase:2});}
+  else if(n.kind==="sombra"){
+    /* La Sombra is a criatura, not a person: shadow with eyes */
+    ctx.fillStyle="rgba(30,24,52,.35)";
+    ell(ctx,n.x*tp-camX,n.y*tp-camY+tp*0.34,tp*0.52,tp*0.18);ctx.fill();
+    drawCreature(ctx,"sombra",n.x*tp-camX,n.y*tp-camY,tp*1.25,
+      {t:gameT,phase:7});}
   else if(n.kind==="sign"){const gx=n.x*tp-camX,gy=n.y*tp-camY;
     ctx.fillStyle="rgba(20,50,40,.25)";ell(ctx,gx,gy+tp*0.34,tp*0.28,tp*0.1);ctx.fill();
     ctx.fillStyle="#7a4a26";rr(ctx,gx-tp*0.06,gy-tp*0.3,tp*0.12,tp*0.64,tp*0.04);ctx.fill();
@@ -6529,9 +6835,12 @@ function drawNpcSprite(ctx,n,tp){
     rr(ctx,n.x*tp-camX-tw/2,n.y*tp-camY-tp*1.62,tw,tp*0.44,tp*0.2);ctx.fill();
     ctx.strokeStyle="rgba(20,82,78,.55)";ctx.lineWidth=2;ctx.stroke();
     ctx.fillStyle="#14524e";ctx.fillText(label,n.x*tp-camX,n.y*tp-camY-tp*1.62+tp*0.33);}
-  if(!misted&&((n.kind==="trainer"&&!S.trainers[n.id])||n.kind==="silencio"||questMarkerFor(n)
+  if(!misted&&((n.kind==="trainer"&&!S.trainers[n.id])||n.kind==="silencio"
+      ||n.kind==="sombra"||questMarkerFor(n)
       ||(n.kind==="silvestre"&&(qStage("maleza")===0||qStage("maleza")===4))
-      ||(n.kind==="pluma"&&qStage("vuelo")===0&&S.medallas.includes("selva")))){
+      ||(n.kind==="pluma"&&qStage("vuelo")===0&&S.medallas.includes("selva"))
+      ||(n.kind==="brisa"&&!S.flags.nadar&&S.medallas.includes("playa"))
+      ||(n.kind==="aurora"&&!S.flags.brillar&&S.medallas.includes("jardin")))){
     ctx.font="700 "+tp*0.6+"px Fredoka,sans-serif";ctx.textAlign="center";
     const my=n.y*tp-camY-tp*1.75+Math.sin(gameT*5)*3;
     ctx.lineWidth=5;ctx.strokeStyle="#fffaf0";
@@ -6619,6 +6928,33 @@ function drawQuestSprite(ctx,q,tp){
   ctx.strokeText("!",sx+tp*0.42,my);
   ctx.fillStyle="#e63946";ctx.fillText("!",sx+tp*0.42,my);
 }
+/* Swimming: waist-deep, bobbing, ripples spreading — never
+   walking on water. The swimmer criatura rides beside you. */
+function drawRipples(ctx,x,y,tp,phase){
+  for(let i=0;i<3;i++){
+    const k=((gameT*0.55+i/3+phase)%1);
+    ctx.strokeStyle="rgba(255,255,255,"+(0.55*(1-k))+")";
+    ctx.lineWidth=2.4;
+    ell(ctx,x,y+tp*0.3,tp*(0.34+k*0.5),tp*(0.13+k*0.2));ctx.stroke();}}
+function drawSwimmerPerson(ctx,x,y,tp){
+  const bob=reducedMotion()?0:Math.sin(gameT*2.6)*tp*0.045;
+  drawRipples(ctx,x,y,tp,0);
+  ctx.save();ctx.beginPath();
+  ctx.rect(x-tp*0.75,y-tp*1.7,tp*1.5,tp*1.92);ctx.clip();
+  drawPerson(ctx,x,y+bob,tp,playerLook({dir:S.dir,walking:false,
+    backpack:S.dir==="up"}),gameT);
+  ctx.restore();
+  ctx.fillStyle="rgba(87,194,224,.5)";
+  ell(ctx,x,y+tp*0.24,tp*0.4,tp*0.13);ctx.fill();}
+function drawSwimmerCreature(ctx,sp,x,y,tp,flip){
+  const bob=reducedMotion()?0:Math.sin(gameT*2.6+1.3)*tp*0.04;
+  drawRipples(ctx,x,y,tp,0.4);
+  ctx.save();ctx.beginPath();
+  ctx.rect(x-tp*0.85,y-tp*1.3,tp*1.7,tp*1.58);ctx.clip();
+  drawCreature(ctx,sp,x,y+bob,tp*0.92,{t:gameT,flip:flip});
+  ctx.restore();
+  ctx.fillStyle="rgba(87,194,224,.45)";
+  ell(ctx,x,y+tp*0.28,tp*0.44,tp*0.14);ctx.fill();}
 function drawWorld(){
   if(interior){drawInterior();return;}
   const ctx=wctx;ctx.setTransform(DPR,0,0,DPR,0,0);
@@ -6673,8 +7009,11 @@ function drawWorld(){
   const lead=S.team.find(m=>m.hp>0)||S.team[0];
   const followerDraw=lead?(followerPos||heelPoint()):null;
   if(lead){const f=followerDraw;
-    ents.push({y:f.y+0.35,fn:()=>drawCreature(ctx,lead.sp,f.x*tp-camX,f.y*tp-camY,tp*0.92,
-      {t:gameT,flip:followerFlip,gait:gaitTrack.follower})});
+    const fMon=(playerInWater()&&swimMon())?swimMon():lead;
+    ents.push({y:f.y+0.35,fn:()=>inWaterAt(f.x,f.y)
+      ?drawSwimmerCreature(ctx,fMon.sp,f.x*tp-camX,f.y*tp-camY,tp,followerFlip)
+      :drawCreature(ctx,lead.sp,f.x*tp-camX,f.y*tp-camY,tp*0.92,
+        {t:gameT,flip:followerFlip,gait:gaitTrack.follower})});
     ents.push({y:f.y+0.38,fn:()=>drawCharVeil(ctx,f.x,f.y+0.35,tp)});}
   /* quest sparkles/props + the escorted burro */
   const qprops=questProps();
@@ -6735,9 +7074,11 @@ function drawWorld(){
   GATES.forEach(gt=>{
     if(gt.x<x0-9||gt.x>x1+9||gt.y<y0-9||gt.y>y1+9)return;
     ents.push({y:gt.y+2.4,fn:()=>drawGate(ctx,gt,tp,camX,camY)});});
-  ents.push({y:S.py+0.42,fn:()=>drawPerson(ctx,S.px*tp-camX,S.py*tp-camY,tp,
-    playerLook({dir:S.dir,
-     walking:playerMoving,backpack:S.dir==="up"}),gameT)});
+  ents.push({y:S.py+0.42,fn:()=>playerInWater()
+    ?drawSwimmerPerson(ctx,S.px*tp-camX,S.py*tp-camY,tp)
+    :drawPerson(ctx,S.px*tp-camX,S.py*tp-camY,tp,
+      playerLook({dir:S.dir,
+       walking:playerMoving,backpack:S.dir==="up"}),gameT)});
   /* your own veil sorts a hair after you, before anything nearer */
   ents.push({y:S.py+0.45,fn:()=>drawCharVeil(ctx,S.px,S.py+0.42,tp)});
   /* painter's depth: everything sorts by its feet/base line, so a
@@ -6821,13 +7162,18 @@ function drawWorld(){
         cenizoPos.x*tp-camX,cenizoPos.y*tp-camY,tp*1.0,
         {t:gameT,gait:gaitTrack.cenizo})});
     if(lead&&followerDraw)heroEnts.push({x:followerDraw.x,y:followerDraw.y+0.35,char:true,fn:()=>
-      drawCreature(octx,lead.sp,followerDraw.x*tp-camX,
-        followerDraw.y*tp-camY,tp*0.92,
-        {t:gameT,flip:followerFlip,gait:gaitTrack.follower})});
+      inWaterAt(followerDraw.x,followerDraw.y)
+        ?drawSwimmerCreature(octx,((playerInWater()&&swimMon())?swimMon():lead).sp,
+          followerDraw.x*tp-camX,followerDraw.y*tp-camY,tp,followerFlip)
+        :drawCreature(octx,lead.sp,followerDraw.x*tp-camX,
+          followerDraw.y*tp-camY,tp*0.92,
+          {t:gameT,flip:followerFlip,gait:gaitTrack.follower})});
     heroEnts.push({x:S.px,y:S.py+0.42,char:true,fn:()=>
-      drawPerson(octx,S.px*tp-camX,S.py*tp-camY,tp,
-        playerLook({dir:S.dir,
-         walking:playerMoving,backpack:S.dir==="up"}),gameT)});
+      playerInWater()
+        ?drawSwimmerPerson(octx,S.px*tp-camX,S.py*tp-camY,tp)
+        :drawPerson(octx,S.px*tp-camX,S.py*tp-camY,tp,
+          playerLook({dir:S.dir,
+           walking:playerMoving,backpack:S.dir==="up"}),gameT)});
     heroEnts.sort((a,b)=>a.y-b.y).forEach(e=>{e.fn();
       eraseOccluders(octx,e.x,e.y,tp);eraseGrassVeil(octx,e.x,e.y,tp,e.char);});}
   /* people share the night, a little more gently */
@@ -6963,6 +7309,37 @@ function vueloObjective(){
         "Cross the tunnel and reach Snow Town");}
   return null;
 }
+/* No border is a stroll: after each medalla, the arrow leads to
+   the one passage — tunnel, trainer, skill — instead of pointing
+   through rock at the next pueblo. */
+function borderObjective(){
+  const O=(pos,es,en)=>({x:pos.x,y:pos.y,es:es,en:en});
+  const won=id=>S.medallas.includes(id),
+    seen=id=>S.visited.includes(id)||S.medallas.includes(id);
+  if(won("nieve")&&!seen("playa"))
+    return O({x:282,y:61.6},
+      "La <b>cordillera del norte</b> cierra el camino: cruza el <b>Túnel del Norte</b> — Úrsula guarda el centro",
+      "The northern cordillera closes the road: cross the North Tunnel — Úrsula guards its middle");
+  if(won("playa")&&!seen("volcan")){
+    if(!S.flags.nadar)return O(BRISA_POS,
+      "Habla con la <b>Capitana Brisa</b> en la caleta del este: aprende <b>nadar</b> antes del volcán",
+      "Talk to Capitana Brisa at the east cove: learn nadar before the volcano");
+    return O({x:428,y:145.6},
+      "La <b>sierra de Brasa</b> cierra el camino: cruza el <b>Túnel del Volcán</b> — Gervasio guarda el centro",
+      "The Brasa sierra closes the road: cross the Volcano Tunnel — Gervasio guards its middle");}
+  if(won("volcan")&&!seen("jardin"))
+    return O({x:464,y:267.6},
+      "La <b>sierra de las Campanas</b> cierra el camino: cruza el <b>Túnel de las Campanas</b> y <b>empuja las rocas</b> — Baltasar guarda el centro",
+      "The Bell sierra closes the road: cross the Bell Tunnel and push the boulders — Baltasar guards its middle");
+  if(won("jardin")&&!seen("montana")){
+    if(!S.flags.brillar)return O(AURORA_POS,
+      "Habla con <b>Doña Aurora</b> junto al túnel: aprende <b>brillar</b> para la oscuridad",
+      "Talk to Doña Aurora by the tunnel: learn brillar for the darkness");
+    return O({x:452,y:345.6},
+      "La <b>cordillera</b> cierra el camino al último pueblo: cruza el <b>Túnel de la Montaña</b> con tu luz — Anacleto espera en la oscuridad",
+      "The cordillera closes the road to the last town: cross the Mountain Tunnel with your light — Anacleto waits in the dark");}
+  return null;
+}
 function currentObjective(){
   if(!S.flags.introDone)return{x:TOWNS[0].x-2.5,y:TOWNS[0].y-1.2,
     es:"Habla con la <b>Profesora Loti</b>",en:"Talk to Professor Loti"};
@@ -6971,6 +7348,7 @@ function currentObjective(){
      &&(S.medallas.includes("desierto")||qStage("maleza")>0)){
     const mo=malezaObjective();if(mo)return mo;}
   const vo=vueloObjective();if(vo)return vo;
+  if(!interior){const bo=borderObjective();if(bo)return bo;}
   for(const t of TOWNS){
     if(S.medallas.includes(t.id))continue;
     if(!questDone(t.id)){
@@ -6992,16 +7370,28 @@ function currentObjective(){
     return{x:gym.x,y:gym.y,
       es:"Entra al gimnasio y lucha con <b>"+t.guardian+"</b> por la "+t.medalla,
       en:"Enter the gym and battle "+t.guardian+" for the medal"};}
-  if(!S.flags.completed)return{x:TOWNS[0].x+0.5,y:TOWNS[0].y-1.6,
-    es:"¡Vuelve a casa! <b>El Silencio</b> espera en La Granja…",en:"Return home! The Silence waits at the farm…"};
-  return{es:"¡Fiesta en La Granja! Atrapa todas las criaturas del Registro 🎉",
-    en:"Fiesta at the farm! Catch every creature in the Registro"};
+  if(!S.flags.completed){
+    if(!S.flags.nadar)return{x:BRISA_POS.x,y:BRISA_POS.y,
+      es:"¡Ocho medallas! Pero la <b>Isla del Corazón</b> pide <b>nadar</b>: habla con la <b>Capitana Brisa</b> en Pueblo Playa",
+      en:"Eight medals! But the heart island asks for nadar: talk to Capitana Brisa in Beach Town"};
+    if(!swimMon())return{x:TOWNS[4].x-4.5,y:TOWNS[4].y-0.2,
+      es:"Trae una criatura que sepa <b>nadar</b>, con salud — cúrala o cámbiala en cualquier Centro ✚",
+      en:"Bring a healthy criatura who knows nadar — heal or swap it at any Centro"};
+    return{x:HEART_ISLAND.x+0.5,y:HEART_ISLAND.y-2.4,
+      es:"🏊 <b>Nada</b> por el Lago Central hasta la <b>Isla del Corazón</b>: <b>La Sombra</b> y <b>El Silencio</b> te esperan…",
+      en:"Swim Lago Central to the heart island: La Sombra and The Silence wait for you…"};}
+  return{es:"¡Fiesta en La Granja! Atrapa todas las criaturas del Registro y nada a la Isla del Corazón cuando quieras 🎉",
+    en:"Fiesta at the farm! Catch every creature in the Registro and swim to the heart island whenever you like"};
 }
 function updateHUD(){
   const t=interior?townById(interior.town):nearestTown(S.px,S.py);
   const near=interior||Math.hypot(t.x-S.px,t.y-S.py)<12;
   const dayPh=localDayPhase();
-  $("townPill").textContent=(interior
+  const onHeart=!interior&&Math.hypot(S.px-HEART_ISLAND.x,S.py-HEART_ISLAND.y)<13
+    &&tileAt(Math.floor(S.px),Math.floor(S.py))!==3;
+  $("townPill").textContent=(onHeart?"💗 Isla del Corazón"
+    :playerInWater()?"🏊 Nadando · Swimming"
+    :interior
     ?(interior.kind==="casa"?"🏠 Casa"
       :(interior.kind==="cueva"?"🕳️ "+caveById(interior.hut).name
         :{centro:"✚ Centro",gimnasio:"★ Gimnasio",cabana:"🏚️ Cabaña"}[interior.kind])
@@ -7196,7 +7586,11 @@ function showMap(){
    +'⛰️ La sierra cierra el camino a Pueblo Desierto: el único paso es el Túnel del Lago · The sierra blocks the road to Desert Town — the Lake Tunnel is the only way<br>'
    +'🔥 La maleza seca cierra el camino a Pueblo Selva: Don Silvestre y su zorro Chispa saben quemar · Dry brush closes the road to Jungle Town: Don Silvestre and his fox Chispa know quemar, to burn<br>'
    +'⛰️ La cordillera cierra el camino a Pueblo Nieve: el Túnel de la Nieve pasa por debajo, pero unas rocas enormes lo cierran por dentro · The cordillera closes the road to Snow Town: the Snow Tunnel goes underneath, but huge boulders block it inside<br>'
-   +'✨ Encantos: quemar (Don Silvestre), volar (Doña Pluma, junto al túnel) y empujar (Doña Petra, en la cueva secreta). Vuelve con cada maestro para encantar a otra criatura de tu equipo · Return to each teacher to enchant another criatura<br>'    +'🏚️ Cabañas escondidas guardan criaturas únicas · Hidden huts hold unique criaturas<br>'
+   +'⛰️ Ninguna frontera se cruza caminando: Nieve→Playa por el Túnel del Norte (Úrsula), Playa→Volcán por el Túnel del Volcán (Gervasio), Volcán→Jardín por el Túnel de las Campanas (Baltasar, rocas para empujar), Jardín→Montaña por el Túnel de la Montaña, sin luz (Anacleto), y Montaña→Granja por el Túnel del Viento, también oscuro, o volando · No border is a stroll: every crossing is a tunnel with a trainer inside<br>'
+   +'🏊 La Capitana Brisa (Pueblo Playa) enseña <b>nadar</b> tras la Medalla Ola · ✨ Doña Aurora (El Jardín del Río) enseña <b>brillar</b> tras la Medalla Flor, para los túneles oscuros<br>'
+   +'💗 En el centro del Lago Central está la <b>Isla del Corazón</b>, con forma de corazón. Las corrientes de El Silencio la cierran hasta ganar las ocho medallas: después, nada hasta allí… <b>La Sombra</b> espera · The heart-shaped island opens after all eight medals: swim there — La Sombra waits<br>'
+   +'✨ Encantos: quemar (Don Silvestre), volar (Doña Pluma, junto al túnel), empujar (Doña Petra, en la cueva secreta), nadar (Capitana Brisa) y brillar (Doña Aurora). Vuelve con cada maestro para encantar a otra criatura de tu equipo · Return to each teacher to enchant another criatura<br>'
+   +'🏚️ Cabañas escondidas guardan criaturas únicas · Hidden huts hold unique criaturas<br>'
    +'❗ Ayuda a cada pueblo y su guardián te recibirá · Help each town and its guardian will receive you<br>'
    +(teamKnows("volar")
      ?'🪽 Toca un pueblo visitado y <b>'+SP[teamKnows("volar").sp].name+'</b> te lleva volando. <span style="opacity:.8">Tap a visited town to fly there.</span></div>'
@@ -7425,6 +7819,23 @@ function showMap(){
   E(g,330,224,60,33,lake);
   [[298,238],[356,210],[368,234]].forEach(p2=>{E(g,p2[0],p2[1],10,5,"#3fae4a");
     E(g,p2[0]+2,p2[1]-3,3.4,3.4,"#ffafcc");});
+  /* Isla del Corazón: a heart in the middle of the lake */
+  g.save();g.translate(330,224);g.scale(1.15,1.05);
+  const heartPath=()=>{g.beginPath();g.moveTo(0,16);
+    g.bezierCurveTo(-26,-2,-19,-20,-8,-20);
+    g.bezierCurveTo(-2.5,-20,0,-14,0,-10);
+    g.bezierCurveTo(0,-14,2.5,-20,8,-20);
+    g.bezierCurveTo(19,-20,26,-2,0,16);g.closePath();};
+  heartPath();g.fillStyle="#f7e3ae";g.fill();
+  g.save();g.scale(0.86,0.84);g.translate(0,-1);
+  heartPath();g.fillStyle="#79c765";g.fill();g.restore();
+  E(g,-9,-10,3.2,3.2,"#ff8fab");E(g,10,-8,3,3,"#ffd166");
+  E(g,0,2,4.6,3.4,"#e8d5a8");
+  g.restore();
+  g.font="700 11.5px Fredoka,sans-serif";g.textAlign="center";
+  g.lineWidth=4;g.strokeStyle="rgba(255,250,240,.9)";
+  g.strokeText("Isla del Corazón",330,252);
+  g.fillStyle="#8a4a2b";g.fillText("Isla del Corazón",330,252);
   tufts(g,10,268,196,392,252,700,"#2ea84f");
   /* hills + center forest */
   E(g,272,168,44,20,"#6fbf5a");E(g,392,168,46,21,"#79c765");
@@ -7930,7 +8341,7 @@ function showHelp(fromTitle){
    +"💬 <b>Toca a una persona</b>, un letrero, una puerta, un objeto brillante, un árbol o el agua y Pollito caminará hasta ahí para hablar, entrar o decirte qué es <b>en español y en inglés</b>. Tocar el suelo vacío no hace nada. De cerca, mira algo y toca el botón de acción (o E): cambia según lo que miras — <b>¡Hablar!</b>, <b>¡Leer!</b>, <b>¡Entrar!</b>, <b>¡Recoger!</b> o <b>¡Mirar!</b><br>"
    +"🌿 En la <b>hierba alta</b> viven criaturas salvajes. ¡Camina por ella!<br>"
    +"🕐 La isla vive en <b>tu hora</b>: amanecer, día, atardecer y noche con luciérnagas. Los relojes de las casas marcan tu hora de verdad. ¿Prefieres otra luz? En <b>Pausa</b> puedes elegir <b>siempre de día</b> o <b>siempre de noche</b>.<br>"
-   +"🛤️ La isla es enorme y está cerrada por <b>setos, rocas y ríos</b>: busca los <b>pasos con flores</b>, cruza los ríos por los <b>puentes</b> o los <b>vados</b>, y bajo las montañas hay <b>túneles</b> largos y zigzagueantes, con cristales y criaturas de la oscuridad. La <b>sierra</b> cierra el camino a Pueblo Desierto: el único paso es el <b>Túnel del Lago</b>, y Bruno el minero guarda el centro. Cada camino tiene un <b>sendero</b> bonito y <b>claros escondidos</b>. En el centro está el <b>Lago Central</b>. ¡Explora!<br>"
+   +"🛤️ La isla es enorme y está cerrada por <b>setos, rocas y ríos</b>: busca los <b>pasos con flores</b>, cruza los ríos por los <b>puentes</b> o los <b>vados</b>, y bajo las montañas hay <b>túneles</b> largos y zigzagueantes, con cristales y criaturas de la oscuridad. <b>Ninguna frontera se cruza caminando</b>: cada pueblo está cerrado por roca, maleza o agua, y el único paso es un túnel o un encanto, con un entrenador en el centro. Sigue la flecha 🎯 y los letreros de piedra. En el centro está el <b>Lago Central</b>. ¡Explora!<br>"
    +"❗ Los <b>entrenadores</b> con un <b>!</b> te desafían cuando te acercas: ¡prepárate antes de pasar junto a ellos!<br>"
    +"⚔️ En batalla, tus ataques son <b>palabras en español</b>. Responde bien y el ataque es ¡súper fuerte!<br>"
    +"⭐ Ataque débil (★) = pregunta fácil, con <b>cognados</b>. Ataque fuerte (★★★★) = pregunta difícil. ¡Tú eliges el riesgo! Hay <b>más de 1,000 preguntas distintas</b> entre los cuatro niveles.<br>"
@@ -7939,13 +8350,13 @@ function showHelp(fromTitle){
    +"❗ Cada pueblo tiene un <b>problema</b>: huevos perdidos, un mono ladrón, campanas calladas… Ayuda a su gente (busca el <b>!</b>), explora todo su <b>territorio</b> — a veces la pista está dentro de una <b>casa</b> — y el <b>guardián</b> volverá a su <b>gimnasio</b> para recibirte. Dentro te esperan <b>entrenadores</b> antes del guardián.<br>"
    +"🏚️ En los senderos hay <b>cabañas escondidas</b>. Su gente guarda criaturas grandes que no viven en ningún otro lugar. Ayúdalos y se unirán a ti.<br>"
    +"🔥 Entre Pueblo Desierto y Pueblo Selva, la <b>maleza seca</b> cierra el camino. <b>Don Silvestre</b> acampa junto al camino: ayúdalo con su burro Cenizo y su zorro Chispa, y Chispa te enseñará <b>quemar</b>. Con una criatura que sepa quemar en el equipo, mira la maleza seca y toca <b>¡Quemar!</b> para abrir un camino — y después <b>apaga las brasas</b>.<br>"
-   +"✨ Las criaturas aprenden <b>encantos</b> para explorar: <b>quemar</b>, <b>volar</b> y <b>empujar</b>. Cada encanto tiene un maestro que se queda en el mundo: <b>Don Silvestre</b> (quemar), <b>Doña Pluma</b> junto al Túnel de la Nieve (volar, primero a tu Gallito) y <b>Doña Petra</b> en la cueva secreta cerca de La Granja (empujar, para muchas criaturas fuertes). Si tu equipo cambia, <b>vuelve con el maestro</b> y encanta a otra criatura. Entre Pueblo Selva y Pueblo Nieve, la <b>cordillera</b> cierra el camino y unas rocas enormes cierran el túnel: vuela a casa, pregunta a Abuela Rosa y aprende la fuerza.<br>"
+   +"✨ Las criaturas aprenden <b>encantos</b> para explorar: <b>quemar</b>, <b>volar</b>, <b>empujar</b>, <b>nadar</b> y <b>brillar</b>. Cada encanto tiene un maestro que se queda en el mundo: <b>Don Silvestre</b> (quemar), <b>Doña Pluma</b> junto al Túnel de la Nieve (volar, primero a tu Gallito), <b>Doña Petra</b> en la cueva secreta cerca de La Granja (empujar, para muchas criaturas fuertes), la <b>Capitana Brisa</b> en Pueblo Playa (nadar, tras la Medalla Ola: mira el agua y toca <b>¡Nadar!</b>; en el agua toca la orilla para salir) y <b>Doña Aurora</b> en El Jardín del Río (brillar, tras la Medalla Flor, para los túneles sin luz). Si tu equipo cambia, <b>vuelve con el maestro</b> y encanta a otra criatura. Entre Pueblo Selva y Pueblo Nieve, la <b>cordillera</b> cierra el camino y unas rocas enormes cierran el túnel: vuela a casa, pregunta a Abuela Rosa y aprende la fuerza.<br>"
    +"★ Gana las <b>8 medallas</b> de los guardianes de los ocho pueblos. Cada medalla devuelve palabras robadas por <b>El Silencio</b>.<br>"
    +"🌈 Sin medalla, un pueblo está en <b>blanco y negro</b> y su música suena apagada — pero su <b>gente</b>, las <b>criaturas</b> y los <b>objetos brillantes</b> guardan su color. Gana la medalla y todo el <b>color y la música</b> vuelven. 🌫️ La niebla de El Silencio cierra los caminos a pueblos demasiado lejanos: sigue el orden del círculo.<br>"
-   +"🏡 Al final… <b>vuelve a casa</b>. El círculo se cierra.<br><br>"
+   +"💗 En el centro del Lago Central hay una isla con forma de corazón: la <b>Isla del Corazón</b>. Las corrientes de El Silencio empujan de vuelta a quien nada… hasta ganar las ocho medallas. Después, nada hasta el corazón de la isla: <b>La Sombra</b> te espera. Y al final… <b>vuelve a casa</b>. El círculo se cierra.<br><br>"
    +'<span style="color:#5b7a76">Your character is yours: set your name and change your hair, skin and clothes in Pause or at any Centro. Drag anywhere to move (the floating joystick appears under your thumb), or use arrows/WASD. Tap a person, sign, door, sparkling item, tree, or the water and Pollito walks over to talk, enter, or tell you what it is in Spanish and English — tapping empty ground does nothing. Up close, face something and press the action button (or E): it changes with what you face — Talk, Read, Enter, Pick up, or Look. Tall grass hides wild criaturas. The island keeps your local time: dawn, day, dusk, and firefly night, and house clocks show your real time — or pick always day or always night in Pause. The island is huge and closed in by hedges, rocks, and rivers: look for passes marked with flowers, cross rivers by bridges or fords, and long zigzag tunnels under the mountains hide crystals and dark criaturas. The sierra blocks the road to Desert Town — the Lake Tunnel is the only way through, and Bruno the miner guards its middle. Every road has a pretty sendero and hidden clearings, and Lago Central sits in the island\'s heart — explore! '
    +"Tap outside any text box or menu to close it. Your battle moves are Spanish words — answer right for a super attack, with over 1,000 different questions across four difficulty levels. Answer to throw a maíz ball and catch. "
-   +"Trainers with a ! challenge you when you come close — be ready before you pass them! Heal free at each Centro — walk into the door to enter, walk over the mat to leave. Houses are visitable too, and sometimes someone inside knows the town's secret. Every town has a problem: lost eggs, a thief monkey, silent bells… Help its people (look for the !), explore its whole territory — sometimes the clue is inside a house — and the gym opens; inside, trainers guard the guardian. Hidden huts on the paths keep big criaturas found nowhere else — help the hut folk and they join you. Between Desert Town and Jungle Town, dry brush closes the road: Don Silvestre camps beside it — help him with his donkey Cenizo and his fox Chispa, and Chispa will teach you quemar, to burn. With a criatura who knows quemar on your team, face the dry brush and tap Burn! to open a path — then douse the embers. Criaturas learn encantos for exploring: quemar, volar (to fly), and empujar (to push). Each has a teacher who stays in the world: Don Silvestre (quemar), Doña Pluma by the Snow Tunnel (volar, taught to your Gallito first), and Doña Petra in the secret cave near La Granja (empujar, for many strong criaturas). If your roster changes, return to the teacher and enchant another criatura. Between Jungle Town and Snow Town the cordillera closes the road and huge boulders block the tunnel: fly home, ask Abuela Rosa, and learn strength. Win 8 medals to restore the words El Silencio stole. A town without its medal is black-and-white with muffled music — but its people, the criaturas and sparkling items keep their color. Win the medal and all the color and music return. The Silence's mist blocks roads to towns too far ahead, so follow the circle… then come home.</span></div>"
+   +"Trainers with a ! challenge you when you come close — be ready before you pass them! Heal free at each Centro — walk into the door to enter, walk over the mat to leave. Houses are visitable too, and sometimes someone inside knows the town's secret. Every town has a problem: lost eggs, a thief monkey, silent bells… Help its people (look for the !), explore its whole territory — sometimes the clue is inside a house — and the gym opens; inside, trainers guard the guardian. Hidden huts on the paths keep big criaturas found nowhere else — help the hut folk and they join you. Between Desert Town and Jungle Town, dry brush closes the road: Don Silvestre camps beside it — help him with his donkey Cenizo and his fox Chispa, and Chispa will teach you quemar, to burn. With a criatura who knows quemar on your team, face the dry brush and tap Burn! to open a path — then douse the embers. Criaturas learn five encantos for exploring: quemar, volar (to fly), empujar (to push), nadar (to swim), and brillar (to shine). Each has a teacher who stays in the world: Don Silvestre (quemar), Doña Pluma by the Snow Tunnel (volar, taught to your Gallito first), Doña Petra in the secret cave near La Granja (empujar, for many strong criaturas), Capitana Brisa in Beach Town (nadar, after the Wave Medal — face water and tap Swim), and Doña Aurora in the Garden (brillar, after the Flower Medal, for the lightless tunnels). No border is crossed by strolling: every town is closed by rock, brush, or water, and the one passage is a tunnel or an encanto with a trainer inside. If your roster changes, return to the teacher and enchant another criatura. Between Jungle Town and Snow Town the cordillera closes the road and huge boulders block the tunnel: fly home, ask Abuela Rosa, and learn strength. Win 8 medals to restore the words El Silencio stole. A town without its medal is black-and-white with muffled music — but its people, the criaturas and sparkling items keep their color. Win the medal and all the color and music return. The Silence's mist blocks roads to towns too far ahead, so follow the circle. In the center of Lago Central sits the heart-shaped Isla del Corazón: the Silence's currents push swimmers back until all eight medals are won — then swim to the island's heart, where La Sombra waits… and then come home.</span></div>"
    +'<button class="bigbtn" onclick="'+(fromTitle?"closePanelToTitle()":"closePanel()")+'">¡Entendido! · Got it!</button>',
    fromTitle?closePanelToTitle:null);
 }
@@ -7957,11 +8368,13 @@ function showPause(){
     night:"🌙 Siempre de noche · Always night"}[dayNightMode()];
   openPanel('<button class="closeX" onclick="closePanel()">✕</button>'
    +'<h2>Pausa <span class="en">· Pause</span></h2>'+statLine()
-   +((S.flags.quemar||S.flags.volar||S.flags.empujar)
+   +((S.flags.quemar||S.flags.volar||S.flags.empujar||S.flags.nadar||S.flags.brillar)
      ?'<div class="sub">✨ <b>Encantos</b> · Field abilities<br>'
       +(S.flags.quemar?'🔥 <b>quemar</b> la maleza seca — con una criatura que sepa quemar en el equipo, mírala y toca ¡Quemar! Don Silvestre encanta a otra criatura de Fuego cuando quieras.<br>':"")
       +(S.flags.volar?'🪽 <b>volar</b> entre pueblos visitados — abre el mapa 🗺️ y toca un pueblo, con una criatura que sepa volar en el equipo. Doña Pluma, junto al Túnel de la Nieve, encanta a otra criatura con alas.<br>':"")
       +(S.flags.empujar?'💪 <b>empujar</b> rocas enormes — con una criatura fuerte que sepa empujar en el equipo, míralas y toca ¡Empujar! Doña Petra, en la cueva secreta cerca de La Granja, encanta a otra criatura fuerte.<br>':"")
+      +(S.flags.nadar?'🏊 <b>nadar</b> en mares, ríos y lagos — mira el agua y toca ¡Nadar!; en el agua, toca la orilla para salir. La Capitana Brisa, en Pueblo Playa, encanta a otra criatura de Agua.<br>':"")
+      +(S.flags.brillar?'✨ <b>brillar</b> en los túneles oscuros — con una criatura que sepa brillar en el equipo, su luz abre el camino. Doña Aurora, en El Jardín del Río, encanta a otra criatura de luz.<br>':"")
       +'<span style="color:#7a9691">Return to each teacher any time to enchant another criatura for your changing roster.</span></div>'
      :"")
    +'<button class="bigbtn" onclick="closePanel()">▶ Seguir jugando · Keep playing</button>'
@@ -8145,14 +8558,19 @@ function giveEpic(spId,lv,cb,ab){
   $("epicOk").onclick=()=>{closePanel();updateHUD();if(cb)cb();};
 }
 
-/* ---------- Encantos: quemar, volar, empujar ----------
+/* ---------- Encantos: quemar, volar, empujar, nadar, brillar ----------
    Field abilities live on a criatura, not in a menu: m.enc holds
    the encantos each animal has been taught. Every ability has a
    teacher who stays in the world — Don Silvestre (quemar), Doña
    Pluma at the Selva–Nieve border (volar, taught to Gallito first),
-   Doña Petra in the secret cave (empujar, for many strong animals).
-   Return to a teacher any time and they will enchant another
-   eligible criatura, so a changing roster is never stranded. */
+   Doña Petra in the secret cave (empujar, for many strong animals),
+   Capitana Brisa on Playa's east shore (nadar, earned at town
+   five so it is carried through Volcán and Jardín before the
+   heart island needs it) and Doña Aurora by the Jardín tunnel
+   (brillar, earned in the town before La Montaña, for the dark
+   tunnels). Return to a teacher any time and they will enchant
+   another eligible criatura, so a changing roster is never
+   stranded. */
 const VOLAR_OK=new Set(["pollito","gallito","gallo","buho","lechuza",
   "mariposa","abeja","reina","aguila","aguilaReal","flamenco","tucan",
   "pato","buitre","guacamayo","gaviota","dragon","murcielago","quetzal",
@@ -8168,7 +8586,16 @@ const ABILITIES={
    okEs:"una criatura fuerte (de Tierra, o muy fuerte)",
    okEn:"a strong criatura (Earth type, or very strong)",
    ok:m=>{const sp=SP[m.sp];
-     return sp.type==="Tierra"||sp.type2==="Tierra"||sp.atk>=66||sp.hp>=82;}}};
+     return sp.type==="Tierra"||sp.type2==="Tierra"||sp.atk>=66||sp.hp>=82;}},
+ nadar:{icon:"🏊",es:"nadar",en:"to swim",teacher:"Capitana Brisa",
+   okEs:"una criatura de Agua",okEn:"a Water criatura",
+   ok:m=>SP[m.sp].type==="Agua"||SP[m.sp].type2==="Agua"},
+ brillar:{icon:"🌟",es:"brillar",en:"to shine",teacher:"Doña Aurora",
+   okEs:"una criatura que brilla (de Luz, o de ojos de noche)",
+   okEn:"a shining criatura (Light type, or night-eyed)",
+   ok:m=>{const sp=SP[m.sp];
+     return sp.type==="Luz"||sp.type2==="Luz"
+       ||["buho","lechuza","reno","murcielago"].includes(m.sp);}}};
 function enchant(m,ab){m.enc=m.enc||{};m.enc[ab]=1;}
 function monKnows(m,ab){return !!(m&&m.enc&&m.enc[ab]);}
 function teamKnows(ab){return S.team.find(m=>monKnows(m,ab)&&m.hp>0)||null;}
@@ -8435,38 +8862,145 @@ function petraTalk(){
      en:"The cave sings softly today. Your team changed? Many criaturas can learn empujar: choose another and I'll teach it strength."}],
     ()=>showEnchant("Doña Petra","empujar",{}));
 }
-/* The boulders in the Túnel de la Nieve: empujar moves them for
-   good, and the way north opens. */
+/* The boulders choking a tunnel gap — Túnel de la Nieve first,
+   Túnel de las Campanas later: empujar moves them for good, and
+   the way through opens. Each tunnel remembers its own rocks;
+   the snow tunnel keeps its original save key. */
+function bouldersMoved(cv){
+  return cv.id==="tunel-de-la-nieve"?!!S.qdata.rocasMovidas
+    :!!S.qdata["rocasMovidas-"+cv.id];}
 function boulderInteract(){
+  const cv=interior&&interior.kind==="cueva"?caveById(interior.hut):null;
   const m=teamKnows("empujar");
   if(!m){
     const st=qStage("vuelo");
+    const snow=cv&&cv.id==="tunel-de-la-nieve";
     dialogue([{name:"🪨 Las rocas · The boulders",
       es:"Unas rocas enormes cierran el túnel. No se pueden quemar ni volar por encima: hay que empujarlas con una criatura fuerte que sepa empujar."
-        +(st===0?" Doña Pluma acampa junto al camino, al sur del túnel: ella sabe qué hacer."
-          :st===1?" Vuela a La Granja y habla con Abuela Rosa: ella conoce el secreto de la fuerza."
-          :st===2?" Doña Petra, en la cueva secreta cerca de La Granja, enseña empujar."
-          :" Trae a tu criatura fuerte en el equipo, con salud — o vuelve con Doña Petra en la cueva secreta y encanta a otra."),
+        +(snow&&st===0?" Doña Pluma acampa junto al camino, al sur del túnel: ella sabe qué hacer."
+          :snow&&st===1?" Vuela a La Granja y habla con Abuela Rosa: ella conoce el secreto de la fuerza."
+          :snow&&st===2?" Doña Petra, en la cueva secreta cerca de La Granja, enseña empujar."
+          :" Trae a tu criatura fuerte en el equipo, con salud — o vuelve con Doña Petra en la cueva secreta cerca de La Granja y encanta a otra."),
       en:"Huge boulders block the tunnel. They can't be burned or flown over: a strong criatura who knows empujar must push them."
-        +(st===0?" Doña Pluma camps by the road, south of the tunnel: she knows what to do."
-          :st===1?" Fly to La Granja and talk to Abuela Rosa: she knows the secret of strength."
-          :st===2?" Doña Petra, in the secret cave near La Granja, teaches empujar."
-          :" Bring your strong criatura on your team, healthy — or return to Doña Petra in the secret cave and enchant another.")}]);
+        +(snow&&st===0?" Doña Pluma camps by the road, south of the tunnel: she knows what to do."
+          :snow&&st===1?" Fly to La Granja and talk to Abuela Rosa: she knows the secret of strength."
+          :snow&&st===2?" Doña Petra, in the secret cave near La Granja, teaches empujar."
+          :" Bring your strong criatura on your team, healthy — or return to Doña Petra in the secret cave near La Granja and enchant another.")}]);
     return;}
-  S.qdata.rocasMovidas=1;
-  if(qStage("vuelo")<4)qSet("vuelo",4);
+  if(cv){
+    if(cv.id==="tunel-de-la-nieve")S.qdata.rocasMovidas=1;
+    else S.qdata["rocasMovidas-"+cv.id]=1;}
+  if(cv&&cv.id==="tunel-de-la-nieve"&&qStage("vuelo")<4)qSet("vuelo",4);
   save();sfx("medal");
   if(interior)interior.props=interior.props.filter(pr=>pr.draw!=="boulder");
   dialogue([
     {name:"💪 ¡Empujar! · Push!",
-     es:"¡"+SP[m.sp].name+" empuja… empuja… y las rocas ruedan a un lado! ¡El camino al norte está abierto!",
-     en:SP[m.sp].name+" pushes… pushes… and the boulders roll aside! The way north is open!"},
-    {name:"🕳️ Túnel de la Nieve",
-     es:"Casilda la guía guarda el centro del túnel, y Pueblo Nieve espera al otro lado. ¡Buen viaje!",
-     en:"Casilda the guide guards the middle of the tunnel, and Snow Town waits on the other side. Safe travels!"}],
-    ()=>toast("💪 ¡Camino abierto!","The way north is open!"));
+     es:"¡"+SP[m.sp].name+" empuja… empuja… y las rocas ruedan a un lado! ¡El camino está abierto!",
+     en:SP[m.sp].name+" pushes… pushes… and the boulders roll aside! The way is open!"},
+    {name:"🕳️ "+(cv?cv.name:"El túnel"),
+     es:cv?cv.trainer+" guarda el centro del túnel. ¡Buen viaje!":"¡Buen viaje!",
+     en:cv?cv.trainer+" guards the middle of the tunnel. Safe travels!":"Safe travels!"}],
+    ()=>toast("💪 ¡Camino abierto!","The way through is open!"));
 }
-
+/* ---------- Capitana Brisa & nadar ----------
+   On Playa's east shore, between the town and the Volcano
+   Tunnel. Earned with the Medalla Ola — town five of eight — so
+   nadar is carried through Volcán and Jardín, used in rivers and
+   the sea, long before the heart island asks for it. */
+function brisaTalk(){
+  const say=lines=>dialogue(lines.map(l=>({name:"Capitana Brisa",
+    es:"«"+l[0]+"»",en:l[1]})));
+  if(!S.flags.nadar&&!S.medallas.includes("playa")){
+    say([["¡Hola, marinero/a! Soy la Capitana Brisa. ¿Ves la sierra de Brasa al este? Cierra todo el camino a Pueblo Volcán: solo se pasa por el Túnel del Volcán, y Gervasio guarda el centro.",
+      "Hi, sailor! I'm Capitana Brisa. See the Brasa sierra to the east? It closes the whole road to Volcano Town: the Volcano Tunnel is the only way, and Gervasio guards its middle."],
+     ["Primero ayuda a Pueblo Playa y gana la Medalla Ola con Marina. Después vuelve: yo enseño nadar a las criaturas de Agua. El mar, los ríos y los lagos serán caminos para ti.",
+      "First help Beach Town and win the Wave Medal from Marina. Then come back: I teach nadar — to swim — to Water criaturas. The sea, the rivers, and the lakes will become roads for you."]]);
+    return;}
+  if(!S.flags.nadar){
+    dialogue([
+      {name:"Capitana Brisa",
+       es:"«¡La Medalla Ola! El mar canta otra vez. Escucha: la sierra de Brasa cierra el camino al volcán y el túnel es el único paso. Pero primero, el agua.»",
+       en:"The Wave Medal! The sea sings again. Listen: the Brasa sierra closes the road to the volcano and the tunnel is the only way. But first, the water."},
+      {name:"Capitana Brisa",
+       es:"«Una criatura de Agua que sabe nadar te lleva sobre el agua: en el mar, en los ríos, en los lagos. Y algún día… en el Lago Central hay una isla con forma de corazón. Las corrientes de El Silencio la guardan, pero con las ocho medallas, nadarás hasta ella.»",
+       en:"A Water criatura who knows nadar carries you over the water: in the sea, the rivers, the lakes. And someday… in Lago Central there is a heart-shaped island. The Silence's currents guard it, but with all eight medals, you will swim to it."}],
+      ()=>askChoice("🏊 ¡Nadar! · Swim!",
+        "Tu criatura de Agua mira el mar. Quiere ____ en el agua.",
+        "Your Water criatura looks at the sea. It wants to ____ in the water.",
+        ["nadar · swim","volar · fly","dormir · sleep"],i=>{
+          if(i!==0){say([["Ja, ja. En el agua no se vuela ni se duerme… bueno, los patos sí duermen. ¡Otra vez!",
+            "Ha! In the water we don't fly or sleep… well, ducks do sleep. Once more!"]]);return;}
+          showEnchant("Capitana Brisa","nadar",{
+            introEs:"«¿Quién aprende <b>nadar</b>? Tiene que ser una criatura de Agua, y estar en tu equipo.»",
+            introEn:"Who learns <b>nadar</b> (to swim)? It must be a Water criatura, on your team.",
+            onDone:m=>{S.flags.nadar=1;qSet("nadar",1);save();
+              dialogue([
+                {name:"Capitana Brisa",
+                 es:"«¡Eso es! "+SP[m.sp].name+" nada como un pez feliz. Ahora mira el agua, toca ¡Nadar! y "+SP[m.sp].name+" te lleva. Camina sobre el agua con tu palanca, y sal a la orilla cuando quieras.»",
+                 en:"That's it! "+SP[m.sp].name+" swims like a happy fish. Now face the water, tap Swim!, and "+SP[m.sp].name+" will carry you. Steer with your joystick, and climb out at any shore."},
+                {name:"Capitana Brisa",
+                 es:"«Después, al Túnel del Volcán, al sureste: Gervasio te espera en el centro. Y recuerda la isla del corazón… nadarás hasta ella al final del círculo.»",
+                 en:"Then, to the Volcano Tunnel, southeast: Gervasio waits in its middle. And remember the heart island… you will swim to it at the circle's end."}],
+                ()=>toast("🏊 ¡Al Túnel del Volcán!","Swim a little — then the Volcano Tunnel, southeast"));},
+            onCancel:()=>say([["Sin prisa. Trae una criatura de Agua en tu equipo — una rana, un pato, una tortuga, un pez… — y vuelve. El mar te espera.",
+              "No hurry. Bring a Water criatura on your team — a frog, a duck, a turtle, a fish… — and come back. The sea waits for you."]])});
+        }));
+    return;}
+  dialogue([
+    {name:"Capitana Brisa",
+     es:"«¡El mar te conoce ya! ¿Tu equipo cambió? Vuelve cuando quieras: le enseño nadar a otra criatura de Agua. Y la isla del corazón sigue esperando en el Lago Central…»",
+     en:"The sea knows you now! Your team changed? Come back any time: I'll teach nadar to another Water criatura. And the heart island still waits in Lago Central…"}],
+    ()=>showEnchant("Capitana Brisa","nadar",{}));
+}
+/* ---------- Doña Aurora & brillar ----------
+   By the Jardín mouth of the Túnel de la Montaña, the town
+   before the last town. The tunnel has no light at all: without
+   brillar the darkness itself turns you back at the mouth. */
+function auroraTalk(){
+  const say=lines=>dialogue(lines.map(l=>({name:"Doña Aurora",
+    es:"«"+l[0]+"»",en:l[1]})));
+  if(!S.flags.brillar&&!S.medallas.includes("jardin")){
+    say([["¡Hola, viajero/a! Soy Doña Aurora. ¿Ves el túnel al este? Cruza bajo la cordillera hasta La Montaña, el último pueblo… pero dentro no hay ni una luz. La oscuridad es total.",
+      "Hi, traveler! I'm Doña Aurora. See the tunnel to the east? It crosses under the cordillera to the Mountain, the last town… but inside there is not one light. The darkness is total."],
+     ["Primero ayuda a El Jardín del Río y gana la Medalla Flor con Doña Flora. Después vuelve: yo enseño brillar a las criaturas que guardan luz. Con brillar, la oscuridad se abre como una puerta.",
+      "First help the River Garden and win the Flower Medal from Doña Flora. Then come back: I teach brillar — to shine — to criaturas who keep light. With brillar, the darkness opens like a door."]]);
+    return;}
+  if(!S.flags.brillar){
+    dialogue([
+      {name:"Doña Aurora",
+       es:"«¡La Medalla Flor! El río canta y las flores bailan. Ahora escucha: La Montaña es el último pueblo, y la cordillera cierra todo el camino. Solo queda el túnel… y el túnel no tiene luz.»",
+       en:"The Flower Medal! The river sings and the flowers dance. Now listen: the Mountain is the last town, and the cordillera closes the whole road. Only the tunnel remains… and the tunnel has no light."},
+      {name:"Doña Aurora",
+       es:"«Anacleto el montañero guarda el centro, en la oscuridad. Sin brillar no llegarás ni a verlo. Una criatura de Luz — o de ojos de noche, como un búho — puede aprender a brillar y alumbrar todo el túnel.»",
+       en:"Anacleto the mountaineer guards its middle, in the darkness. Without brillar you won't even see him. A Light criatura — or a night-eyed one, like an owl — can learn to shine and light the whole tunnel."}],
+      ()=>askChoice("🌟 ¡Brillar! · Shine!",
+        "En el túnel oscuro, tu criatura tiene que ____ como una estrella.",
+        "In the dark tunnel, your criatura has to ____ like a star.",
+        ["brillar · shine","nadar · swim","comer · eat"],i=>{
+          if(i!==0){say([["No, no. En la oscuridad no se nada ni se come. ¡Luz! Otra vez.",
+            "No, no. In the darkness we don't swim or eat. Light! Once more."]]);return;}
+          showEnchant("Doña Aurora","brillar",{
+            introEs:"«¿Quién aprende <b>brillar</b>? Tiene que ser una criatura que brilla: de Luz, o de ojos de noche.»",
+            introEn:"Who learns <b>brillar</b> (to shine)? It must be a shining criatura: Light type, or night-eyed.",
+            onDone:m=>{S.flags.brillar=1;qSet("brillar",1);save();
+              dialogue([
+                {name:"Doña Aurora",
+                 es:"«¡Mira eso! "+SP[m.sp].name+" brilla como el amanecer. Ahora entra al Túnel de la Montaña: su luz alumbrará cada cristal. Anacleto te espera en el centro… y La Montaña, al otro lado.»",
+                 en:"Look at that! "+SP[m.sp].name+" shines like the dawn. Now enter the Mountain Tunnel: its light will wake every crystal. Anacleto waits in the middle… and the Mountain, on the other side."},
+                {name:"Doña Aurora",
+                 es:"«Y guarda esa luz, ¿eh? El camino de vuelta a casa también cruza un túnel oscuro, el Túnel del Viento. Y al final del círculo… la isla del corazón, en el Lago Central.»",
+                 en:"And keep that light, eh? The road home also crosses a dark tunnel, the Wind Tunnel. And at the circle's end… the heart island, in Lago Central."}],
+                ()=>toast("🌟 ¡Al Túnel de la Montaña!","Enter the dark tunnel — your criatura shines"));},
+            onCancel:()=>say([["Sin prisa. Trae una criatura que brilla en tu equipo — tu Gallito, una abeja, un búho, una estrella de mar… — y vuelve.",
+              "No hurry. Bring a shining criatura on your team — your Gallito, a bee, an owl, a starfish… — and come back."]])});
+        }));
+    return;}
+  dialogue([
+    {name:"Doña Aurora",
+     es:"«Tu luz se ve desde el jardín. ¿Tu equipo cambió? Vuelve cuando quieras: le enseño brillar a otra criatura que guarda luz.»",
+     en:"Your light can be seen from the garden. Your team changed? Come back any time: I'll teach brillar to another light-keeping criatura."}],
+    ()=>showEnchant("Doña Aurora","brillar",{}));
+}
 /* ---------- quest world props (sparkles, mono, bells, beds…) ---------- */
 function questProps(){
   const out=[];const T=id=>townById(id);
@@ -9957,15 +10491,17 @@ function buildInterior(kind,townId,hutId,casaIdx){
         "«"+cv.name+"». Al sur: "+townById(cv.a.town).name+". Al norte: "+
           townById(cv.b.town).name+". El camino zigzaguea entre cristales, y "+
           cv.trainer+" guarda el paso en el centro. En la oscuridad viven criaturas salvajes."
-          +(cv.boulders&&!S.qdata.rocasMovidas
-            ?" Unas rocas enormes cierran el camino: hay que empujarlas.":""),
+          +(cv.boulders&&!bouldersMoved(cv)
+            ?" Unas rocas enormes cierran el camino: hay que empujarlas.":"")
+          +(cv.dark?" Dentro no hay luz: necesitas brillar.":""),
         cv.en+". South: "+townById(cv.a.town).en+". North: "+
           townById(cv.b.town).en+". The way zigzags between crystals, and "+
           cv.trainer+" guards the middle. Wild criaturas live in the dark."
-          +(cv.boulders&&!S.qdata.rocasMovidas
-            ?" Huge boulders block the way: they must be pushed.":""),"cavesign");
+          +(cv.boulders&&!bouldersMoved(cv)
+            ?" Huge boulders block the way: they must be pushed.":"")
+          +(cv.dark?" There is no light inside: you need brillar.":""),"cavesign");
     }
-    if(cv.boulders&&!S.qdata.rocasMovidas){
+    if(cv.boulders&&!bouldersMoved(cv)){
       /* huge boulders choke the gap south of the trainer: empujar
          is the only way north, whoever you are */
       const bb=bars[Math.max(0,trainerBar-1)];
@@ -10013,6 +10549,12 @@ function enterInterior(b){
     sfx("blip");save();updateHUD();
     if(cv.secret)toast("🕳️ La cueva secreta",
       "The secret cave — crystals, and someone lives here…");
+    else if(cv.dark&&!shineMon()){
+      dialogue([{name:"🌑 "+cv.name+" · "+cv.en,
+        es:"La oscuridad es total. Sin una criatura que sepa brillar, no puedes pasar de la entrada: la oscuridad misma cierra el túnel. Doña Aurora, junto al Jardín, enseña brillar después de la Medalla Flor.",
+        en:"The darkness is total. Without a criatura who knows brillar, you cannot pass the entrance: the darkness itself closes the tunnel. Doña Aurora, by the Garden, teaches brillar after the Flower Medal."}]);}
+    else if(cv.dark)toast("🌟 "+cv.name+" — ¡"+SP[shineMon().sp].name+" brilla!",
+      cv.en+" — "+SP[shineMon().sp].name+" shines, and the crystals wake.");
     else toast("🕳️ "+cv.name+" — bajo la montaña",
       cv.en+" — wild criaturas live in the dark. The far mouth is "+
       (b.end==="a"?"north":"south")+".");
@@ -11364,6 +11906,23 @@ function drawInterior(){
   ents.sort((a,b)=>(a.y-b.y)||(a.i-b.i)).forEach(e=>e.fn());
   /* evening settles indoors too, warm and gentle */
   if(interior.kind!=="cueva")nightTint(ctx,VW,VH,0.38);
+  /* brillar: the dark tunnels are truly dark. Without a shining
+     criatura you see a small pool around your feet and no more;
+     with one, its light wakes the crystals in a wide warm ring. */
+  if(darkCave()){
+    const pxS=ox+S.px*tp,pyS=oy+S.py*tp-tp*0.4;
+    const rad=shineMon()?tp*5.2:tp*1.7;
+    const dg=ctx.createRadialGradient(pxS,pyS,rad*0.25,pxS,pyS,rad);
+    dg.addColorStop(0,shineMon()?"rgba(20,14,40,0)":"rgba(8,6,20,0.25)");
+    dg.addColorStop(0.7,shineMon()?"rgba(20,14,40,0.45)":"rgba(8,6,20,0.88)");
+    dg.addColorStop(1,shineMon()?"rgba(12,8,32,0.82)":"rgba(5,4,16,0.985)");
+    ctx.fillStyle=dg;ctx.fillRect(0,0,VW,VH);
+    if(shineMon()&&!reducedMotion()){
+      ctx.fillStyle="rgba(255,233,138,.8)";
+      for(let i=0;i<7;i++){const a=gameT*1.4+i*0.9;
+        const sx2=pxS+Math.cos(a)*tp*(0.7+0.25*Math.sin(gameT*2+i));
+        const sy2=pyS+Math.sin(a)*tp*0.5-tp*0.3;
+        ell(ctx,sx2,sy2,2.4,2.4);ctx.fill();}}}
   /* hero layer: objective arrow inside the room */
   const octx=hctx;octx.setTransform(DPR,0,0,DPR,0,0);octx.clearRect(0,0,VW,VH);
   const obj=currentObjective();
@@ -11589,8 +12148,12 @@ function tileInfo(tx,ty){
   if(t===3){
     const marks=[
       [300,220,38,26,"🌊","el Lago Central","Central Lake",
-       "Es el Lago Central, el corazón de la isla. Los peces nadan y cantan aquí.",
-       "It's Lago Central, the heart of the island. Fish swim and sing here."],
+       S.medallas.length>=TOWNS.length
+         ?"Es el Lago Central. En el centro está la Isla del Corazón, con forma de corazón. Con una criatura que sepa nadar, mira el agua y toca ¡Nadar!"
+         :"Es el Lago Central, y en su centro hay una isla con forma de corazón. Pero las corrientes de El Silencio empujan de vuelta a quien nada: la isla se abre con las ocho medallas… y con nadar.",
+       S.medallas.length>=TOWNS.length
+         ?"It's Lago Central. In its center sits the heart-shaped Isla del Corazón. With a criatura who knows nadar, face the water and tap Swim!"
+         :"It's Lago Central, and in its center is a heart-shaped island. But the Silence's currents push swimmers back: the island opens with all eight medals… and with nadar."],
       [156,264,16,12,"🌴","el oasis","the oasis",
        "Es el oasis. Hay agua dulce y fría en el desierto.",
        "It's the oasis. There is sweet, cold water in the desert."],
@@ -11607,17 +12170,17 @@ function tileInfo(tx,ty){
       const q=((tx+0.5-m[0])/m[2])**2+((ty+0.5-m[1])/m[3])**2;
       if(q<=1)return{icon:m[4],es:m[5],en:m[6],bodyEs:m[7],bodyEn:m[8]};}
     if(biome==="jardin")return{icon:"🌸",es:"el río",en:"the river",
-      bodyEs:"Es el Río de las Flores. El agua canta y los patos nadan aquí. No puedes caminar sobre el agua.",
-      bodyEn:"It's the River of Flowers. The water sings and ducks swim here. You can't walk on water."};
+      bodyEs:"Es el Río de las Flores. El agua canta y los patos nadan aquí."+(swimMon()?" Con tu criatura que sabe nadar, mírala y toca ¡Nadar!":S.flags.nadar?" Trae una criatura que sepa nadar, con salud, para cruzar.":" Todavía no sabes nadar: la Capitana Brisa, en Pueblo Playa, enseña nadar después de la Medalla Ola."),
+      bodyEn:"It's the River of Flowers. The water sings and ducks swim here."+(swimMon()?" With your swimmer, face it and tap Swim!":S.flags.nadar?" Bring a healthy criatura who knows nadar to cross.":" You can't swim yet: Capitana Brisa in Beach Town teaches nadar after the Wave Medal.")};
     if(biome==="montana")return{icon:"⛰️",es:"el lago de la montaña",en:"the mountain lake",
-      bodyEs:"Es el lago de la montaña. El agua es fría y dulce. No puedes caminar sobre el agua.",
-      bodyEn:"It's the mountain lake. The water is cold and sweet. You can't walk on water."};
+      bodyEs:"Es el lago de la montaña. El agua es fría y dulce."+(swimMon()?" Con tu criatura que sabe nadar, mírala y toca ¡Nadar!":S.flags.nadar?" Trae una criatura que sepa nadar, con salud, para cruzar.":" Todavía no sabes nadar: la Capitana Brisa, en Pueblo Playa, enseña nadar después de la Medalla Ola."),
+      bodyEn:"It's the mountain lake. The water is cold and sweet."+(swimMon()?" With your swimmer, face it and tap Swim!":S.flags.nadar?" Bring a healthy criatura who knows nadar to cross.":" You can't swim yet: Capitana Brisa in Beach Town teaches nadar after the Wave Medal.")};
     if(biome==="playa")return{icon:"🌊",es:"el mar",en:"the sea",
-      bodyEs:"Es el mar. Las olas cantan y los peces nadan. No puedes caminar sobre el agua.",
-      bodyEn:"It's the sea. The waves sing and the fish swim. You can't walk on water."};
+      bodyEs:"Es el mar. Las olas cantan y los peces nadan."+(swimMon()?" Con tu criatura que sabe nadar, mírala y toca ¡Nadar!":S.flags.nadar?" Trae una criatura que sepa nadar, con salud, para cruzar.":" Todavía no sabes nadar: la Capitana Brisa, en Pueblo Playa, enseña nadar después de la Medalla Ola."),
+      bodyEn:"It's the sea. The waves sing and the fish swim."+(swimMon()?" With your swimmer, face it and tap Swim!":S.flags.nadar?" Bring a healthy criatura who knows nadar to cross.":" You can't swim yet: Capitana Brisa in Beach Town teaches nadar after the Wave Medal.")};
     return{icon:"💧",es:"el lago",en:"the lake",
-      bodyEs:"Es un lago. El agua está tranquila y fría. No puedes caminar sobre el agua.",
-      bodyEn:"It's a lake. The water is calm and cold. You can't walk on water."};}
+      bodyEs:"Es un lago. El agua está tranquila y fría."+(swimMon()?" Con tu criatura que sabe nadar, mírala y toca ¡Nadar!":S.flags.nadar?" Trae una criatura que sepa nadar, con salud, para cruzar.":" Todavía no sabes nadar: la Capitana Brisa, en Pueblo Playa, enseña nadar después de la Medalla Ola."),
+      bodyEn:"It's a lake. The water is calm and cold."+(swimMon()?" With your swimmer, face it and tap Swim!":S.flags.nadar?" Bring a healthy criatura who knows nadar to cross.":" You can't swim yet: Capitana Brisa in Beach Town teaches nadar after the Wave Medal.")};}
   if(t===4)return{icon:"🌋",es:"la lava",en:"lava",
     bodyEs:"¡Es lava! Está muy, muy caliente. No la toques, ¿eh?",
     bodyEn:"It's lava! It is very, very hot. Don't touch it, okay?"};
@@ -11766,19 +12329,17 @@ function buildingInfo(b,probe){
     return{icon:"🕳️",es:"el "+cv.name,en:"the "+cv.en,
       bodyEs:"Es la boca del "+cv.name+". El túnel zigzaguea bajo la montaña hasta "+
         townById(other.town).name+
-        (cv.id==="tunel-del-lago"?". Es el único camino: la sierra cierra todo lo demás."
-          :cv.boulders?". Es el único camino: la cordillera cierra todo lo demás"
-            +(S.qdata.rocasMovidas?".":", y unas rocas enormes lo cierran por dentro.")
-          :".")+
-        " Dentro hay cristales y criaturas salvajes, y "+cv.trainer+
+        ". Es el único paso de esta frontera: la roca cierra todo lo demás"
+          +(cv.boulders&&!bouldersMoved(cv)?", y unas rocas enormes lo cierran por dentro: necesitas empujar":"")
+          +(cv.dark?". Dentro no hay luz: necesitas brillar, que enseña Doña Aurora en El Jardín del Río":"")
+          +". Dentro hay cristales y criaturas salvajes, y "+cv.trainer+
         " guarda el paso en el centro. Camina hacia la boca para entrar.",
       bodyEn:"It's the mouth of the "+cv.en+". The tunnel zigzags under the mountain to "+
         townById(other.town).en+
-        (cv.id==="tunel-del-lago"?". It is the only way through: the sierra closes everything else."
-          :cv.boulders?". It is the only way through: the cordillera closes everything else"
-            +(S.qdata.rocasMovidas?".":", and huge boulders block it inside.")
-          :".")+
-        " Inside are crystals and wild criaturas, and "+cv.trainer+
+        ". It is the only way across this border: rock closes everything else"
+          +(cv.boulders&&!bouldersMoved(cv)?", and huge boulders block it inside: you need empujar":"")
+          +(cv.dark?". There is no light inside: you need brillar, taught by Doña Aurora in the Garden":"")
+          +". Inside are crystals and wild criaturas, and "+cv.trainer+
         " guards the middle. Walk into the mouth to enter."};}
   if(b.kind==="cabana"){const hut=HUTS[b.hut];
     return{icon:"🏚️",es:"la cabaña",en:"the hut",
@@ -11827,6 +12388,26 @@ function followerInfo(){
 /* What is Pollito facing right now? Candidates compete on distance
    and how squarely they sit in front of you, so a tree you face beats
    a person behind you, and a person in front beats the grass. */
+/* Stepping into the water on your swimmer's back, and climbing
+   out again. The lake currents refuse entry until the finale. */
+function enterSwim(tx,ty){
+  const m=swimMon();
+  if(!m){inspectTile(tx,ty);return;}
+  if(lagoGateAt(tx+0.5,ty+0.5)&&!lagoGateAt(S.px,S.py)){lagoBump();return;}
+  if(!canStandSwim(tx+0.5,ty+0.5)){inspectTile(tx,ty);return;}
+  cancelControls();
+  S.px=tx+0.5;S.py=ty+0.5;followerTrail=[];
+  encounterCooldown=Math.max(encounterCooldown,8);
+  sfx("splash");save();updateHUD();
+  if(!S.flags.swamOnce){S.flags.swamOnce=1;save();
+    toast("🏊 ¡"+SP[m.sp].name+" te lleva nadando!",
+      SP[m.sp].name+" carries you. Steer with the joystick; face land and tap Climb out!");}}
+function exitSwim(tx,ty){
+  if(!canStand(tx+0.5,ty+0.5))return;
+  cancelControls();
+  S.px=tx+0.5;S.py=ty+0.5;followerTrail=[];
+  sfx("splash");save();updateHUD();
+  toast("🏖️ ¡A la orilla!","Back on land!");}
 function facingTarget(){
   if(interior)return interiorFacing();
   const vec={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}}[S.dir]
@@ -11911,15 +12492,28 @@ function facingTarget(){
       verbEs:"Mirar",verbEn:"Look",icon:"🔎",
       score:dist-dot*0.45-(solid?0.22:0.04),
       run:()=>inspectDeco(d)});}
-  /* water, lava, and tall grass right in front of you */
+  /* water, lava, and tall grass right in front of you. Water you
+     can swim in says ¡Nadar!; land you face from the water says
+     ¡Salir! — the encanto is a verb, like ¡Quemar! and ¡Empujar! */
   const ptx=Math.floor(S.px),pty=Math.floor(S.py);
   for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){
     const tx=ptx+ox,ty=pty+oy,t=tileAt(tx,ty);
-    if(t!==2&&t!==3&&t!==4)continue;
+    if(t!==2&&t!==3&&t!==4&&!(playerInWater()&&t!==3))continue;
     const dx=tx+0.5-S.px,dy=ty+0.5-S.py,dist=Math.hypot(dx,dy);
     if(dist>1.9)continue;
     const dot=dist<0.001?1:(dx*vec.x+dy*vec.y)/dist;
     if(dot<0.8&&!(t===2&&dist<=0.75))continue;
+    if(t===3&&swimMon()&&!playerInWater()){
+      cands.push({kind:"swim",label:tileInfo(tx,ty).es,
+        verbEs:"Nadar",verbEn:"Swim",icon:"🏊",
+        score:dist-dot*0.45-0.34,
+        run:()=>enterSwim(tx,ty)});continue;}
+    if(playerInWater()&&t!==3&&t!==4){
+      cands.push({kind:"swim",label:tileInfo(tx,ty).es,
+        verbEs:"Salir",verbEn:"Climb out",icon:"🏖️",
+        score:dist-dot*0.45-0.3,
+        run:()=>exitSwim(tx,ty)});continue;}
+    if(t!==2&&t!==3&&t!==4)continue;
     cands.push({kind:"terrain",label:tileInfo(tx,ty).es,
       verbEs:"Mirar",verbEn:"Look",icon:"🔎",
       /* tall grass you are merely standing in yields to whatever
@@ -11989,7 +12583,9 @@ function talkTo(n,spotted){
       en:use2?(n.en2||n.en):n.en}]);return;}
   if(n.kind==="silvestre"){silvestreTalk();return;}
   if(n.kind==="pluma"){plumaTalk();return;}
-  if(n.kind==="silencio"){silencioDialogue();return;}
+  if(n.kind==="brisa"){brisaTalk();return;}
+  if(n.kind==="aurora"){auroraTalk();return;}
+  if(n.kind==="silencio"||n.kind==="sombra"){silencioDialogue();return;}
   if(n.kind==="guardian"){guardianTalk(n);return;}
   if(n.kind==="trainer"){
     if(S.trainers[n.id]){dialogue([{name:n.name,
@@ -12126,7 +12722,8 @@ $("btnInteract").addEventListener("click",()=>{audioInit();interact()});
 /* ----- pathfinding for walk-to-talk (Dijkstra over the tile grid) ----- */
 function passableAt(x,y,ignoreNpc,npcR){
   if(x<0.55||y<0.55||x>MW-0.55||y>MH-0.55)return false;
-  if(!canStand(x,y))return false;
+  if(!canStandSwim(x,y))return false;
+  if(lagoGateAt(x,y)&&!lagoGateAt(S.px,S.py))return false;
   const r=npcR||0.62;
   for(const n of npcs)if(n!==ignoreNpc&&npcVisible(n)&&
     Math.hypot(n.x-S.px,n.y-S.py)>=0.62&& /* already overlapping them: path out, don't freeze */
@@ -12144,18 +12741,30 @@ let staticGrid=null;
 function getStaticGrid(){ /* terrain/buildings/town regions never change */
   if(staticGrid)return staticGrid;
   const solid=new Uint8Array(MW*MH),townIdx=new Int8Array(MW*MH);
+  const water=new Uint8Array(MW*MH);
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){
     solid[y*MW+x]=canStand(x+0.5,y+0.5)?1:0;
+    /* swimmable water: no rock islet, no building on it */
+    const d=deco.get(x+","+y);
+    water[y*MW+x]=(tileAt(x,y)===3&&(!d||d==="flower"||d==="tuft"))?1:0;
     townIdx[y*MW+x]=TOWNS.indexOf(nearestTown(x+0.5,y+0.5));}
-  staticGrid={solid:solid,townIdx:townIdx};return staticGrid;
+  staticGrid={solid:solid,townIdx:townIdx,water:water};return staticGrid;
 }
 function computeDistField(ignoreNpc,maxDist){
   const dist=new Float64Array(MW*MH).fill(Infinity); /* Float64: Float32 rounding makes nd<dist true forever on diagonal costs */
   const came=new Int32Array(MW*MH).fill(-1);
   const pass=new Uint8Array(MW*MH);
   const grid=getStaticGrid(),curBeyond=regionBlocked(S.px,S.py),allowed=allowedTownIdx();
-  for(let i=0;i<MW*MH;i++)
-    pass[i]=grid.solid[i]&&(curBeyond||grid.townIdx[i]<=allowed)?1:0;
+  const canSwim=!!(swimMon()||playerInWater());
+  const lagoClosed=S.medallas.length<TOWNS.length&&!S.flags.completed
+    &&!lagoGateAt(S.px,S.py);
+  for(let i=0;i<MW*MH;i++){
+    let ok=(grid.solid[i]||(canSwim&&grid.water[i]))
+      &&(curBeyond||grid.townIdx[i]<=allowed);
+    if(ok&&lagoClosed){
+      const gx=(i%MW)+0.5,gy=((i/MW)|0)+0.5;
+      if(((gx-300)/31.5)**2+((gy-220)/21.5)**2<=1)ok=false;}
+    pass[i]=ok?1:0;}
   for(const n of npcs){ /* people are solid circles, except the one tapped
        and anyone the player is already overlapping (path out, never trap) */
     if(n===ignoreNpc||!npcVisible(n))continue;
@@ -12467,9 +13076,13 @@ function tapInteractable(clientX,clientY){
   if((tt===2||tt===3||tt===4||tt===5)&&!mistBlockedAt(wx,wy)){
     const goals=ringPoints(tx+0.5,ty+0.5,1.12,8,0);
     if(tt===5)goals.unshift({x:tx+0.5,y:ty+0.5});
+    /* tapping water with a swimmer walks/swims you into it */
+    const swimTap=tt===3&&!!swimMon();
+    if(swimTap)goals.unshift({x:tx+0.5,y:ty+0.5});
     consider({kind:"inspect",label:tileInfo(tx,ty).es,x:tx+0.5,y:ty+0.5,
-      faceRange:tt===5?1.0:1.5,goals:goals,
-      action:()=>inspectTile(tx,ty)},tt===5?1.9:1.55);
+      faceRange:tt===5?1.0:swimTap?0.4:1.5,goals:goals,
+      action:swimTap?()=>{if(!playerInWater())enterSwim(tx,ty);}
+        :()=>inspectTile(tx,ty)},tt===5?1.9:1.55);
   }
   return best?best.cand:null;
 }
@@ -12554,7 +13167,9 @@ function updatePlayer(dt){
   vx/=Math.max(1,len);vy/=Math.max(1,len);
   if(Math.abs(vx)>Math.abs(vy))S.dir=vx<0?"left":"right";
   else S.dir=vy<0?"up":"down";
-  const speed=(keys["shift"]?9.2:6.6)*dt;   /* longer roads, quicker feet */
+  const swimming=playerInWater();
+  const speed=(swimming?(keys["shift"]?6.6:4.9)
+    :(keys["shift"]?9.2:6.6))*dt;   /* longer roads, quicker feet; water is slower */
   const startX=S.px,startY=S.py;
   const nx=S.px+vx*speed,ny=S.py+vy*speed;
   if(interior){
@@ -12565,8 +13180,10 @@ function updatePlayer(dt){
     const personBlock=(x,y)=>interior.people.some(p=>{
       const nd=Math.hypot(p.x-x,p.y-y);
       return nd<0.62&&nd<Math.hypot(p.x-S.px,p.y-S.py)-0.001;});
-    if(!interiorSolid(nx,S.py)&&!personBlock(nx,S.py))S.px=nx;
-    if(!interiorSolid(S.px,ny)&&!personBlock(S.px,ny))S.py=ny;
+    if(!interiorSolid(nx,S.py)&&!personBlock(nx,S.py)
+      &&!darkBlockedStep(nx,S.py))S.px=nx;
+    if(!interiorSolid(S.px,ny)&&!personBlock(S.px,ny)){
+      if(darkBlockedStep(S.px,ny))darkBump();else S.py=ny;}
     S.px=clamp(S.px,0.65,interior.W-0.65);
     if(S.py>interior.H+0.15&&Math.abs(S.px-interior.W/2)<0.9){
       exitInterior(interior.kind==="cueva"?"sur":undefined);return;}
@@ -12596,10 +13213,14 @@ function updatePlayer(dt){
      already beyond it (free movement until back in allowed land) */
   const curBeyond=regionBlocked(S.px,S.py);
   const mistBlock=(x,y)=>!curBeyond&&regionBlocked(x,y);
-  if(canStand(nx,S.py)&&!npcBlock(nx,S.py)){
-    if(mistBlock(nx,S.py))mistBump();else S.px=nx;}
-  if(canStand(S.px,ny)&&!npcBlock(S.px,ny)){
-    if(mistBlock(S.px,ny))mistBump();else S.py=ny;}
+  /* Lago Central's currents: the heart island opens last */
+  const lagoBlock=(x,y)=>lagoGateAt(x,y)&&!lagoGateAt(S.px,S.py);
+  if(canStandSwim(nx,S.py)&&!npcBlock(nx,S.py)){
+    if(mistBlock(nx,S.py))mistBump();
+    else if(lagoBlock(nx,S.py))lagoBump();else S.px=nx;}
+  if(canStandSwim(S.px,ny)&&!npcBlock(S.px,ny)){
+    if(mistBlock(S.px,ny))mistBump();
+    else if(lagoBlock(S.px,ny))lagoBump();else S.py=ny;}
   S.px=clamp(S.px,1.2,MW-1.2);S.py=clamp(S.py,1.2,MH-1.2);
   /* walk-through doors: step into a building's door tile (south wall,
      center) moving north and you go straight in — no interact press
@@ -12674,7 +13295,7 @@ function updateFollower(dt){
   if(Math.hypot(playerVel.x,playerVel.y)<0.4&&
      Math.hypot(nx-desired.x,ny-desired.y)>gap){nx=desired.x;ny=desired.y;}
   /* slide along walls instead of clipping through a house corner */
-  const standOk=interior?(x,y)=>!interiorSolid(x,y):canStand;
+  const standOk=interior?(x,y)=>!interiorSolid(x,y):canStandSwim;
   if(standOk(nx,ny)){followerPos.x=nx;followerPos.y=ny;}
   else if(standOk(nx,followerPos.y))followerPos.x=nx;
   else if(standOk(followerPos.x,ny))followerPos.y=ny;
@@ -12718,6 +13339,20 @@ function onEnterTile(){
       :" — pueblo visitado · town visited"));
     sfx("medal");updateHUD();}
   else updateHUD();
+  /* la Isla del Corazón: stepping ashore is a moment */
+  if(!S.flags.corazonSeen&&Math.hypot(S.px-HEART_ISLAND.x,S.py-HEART_ISLAND.y)<11
+     &&tileAt(tx,ty)!==3){
+    S.flags.corazonSeen=1;save();sfx("medal");
+    toast("💗 ¡La Isla del Corazón!","The heart island! La Sombra waits at the standing stones…");}
+  /* wild criaturas live in the water too */
+  if(tileAt(tx,ty)===3&&encounterCooldown===0&&S.flags.introDone
+     &&Math.random()<0.03){
+    encounterCooldown=18;
+    const town=nearestTown(S.px,S.py);
+    const waterEnc=town.enc.filter(id=>SP[id].type==="Agua"||SP[id].type2==="Agua");
+    const spId=choice(waterEnc.length?waterEnc:["pez","rana","ajolote","tortuga","pato"]);
+    startWildBattle(spId,scaledLv(town.lv+2),town.biome);
+    return;}
   /* wild encounter: gentle rate (~1 per 22 grass tiles) so exploring
      a pueblo's territory isn't a battle every two steps */
   if(inGrass&&encounterCooldown===0&&S.flags.introDone&&Math.random()<0.045){
@@ -12782,8 +13417,8 @@ function startBattle(cfg){
   const sp=SP[B.enemy.sp];
   if(B.kind==="wild")battleMsg("¡Una criatura salvaje: <b>"+sp.name+"</b>! "+sp.gloss+".",
     "A wild "+sp.name+" appeared! Catch it with a maíz ball 🌽");
-  else if(B.kind==="silencio")battleMsg("<b>El Silencio</b> ataca con palabras robadas…",
-    "The Silence attacks with stolen words…");
+  else if(B.kind==="silencio")battleMsg("<b>El Silencio</b> envía a <b>"+sp.name+"</b>… ¡y <b>La Sombra</b> espera entre las piedras!",
+    "The Silence sends out "+sp.name+"… and La Sombra waits among the stones!");
   else battleMsg("<b>"+B.name+"</b> envía a <b>"+sp.name+"</b>!",
     B.name+" sends out "+sp.name+"!");
   /* Intro: you run in, throw the maíz ball, your
@@ -13474,9 +14109,20 @@ function guardianVictory(town,first){
   if(newlyOpen&&S.medallas.length<TOWNS.length)lines.push({name:"🌫️ La niebla",
     es:"La niebla de El Silencio se disipó en el camino a "+newlyOpen.name+".",
     en:"The Silence's mist cleared on the road to "+newlyOpen.en+"."});
+  const passageHint={
+    nieve:["La cordillera del norte cierra el camino a Pueblo Playa. El único paso es el Túnel del Norte, al noroeste — Úrsula guarda el centro.",
+      "The northern cordillera closes the road to Beach Town. The North Tunnel, northwest, is the only way — Úrsula guards its middle."],
+    playa:["Antes de seguir: la Capitana Brisa, en la caleta del este, te enseña nadar. Después, la sierra de Brasa solo se cruza por el Túnel del Volcán — Gervasio guarda el centro.",
+      "Before you go on: Capitana Brisa, at the east cove, teaches you nadar. Then the Brasa sierra is crossed only by the Volcano Tunnel — Gervasio guards its middle."],
+    volcan:["La sierra de las Campanas cierra el camino al Jardín. El único paso es el Túnel de las Campanas, al suroeste, con rocas enormes para empujar — Baltasar guarda el centro.",
+      "The Bell sierra closes the road to the Garden. The Bell Tunnel, southwest, is the only way, with huge boulders to push — Baltasar guards its middle."],
+    jardin:["La Montaña es el último pueblo, y su túnel no tiene luz. Doña Aurora, junto al túnel, te enseña brillar. Anacleto espera en la oscuridad.",
+      "The Mountain is the last town, and its tunnel has no light. Doña Aurora, by the tunnel, teaches you brillar. Anacleto waits in the darkness."]}[town.id];
+  if(passageHint&&first)lines.push({name:"🪧 El paso · The passage",
+    es:"«"+passageHint[0]+"»",en:passageHint[1]});
   if(S.medallas.length>=TOWNS.length)lines.push({name:"📣 Una voz lejana",
-    es:"«¡Ocho medallas! Pero en La Granja… algo callado te espera. Vuelve a casa.»",
-    en:"Eight medals! But at the farm… something silent waits. Come home."});
+    es:"«¡Ocho medallas! Las corrientes del Lago Central se calmaron… En la Isla del Corazón, algo callado te espera. Nada hasta el corazón de la isla.»",
+    en:"Eight medals! The currents of Lago Central have calmed… On the heart island, something silent waits. Swim to the island's heart."});
   dialogue(lines,()=>{save();updateHUD();
     toast("★ "+town.medalla,S.medallas.length+" / "+TOWNS.length+" medallas");});
 }
@@ -14024,8 +14670,8 @@ function introDialogue(){
     en:"Take 12 maíz balls and the Registro. In the tall grass, answer in Spanish to catch criaturas."},
    {name:"Profesora Loti 🩷",es:"«Viaja por los ocho pueblos en círculo y gana las 8 medallas. Pero ojo: cada guardián tiene su vida. A veces está fuera ayudando a su gente, y el gimnasio espera. Ayuda al pueblo y el guardián te recibirá; dentro, los entrenadores guardan al guardián.»",
     en:"Travel the eight towns in a circle and win the 8 medals. But careful: every guardian has a life. Sometimes they're out helping their people, and the gym waits. Help the town and the guardian will receive you; inside, trainers guard the guardian."},
-   {name:"Profesora Loti 🩷",es:"«La isla es enorme: setos, rocas y ríos cierran el campo. Busca los pasos con flores, cruza los ríos por los puentes… y bajo las montañas hay túneles oscuros. ¡Explorar es parte de la aventura!»",
-    en:"The island is huge: hedges, rocks, and rivers close the fields. Look for passes marked with flowers, cross rivers by bridges… and dark tunnels run under the mountains. Exploring is part of the adventure!"},
+   {name:"Profesora Loti 🩷",es:"«La isla es enorme y ninguna frontera se cruza caminando: cada pueblo está cerrado por roca, maleza o agua. Busca el único paso — un túnel, un entrenador, un encanto nuevo — y aprende quemar, volar, empujar, nadar y brillar en el camino.»",
+    en:"The island is huge and no border is crossed by strolling: every town is closed by rock, brush, or water. Find the one passage — a tunnel, a trainer, a new encanto — and learn quemar, volar, empujar, nadar, and brillar along the way."},
    {name:"Profesora Loti 🩷",es:"«Primero, Abuela Rosa necesita tu ayuda aquí en la granja. Tu rival Roco te espera en el gimnasio… ¡cuando se abra! Busca el signo ¡!»",
     en:"First, Abuela Rosa needs your help here at the farm. Your rival Roco waits in the gym… once it opens! Look for the ! sign."}
   ],()=>{S.flags.introDone=true;save();updateHUD();showControlHint();
@@ -14034,20 +14680,22 @@ function introDialogue(){
 function silencioDialogue(){
   musicMode="sad";noteI=0;if(AC)nextNoteT=AC.currentTime+0.05;
   dialogue([
-   {name:"El Silencio",es:"«…» La plaza está callada. Ni los pájaros cantan.",
-    en:"'…' The plaza is quiet. Not even the birds sing."},
-   {name:"El Silencio",es:"«Tienes todas las medallas. Todas las palabras. ¿Por qué las quieres?»",
-    en:"You have all the medals. All the words. Why do you want them?"},
+   {name:"💗 Isla del Corazón",es:"La isla tiene forma de corazón y el lago está callado. Ni los pájaros cantan. Entre las piedras, una sombra se mueve…",
+    en:"The island is heart-shaped and the lake is quiet. Not even the birds sing. Among the standing stones, a shadow moves…"},
+   {name:"El Silencio",es:"«…» «Nadaste hasta el corazón. Tienes todas las medallas. Todas las palabras. ¿Por qué las quieres?»",
+    en:"'…' 'You swam to the heart. You have all the medals. All the words. Why do you want them?'"},
    {name:"{nombre} · You",es:"«Porque las palabras son para compartir. ¡Hola! ¿Cómo te llamas?»",
     en:"Because words are for sharing. Hello! What's your name?"},
-   {name:"El Silencio",es:"«Nadie… nadie me pregunta eso. Las palabras eran ruido. Yo solo quería… silencio.»",
-    en:"No one… no one asks me that. Words were noise. I only wanted… silence."},
+   {name:"El Silencio",es:"«Nadie… nadie me pregunta eso. Las palabras eran ruido. Yo solo quería… silencio. Por eso las guardé aquí, en el corazón, con mi Sombra.»",
+    en:"No one… no one asks me that. Words were noise. I only wanted… silence. That is why I kept them here, in the heart, with my Sombra."},
+   {name:"🌑 La Sombra",es:"La Sombra se levanta entre las piedras: una criatura hecha de silencio y de palabras robadas. Te mira… y espera tus palabras.",
+    en:"La Sombra rises among the stones: a criatura made of silence and stolen words. It looks at you… and waits for your words."},
    {name:"🐣 Tu equipo",es:"Tus criaturas se acercan. Pollito le ofrece una semilla de maíz. 🌽",
     en:"Your criaturas step closer. Pollito offers him a corn seed."},
-   {name:"El Silencio",es:"«¿Para mí? …Entonces lucha conmigo. Si tus palabras son de verdad, quiero oírlas todas.»",
-    en:"For me? …Then battle me. If your words are true, I want to hear them all."}
-  ],()=>startBattle({kind:"silencio",name:"El Silencio",biome:"volcan",
-    team:[newMon("murcielago",40),newMon("lechuza",41),newMon("sombra",43)]}));
+   {name:"El Silencio",es:"«¿Para mí? …Entonces lucha con mi Sombra. Si tus palabras son de verdad, quiero oírlas todas.»",
+    en:"For me? …Then battle my Sombra. If your words are true, I want to hear them all."}
+  ],()=>startBattle({kind:"silencio",name:"El Silencio y La Sombra",biome:"playa",
+    team:[newMon("murcielago",40),newMon("lechuza",41),newMon("sombra",44)]}));
 }
 function endingSequence(){
   S.flags.completed=true;S.balls+=10;S.potions+=3;
@@ -14060,8 +14708,8 @@ function endingSequence(){
     en:"You're not The Silence anymore. Your name is Susurro — Whisper. And this is your home too."},
    {name:"Susurro 🌙",es:"«Susurro… Me gusta. ¡Devuelvo todas las palabras! ¡Que hablen los pueblos!»",
     en:"Susurro… I like it. I return all the words! Let the towns speak!"},
-   {name:"🎉 La Granja",es:"¡Las palabras vuelven como pájaros! Colores, comida, animales, clima, flores, agua, viento… ¡todo el mundo habla y canta!",
-    en:"The words return like birds! Colors, food, animals, weather, flowers, water, wind… everyone talks and sings!"},
+   {name:"🎉 Isla del Corazón",es:"¡Las palabras vuelven como pájaros desde el corazón de la isla! Colores, comida, animales, clima, flores, agua, viento… ¡todo el mundo habla y canta!",
+    en:"The words return like birds from the island's heart! Colors, food, animals, weather, flowers, water, wind… everyone talks and sings!"},
    {name:"Roco",es:"«¡Lo hiciste, {nombre}! Saliste de casa, diste la vuelta al mundo… y volviste. El círculo se cerró.»",
     en:"You did it! You left home, went around the world… and came back. The circle is complete."},
    {name:"Profesora Loti 🩷",es:"«Y aprendiste español en el camino, {nombre}, palabra a palabra. ¡Estoy tan orgullosa!»",
@@ -14071,7 +14719,7 @@ function endingSequence(){
 function showCredits(){
   const caughtN=Object.keys(S.caught).length;
   const done=()=>{closePanel();updateHUD();
-    toast("🎉 ¡Fiesta en La Granja!","The words are home. ¡Felicidades!");};
+    toast("🎉 ¡Fiesta en La Granja!","The words are home. Swim back, hero — ¡felicidades!");};
   openPanel('<div class="credits">'
    +'<div class="big">🎉 ¡FIN! · THE END 🎉</div>'
    +"Pollito: ¡Atrápalos!<br>Una aventura de palabras<br>"
@@ -14235,6 +14883,16 @@ function init(){
       wall:decoList.filter(d=>d.kind==="maleza").length}),
     burnMalezaAt,malezaInteract,silvestreTalk,resetMaleza,
     plumaTalk,petraTalk,boulderInteract,teamKnows,ABILITIES,
+    borders:()=>({walls:BORDER_WALLS.map(w=>w.id),heart:HEART_ISLAND,
+      brisa:BRISA_POS,aurora:AURORA_POS,
+      nadar:!!S.flags.nadar,brillar:!!S.flags.brillar,
+      swimmer:swimMon()?swimMon().sp:null,shiner:shineMon()?shineMon().sp:null,
+      inWater:playerInWater(),dark:!!darkCave()}),
+    swimTo:(x,y)=>{if(enterSwim(Math.floor(x),Math.floor(y)))return "swimming";
+      S.px=x;S.py=y;followerPos=null;save();return "placed";},
+    brisa:()=>brisaTalk(),aurora:()=>auroraTalk(),borderObjective,
+    canStandSwim,lagoGateAt,enterSwim,exitSwim,playerInWater,swimMon,shineMon,
+    darkBlockedStep,bouldersMoved,caveById,
     vuelo:()=>({stage:qStage("vuelo"),volar:!!S.flags.volar,
       empujar:!!S.flags.empujar,rocas:!!S.qdata.rocasMovidas,
       pluma:PLUMA_POS,secret:SECRET_CAVE_POS,
