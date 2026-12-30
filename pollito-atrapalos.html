@@ -31,9 +31,18 @@ canvas.game{position:absolute;inset:0;width:100%;height:100%;display:block}
 #hud{position:absolute;top:0;left:0;right:0;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;z-index:20}
 #hudLeft{max-width:min(62vw,430px)}
 .pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,250,235,.94);border:3px solid #14524e;border-radius:999px;padding:4px 12px;font-family:Fredoka;font-weight:600;box-shadow:0 3px 0 rgba(20,82,78,.45);font-size:15px}
-#objective{margin-top:6px;background:rgba(11,59,58,.86);color:#fff7df;border-radius:14px;padding:7px 11px;font-size:13.5px;font-weight:800;line-height:1.3;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+/* the objective is a button: tap it (or press O) to tuck it away
+   into a small pill, tap the pill to bring the full text back */
+#objective{position:relative;display:block;width:100%;margin-top:6px;background:rgba(11,59,58,.86);color:#fff7df;border:none;border-radius:14px;padding:7px 26px 7px 11px;font-family:inherit;font-size:13.5px;font-weight:800;line-height:1.3;text-align:left;box-shadow:0 3px 10px rgba(0,0,0,.25);pointer-events:auto;cursor:pointer}
 #objective b{color:#ffd94d}
 #objective .en{display:block;font-weight:700;opacity:.82;font-size:12px}
+#objective .objChev{position:absolute;top:5px;right:9px;font-size:13px;opacity:.85}
+#objective.collapsed{display:inline-block;width:auto;border-radius:999px;padding:6px 26px 6px 13px;white-space:nowrap}
+#objective.collapsed .objChev{top:50%;transform:translateY(-50%)}
+/* a fresh objective arrived while tucked away: a gold dot on the pill */
+#objective.objNew::after{content:"";position:absolute;top:-4px;right:-2px;width:13px;height:13px;border-radius:50%;background:#ffb703;border:2.5px solid #14524e;animation:objPulse 1.2s ease-in-out infinite}
+@keyframes objPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+@media (prefers-reduced-motion:reduce){#objective.objNew::after{animation:none}}
 #hudBtns{display:flex;gap:6px;pointer-events:auto;flex-wrap:wrap;justify-content:flex-end}
 .hbtn{background:rgba(255,250,235,.95);border:3px solid #14524e;border-radius:14px;padding:5px 10px;font-family:Fredoka;font-weight:600;font-size:13px;color:#14524e;box-shadow:0 3px 0 rgba(20,82,78,.45);min-width:44px}
 .hbtn:active{transform:translateY(2px);box-shadow:none}
@@ -149,7 +158,8 @@ canvas.game{position:absolute;inset:0;width:100%;height:100%;display:block}
   /* still directly above it: centered (10px + (76-60)/2), 8px clear */
   #btnBike{width:60px;height:60px;right:18px;bottom:calc(98px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));font-size:11.5px}
   #btnBike small{font-size:9px}
-  #objective{font-size:12px;padding:5px 9px}
+  #objective{font-size:12px;padding:5px 24px 5px 9px}
+  #objective.collapsed{padding:5px 24px 5px 11px}
   #titleCanvas{width:min(300px,44vw)}
   #dialog{bottom:8px;padding:10px 14px}
   #dlgText{font-size:16px;min-height:42px}
@@ -327,7 +337,7 @@ window.__pollitoAtrapalosStartAd = function(done) {
     <div id="hudLeft">
       <span class="pill" id="townPill">🏡 La Granja</span>
       <div id="medalRow"></div>
-      <div id="objective"></div>
+      <button type="button" id="objective" aria-expanded="true" aria-label="Ocultar el objetivo · Hide the objective"></button>
     </div>
     <div id="hudBtns">
       <button class="hbtn" id="btnTeam">Equipo<br><small>Team</small></button>
@@ -1995,6 +2005,7 @@ function freshState(){return{
   medallas:[],visited:["granja"],seen:{pollito:1},caught:{pollito:1},
   flags:{expansion8:1},trainers:{},items:{},lastCentro:"granja",muted:false,started:false,
   dayNight:"auto",   /* "auto" = your real time · "day" · "night" (Pausa) */
+  objectiveCollapsed:false,   /* tap the 🎯 box to tuck it into a pill */
   quests:{},qdata:{},inside:null,hero:defaultHero()};}
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
 /* World v3 quadruples the island again (300x220 -> 600x440 tiles,
@@ -6183,11 +6194,19 @@ function paintBuilding(ctx,b,sx,sy,tp,t){
     ctx.fillStyle="rgba(20,50,40,.25)";
     ell(ctx,w/2,h+tp*0.12,w*0.58,tp*0.22);ctx.fill();
     const rockCols=["#6e5f5a","#7d6c66","#5e5049","#8a7a72"];
+    /* solid cliff behind the boulders, square at the bottom so the
+       rock face meets the ground at the door's base instead of the
+       bottom row of boulders floating above it */
+    ctx.fillStyle="#5e5049";
+    ctx.fillRect(-tp*0.3,-tp*0.6,w+tp*0.6,h+tp*0.6);
+    ell(ctx,w/2,-tp*0.6,w*0.58,tp*0.62);ctx.fill();
+    /* rows stretched so the bottom boulders land on the ground:
+       last center 2.40tp + radius 0.58tp ≈ h (3tp) */
     for(let row=0;row<4;row++)for(let i=0;i<5;i++){
       const bx=w*(0.08+i*0.21)+((row%2)?tp*0.18:-tp*0.06);
-      const by=-tp*0.72+row*tp*0.92;
+      const by=-tp*0.72+row*tp*1.04;
       ctx.fillStyle=rockCols[(i+row)%4];
-      ell(ctx,bx,by,tp*0.62,tp*0.52);ctx.fill();
+      ell(ctx,bx,by,tp*0.62,tp*0.58);ctx.fill();
       ctx.strokeStyle="rgba(40,30,28,.35)";ctx.lineWidth=2;ctx.stroke();
       ctx.fillStyle="rgba(255,255,255,.13)";
       ell(ctx,bx-tp*0.18,by-tp*0.18,tp*0.26,tp*0.15);ctx.fill();}
@@ -8537,6 +8556,7 @@ function currentObjective(){
   return{es:"🏆 ¡Registro completo! Fiesta en La Granja, maestro/a de palabras 🎉",
     en:"Registro complete! Fiesta at the farm, word master"};
 }
+let lastObjectiveEs=null,objectiveUnread=false;
 function updateHUD(){
   const t=interior?townById(interior.town):nearestTown(S.px,S.py);
   const near=interior||Math.hypot(t.x-S.px,t.y-S.py)<12;
@@ -8558,9 +8578,28 @@ function updateHUD(){
     :near?("🏡 "+t.name):"🛤️ El camino · The road")
     +"  "+dayPh.icon+" "+dayPh.time;
   $("medalRow").textContent=TOWNS.map(tw=>S.medallas.includes(tw.id)?"★":"☆").join(" ");
-  const o=currentObjective();
-  $("objective").innerHTML="🎯 "+o.es+'<span class="en">'+o.en+"</span>";
+  const o=currentObjective(),objEl=$("objective");
+  const collapsed=!!S.objectiveCollapsed;
+  /* a new objective while tucked away earns a gold dot on the pill
+     instead of springing the whole box back open */
+  if(lastObjectiveEs!==null&&o.es!==lastObjectiveEs&&collapsed)
+    objectiveUnread=true;
+  lastObjectiveEs=o.es;
+  if(!collapsed)objectiveUnread=false;
+  objEl.classList.toggle("collapsed",collapsed);
+  objEl.classList.toggle("objNew",collapsed&&objectiveUnread);
+  objEl.setAttribute("aria-expanded",collapsed?"false":"true");
+  objEl.setAttribute("aria-label",collapsed
+    ?"Mostrar el objetivo · Show the objective"
+    :"Ocultar el objetivo · Hide the objective");
+  objEl.innerHTML=collapsed
+    ?'🎯 Objetivo · Objective<span class="objChev">▾</span>'
+    :"🎯 "+o.es+'<span class="en">'+o.en+'</span><span class="objChev">▴</span>';
 }
+function toggleObjective(){if(!S)return;
+  S.objectiveCollapsed=!S.objectiveCollapsed;save();
+  sfx("blip");updateHUD();}
+$("objective").addEventListener("click",()=>{audioInit();toggleObjective();});
 let toastTimer=null;
 function toast(es,en){const el=$("toast");
   el.innerHTML=es+(en?"<small>"+en+"</small>":"");el.classList.add("show");
@@ -9553,6 +9592,7 @@ function showHelp(fromTitle){
    +"🧑‍🎨 Tu personaje es <b>tuyo</b>: pon tu nombre y cambia tu pelo, tu sombrero, tu piel y tu ropa en <b>Pausa</b> o en cualquier <b>Centro</b>.<br>"
    +"🕹️ <b>Arrastra</b> en la pantalla para moverte (joystick flotante: aparece bajo tu dedo) o usa las flechas / WASD. Suelta y Pollito se para.<br>"
    +"👆 Toca <b>fuera de un cuadro o menú</b> para cerrarlo.<br>"
+   +"🎯 El cuadro del <b>objetivo</b> se puede esconder: tócalo (o pulsa la tecla O) y se hace chiquito; tócalo otra vez para verlo. Si llega un objetivo nuevo mientras está escondido, un punto dorado te avisa. · Tap the 🎯 objective box to tuck it away; tap again to bring it back.<br>"
    +"💬 <b>Toca a una persona</b>, un letrero, una puerta, un objeto brillante, un árbol o el agua y Pollito caminará hasta ahí para hablar, entrar o decirte qué es <b>en español y en inglés</b>. Tocar el suelo vacío no hace nada. De cerca, mira algo y toca el botón de acción (o E): cambia según lo que miras — <b>¡Hablar!</b>, <b>¡Leer!</b>, <b>¡Entrar!</b>, <b>¡Recoger!</b> o <b>¡Mirar!</b><br>"
    +"🌿 En la <b>hierba alta</b> viven criaturas salvajes. ¡Camina por ella!<br>"
    +"🕐 La isla vive en <b>tu hora</b>: amanecer, día, atardecer y noche con luciérnagas. Los relojes de las casas marcan tu hora de verdad. ¿Prefieres otra luz? En <b>Pausa</b> puedes elegir <b>siempre de día</b> o <b>siempre de noche</b>.<br>"
@@ -14904,6 +14944,7 @@ window.addEventListener("keydown",e=>{
   if((e.key==="e"||e.key==="E"||e.key===" ")&&mode==="world"
      &&(!inputBlocked||fishingState))interact();
   if((e.key==="b"||e.key==="B")&&mode==="world"&&!inputBlocked)toggleBike();
+  if((e.key==="o"||e.key==="O")&&mode==="world"&&!inputBlocked)toggleObjective();
   if(e.key==="Escape"&&fishingState)
     endFishing("🎣 Guardas la caña.","You put the rod away.");
   else if(e.key==="Escape"&&mode==="world"&&!inputBlocked)showPause();
