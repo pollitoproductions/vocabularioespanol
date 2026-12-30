@@ -15051,36 +15051,66 @@ function drawBattleAmbient(ctx,W,H,biome){
     ctx.fillStyle=conf[0];ell(ctx,x,y,r,r);ctx.fill();ctx.globalAlpha=1;
   }
 }
+/* How far each wide sprite reaches from its draw origin, as a
+   fraction of size: [head side, tail side]. The art's head points
+   LEFT unflipped (tail trailing right), and profile species reach
+   much farther than the old flat 0.58 half-width assumed — a
+   capibara's muzzle alone reaches 0.65×size, which put the tip of
+   her face off the left edge of the screen. Species not listed
+   fit inside the 0.58 default on both sides. Values include
+   ART_SCALE plus a small pad for strokes. */
+const ART_HALF={salamandra:[.63,.75],delfin:[.74,.67],condor:[.74,.74],
+ ballena:[.70,.74],jabali:[.73,.62],dragon:[.73,.73],bagre:[.72,.58],
+ camello:[.72,.61],reno:[.71,.60],puma:[.70,.69],burro:[.70,.59],
+ coyote:[.69,.69],gorila:[.69,.69],caballo:[.67,.67],tortugon:[.67,.59],
+ capibara:[.67,.52],osoPolar:[.66,.66],gaviota:[.66,.59],gallo:[.65,.65],
+ panda:[.58,.65],tiburon:[.62,.65],pato:[.63,.55],leon:[.43,.63],
+ iguana:[.62,.63],sapo:[.63,.63],cangrejo:[.63,.63],oso:[.62,.62],
+ escorpion:[.62,.62],armadillo:[.62,.62],ajoloton:[.62,.62],
+ lagarto:[.61,.62],tucan:[.61,.55],trucha:[.47,.60],lobo:[.50,.60]};
 /* One layout for the whole battle scene, every size. The trainer
    is NOT part of it: you appear only for the intro throw, then
    walk off-screen, so your criatura owns the lower-left platform
-   outright. Each criatura is centered on its own platform and the
-   whole sprite (half-width ≈ 0.58×size, tails included) is kept
-   clear of its stats card — the player card bottom-right, the
-   enemy card top-left, both min(230px,46%) wide in the CSS — in
-   portrait and landscape alike, shrinking a touch only when a
-   narrow scene leaves no other way. Feet sit on the platforms:
-   platform centers are H*0.87 (yours) and H*0.52 (theirs). */
+   outright. The two criaturas face EACH OTHER: yours is flipped
+   so its head points right toward the opponent, the opponent is
+   unflipped so its head points left toward yours (the art's head
+   points left unflipped — see ART_HALF). Each whole sprite, nose
+   to tail, is kept on-screen and clear of its stats card — the
+   player card bottom-right, the enemy card top-left, both
+   min(230px,46%) wide in the CSS — in portrait and landscape
+   alike, shrinking a touch only when a narrow scene leaves no
+   other way. Feet sit on the platforms: platform centers are
+   H*0.87 (yours) and H*0.52 (theirs), centered under the visible
+   animal, whose origin sits off-center for profile species. */
 function battleLayout(W,H){
   const u=Math.min(W,H);
   const cardW=Math.min(230,W*0.46);
+  const pHalf=ART_HALF[B&&S&&S.team[B.activeIdx]?S.team[B.activeIdx].sp:""]||[.58,.58];
+  const eHalf=ART_HALF[B&&B.enemy?B.enemy.sp:""]||[.58,.58];
+  /* yours, flipped: tail reaches left, head reaches right */
   let pSize=clamp(u*0.44,112,252);
   const pCardLeft=W-10-cardW;
-  let pcx=Math.min(W*0.30,pCardLeft-8-pSize*0.58);
-  pcx=Math.max(pcx,pSize*0.58+6);
-  if(pcx+pSize*0.58>pCardLeft-8){
-    pSize=Math.max(92,(pCardLeft-14)/1.16);pcx=pSize*0.58+6;}
+  let pcx=Math.min(W*0.30,pCardLeft-8-pSize*pHalf[0]);
+  pcx=Math.max(pcx,pSize*pHalf[1]+6);
+  if(pcx+pSize*pHalf[0]>pCardLeft-8){
+    pSize=Math.max(92,(pCardLeft-14)/(pHalf[0]+pHalf[1]));
+    pcx=pSize*pHalf[1]+6;}
+  /* opponent, unflipped: head reaches left, tail reaches right */
   let eSize=clamp(u*0.38,100,224);
   const eCardRight=10+cardW;
-  let ecx=Math.max(W*0.70,eCardRight+8+eSize*0.58);
-  if(ecx+eSize*0.58>W-6){
-    eSize=Math.max(88,(W-eCardRight-20)/1.16);
-    ecx=eCardRight+8+eSize*0.58;}
+  let ecx=Math.max(W*0.70,eCardRight+8+eSize*eHalf[0]);
+  if(ecx+eSize*eHalf[1]>W-6){
+    eSize=Math.max(88,(W-eCardRight-20)/(eHalf[0]+eHalf[1]));
+    ecx=eCardRight+8+eSize*eHalf[0];}
   const htp=clamp(u*0.26,64,140);
   return{pSize:pSize,eSize:eSize,htp:htp,
     hx:clamp(W*0.16,htp*0.55,W*0.22),hy:H*0.87-htp*0.42,
     pcx:pcx,pcy:H*0.87-pSize*0.48,
-    ecx:ecx,ecy:H*0.52-eSize*0.48};
+    ecx:ecx,ecy:H*0.52-eSize*0.48,
+    pPlatX:pcx+(pHalf[0]-pHalf[1])/2*pSize,
+    pPlatRx:Math.max(.62,(pHalf[0]+pHalf[1])/2+.03)*pSize,
+    ePlatX:ecx+(eHalf[1]-eHalf[0])/2*eSize,
+    ePlatRx:Math.max(.62,(eHalf[0]+eHalf[1])/2+.03)*eSize};
 }
 function drawBattleScenery(ctx,W,H,biome,L){
   const bg=BIOME_BG[biome]||BIOME_BG.granja,A=BIOME_ART[biome]||BIOME_ART.granja;
@@ -15296,10 +15326,10 @@ function drawBattleScenery(ctx,W,H,biome,L){
   drawBattleAmbient(ctx,W,H,biome);
   /* ---- the two platforms: far one smaller and higher = depth,
      each centered under its criatura (battleLayout) ---- */
-  drawBattlePlatform(ctx,L?L.ecx:W*0.72,H*0.52,
-    L?L.eSize*0.62:W*0.2,clamp(H*0.05,15,30),biome);
-  drawBattlePlatform(ctx,L?L.pcx:W*0.28,H*0.87,
-    L?L.pSize*0.62:W*0.25,clamp(H*0.055,17,34),biome);
+  drawBattlePlatform(ctx,L?L.ePlatX:W*0.72,H*0.52,
+    L?L.ePlatRx:W*0.2,clamp(H*0.05,15,30),biome);
+  drawBattlePlatform(ctx,L?L.pPlatX:W*0.28,H*0.87,
+    L?L.pPlatRx:W*0.25,clamp(H*0.055,17,34),biome);
 }
 /* foreground fringe over your criatura's feet, on the unfiltered
    overlay — gray while the pueblo is gray, like everything else
@@ -15388,7 +15418,9 @@ function drawBattle(){
      animal always keeps its color, medalla or no medalla. */
   fctx.setTransform(DPR,0,0,DPR,0,0);fctx.clearRect(0,0,W,H);
   /* enemy: entrance slide, lunge/knockback offsets, hit shake and
-     flash, faint sink-and-fade, catch shrink into the ball */
+     flash, faint sink-and-fade, catch shrink into the ball.
+     Unflipped, so its head points left, toward your criatura —
+     it bounds in from the right already facing the battle. */
   if(B.catchShrink<1){
     fctx.save();
     if(B.eFlash)fctx.filter="brightness(2.2)";
@@ -15396,7 +15428,7 @@ function drawBattle(){
     drawCreature(fctx,B.enemy.sp,
       L.ecx+B.eOff+eShakeX+(1-eIn)*W*0.34,
       L.ecy+B.eLift+B.eDrop*H*0.055-Math.sin(eIn*Math.PI)*H*0.03,
-      eSize,{t:gameT,flip:true,phase:2,
+      eSize,{t:gameT,phase:2,
         scale:(1-B.eDrop*0.16)*(1-B.catchShrink),
         rot:B.eDrop*0.16});
     fctx.restore();
@@ -15435,9 +15467,10 @@ function drawBattle(){
         clamp(Math.min(W,H)*0.038,13,24),bt*9);
     }
   }
-  /* player creature (back-ish, bigger), centered on its platform:
-     pops out of the intro ball, then the usual animation
-     vocabulary, plus the flee dash off the left edge */
+  /* player creature (bigger), centered on its platform: flipped
+     so its head points right, toward the opponent — pops out of
+     the intro ball, then the usual animation vocabulary. Fleeing
+     turns it back around to dash off the left edge head-first. */
   if(pPopScale>0){
     fctx.save();
     if(B.pFlash)fctx.filter="brightness(2.2)";
@@ -15446,7 +15479,8 @@ function drawBattle(){
       L.pcx+B.pOff+pShakeX-B.pFlee*W*0.55,
       L.pcy+B.pLift+B.pDrop*H*0.055
         -Math.abs(Math.sin(B.pFlee*Math.PI*3))*H*0.02*B.pFlee,
-      pSize,{t:gameT,scale:(1-B.pDrop*0.16)*pPopScale,rot:-B.pDrop*0.16});
+      pSize,{t:gameT,flip:!B.pFlee,
+        scale:(1-B.pDrop*0.16)*pPopScale,rot:-B.pDrop*0.16});
     fctx.restore();
   }
   drawBattleFringe(fctx,W,H,B.biome);
