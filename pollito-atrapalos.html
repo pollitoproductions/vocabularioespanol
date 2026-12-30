@@ -189,6 +189,31 @@ canvas.game{position:absolute;inset:0;width:100%;height:100%;display:block}
 }
 .shopRow{display:flex;justify-content:space-between;align-items:center;background:#fff;border:3px solid #d8e8dd;border-radius:16px;padding:10px 14px;margin:8px 0;font-weight:900}
 .statLine{font-weight:900;color:#14524e;background:#eef7f0;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:14px}
+/* ---------- pause menu grid, mochila, encantos directions ---------- */
+.menuGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.menuGrid .bigbtn{margin:0;padding:11px 6px;font-size:16px;line-height:1.2}
+.menuGrid .wide{grid-column:1/-1}
+.bagSec{font-family:Fredoka;font-weight:700;color:#14524e;font-size:17px;margin:14px 0 2px}
+.bagSec span{color:#e76f51;font-size:13px}
+.bagItem{display:flex;gap:8px;align-items:center;background:#fff;border:3px solid #d8e8dd;border-radius:18px;padding:9px 12px;margin:8px 0}
+.bagItem .ic{font-size:26px;flex:none;width:34px;text-align:center}
+.bagItem .nm{font-family:Fredoka;font-weight:700;font-size:15.5px;color:#14524e;line-height:1.15}
+.bagItem .ds{font-size:12px;font-weight:800;color:#7a9691;line-height:1.35}
+.bagCount{background:#ffe98a;border:2px solid #14524e;border-radius:99px;padding:0 8px;font-size:13px;vertical-align:2px;white-space:nowrap}
+.bagItem .mini{flex:none;padding:8px 10px;font-size:13.5px}
+.bagItem.dim{opacity:.72}
+.bagMsg{background:#e6f7e9;border:3px solid #2ea84f;border-radius:16px;padding:10px 14px;font-weight:900;color:#14524e;margin:10px 0;line-height:1.4}
+.bagMsg .rowbtns{margin-top:8px}
+.bagMsg .rowbtns .bigbtn{margin:0;padding:9px 6px;font-size:15.5px}
+details.acc{background:#fff;border:3px solid #d8e8dd;border-radius:18px;margin:8px 0;overflow:hidden}
+details.acc summary{list-style:none;cursor:pointer;padding:12px 14px;font-family:Fredoka;font-weight:700;font-size:16.5px;color:#14524e;display:flex;gap:9px;align-items:center;min-height:48px}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary .chev{margin-left:auto;color:#e76f51;font-size:15px;transition:transform .2s}
+details.acc[open] summary .chev{transform:rotate(180deg)}
+details.acc .accBody{padding:0 14px 13px;font-weight:800;color:#5b7a76;font-size:14px;line-height:1.5}
+details.acc.locked{opacity:.78}
+details.acc.locked summary{color:#7a9691}
+@media (prefers-reduced-motion:reduce){details.acc summary .chev{transition:none}}
 /* ---------- character creator ---------- */
 .crLayout{display:flex;gap:16px;align-items:flex-start}
 .crPreview{flex:none;text-align:center;position:sticky;top:0}
@@ -2002,6 +2027,7 @@ function freshState(){return{
   worldV:3,
   px:TOWNS[0].x+0.5,py:TOWNS[0].y+3.5,dir:"down",
   team:[newMon("pollito",6)],box:[],balls:12,potions:3,semillas:60,
+  bag:{sopa:0,miel:0,campanita:1},campanitaSteps:0,
   medallas:[],visited:["granja"],seen:{pollito:1},caught:{pollito:1},
   flags:{expansion8:1},trainers:{},items:{},lastCentro:"granja",muted:false,started:false,
   dayNight:"auto",   /* "auto" = your real time · "day" · "night" (Pausa) */
@@ -2083,6 +2109,11 @@ function loadSave(){try{let raw=localStorage.getItem(SAVE_KEY);
      beaten, so nobody is sent backwards. The pueblo in progress
      asks for its story first — that is the new road to the leader. */
   d.quests=d.quests||{};d.qdata=d.qdata||{};d.hero=normalizeHero(d.hero);
+  /* mochila extras (sopa, miel, campanita): old saves start empty */
+  d.bag=Object.assign({sopa:0,miel:0,campanita:0},d.bag||{});
+  ["sopa","miel","campanita"].forEach(k=>{
+    d.bag[k]=Math.max(0,Math.floor(+d.bag[k]||0));});
+  d.campanitaSteps=Math.max(0,Math.floor(+d.campanitaSteps||0));
   (d.medallas||[]).forEach(id=>{d.quests[id]=9;
     for(let i=0;i<3;i++)d.trainers["gym-"+id+"-"+i]=1;});
   if(d.inside&&(!d.inside.kind||typeof d.px!=="number"))d.inside=null;
@@ -8577,7 +8608,8 @@ function updateHUD(){
         +(interior.kind==="cueva"?"":" · "+t.name))
     :near?("🏡 "+t.name):"🛤️ El camino · The road")
     +"  "+dayPh.icon+" "+dayPh.time;
-  $("medalRow").textContent=TOWNS.map(tw=>S.medallas.includes(tw.id)?"★":"☆").join(" ");
+  $("medalRow").textContent=TOWNS.map(tw=>S.medallas.includes(tw.id)?"★":"☆").join(" ")
+    +(campanitaOn()?"  🔔 "+S.campanitaSteps:"");
   const o=currentObjective(),objEl=$("objective");
   const collapsed=!!S.objectiveCollapsed;
   /* a new objective while tucked away earns a gold dot on the pill
@@ -8672,15 +8704,16 @@ function monCard(m,i,extraBtn){
 function fillArt(container,mons){container.querySelectorAll(".artSlot").forEach((el,i)=>{
   if(mons[i])el.appendChild(creatureCanvas(mons[i].sp,74));});}
 function statLine(){return '<div class="statLine">🌽 Bolas de maíz: '+S.balls
-  +" &nbsp;·&nbsp; 🧃 Jugos: "+S.potions+" &nbsp;·&nbsp; ✨ Semillas: "+S.semillas
+  +" &nbsp;·&nbsp; 🧃 Jugos: "+S.potions
+  +(bagN("sopa")?" &nbsp;·&nbsp; 🍲 Sopa: "+bagN("sopa"):"")
+  +(bagN("miel")?" &nbsp;·&nbsp; 🍯 Miel: "+bagN("miel"):"")
+  +(bagN("campanita")?" &nbsp;·&nbsp; 🔔 Campanitas: "+bagN("campanita"):"")
+  +" &nbsp;·&nbsp; ✨ Semillas: "+S.semillas
   +" &nbsp;·&nbsp; ★ Medallas: "+S.medallas.length+" / "+TOWNS.length
   +" &nbsp;·&nbsp; 📖 Registro: "+registroCount()+" / "+REGISTRO_ORDER.length
-  +(S.flags.bicicleta?" &nbsp;·&nbsp; 🚲 Bicicleta":"")
-  +(S.flags.cana?" &nbsp;·&nbsp; 🎣 Caña · peces: "+(S.qdata.peces||0):"")
-  +(hasConcha()?" &nbsp;·&nbsp; 🐚 Concha Cantante":"")
   +"</div>";}
-function showTeam(){
-  let html='<button class="closeX" onclick="closePanel()">✕</button>'
+function showTeam(back){
+  let html='<button class="closeX" onclick="'+(back?"showPause()":"closePanel()")+'">✕</button>'
    +'<h2>'+(heroName()?"Equipo de "+escHtml(heroName()):"Tu equipo")
    +' <span class="en">· Your team</span></h2>'
    +'<div class="sub">La primera criatura lucha primero. Toca «Al frente» para cambiar el orden.<br>The first creature battles first.</div>'
@@ -8692,14 +8725,17 @@ function showTeam(){
     +'<button class="mini" data-hear="'+m.sp+'">🔊 Oír</button></div>');});
   if(S.box.length)html+='<div class="sub" style="margin-top:10px">En La Granja esperan '+S.box.length
     +' criaturas más. Cámbialas en cualquier Centro ✚.<br>'+S.box.length+' more wait at the farm — swap at any Centro.</div>';
-  html+='<button class="bigbtn" onclick="closePanel()">¡A explorar! · Keep exploring</button>';
+  html+='<div class="menuGrid"><button class="bigbtn alt" id="teamBag">🎒 Mochila · Bag</button>'
+   +'<button class="bigbtn" onclick="'+(back?"showPause()":"closePanel()")+'">'
+   +(back?"← Volver a Pausa · Back":"¡A explorar! · Keep exploring")+'</button></div>';
   openPanel(html);fillArt($("panelBox"),S.team);
   $("panelBox").querySelectorAll("[data-lead]").forEach(b=>b.onclick=()=>{
-    const i=+b.dataset.lead;const[m]=S.team.splice(i,1);S.team.unshift(m);save();sfx("good");showTeam();});
+    const i=+b.dataset.lead;const[m]=S.team.splice(i,1);S.team.unshift(m);save();sfx("good");showTeam(back);});
   $("panelBox").querySelectorAll("[data-juice]").forEach(b=>b.onclick=()=>{
     const m=S.team[+b.dataset.juice];S.potions--;m.hp=Math.min(maxHp(m),m.hp+Math.ceil(maxHp(m)*0.55));
-    save();sfx("heal");showTeam();});
+    save();sfx("heal");showTeam(back);});
   $("panelBox").querySelectorAll("[data-hear]").forEach(b=>b.onclick=()=>speak(SP[b.dataset.hear].name));
+  $("teamBag").onclick=()=>showMochila(back?"pause":"team");
 }
 /* where each criatura lives: wild pools, transformations inherit,
    Pollito's line and El Silencio belong to La Granja */
@@ -8725,12 +8761,12 @@ function habitatsOf(id){
     return list;}
   for(const k in SP)if(SP[k].evo===id||SP[k].altEvo===id)return habitatsOf(k);
   return[TOWNS[0]];}
-function showRegistro(filter){
+function showRegistro(filter,back){
   filter=filter||"todos";
   const caughtN=Object.keys(S.caught).length,seenN=Object.keys(S.seen).length;
   const ids=REGISTRO_ORDER.filter(id=>filter==="todos"
     ||habitatsOf(id).some(tw=>tw.id===filter));
-  let html='<button class="closeX" onclick="closePanel()">✕</button>'
+  let html='<button class="closeX" onclick="'+(back?"showPause()":"closePanel()")+'">✕</button>'
    +'<h2>El Registro <span class="en">· Creatures</span></h2>'
    +'<div class="sub">Has atrapado <b>'+caughtN+"</b> de "+REGISTRO_ORDER.length+" criaturas · Vistas: "+seenN
    +(caughtN>=REGISTRO_ORDER.length
@@ -8753,16 +8789,16 @@ function showRegistro(filter){
      +'<div class="no">N.º '+(REGISTRO_ORDER.indexOf(id)+1)+(caught?" 🌽":seen?" 👀":"")+'</div><span class="artSlot"></span>'
      +'<div class="nm">'+(seen?sp.name:"¿ ? ?")+'</div>'
      +'<div class="gl">'+(seen?sp.gloss:"sin descubrir")+"</div></button>";});
-  html+="</div>";
+  html+="</div>"+(back?'<button class="bigbtn alt" onclick="showPause()">← Volver a Pausa · Back</button>':"");
   openPanel(html);
   $("panelBox").querySelectorAll("[data-registrofilter]").forEach(b=>
-    b.onclick=()=>showRegistro(b.dataset.registrofilter));
+    b.onclick=()=>showRegistro(b.dataset.registrofilter,back));
   $("panelBox").querySelectorAll(".registroCell").forEach((cell,i)=>{
     const id=ids[i];
     cell.querySelector(".artSlot").appendChild(creatureCanvas(id,72,!S.seen[id]));
-    cell.onclick=()=>showRegistroDetail(id,filter);});
+    cell.onclick=()=>showRegistroDetail(id,filter,back);});
 }
-function showRegistroDetail(id,filter){
+function showRegistroDetail(id,filter,back){
   const sp=SP[id],seen=S.seen[id];
   let html='<button class="closeX" onclick="closePanel()">✕</button>';
   if(!seen){html+="<h2>¿ ? ?</h2><div class=\"sub\">"+(FISH_ONLY[id]
@@ -8773,7 +8809,7 @@ function showRegistroDetail(id,filter){
        +". ¡Busca en la hierba alta y en el agua!<br>You haven't seen this one yet. It lives near "
        +habitatsOf(id).map(tw=>tw.en).join(" · ")+" — search the tall grass and the water!")+"</div>"
     +'<div style="text-align:center" id="registroArt"></div>'
-    +'<button class="bigbtn alt" onclick="showRegistro(\''+(filter||"todos")+'\')">← Volver · Back</button>';
+    +'<button class="bigbtn alt" onclick="showRegistro(\''+(filter||"todos")+'\','+(back?"true":"false")+')">← Volver · Back</button>';
     openPanel(html);$("registroArt").appendChild(creatureCanvas(id,170,true));return;}
   html+="<h2>"+sp.name+' <span class="en">'+sp.gloss+"</span></h2>"
    +'<div class="sub">Se dice: <b>'+sp.pron+"</b> &nbsp; "+typeBadge(sp.type)
@@ -8796,11 +8832,11 @@ function showRegistroDetail(id,filter){
      ?'<p style="font-weight:800;text-align:center;color:#c9184a">🏝️ También vive en la <b>Isla Reserva</b>, al norte de Pueblo Playa: nada con nadar y cálmala con palabras y maíz.<br>Also lives on la Isla Reserva, north of Beach Town: swim out with nadar and calm it with words and maíz.</p>'
      :"")
    +'<button class="bigbtn" id="registroHear">🔊 Oír el nombre · Hear it</button>'
-   +'<button class="bigbtn alt" onclick="showRegistro(\''+(filter||"todos")+'\')">← Volver · Back</button>';
+   +'<button class="bigbtn alt" onclick="showRegistro(\''+(filter||"todos")+'\','+(back?"true":"false")+')">← Volver · Back</button>';
   openPanel(html);$("registroArt").appendChild(creatureCanvas(id,180));
   $("registroHear").onclick=()=>speak(sp.name+". "+sp.desc);
 }
-function showMap(){
+function showMap(back){
   /* Illustrated world map: painted island, biome terrain, winding
      paths, landmarks and criatura cameos. Static scenery is painted
      once to an offscreen canvas; a light rAF layer adds clouds,
@@ -8810,7 +8846,7 @@ function showMap(){
   const nearest=interior?townById(interior.town):nearestTown(S.px,S.py);
   const currentId=interior?interior.town
     :Math.hypot(nearest.x-S.px,nearest.y-S.py)<10?nearest.id:null;
-  let html='<button class="closeX" onclick="closePanel()">✕</button>'
+  let html='<button class="closeX" onclick="'+(back?"showPause()":"closePanel()")+'">✕</button>'
    +'<div class="mapHead"><h2>El mapa <span class="en">· The map</span></h2>'
    +'<div class="sub">Ocho pueblos en un círculo. Sal de casa… y vuelve a casa.'
    +'<br>Eight towns in a circle. Leave home… and come back home.</div></div>'
@@ -8842,7 +8878,8 @@ function showMap(){
     html+='<button class="mini" data-travel="'+t.id+'"'+(ok?"":" disabled")+">"
       +(t.id===currentId?"📍 ":won?"★ ":ok?"☆ ":"🔒 ")
       +t.name.replace(" de Pollito","")+"</button>";});
-  html+='</div><button class="bigbtn" onclick="closePanel()">Cerrar · Close</button></div></div>';
+  html+='</div><button class="bigbtn" onclick="'+(back?"showPause()":"closePanel()")+'">'
+   +(back?"← Volver a Pausa · Back":"Cerrar · Close")+'</button></div></div>';
   openPanel(html);
 
   const c=$("mapCanvas"),ctx=c.getContext("2d");
@@ -9585,8 +9622,9 @@ function showCreator(opts){
     requestAnimationFrame(preview);})();
   if(isNew&&!draft.name)setTimeout(()=>{try{nameIn.focus({preventScroll:true})}catch(e){}},350);
 }
-function showHelp(fromTitle){
-  openPanel('<button class="closeX" onclick="'+(fromTitle?"closePanelToTitle()":"closePanel()")+'">✕</button>'
+function showHelp(fromTitle,backPause){
+  const helpClose=fromTitle?"closePanelToTitle()":backPause?"showPause()":"closePanel()";
+  openPanel('<button class="closeX" onclick="'+helpClose+'">✕</button>'
    +'<h2>¿Cómo se juega? <span class="en">· How to play</span></h2>'
    +'<div style="font-weight:800;line-height:1.65;font-size:15.5px">'
    +"🧑‍🎨 Tu personaje es <b>tuyo</b>: pon tu nombre y cambia tu pelo, tu sombrero, tu piel y tu ropa en <b>Pausa</b> o en cualquier <b>Centro</b>.<br>"
@@ -9602,6 +9640,7 @@ function showHelp(fromTitle){
    +"⭐ Ataque débil (★) = pregunta fácil, con <b>cognados</b>. Ataque fuerte (★★★★) = pregunta difícil. ¡Tú eliges el riesgo! Hay <b>más de 1,000 preguntas distintas</b> entre los cuatro niveles.<br>"
    +"🌽 Para <b>atrapar</b>, responde la pregunta y lanza una bola de maíz. Debilita primero a la criatura.<br>"
    +"✚ Cura a tu equipo gratis en el <b>Centro</b> de cada pueblo. <b>Camina hacia una puerta</b> para entrar — y camina hacia el tapete para salir. Las casas también se pueden visitar, y a veces alguien dentro sabe el secreto del pueblo.<br>"
+   +"🎒 En <b>Pausa</b> está tu <b>mochila</b>: da <b>jugo de mango</b> 🧃 o <b>sopa de la abuela</b> 🍲 a una criatura herida, despierta a una desmayada con <b>miel dorada</b> 🍯, o toca la <b>campanita tranquila</b> 🔔 para caminar en paz. Todo se compra en el Centro ✚ con semillas. Los <b>encantos</b> también viven en Pausa, como direcciones que se abren con un toque.<br>"
    +"❗ Cada pueblo tiene un <b>problema</b>: huevos perdidos, un mono ladrón, campanas calladas… Ayuda a su gente (busca el <b>!</b>), explora todo su <b>territorio</b> — a veces la pista está dentro de una <b>casa</b> — y el <b>guardián</b> volverá a su <b>gimnasio</b> para recibirte. Dentro te esperan <b>entrenadores</b> antes del guardián.<br>"
    +"🏚️ En los senderos hay <b>cabañas escondidas</b>. Su gente guarda criaturas grandes que no viven en ningún otro lugar. Ayúdalos y se unirán a ti.<br>"
    +"🔥 Entre Pueblo Desierto y Pueblo Selva, la <b>maleza seca</b> cierra el camino. <b>Don Silvestre</b> acampa junto al camino: ayúdalo con su burro Cenizo y su zorro Chispa, y Chispa te enseñará <b>quemar</b>. Con una criatura que sepa quemar en el equipo, mira la maleza seca y toca <b>¡Quemar!</b> para abrir un camino — y después <b>apaga las brasas</b>.<br>"
@@ -9616,51 +9655,231 @@ function showHelp(fromTitle){
    +"📖 <b>Completa el Registro</b>: atrapa las <b>"+REGISTRO_ORDER.length+" criaturas</b> — hierba, agua, cabañas, evolución y caña de pescar. Abuela Rosa tiene un premio tejido para ti. 🧶<br><br>"
    +'<span style="color:#5b7a76">Your character is yours: set your name and change your hair, skin and clothes in Pause or at any Centro. Drag anywhere to move (the floating joystick appears under your thumb), or use arrows/WASD. Tap a person, sign, door, sparkling item, tree, or the water and Pollito walks over to talk, enter, or tell you what it is in Spanish and English — tapping empty ground does nothing. Up close, face something and press the action button (or E): it changes with what you face — Talk, Read, Enter, Pick up, or Look. Tall grass hides wild criaturas. The island keeps your local time: dawn, day, dusk, and firefly night, and house clocks show your real time — or pick always day or always night in Pause. The island is huge and closed in by hedges, rocks, and rivers: look for passes marked with flowers, cross rivers by bridges or fords, and long zigzag tunnels under the mountains hide crystals and dark criaturas. The sierra blocks the road to Desert Town — the Lake Tunnel is the only way through, and Bruno the miner guards its middle. Every road has a pretty sendero and hidden clearings, and Lago Central sits in the island\'s heart — explore! '
    +"Tap outside any text box or menu to close it. Your battle moves are Spanish words — answer right for a super attack, with over 1,000 different questions across four difficulty levels. Answer to throw a maíz ball and catch. "
-   +"Challengers with a ! challenge you when you come close — be ready before you pass them! Heal free at each Centro — walk into the door to enter, walk over the mat to leave. Houses are visitable too, and sometimes someone inside knows the town's secret. Every town has a problem: lost eggs, a thief monkey, silent bells… Help its people (look for the !), explore its whole territory — sometimes the clue is inside a house — and the medal house opens; inside, challengers guard the guardian. Hidden huts on the paths keep big criaturas found nowhere else — help the hut folk and they join you. Between Desert Town and Jungle Town, dry brush closes the road: Don Silvestre camps beside it — help him with his donkey Cenizo and his fox Chispa, and Chispa will teach you quemar, to burn. With a criatura who knows quemar on your team, face the dry brush and tap Burn! to open a path — then douse the embers. Criaturas learn five encantos for exploring: quemar, volar (to fly), empujar (to push), nadar (to swim), and brillar (to shine). Each has a teacher who stays in the world: Don Silvestre (quemar), Doña Pluma by the Snow Tunnel (volar, taught to your Gallito first), Doña Petra in the secret cave near La Granja (empujar, for many strong criaturas), Capitana Brisa in Beach Town (nadar, after the Wave Medal — face water and tap Swim), and Doña Aurora in the Garden (brillar, after the Flower Medal, for the lightless tunnels). No border is crossed by strolling: every town is closed by rock, brush, or water, and the one passage is a tunnel or an encanto with a challenger inside. If your roster changes, return to the teacher and enchant another criatura. Between Jungle Town and Snow Town the cordillera closes the road and huge boulders block the tunnel: fly home, ask Abuela Rosa, and learn strength. Win 8 medals to restore the words El Silencio stole. A town without its medal is black-and-white with muffled music — but its people, the criaturas and sparkling items keep their color. Win the medal and all the color and music return. The Silence's mist blocks roads to towns too far ahead, so follow the circle. In the center of Lago Central sits the heart-shaped Isla del Corazón: the Silence's currents push swimmers back until all eight medals are won — then swim to the island's heart, where La Sombra waits… and then come home. "
+   +"Challengers with a ! challenge you when you come close — be ready before you pass them! Heal free at each Centro — walk into the door to enter, walk over the mat to leave. Your backpack lives in Pause: give mango juice or Grandma\u2019s soup to a hurt criatura, wake a fainted one with golden honey, or ring the calm little bell to walk in peace — all bought at the Centro with seeds. Encanto directions live in Pause too, as rows you tap open. Houses are visitable too, and sometimes someone inside knows the town's secret. Every town has a problem: lost eggs, a thief monkey, silent bells… Help its people (look for the !), explore its whole territory — sometimes the clue is inside a house — and the medal house opens; inside, challengers guard the guardian. Hidden huts on the paths keep big criaturas found nowhere else — help the hut folk and they join you. Between Desert Town and Jungle Town, dry brush closes the road: Don Silvestre camps beside it — help him with his donkey Cenizo and his fox Chispa, and Chispa will teach you quemar, to burn. With a criatura who knows quemar on your team, face the dry brush and tap Burn! to open a path — then douse the embers. Criaturas learn five encantos for exploring: quemar, volar (to fly), empujar (to push), nadar (to swim), and brillar (to shine). Each has a teacher who stays in the world: Don Silvestre (quemar), Doña Pluma by the Snow Tunnel (volar, taught to your Gallito first), Doña Petra in the secret cave near La Granja (empujar, for many strong criaturas), Capitana Brisa in Beach Town (nadar, after the Wave Medal — face water and tap Swim), and Doña Aurora in the Garden (brillar, after the Flower Medal, for the lightless tunnels). No border is crossed by strolling: every town is closed by rock, brush, or water, and the one passage is a tunnel or an encanto with a challenger inside. If your roster changes, return to the teacher and enchant another criatura. Between Jungle Town and Snow Town the cordillera closes the road and huge boulders block the tunnel: fly home, ask Abuela Rosa, and learn strength. Win 8 medals to restore the words El Silencio stole. A town without its medal is black-and-white with muffled music — but its people, the criaturas and sparkling items keep their color. Win the medal and all the color and music return. The Silence's mist blocks roads to towns too far ahead, so follow the circle. In the center of Lago Central sits the heart-shaped Isla del Corazón: the Silence's currents push swimmers back until all eight medals are won — then swim to the island's heart, where La Sombra waits… and then come home. "
    +"North of Beach Town, out at sea, sits la Isla Reserva: swim there with nadar. No battles inside — rare criaturas roam in the open and are calmed with words and maíz, or a stone tossed nearby so they hop closer. Each visit you have 60 steps and 10 maíz balls from Coral the keeper. Befriend three criaturas and the north shrine gives you the Singing Shell: fish bite sooner and rare fish bite more, wild criaturas meet you calmly, and maíz balls tuck surer. Beto the fisherman, on Lago Central's south shore, gives you a fishing rod: face water, tap Fish!, wait for the !, then Reel in! fast. New fish only bite on the rod: trout in cold water, catfish in the jungle pool, pufferfish in the sea at Pueblo Playa. In Pueblo Selva, Don Pedal's bicycle shop: help him find his lost chain and the red bicycle is yours — 🚲 button or B to ride. Your rival Roco waits on the shore when you push off for the heart island: one last battle before the swim. And complete the Registro: catch all "+REGISTRO_ORDER.length+" criaturas — grass, water, huts, transformation, and rod. Abuela Rosa has a knitted prize for you.</span></div>"
-   +'<button class="bigbtn" onclick="'+(fromTitle?"closePanelToTitle()":"closePanel()")+'">¡Entendido! · Got it!</button>',
-   fromTitle?closePanelToTitle:null);
+   +'<button class="bigbtn" onclick="'+helpClose+'">¡Entendido! · Got it!</button>',
+   fromTitle?closePanelToTitle:backPause?showPause:null);
 }
 function closePanelToTitle(){$("overlay").classList.add("hidden");inputBlocked=false;
   panelDismiss=null;}
+/* ---------------- La mochila + encantos directions ----------------
+   Pausa stays a clean button menu: the long encanto explanations
+   live behind ✨ Encantos as tap-to-open direction rows, and the
+   bag is its own screen where items work outside battle too —
+   jugo and sopa heal, miel dorada wakes the fainted, and the
+   campanita tranquila calms wild encounters for 120 pasos.
+   Counts: jugos keep their old home (S.potions); the new items
+   live in S.bag so old saves simply start with none. */
+const BAG_ITEMS={
+ jugo:{icon:"🧃",es:"Jugo de mango",en:"Mango juice",target:"hurt",
+   ds:"Cura más de la mitad de los PS.<br>Heals over half HP."},
+ sopa:{icon:"🍲",es:"Sopa de la abuela",en:"Grandma's soup",target:"hurt",
+   ds:"Cura <b>todos</b> los PS. ¡Como nueva!<br>Full heal."},
+ miel:{icon:"🍯",es:"Miel dorada",en:"Golden honey",target:"fainted",
+   ds:"Despierta a una desmayada con mitad de PS.<br>Wakes a fainted criatura."},
+ campanita:{icon:"🔔",es:"Campanita tranquila",en:"Calm little bell",target:"self",
+   ds:"<b>120 pasos</b> de calma: casi no te atacan.<br>120 calm steps."}};
+function bagN(k){return k==="jugo"?S.potions:((S.bag&&S.bag[k])||0);}
+function bagAdd(k,n){if(k==="jugo"){S.potions+=n;return;}
+  S.bag=S.bag||{sopa:0,miel:0,campanita:0};S.bag[k]=(S.bag[k]||0)+n;}
+function campanitaOn(){return (S.campanitaSteps||0)>0;}
+function campanitaTick(){if(!campanitaOn())return;
+  S.campanitaSteps--;
+  if(S.campanitaSteps<=0){S.campanitaSteps=0;save();updateHUD();
+    toast("🔔 La campanita se calla","The little bell goes quiet — wild criaturas may jump you again");}}
+function bagCanUseOn(item,m){const mx=maxHp(m);
+  return BAG_ITEMS[item].target==="fainted"?m.hp<=0:(m.hp>0&&m.hp<mx);}
+function bagApply(item,m){const mx=maxHp(m),nm=SP[m.sp].name;
+  if(item==="jugo")m.hp=Math.min(mx,m.hp+Math.ceil(mx*0.55));
+  else if(item==="sopa")m.hp=mx;
+  else if(item==="miel")m.hp=Math.ceil(mx/2);
+  bagAdd(item,-1);
+  const es={jugo:"🧃 <b>"+nm+"</b> bebe jugo de mango. ¡Qué rico!",
+    sopa:"🍲 <b>"+nm+"</b> come sopa de la abuela. ¡Como nueva!",
+    miel:"🍯 <b>"+nm+"</b> prueba la miel dorada… ¡y despierta!"}[item];
+  const en={jugo:nm+" drinks mango juice. Yum!",
+    sopa:nm+" eats Grandma's soup. Good as new!",
+    miel:nm+" tastes the golden honey… and wakes up!"}[item];
+  return es+" PS "+Math.max(0,m.hp)+" / "+mx+"<br><span style=\"color:#5b7a76\">"+en+"</span>";}
+function bagBackBtn(back){
+  return back==="pause"?'<button class="bigbtn alt" onclick="showPause()">← Volver a Pausa · Back</button>'
+    :back==="team"?'<button class="bigbtn alt" onclick="showTeam()">← Volver al equipo · Back</button>'
+    :'<button class="bigbtn" onclick="closePanel()">▶ Seguir jugando · Keep playing</button>';}
+function showMochila(back,banner,confirmCampanita){
+  const hurt=S.team.some(m=>m.hp>0&&m.hp<maxHp(m));
+  const fainted=S.team.some(m=>m.hp<=0);
+  let html='<button class="closeX" onclick="closePanel()">✕</button>'
+   +'<h2>🎒 Tu mochila <span class="en">· Your bag</span></h2>'
+   +'<div class="sub">Usa tus cosas cuando quieras, también fuera de batalla.<br>Use your things any time, outside battle too.</div>'
+   +(banner?'<div class="bagMsg">'+banner+'</div>':"")
+   +'<div class="bagSec">Para usar <span>· Usable</span></div>';
+  Object.keys(BAG_ITEMS).forEach(k=>{const it=BAG_ITEMS[k],n=bagN(k);
+    let note="",can=n>0;
+    if(k==="campanita"&&campanitaOn()){can=false;
+      note='<br>🔔 Ya suena: te quedan <b>'+S.campanitaSteps+' pasos</b> de calma. · Ringing now.';}
+    else if(it.target==="hurt"&&!hurt){can=false;
+      note='<br>Equipo bien · Team is fine.';}
+    else if(it.target==="fainted"&&!fainted){can=false;
+      note='<br>Nadie desmayado · Nobody fainted.';}
+    if(n<=0)note+='<br>En el Centro ✚'+(k==="campanita"?" o Don Pedal 🚲":"")
+      +' · At the Centro.';
+    html+='<div class="bagItem'+(n<=0?" dim":"")+'"><div class="ic">'+it.icon+'</div>'
+     +'<div style="flex:1;min-width:0"><div class="nm">'+it.es
+     +' <span class="bagCount">× '+n+'</span></div>'
+     +'<div class="ds">'+it.ds+note+'</div></div>'
+     +'<button class="mini" data-baguse="'+k+'"'+(can?"":" disabled")+'>Usar · Use</button></div>';});
+  html+='<div class="bagSec">Para atrapar y guardar <span>· Catching &amp; keeping</span></div>'
+   +'<div class="bagItem"><div class="ic">🌽</div><div style="flex:1;min-width:0">'
+   +'<div class="nm">Bolas de maíz <span class="bagCount">× '+S.balls+'</span></div>'
+   +'<div class="ds">Para atrapar criaturas salvajes en batalla.<br>For catching wild criaturas in battle.</div></div></div>'
+   +'<div class="bagItem"><div class="ic">✨</div><div style="flex:1;min-width:0">'
+   +'<div class="nm">Semillas <span class="bagCount">× '+S.semillas+'</span></div>'
+   +'<div class="ds">Para comprar cosas en el Centro ✚.<br>For buying things at the Centro.</div></div></div>';
+  const treasures=[];
+  if(S.flags.bicicleta)treasures.push(["🚲","La bicicleta roja",
+    "Botón 🚲 o tecla <b>B</b> para pedalear y bajar. En la hierba alta casi no te atacan.<br>The 🚲 button or B key to ride — tall grass rarely jumps you."]);
+  if(S.flags.cana)treasures.push(["🎣","La caña de pescar",
+    "Mira al agua y toca ¡Pescar!; espera el ¡! y toca ¡Tirar! Peces pescados: "+(S.qdata.peces||0)
+    +"<br>Face water and tap Fish! Fish caught: "+(S.qdata.peces||0)]);
+  if(hasConcha())treasures.push(["🐚","La Concha Cantante",
+    "Los peces pican antes y los raros pican más, las criaturas salvajes te miran con calma y el maíz arropa mejor. Amigos de la Reserva: "+reservaAmigos()
+    +"<br>Fish bite sooner, wild criaturas stay calm, maíz tucks surer."]);
+  if(S.flags.bufandaDorada)treasures.push(["🧶","La bufanda dorada",
+    "La de Abuela Rosa. La llevas puesta: todo el mundo sabe que conoces todos los nombres.<br>Abuela Rosa's scarf — you wear it: everyone knows you know every name."]);
+  if(treasures.length){
+    html+='<div class="bagSec">Tesoros <span>· Treasures</span></div>';
+    treasures.forEach(t=>{html+='<div class="bagItem"><div class="ic">'+t[0]+'</div>'
+      +'<div style="flex:1;min-width:0"><div class="nm">'+t[1]+'</div>'
+      +'<div class="ds">'+t[2]+'</div></div></div>';});}
+  html+=bagBackBtn(back);
+  openPanel(html,back==="pause"?showPause:back==="team"?()=>showTeam():null);
+  $("panelBox").querySelectorAll("[data-baguse]").forEach(b=>b.onclick=()=>{
+    const k=b.dataset.baguse;
+    if(k==="campanita"){
+      showMochila(back,"🔔 ¿Tocar la <b>campanita tranquila</b>? Las criaturas salvajes te dejarán en paz 120 pasos."
+        +'<br><span style="color:#5b7a76">Ring the calm bell? Wild criaturas will leave you in peace for 120 steps.</span>'
+        +'<div class="rowbtns"><button class="bigbtn" id="bagYes">🔔 ¡Sí, tocarla! · Ring it!</button>'
+        +'<button class="bigbtn alt" id="bagNo">No · Not now</button></div>',true);
+      $("bagYes").onclick=()=>{bagAdd("campanita",-1);S.campanitaSteps=120;
+        save();sfx("bell");updateHUD();
+        showMochila(back,"🔔 <b>¡Tilín, tilín!</b> La campanita suena suave: 120 pasos de calma."
+          +'<br><span style="color:#5b7a76">The little bell rings softly: 120 calm steps.</span>');};
+      $("bagNo").onclick=()=>showMochila(back);
+      return;}
+    showBagTarget(k,back);});
+}
+function showBagTarget(item,back,banner,pendingIdx){
+  const it=BAG_ITEMS[item],n=bagN(item);
+  let html='<button class="closeX" onclick="closePanel()">✕</button>'
+   +'<h2>'+it.icon+' '+it.es+' <span class="en">· '+it.en+'</span></h2>'
+   +'<div class="sub">'+(it.target==="fainted"
+      ?"¿A quién despertamos? Te quedan <b>"+n+"</b>.<br>Who shall we wake? You have "+n+" left."
+      :"¿A quién se lo damos? Te quedan <b>"+n+"</b>.<br>Who gets it? You have "+n+" left.")
+   +'</div>'
+   +(banner?'<div class="bagMsg">'+banner+'</div>':"");
+  if(pendingIdx!==undefined&&pendingIdx!==null&&S.team[pendingIdx]){
+    const m=S.team[pendingIdx];
+    html+='<div class="bagMsg">'+it.icon+' ¿Dar <b>'+it.es.toLowerCase()+'</b> a <b>'
+     +SP[m.sp].name+'</b>? PS '+Math.max(0,m.hp)+' / '+maxHp(m)
+     +'<div class="rowbtns"><button class="bigbtn" id="bagGiveYes">¡Sí, dar! · Give it!</button>'
+     +'<button class="bigbtn alt" id="bagGiveNo">No · Not now</button></div></div>';}
+  S.team.forEach((m,i)=>{
+    const can=n>0&&bagCanUseOn(item,m);
+    const why=m.hp<=0?(item==="miel"?"":"💤 Desmayada")
+      :m.hp>=maxHp(m)?"PS llenos · Full HP":"";
+    html+=monCard(m,i,'<button class="mini" data-baggive="'+i+'"'
+      +(can?"":" disabled")+'>'+(can?"Dar · Give":why||"—")+'</button>');});
+  html+='<button class="bigbtn alt" id="bagTargetBack">← Volver a la mochila · Back to bag</button>';
+  openPanel(html,()=>showMochila(back));
+  fillArt($("panelBox"),S.team);
+  $("bagTargetBack").onclick=()=>showMochila(back);
+  $("panelBox").querySelectorAll("[data-baggive]").forEach(b=>b.onclick=()=>{
+    showBagTarget(item,back,null,+b.dataset.baggive);});
+  const yes=$("bagGiveYes"),no=$("bagGiveNo");
+  if(yes)yes.onclick=()=>{const m=S.team[pendingIdx];
+    if(!m||bagN(item)<=0||!bagCanUseOn(item,m)){showBagTarget(item,back);return;}
+    const msg=bagApply(item,m);save();sfx("heal");updateHUD();
+    showBagTarget(item,back,msg);};
+  if(no)no.onclick=()=>showBagTarget(item,back);
+}
+const ENCANTO_DIRS={
+ quemar:{short:"quemar la maleza seca · burn dry brush",
+   place:"Don Silvestre, junto al camino entre Pueblo Desierto y Pueblo Selva",
+   es:"Con una criatura que sepa <b>quemar</b> en tu equipo, mira la <b>maleza seca</b> y toca <b>¡Quemar!</b> para abrir un camino. Después, apaga las brasas.",
+   en:"With a criatura who knows quemar on your team, face the dry brush and tap Burn! to open a path — then douse the embers."},
+ volar:{short:"volar entre pueblos · fly between towns",
+   place:"Doña Pluma, junto al Túnel de la Nieve",
+   es:"Abre el <b>Mapa</b> 🗺️ y toca un pueblo visitado: tu criatura voladora te lleva. Tiene que estar en tu equipo y con salud.",
+   en:"Open the Map and tap a visited town — your flying criatura carries you there. It must be on your team, healthy."},
+ empujar:{short:"empujar rocas enormes · push huge boulders",
+   place:"Doña Petra, en la cueva secreta cerca de La Granja",
+   es:"Con una criatura fuerte que sepa <b>empujar</b> en tu equipo, mira una <b>roca enorme</b> y toca <b>¡Empujar!</b>",
+   en:"With a strong criatura who knows empujar on your team, face a huge boulder and tap Push!"},
+ nadar:{short:"nadar en el agua · swim",
+   place:"la Capitana Brisa, en Pueblo Playa",
+   es:"Mira el agua y toca <b>¡Nadar!</b> En el agua, toca la orilla para salir. Así se llega a la Isla Reserva y a la Isla del Corazón.",
+   en:"Face the water and tap Swim! In the water, tap the shore to climb out. This is how you reach la Isla Reserva and the heart island."},
+ brillar:{short:"brillar en túneles oscuros · shine in dark tunnels",
+   place:"Doña Aurora, en El Jardín del Río",
+   es:"Con una criatura que sepa <b>brillar</b> en tu equipo, su luz abre el camino en los túneles sin luz. No tienes que tocar nada: solo camina.",
+   en:"With a criatura who knows brillar on your team, its light opens the way in lightless tunnels. Nothing to tap — just walk."}};
+function showEncantos(){
+  let html='<button class="closeX" onclick="closePanel()">✕</button>'
+   +'<h2>✨ Encantos <span class="en">· Directions</span></h2>'
+   +'<div class="sub">Toca un encanto para ver cómo se usa.<br>Tap an encanto to see how it works.</div>';
+  Object.keys(ENCANTO_DIRS).forEach(ab=>{
+    const A=ABILITIES[ab],d=ENCANTO_DIRS[ab],learned=!!S.flags[ab];
+    const knowers=S.team.filter(m=>monKnows(m,ab));
+    const healthy=knowers.filter(m=>m.hp>0);
+    html+='<details class="acc'+(learned?"":" locked")+'"><summary>'
+     +'<span>'+(learned?A.icon:"🔒")+'</span><span><b>'+A.es+'</b> — '+d.short+'</span>'
+     +'<span class="chev">▾</span></summary><div class="accBody">';
+    if(learned){
+      html+=d.es+'<br><span style="color:#7a9691">'+d.en+'</span><br>'
+       +(healthy.length
+         ?'🐾 En tu equipo lo sabe: <b>'+healthy.map(m=>SP[m.sp].name).join(", ")+'</b>.'
+         :knowers.length
+           ?'💤 <b>'+knowers.map(m=>SP[m.sp].name).join(", ")+'</b> lo sabe, pero está desmayada: cúrala en un Centro ✚ o con miel dorada 🍯.'
+           :'⚠️ Nadie en tu equipo lo sabe ahora. Vuelve con <b>'+d.place+'</b> y encanta a otra criatura.')
+       +'<br><span style="color:#7a9691">Maestro/a: '+d.place+'. Vuelve cuando quieras para encantar a otra criatura.</span>';
+    }else{
+      html+='Todavía no lo sabes. Te lo enseñará <b>'+d.place+'</b> — sigue la aventura y sigue la flecha 🎯.'
+       +'<br><span style="color:#7a9691">Not yet — '+A.teacher+' will teach you. Keep following the 🎯 arrow.</span>';
+    }
+    html+='</div></details>';});
+  html+='<button class="bigbtn alt" onclick="showPause()">← Volver a Pausa · Back</button>'
+   +'<button class="bigbtn" onclick="closePanel()">▶ Seguir jugando · Keep playing</button>';
+  openPanel(html,showPause);
+}
+
 function showPause(){
   const dnLabel={auto:"🕐 Día y noche: tu hora · Day & night: your time",
     day:"☀️ Siempre de día · Always day",
     night:"🌙 Siempre de noche · Always night"}[dayNightMode()];
   openPanel('<button class="closeX" onclick="closePanel()">✕</button>'
    +'<h2>Pausa <span class="en">· Pause</span></h2>'+statLine()
-   +((S.flags.quemar||S.flags.volar||S.flags.empujar||S.flags.nadar||S.flags.brillar)
-     ?'<div class="sub">✨ <b>Encantos</b> · Field abilities<br>'
-      +(S.flags.quemar?'🔥 <b>quemar</b> la maleza seca — con una criatura que sepa quemar en el equipo, mírala y toca ¡Quemar! Don Silvestre encanta a otra criatura de Fuego cuando quieras.<br>':"")
-      +(S.flags.volar?'🪽 <b>volar</b> entre pueblos visitados — abre el mapa 🗺️ y toca un pueblo, con una criatura que sepa volar en el equipo. Doña Pluma, junto al Túnel de la Nieve, encanta a otra criatura con alas.<br>':"")
-      +(S.flags.empujar?'💪 <b>empujar</b> rocas enormes — con una criatura fuerte que sepa empujar en el equipo, míralas y toca ¡Empujar! Doña Petra, en la cueva secreta cerca de La Granja, encanta a otra criatura fuerte.<br>':"")
-      +(S.flags.nadar?'🏊 <b>nadar</b> en mares, ríos y lagos — mira el agua y toca ¡Nadar!; en el agua, toca la orilla para salir. La Capitana Brisa, en Pueblo Playa, encanta a otra criatura de Agua.<br>':"")
-      +(S.flags.brillar?'✨ <b>brillar</b> en los túneles oscuros — con una criatura que sepa brillar en el equipo, su luz abre el camino. Doña Aurora, en El Jardín del Río, encanta a otra criatura de luz.<br>':"")
-      +'<span style="color:#7a9691">Return to each teacher any time to enchant another criatura for your changing roster.</span></div>'
-     :"")
-   +((S.flags.bicicleta||S.flags.cana||hasConcha())
-     ?'<div class="sub">🎒 <b>Tu mochila</b> · Your bag<br>'
-      +(S.flags.bicicleta?'🚲 <b>La bicicleta roja</b> — botón 🚲 o tecla B para pedalear y bajar. En la hierba alta casi no te atacan.<br>':"")
-      +(S.flags.cana?'🎣 <b>La caña de pescar</b> de Beto — mira al agua y toca ¡Pescar!; espera el ¡! y toca ¡Tirar! Peces pescados: '+(S.qdata.peces||0)+'<br>':"")
-      +(hasConcha()?'🐚 <b>La Concha Cantante</b> de la Isla Reserva — los peces pican antes y los raros pican más, las criaturas salvajes te miran con calma y el maíz arropa mejor. Amigos de la Reserva: '+reservaAmigos()+'<br>':"")
-      +'<span style="color:#7a9691">Registro: '+registroCount()+" / "+REGISTRO_ORDER.length
-      +(registroCount()>=REGISTRO_ORDER.length?" 🏆 ¡Completo!":" — ¡complétalo!")+'</span></div>'
-     :"")
-   +(S.flags.bicicleta&&!interior&&!playerInWater()
-     ?'<button class="bigbtn alt" id="btnBikePause">'
-      +(ridingBike?"🚲 ¡Bajar! · Get off":"🚲 ¡Pedalear! · Ride")+'</button>':"")
    +'<button class="bigbtn" onclick="closePanel()">▶ Seguir jugando · Keep playing</button>'
-   +'<div class="rowbtns"><button class="bigbtn alt" id="btnSound">'
-   +(S.muted?"🔇 Sonido: NO":"🔊 Sonido: SÍ")+'</button>'
-   +'<button class="bigbtn alt" id="btnFull">⛶ Pantalla completa</button></div>'
-   +'<button class="bigbtn alt" id="btnDayNight">'+dnLabel+'</button>'
-   +'<button class="bigbtn alt" id="btnHero">🧑‍🎨 Mi personaje · My character</button>'
-   +'<button class="bigbtn alt" onclick="showHelp(false)">¿Cómo se juega? · How to play</button>'
+   +'<div class="menuGrid">'
+   +'<button class="bigbtn alt" id="btnMochila">🎒 Mochila · Bag</button>'
+   +'<button class="bigbtn alt" id="btnEquipoP">🐣 Equipo · Team</button>'
+   +'<button class="bigbtn alt" id="btnRegistroP">📖 Registro</button>'
+   +'<button class="bigbtn alt" id="btnMapaP">🗺️ Mapa · Map</button>'
+   +'<button class="bigbtn alt wide" id="btnEncantos">✨ Encantos · Directions ▸</button>'
+   +'<button class="bigbtn alt" id="btnAyudaP">❓ Ayuda · Help</button>'
+   +'<button class="bigbtn alt" id="btnHero">🧑‍🎨 Mi personaje</button>'
+   +'<button class="bigbtn alt" id="btnSound">'+(S.muted?"🔇 Sonido: NO":"🔊 Sonido: SÍ")+'</button>'
+   +'<button class="bigbtn alt" id="btnFull">⛶ Pantalla completa</button>'
+   +'<button class="bigbtn alt wide" id="btnDayNight">'+dnLabel+'</button>'
    +'<button class="bigbtn alt" id="btnSaveNow">💾 Guardar · Save</button>'
-   +'<button class="bigbtn rose" id="btnRestart">↺ Empezar de nuevo · Start over</button>'
-   +'<div class="sub" style="text-align:center;margin-top:8px">Critter Catcher: Pollito Island · © 2026 Brant Fuller<br>Una aventura original de palabras.</div>');
-  const bbp=$("btnBikePause");
-  if(bbp)bbp.onclick=()=>{closePanel();toggleBike();};
+   +'<button class="bigbtn alt" id="btnRestart">↺ Empezar de nuevo</button>'
+   +'</div>'
+   +'<div class="sub" style="text-align:center;margin-top:4px">Critter Catcher: Pollito Island · © 2026 Brant Fuller<br>Una aventura original de palabras.</div>');
+  $("btnMochila").onclick=()=>showMochila("pause");
+  $("btnEquipoP").onclick=()=>showTeam(true);
+  $("btnRegistroP").onclick=()=>showRegistro("todos",true);
+  $("btnMapaP").onclick=()=>showMap(true);
+  $("btnEncantos").onclick=()=>showEncantos();
+  $("btnAyudaP").onclick=()=>showHelp(false,true);
   $("btnSound").onclick=()=>{S.muted=!S.muted;save();
     if(masterGain)masterGain.gain.value=S.muted?0:0.55;
     if(!S.muted){audioInit();nextNoteT=AC?AC.currentTime+0.1:0;sfx("good")}showPause();};
@@ -9700,7 +9919,14 @@ function showCentro(town){
    +'<div class="shopRow"><span>🌽 5 bolas de maíz</span><span>30 ✨</span>'
    +'<button class="mini" id="buyBalls"'+(S.semillas<30?" disabled":"")+'>Comprar</button></div>'
    +'<div class="shopRow"><span>🧃 1 jugo de mango (cura)</span><span>25 ✨</span>'
-   +'<button class="mini" id="buyPotion"'+(S.semillas<25?" disabled":"")+'>Comprar</button></div>';
+   +'<button class="mini" id="buyPotion"'+(S.semillas<25?" disabled":"")+'>Comprar</button></div>'
+   +'<div class="shopRow"><span>🍲 1 sopa de la abuela (cura todo)</span><span>60 ✨</span>'
+   +'<button class="mini" id="buySopa"'+(S.semillas<60?" disabled":"")+'>Comprar</button></div>'
+   +'<div class="shopRow"><span>🍯 1 miel dorada (despierta)</span><span>80 ✨</span>'
+   +'<button class="mini" id="buyMiel"'+(S.semillas<80?" disabled":"")+'>Comprar</button></div>'
+   +'<div class="shopRow"><span>🔔 1 campanita tranquila (calma)</span><span>40 ✨</span>'
+   +'<button class="mini" id="buyCampanita"'+(S.semillas<40?" disabled":"")+'>Comprar</button></div>'
+   +'<div class="sub">Todo va a tu mochila 🎒 (en Pausa) y se usa cuando quieras.<br>Everything goes in your bag (in Pause) to use any time.</div>';
   if(S.box.length||S.team.length>1){
     html+='<h2 style="font-size:20px;margin-top:14px">La Granja <span class="en">· swap criaturas</span></h2>'
      +'<div class="sub">Toca una criatura de la granja para traerla a tu equipo (máx. 6).<br>Tap a farm criatura to bring it to your team.</div>';
@@ -9718,6 +9944,9 @@ function showCentro(town){
     onCancel:()=>showCentro(town)});
   const bb=$("buyBalls");if(bb)bb.onclick=()=>{S.semillas-=30;S.balls+=5;save();sfx("good");showCentro(town)};
   const bp=$("buyPotion");if(bp)bp.onclick=()=>{S.semillas-=25;S.potions+=1;save();sfx("good");showCentro(town)};
+  const buyBag=(id,cost,k)=>{const el=$(id);if(el)el.onclick=()=>{
+    if(S.semillas<cost)return;S.semillas-=cost;bagAdd(k,1);save();sfx("good");showCentro(town);};};
+  buyBag("buySopa",60,"sopa");buyBag("buyMiel",80,"miel");buyBag("buyCampanita",40,"campanita");
   $("panelBox").querySelectorAll("[data-swap]").forEach(b=>b.onclick=()=>{
     const i=+b.dataset.swap;
     if(S.team.length<6){S.team.push(S.box.splice(i,1)[0]);}
@@ -13852,8 +14081,8 @@ function buildingInfo(b,probe){
 function inspectBuilding(b,probe){inspectSay(buildingInfo(b,probe));}
 function itemInfo(it){
   if(it.kind==="potion")return{icon:"🧃",es:"el jugo de mango",en:"mango juice",
-    bodyEs:"¡Mira! Es un jugo de mango. Cura a una criatura en batalla.",
-    bodyEn:"Look! It's a mango juice. It heals a criatura in battle.",
+    bodyEs:"¡Mira! Es un jugo de mango. Cura a una criatura: úsalo en batalla o desde tu mochila en Pausa.",
+    bodyEn:"Look! It's a mango juice. It heals a criatura — use it in battle or from your bag in Pause.",
     keepEs:"¡Lo guardas en tu mochila!",keepEn:"You put it in your backpack!",
     keptEs:"Ya lo guardaste en tu mochila.",keptEn:"You already put it in your backpack."};
   if(it.kind==="balls")return{icon:"🌽",
@@ -14189,14 +14418,14 @@ function noteCaught(spId){
   const n=registroCount(),total=REGISTRO_ORDER.length;
   if(n>=total&&!S.flags.registroCompleto){
     S.flags.registroCompleto=1;S.flags.bufandaDorada=1;
-    S.balls+=20;S.potions+=5;S.semillas+=200;
+    S.balls+=20;S.potions+=5;S.semillas+=200;bagAdd("sopa",2);bagAdd("miel",1);bagAdd("campanita",1);
     pendingRegistro.push(
       {name:"🏆 ¡REGISTRO COMPLETO!",
        es:"¡"+n+" de "+total+"! Todas las criaturas de la isla están en tu Registro, {nombre}. ¡Eres maestro/a de palabras!",
        en:n+" of "+total+"! Every criatura on the island is in your Registro. You are a word master!"},
       {name:"Abuela Rosa 🧶",
-       es:"«Te tejí una bufanda dorada, mi niño/a. Para que todo el mundo sepa: este corazón conoce todos los nombres.» (+20 🌽, +5 🧃, +200 ✨)",
-       en:"I knitted you a golden scarf, so everyone knows: this heart knows every name. (+20 maíz balls, +5 juices, +200 seeds)"});
+       es:"«Te tejí una bufanda dorada, mi niño/a. Para que todo el mundo sepa: este corazón conoce todos los nombres.» (+20 🌽, +5 🧃, +2 🍲, +1 🍯, +1 🔔, +200 ✨)",
+       en:"I knitted you a golden scarf, so everyone knows: this heart knows every name. (+20 maíz balls, +5 juices, +2 soups, +1 honey, +1 bell, +200 seeds)"});
   }else if([25,50,75].includes(n)){
     pendingRegistro.push({name:"📖 El Registro · The Registro",
       es:"¡"+n+" criaturas en el Registro! Te faltan "+(total-n)+". ¡Sigue atrapando, {nombre}!",
@@ -14220,9 +14449,13 @@ function pedalTalk(){
      +'<button class="mini" id="pedalBalls"'+(S.semillas<30?" disabled":"")+'>Comprar</button></div>'
      +'<div class="shopRow"><span>🧃 1 jugo de mango (cura)</span><span>25 ✨</span>'
      +'<button class="mini" id="pedalJuice"'+(S.semillas<25?" disabled":"")+'>Comprar</button></div>'
+     +'<div class="shopRow"><span>🔔 1 campanita tranquila (calma)</span><span>40 ✨</span>'
+     +'<button class="mini" id="pedalBell"'+(S.semillas<40?" disabled":"")+'>Comprar</button></div>'
      +'<button class="bigbtn alt" onclick="closePanel()">¡Gracias! · Thank you!</button>');
     const pb=$("pedalBalls");if(pb)pb.onclick=()=>{S.semillas-=30;S.balls+=5;save();sfx("good");pedalTalk();};
     const pj=$("pedalJuice");if(pj)pj.onclick=()=>{S.semillas-=25;S.potions+=1;save();sfx("good");pedalTalk();};
+    const pbell=$("pedalBell");if(pbell)pbell.onclick=()=>{if(S.semillas<40)return;
+      S.semillas-=40;bagAdd("campanita",1);save();sfx("bell");pedalTalk();};
     return;}
   if(st===0){
     dialogue([
@@ -14945,6 +15178,8 @@ window.addEventListener("keydown",e=>{
      &&(!inputBlocked||fishingState))interact();
   if((e.key==="b"||e.key==="B")&&mode==="world"&&!inputBlocked)toggleBike();
   if((e.key==="o"||e.key==="O")&&mode==="world"&&!inputBlocked)toggleObjective();
+  if((e.key==="m"||e.key==="M")&&mode==="world"&&!inputBlocked
+     &&!(e.target&&e.target.tagName==="INPUT"))showMochila();
   if(e.key==="Escape"&&fishingState)
     endFishing("🎣 Guardas la caña.","You put the rod away.");
   else if(e.key==="Escape"&&mode==="world"&&!inputBlocked)showPause();
@@ -15445,8 +15680,11 @@ function updatePlayer(dt){
     if(interior.kind==="cueva"&&S.flags.introDone){
       const tk2=Math.floor(S.px)+","+Math.floor(S.py);
       if(tk2!==lastTileKey){lastTileKey=tk2;
-        if(encounterCooldown>0)encounterCooldown--;
-        else if(S.py>3.4&&S.py<interior.H-3.4&&Math.random()<0.02){
+        const cooling=encounterCooldown>0;
+        if(cooling)encounterCooldown--;
+        campanitaTick();
+        if(!cooling&&S.py>3.4&&S.py<interior.H-3.4
+          &&Math.random()<0.02*(campanitaOn()?0.15:1)){
           encounterCooldown=22;
           const cv=caveById(interior.hut);
           startWildBattle(choice(cv.wild),
@@ -15601,6 +15839,7 @@ function onEnterTile(){
   if(inGrass&&!wasInGrass)encounterCooldown=Math.max(encounterCooldown,5);
   wasInGrass=inGrass;
   if(encounterCooldown>0)encounterCooldown--;
+  campanitaTick();
   collectItems();
   /* La Isla Reserva: pasos count down ashore; when they run out
      the criaturas scatter and the visit ends — swim back to Coral
@@ -15637,7 +15876,7 @@ function onEnterTile(){
     toast("💗 ¡La Isla del Corazón!","The heart island! La Sombra waits at the standing stones…");}
   /* wild criaturas live in the water too */
   if(tileAt(tx,ty)===3&&encounterCooldown===0&&S.flags.introDone
-     &&Math.random()<(hasConcha()?0.019:0.03)){
+     &&Math.random()<(hasConcha()?0.019:0.03)*(campanitaOn()?0.15:1)){
     encounterCooldown=18;
     const town=nearestTown(S.px,S.py);
     const waterEnc=town.enc.filter(id=>SP[id].type==="Agua"||SP[id].type2==="Agua");
@@ -15647,7 +15886,7 @@ function onEnterTile(){
   /* wild encounter: gentle rate (~1 per 22 grass tiles) so exploring
      a pueblo's territory isn't a battle every two steps */
   if(inGrass&&!onReserva&&encounterCooldown===0&&S.flags.introDone
-     &&Math.random()<(ridingBike?0.02:0.045)*(hasConcha()?0.65:1)){
+     &&Math.random()<(ridingBike?0.02:0.045)*(hasConcha()?0.65:1)*(campanitaOn()?0.15:1)){
     encounterCooldown=18;
     const town=nearestTown(S.px,S.py);
     const spId=choice(town.enc);
@@ -15766,7 +16005,8 @@ function showActions(){
    +'<button class="abtn" id="baCatch" style="background:#ffe98a"'+(canCatch?"":" disabled")+'>🌽 Atrapar<small>'
    +(canCatch?"Catch · "+S.balls+" bolas":"Solo salvajes · wild only")+"</small></button>"
    +'<button class="abtn" id="baTeam" style="background:#c8f0d8">🐣 Equipo<small>Team · cambiar</small></button>'
-   +'<button class="abtn" id="baBag" style="background:#d8e8ff">🎒 Mochila<small>Bag · jugos ×'+S.potions+"</small></button>"
+   +'<button class="abtn" id="baBag" style="background:#d8e8ff">🎒 Mochila<small>Bag · curas ×'
+   +(S.potions+bagN("sopa")+bagN("miel"))+"</small></button>"
    +(canCatch?'<button class="abtn" id="baFlee" style="background:#eee;grid-column:1/-1">🏃 Huir<small>'
    +(fleeOdds>=1?"¡Seguro! · sure escape":fleeOdds>=0.85?"Casi seguro · almost sure":"Run away")
    +"</small></button>":""));
@@ -16127,21 +16367,51 @@ function showSwitch(forced){
 }
 function showBag(){
   battleMsg("Tu mochila:","Your bag:");
+  const p=activeMon(),fainted=S.team.some(m=>m.hp<=0);
   setBattleBtns(
-    '<button class="abtn" id="bagJuice" style="background:#ffd6e8"'+(S.potions>0?"":" disabled")
-    +'>🧃 Jugo de mango ×'+S.potions+"<small>Heal "+SP[activeMon().sp].name+" (uses turn)</small></button>"
+    '<button class="abtn" id="bagJuice" style="background:#ffd6e8"'
+    +((S.potions>0&&p.hp<maxHp(p))?"":" disabled")
+    +'>🧃 Jugo de mango ×'+S.potions+"<small>Heal "+SP[p.sp].name+" (uses turn)</small></button>"
+    +'<button class="abtn" id="bagSopa" style="background:#ffe3c2"'
+    +((bagN("sopa")>0&&p.hp<maxHp(p))?"":" disabled")
+    +'>🍲 Sopa de la abuela ×'+bagN("sopa")+"<small>Full heal "+SP[p.sp].name+" (uses turn)</small></button>"
+    +'<button class="abtn" id="bagMiel" style="background:#fff3b0"'
+    +((bagN("miel")>0&&fainted)?"":" disabled")
+    +'>🍯 Miel dorada ×'+bagN("miel")+"<small>"
+    +(fainted?"Wake a fainted criatura (uses turn)":"Nobody has fainted")+"</small></button>"
     +'<button class="abtn" id="bagBalls" style="background:#ffe98a">🌽 Bolas de maíz ×'+S.balls
     +"<small>"+(B.kind==="wild"?"Throw from Atrapar":"Only for wild criaturas")+"</small></button>"
-    +'<button class="abtn" id="baBack" style="background:#eee;grid-column:1/-1">← Volver · Back</button>');
-  $("bagJuice").onclick=async()=>{if(B.busy)return;B.busy=true;setBattleBtns("");
-    const p=activeMon();S.potions--;
-    p.hp=Math.min(maxHp(p),p.hp+Math.ceil(maxHp(p)*0.6));
+    +'<button class="abtn" id="bagBell" style="background:#e8f6ff" disabled>🔔 Campanita ×'+bagN("campanita")
+    +"<small>"+(campanitaOn()?"Suena: "+S.campanitaSteps+" pasos de calma":"Para caminar · for walking, in Pausa")+"</small></button>"
+    +'<button class="abtn" id="baBack" style="background:#eee">← Volver · Back</button>');
+  const healWith=item=>async()=>{if(B.busy)return;B.busy=true;setBattleBtns("");
+    const m=activeMon(),msg=bagApply(item,m);
     renderBattleCards();save();sfx("heal");
-    battleMsg("<b>"+SP[p.sp].name+"</b> bebe jugo de mango. ¡Qué rico! 🧃",
-      SP[p.sp].name+" drinks mango juice. Yum!");
-    await sleep(850);await enemyTurn();};
+    battleMsg(msg.replace(/<br>.*$/,""),"");
+    await sleep(900);await enemyTurn();};
+  $("bagJuice").onclick=healWith("jugo");
+  $("bagSopa").onclick=healWith("sopa");
+  $("bagMiel").onclick=showBagRevive;
   $("bagBalls").onclick=()=>{if(B.kind==="wild")tryCatch();else showActions()};
   battleMenu="back";$("baBack").onclick=showActions;
+}
+function showBagRevive(){
+  battleMsg("🍯 ¿A quién despertamos con la miel dorada?",
+    "Who shall we wake with the golden honey? (uses your turn)");
+  let html=S.team.map((m,i)=>m.hp>0?""
+    :'<button class="abtn" data-revive="'+i+'" style="background:#fff3b0">'
+     +SP[m.sp].name+" · Nv."+m.lv
+     +"<small>💤 Desmayada · fainted — despierta con PS "
+     +Math.ceil(maxHp(m)/2)+"/"+maxHp(m)+"</small></button>").join("");
+  html+='<button class="abtn" id="baBack" style="background:#eee;grid-column:1/-1">← Volver · Back</button>';
+  setBattleBtns(html);battleMenu="back";
+  $("battleBtns").querySelectorAll("[data-revive]").forEach(b=>b.onclick=async()=>{
+    if(B.busy)return;B.busy=true;setBattleBtns("");
+    const m=S.team[+b.dataset.revive],msg=bagApply("miel",m);
+    renderBattleCards();save();sfx("heal");
+    battleMsg(msg.replace(/<br>.*$/,""),"");
+    await sleep(900);await enemyTurn();});
+  $("baBack").onclick=showBag;
 }
 async function tryCatch(){
   if(B.busy)return;
@@ -17260,6 +17530,7 @@ function init(){
       grass:tiles.reduce((a,t)=>a+(t===2?1:0),0),
       path:tiles.reduce((a,t)=>a+(t===1?1:0),0)}),
     showTeam,showRegistro,showMap,interact,closePanel,decoList,showCreator,showPause,
+    showMochila,showEncantos,bagN,campanitaOn,
     dayNight:()=>({mode:dayNightMode(),phase:localDayPhase()}),
     hero:()=>S.hero,playerLook,drawPerson,
     questProps,questObjective,currentObjective,enterBuilding,exitInterior,CAVES,questSpotPoints,
