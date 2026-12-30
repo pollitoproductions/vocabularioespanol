@@ -2315,7 +2315,14 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     (wide?42:floaty?24:33)*(1-lift*0.22)*s,(floaty?6:8)*s);ctx.fill();
   ctx.scale(1-breath*0.55-stretch*0.45,squash+stretch);
   /* ---- tiny drawing helpers (unit space) ---- */
-  const E=(x,y,rx,ry,fill,rot)=>{ctx.save();ctx.translate(x*s,y*s);if(rot)ctx.rotate(rot);
+  /* While travelling, the sprite's own planted feet and straight
+     static legs are hidden: the stepping legs drawn after the body
+     (drawGaitFeet) replace them, so front legs move too instead of
+     only the splayed back pair showing motion around static art. */
+  let hideStaticLegs=gAmt>0.03&&(loco==="leg"||loco==="hop");
+  const E=(x,y,rx,ry,fill,rot)=>{
+    if(hideStaticLegs&&y>=42&&ry<=6.5&&Math.abs(x)<=48)return;
+    ctx.save();ctx.translate(x*s,y*s);if(rot)ctx.rotate(rot);
     ctx.fillStyle=fill;ell(ctx,0,0,rx*s,ry*s);ctx.fill();ctx.restore();};
   /* Outline rim clipped INSIDE the ellipse: a centred stroke spills
      outside the silhouette, where its translucent dark tint over sky
@@ -2333,7 +2340,9 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     ctx.lineJoin="round";ctx.stroke();};
   const Q=(x1,y1,qx,qy,x2,y2,w,color)=>{ctx.strokeStyle=color;ctx.lineWidth=w*s;ctx.lineCap="round";
     ctx.beginPath();ctx.moveTo(x1*s,y1*s);ctx.quadraticCurveTo(qx*s,qy*s,x2*s,y2*s);ctx.stroke();};
-  const LN=(x1,y1,x2,y2,w,color)=>Q(x1,y1,(x1+x2)/2,(y1+y2)/2,x2,y2,w,color);
+  const LN=(x1,y1,x2,y2,w,color)=>{
+    if(hideStaticLegs&&y2>=42&&y1>=18&&Math.abs(x2-x1)<=7&&w>=4)return;
+    Q(x1,y1,(x1+x2)/2,(y1+y2)/2,x2,y2,w,color);};
   const ARC=(x,y,r,a1,a2,w,color)=>{ctx.strokeStyle=color;ctx.lineWidth=w*s;ctx.lineCap="round";
     ctx.beginPath();ctx.arc(x*s,y*s,r*s,a1,a2);ctx.stroke();};
   const eye=(x,y,r)=>{E(x,y,r*.84,r,"#fff");E(x,y+r*.14,r*.46,r*.6,"#263238");
@@ -2350,13 +2359,17 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     +(loco==="fly"?Math.sin(gPh*2)*5*gAmt:0);
   const wave=opts.wave?Math.sin(t*8)*10:0;
   const D=shade(body,-32),L=shade(body,34);
-  /* Stepping feet for a travelling follower, under the body so the
-     leg tops hide behind it. The stride runs along the travel
+  /* Stepping legs for a travelling follower, drawn AFTER the body
+     (called below the species switch) so every leg shows its step:
+     front pair and back pair alike, not just the back legs splayed
+     outside the silhouette. The stride runs along the travel
      direction (sideways travel strides sideways; up/down travel
      steps in depth), each foot lifting as it swings through, and
      the planted foot stays on the ground while the body bounces
      over it. Quadrupeds trot on diagonal pairs. */
-  if(gAmt>0.03&&(loco==="leg"||loco==="hop"||loco==="crawl")){
+  const drawGaitFeet=()=>{
+    if(!(gAmt>0.03&&(loco==="leg"||loco==="hop"||loco==="crawl")))return;
+    hideStaticLegs=false; /* the stepping legs themselves draw freely */
     const bobU=bob/s,dx=Math.abs(gait.dx||0),dy=gait.dy||0;
     const stride=(LOCO_SLOW.includes(spId)?0.55:1)*gAmt;
     const footCol=shade(body,-40),legCol=shade(body,-24);
@@ -2374,12 +2387,12 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
         const fx=sd*(30+i*3)+sw*4*stride,fy=44-bobU+i*2.5-up*4*stride;
         LN(sd*16,34+i*4-bobU*0.4,fx,fy,4.4,footCol);
         E(fx,fy,3.4,2.2,footCol);}});}
-    else if(loco==="hop"){step(-12,gPh,false,0.3);step(12,gPh,false,0.3);}
+    else if(loco==="hop"){step(-17,gPh,false,0.3);step(17,gPh,false,0.3);}
     else if(loco==="leg"){
       if(LOCO_QUAD.includes(spId)){step(-23,gPh+Math.PI,true);step(23,gPh,true);}
       step(-12,gPh,false);step(12,gPh+Math.PI,false);}
     /* snakes and capullo slither on sway alone — no feet to step */
-  }
+  };
 
   switch(spId){
   /* ============ Pollito line: chick -> rooster -> sun rooster ============ */
@@ -3706,6 +3719,7 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     eye(-10,-24,6);eye(10,-24,6);smile(0,-16,7);cheek(-18,-15);cheek(18,-15);
     break;}
   }
+  drawGaitFeet();
   ctx.restore();
 }
 function creatureCanvas(spId,size,silhouette){
@@ -14124,7 +14138,14 @@ function updateFollower(dt){
   if(standOk(nx,ny)){followerPos.x=nx;followerPos.y=ny;}
   else if(standOk(nx,followerPos.y))followerPos.x=nx;
   else if(standOk(followerPos.x,ny))followerPos.y=ny;
-  if(vx<-0.5)followerFlip=true;else if(vx>0.5)followerFlip=false;
+  /* Look the same way you do: the art's head points left unflipped
+     (tail trailing right), so facing left is unflipped and facing
+     right flips it — tied to your direction, not the follower's
+     own velocity, so it turns when you turn even standing still
+     and never trots backwards around a corner. Up/down keep the
+     last side, since the front-facing art already looks south. */
+  if(S.dir==="left")followerFlip=false;
+  else if(S.dir==="right")followerFlip=true;
   updateGait("follower",followerPos.x,followerPos.y,dt);
 }
 function collectItem(it,announce){
@@ -15770,7 +15791,8 @@ function init(){
     warp:id=>{const t=townById(id);S.px=t.x+0.5;S.py=t.y+1.4;followerTrail=[];camX=0;camY=0;updateHUD();},
     npcs,buildings,items,
     view:()=>({camX:camX,camY:camY,tp:tilePx(),VW:VW,VH:VH,mode:mode,inputBlocked:inputBlocked}),
-    follower:()=>followerPos?{x:+followerPos.x.toFixed(2),y:+followerPos.y.toFixed(2),
+    follower:()=>followerPos?{dir:S.dir,flip:followerFlip,
+      x:+followerPos.x.toFixed(2),y:+followerPos.y.toFixed(2),
       dist:+Math.hypot(followerPos.x-S.px,followerPos.y-S.py).toFixed(2),
       gaitAmt:gaitTrack.follower?+gaitTrack.follower.amt.toFixed(2):0,
       gaitPhase:gaitTrack.follower?+gaitTrack.follower.phase.toFixed(2):0}:null,
