@@ -1999,7 +1999,7 @@ function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
 /* World v3 quadruples the island again (300x220 -> 600x440 tiles,
    pueblos twice as far apart, hedgerows/rivers/ridges between them,
    tunnels under the ridges). An old save keeps team, medallas,
-   Registro, items and trainer wins exactly; only the player position
+   Registro, items and challenger wins exactly; only the player position
    moves: saved in a pueblo -> wake up on its plaza; saved indoors ->
    stay indoors, with the door's return spot moved to the new world;
    saved on the road -> same relative spot, coordinates scaled,
@@ -2032,7 +2032,7 @@ function migrateSave(d,fromV){
   d.worldV=3;d.flags.migratedV3=1;delete d.flags.migratedV2;
 }
 /* Expansion to eight pueblos / 75 criaturas: an old save keeps its
-   team, medallas, Registro, items and trainer wins exactly. The mist
+   team, medallas, Registro, items and challenger wins exactly. The mist
    had hidden El Jardín del Río and La Montaña all along, so a player
    who already beat El Silencio with six medallas finds the finale
    waiting again after the two new medallas (nothing else is taken).
@@ -2067,7 +2067,7 @@ function loadSave(){try{let raw=localStorage.getItem(SAVE_KEY);
   const isOldWorld=parsed.worldV!==3;
   const d=Object.assign(freshState(),parsed);
   /* Pueblo quests + interiors: an old save keeps every medalla; a
-     pueblo already won counts its quest done and its gym trainers
+     pueblo already won counts its quest done and its medal-house challengers
      beaten, so nobody is sent backwards. The pueblo in progress
      asks for its story first — that is the new road to the leader. */
   d.quests=d.quests||{};d.qdata=d.qdata||{};d.hero=normalizeHero(d.hero);
@@ -3922,7 +3922,7 @@ function stampPath(x0,y0,x1,y1,w,wobAmp){
     const py=lerp(y0,y1,t)+((x1-x0)/dist)*wob;
     stampEllipse(px,py,w||1.9,w||1.9,1,false);}}
 /* Sendero: a narrower inner arc between the same two pueblos, bowing
-   toward the island's heart. More grass, a trainer, an item — the
+   toward the island's heart. More grass, a challenger, an item — the
    scenic shortcut that rewards leaving the main road. It never crosses
    into a third pueblo's land, so the mist rules are unchanged. */
 function arcPoint(a,b,s){
@@ -4031,7 +4031,7 @@ function questSpotPoints(){
    cave — at least as far to walk as the mouths are apart on the map
    (h is the cave's height in tiles; the zigzag route through it is
    longer still), with crystal-lit chambers, dead-end alcoves, a
-   trainer standing in the one narrow gap midway, and criaturas that
+   challenger standing in the one narrow gap midway, and criaturas that
    live in the dark. The mist still rules the far mouth — a tunnel
    never smuggles you into a pueblo El Silencio has closed.
    The Túnel del Lago is more than a shortcut: La Sierra del Lago
@@ -4518,7 +4518,7 @@ function genWorld(){
   const vecinoC=["Eusebio","Valeria","Wenceslao","Clara","Esteban","Paola","Celia","Roque"];
   const vecinoD=["Lucía","Emilio","Yolanda","Felipe","Irene","Simón","Luz","Nico"];
   TOWNS.forEach((t,ti)=>{
-    /* guardians wait inside the gimnasio, behind their trainers */
+    /* guardians wait inside the gimnasio, behind their challengers */
     npcs.push({id:"npc-"+t.id+"-a",x:t.x-6.2,y:t.y+0.2,name:["Abuela Rosa","Don Pedro","Luna","Mateo","Carmen","Iker","Marisol","Andrés"][ti],
       kind:"npc",town:t.id,skin:skins[(ti+1)%4],outfit:outfits[ti%6],hat:ti%2?"cap":"bun",slot:0});
     npcs.push({id:"npc-"+t.id+"-b",x:t.x+1.5,y:t.y+1.8,name:["Sofía","Diego","Valentina","Hugo","Alma","Renata","Violeta","Gonzalo"][ti],
@@ -4532,7 +4532,7 @@ function genWorld(){
     npcs.push({id:"npc-"+t.id+"-d",x:t.x+12.85,y:t.y+outerCasaYE[ti]+3.6,name:vecinoD[ti],
       kind:"npc",town:t.id,skin:skins[ti%4],outfit:outfits[(ti+4)%6],hat:ti%2?"cap":"bun",slot:3});
   });
-  /* route trainers: the original twelve keep their ids, spots and teams
+  /* route challengers: the original twelve keep their ids, spots and teams
      (old saves stay honest); eighteen more join them — three per route,
      one of them waiting on the sendero. Thirty in all. */
   const placeTrainer=(id,name,team,lv,px,py,route,tn)=>{
@@ -4576,7 +4576,7 @@ function genWorld(){
         Math.round(lerp(a.lv,b.lv,tt))+3,
         lerp(a.x,b.x,tt)-dy/L*3.2,lerp(a.y,b.y,tt)+dx/L*3.2,i,12+en);
       en++;});
-    /* Sendero trainers wait mid-arc, except Trinidad (route 1) and Felícitas
+    /* Sendero challengers wait mid-arc, except Trinidad (route 1) and Felícitas
        (route 5): at s=0.5 the mist boundary (nearest-pueblo line)
        passes ~1 tile from them, so they could be battled right
        across El Silencio's wall. They wait deeper into their own
@@ -5217,7 +5217,7 @@ let VW=0,VH=0,DPR=1,mode="title",gameT=0;
    (El Silencio took the color with the words) and its music is muffled.
    Derived purely from S.medallas, so existing saves just work: pueblos
    already won are in color. People and collectibles (you, your lead
-   criatura, vecinos, trainers, sparkling items, quest props) are
+   criatura, vecinos, challengers, sparkling items, quest props) are
    redrawn in color on #heroLayer so they pop against the gray world
    and color questions stay answerable. In battle the opponent
    criatura likewise draws on the unfiltered overlay: an opponent
@@ -5379,7 +5379,7 @@ function drawGate(ctx,gt,tp,camX,camY){
     ctx.textBaseline="alphabetic";
   }
 }
-/* Wild/trainer levels blend toward your team so one pueblo ahead is
+/* Wild/challenger levels blend toward your team so one pueblo ahead is
    spicy, not impossible. Guardian teams stay fixed challenges. */
 function teamAvgLv(){const t=S.team.filter(m=>m.hp>0);
   const list=t.length?t:S.team;
@@ -7001,7 +7001,7 @@ function eraseGrassVeil(ctx,ex,feetY,tp,isChar){
    These three painters draw a person, a sparkling item and a quest
    prop. drawWorld uses them on the world canvas, and again on the
    unfiltered #heroLayer while the pueblo is grayscale — so vecinos,
-   trainers, eggs, semillas and every other collectible stay in full
+   challengers, eggs, semillas and every other collectible stay in full
    color against El Silencio's gray, and nothing else does. */
 function drawNpcSprite(ctx,n,tp){
   if(n.kind==="profesora")drawCreature(ctx,"ajolote",n.x*tp-camX,n.y*tp-camY,tp*1.05,{t:gameT,wave:true});
@@ -7637,7 +7637,7 @@ function drawWorld(){
     if(walkPlan.kind==="npc"){octx.font=(tp*0.52)+"px serif";octx.textAlign="center";
       octx.fillText("💬",wx+tp*0.52,wy-tp*1.28+Math.sin(gameT*4)*3);}}
   /* People and collectibles keep their color: hope against El
-     Silencio. You, your lead criatura, every vecino/trainer/wanderer
+     Silencio. You, your lead criatura, every vecino/challenger/wanderer
      (and Profesora Loti), every sparkling item and every quest prop
      are redrawn in full color here while the world underneath is
      gray — so an egg's color, a flower bed, a bell and a floating
@@ -7810,7 +7810,7 @@ function vueloObjective(){
   return null;
 }
 /* No border is a stroll: after each medalla, the arrow leads to
-   the one passage — tunnel, trainer, skill — instead of pointing
+   the one passage — tunnel, challenger, skill — instead of pointing
    through rock at the next pueblo. */
 function borderObjective(){
   const O=(pos,es,en)=>({x:pos.x,y:pos.y,es:es,en:en});
@@ -7865,17 +7865,17 @@ function currentObjective(){
       const left=interior.people.find(p=>p.kind==="gymTrainer"&&!S.trainers[p.id]);
       if(left)return{x:left.x,y:left.y,inside:true,
         es:"Lucha con <b>"+left.name+"</b>, entrenador/a del gimnasio",
-        en:"Battle gym trainer "+left.name};
+        en:"Battle medal-house challenger "+left.name};
       const g=interior.people.find(p=>p.kind==="guardian");
       return{x:g.x,y:g.y,inside:true,
         es:"¡Lucha con <b>"+t.guardian+"</b> por la "+t.medalla+"!",
         en:"Battle "+t.guardian+" for the medal!"};}
     if(gymTrainersLeft(t.id)>0)return{x:gym.x,y:gym.y,
       es:"Entra al <b>gimnasio</b> de "+t.name+" y lucha con sus entrenadores",
-      en:"Enter the "+t.en+" gym and battle its trainers"};
+      en:"Enter the medal house in "+t.en+" and battle its challengers"};
     return{x:gym.x,y:gym.y,
       es:"Entra al gimnasio y lucha con <b>"+t.guardian+"</b> por la "+t.medalla,
-      en:"Enter the gym and battle "+t.guardian+" for the medal"};}
+      en:"Enter the medal house and battle "+t.guardian+" for the medal"};}
   if(!S.flags.completed){
     if(!S.flags.nadar)return{x:BRISA_POS.x,y:BRISA_POS.y,
       es:"¡Ocho medallas! Pero la <b>Isla del Corazón</b> pide <b>nadar</b>: habla con la <b>Capitana Brisa</b> en Pueblo Playa",
@@ -7958,7 +7958,7 @@ document.addEventListener("pointerdown",e=>{
    Panels whose ✕/cancel isn't plain closePanel pass a dismiss:
    help-from-title and the new-adventure confirm go back to the
    title, the restart confirm returns to Pausa (its "No"), credits
-   run their fiesta finish, and evolution advances its main button
+   run their fiesta finish, and transformation advances its main button
    so the scene's promise always resolves. */
 let panelDismiss=null;
 function openPanel(html,dismiss){cancelControls();inputBlocked=true;
@@ -8013,7 +8013,7 @@ function showTeam(){
     save();sfx("heal");showTeam();});
   $("panelBox").querySelectorAll("[data-hear]").forEach(b=>b.onclick=()=>speak(SP[b.dataset.hear].name));
 }
-/* where each criatura lives: wild pools, evolutions inherit,
+/* where each criatura lives: wild pools, transformations inherit,
    Pollito's line and El Silencio belong to La Granja */
 const HAB={};TOWNS.forEach(tw=>tw.enc.forEach(id=>{(HAB[id]=HAB[id]||[]).push(tw)}));
 /* the three fish that only bite on Beto's caña de pescar */
@@ -8090,7 +8090,7 @@ function showRegistroDetail(id,filter){
    +'<p style="font-weight:800;font-size:16px;line-height:1.5;text-align:center">«'+sp.desc+"»</p>"
    +(sp.evo?'<p style="font-weight:800;text-align:center">Evoluciona a <b>'+SP[sp.evo].name
       +(sp.altEvo?"</b> o <b>"+SP[sp.altEvo].name:"")
-      +"</b> en el nivel "+sp.evoLv+"<br><span style='color:#7a9691'>Evolves into "+SP[sp.evo].name
+      +"</b> en el nivel "+sp.evoLv+"<br><span style='color:#7a9691'>Transforms into "+SP[sp.evo].name
       +(sp.altEvo?" or "+SP[sp.altEvo].name:"")+" at level "+sp.evoLv+"</span></p>":"")
    +(FISH_ONLY[id]
      ?'<p style="font-weight:800;text-align:center;color:#146b9e">'+FISH_ONLY[id].es
@@ -8130,7 +8130,7 @@ function showMap(){
    +'⛰️ La sierra cierra el camino a Pueblo Desierto: el único paso es el Túnel del Lago · The sierra blocks the road to Desert Town — the Lake Tunnel is the only way<br>'
    +'🔥 La maleza seca cierra el camino a Pueblo Selva: Don Silvestre y su zorro Chispa saben quemar · Dry brush closes the road to Jungle Town: Don Silvestre and his fox Chispa know quemar, to burn<br>'
    +'⛰️ La cordillera cierra el camino a Pueblo Nieve: el Túnel de la Nieve pasa por debajo, pero unas rocas enormes lo cierran por dentro · The cordillera closes the road to Snow Town: the Snow Tunnel goes underneath, but huge boulders block it inside<br>'
-   +'⛰️ Ninguna frontera se cruza caminando: Nieve→Playa por el Túnel del Norte (Úrsula), Playa→Volcán por el Túnel del Volcán (Gervasio), Volcán→Jardín por el Túnel de las Campanas (Baltasar, rocas para empujar), Jardín→Montaña por el Túnel de la Montaña, sin luz (Anacleto), y Montaña→Granja por el Túnel del Viento, también oscuro, o volando · No border is a stroll: every crossing is a tunnel with a trainer inside<br>'
+   +'⛰️ Ninguna frontera se cruza caminando: Nieve→Playa por el Túnel del Norte (Úrsula), Playa→Volcán por el Túnel del Volcán (Gervasio), Volcán→Jardín por el Túnel de las Campanas (Baltasar, rocas para empujar), Jardín→Montaña por el Túnel de la Montaña, sin luz (Anacleto), y Montaña→Granja por el Túnel del Viento, también oscuro, o volando · No border is a stroll: every crossing is a tunnel with a challenger inside<br>'
    +'🏊 La Capitana Brisa (Pueblo Playa) enseña <b>nadar</b> tras la Medalla Ola · ✨ Doña Aurora (El Jardín del Río) enseña <b>brillar</b> tras la Medalla Flor, para los túneles oscuros<br>'
    +'💗 En el centro del Lago Central está la <b>Isla del Corazón</b>, con forma de corazón. Las corrientes de El Silencio la cierran hasta ganar las ocho medallas: después, nada hasta allí… <b>La Sombra</b> espera · The heart-shaped island opens after all eight medals: swim there — La Sombra waits<br>'
    +'✨ Encantos: quemar (Don Silvestre), volar (Doña Pluma, junto al túnel), empujar (Doña Petra, en la cueva secreta), nadar (Capitana Brisa) y brillar (Doña Aurora). Vuelve con cada maestro para encantar a otra criatura de tu equipo · Return to each teacher to enchant another criatura<br>'
@@ -8904,8 +8904,8 @@ function showHelp(fromTitle){
    +"📖 <b>Completa el Registro</b>: atrapa las <b>"+REGISTRO_ORDER.length+" criaturas</b> — hierba, agua, cabañas, evolución y caña de pescar. Abuela Rosa tiene un premio tejido para ti. 🧶<br><br>"
    +'<span style="color:#5b7a76">Your character is yours: set your name and change your hair, skin and clothes in Pause or at any Centro. Drag anywhere to move (the floating joystick appears under your thumb), or use arrows/WASD. Tap a person, sign, door, sparkling item, tree, or the water and Pollito walks over to talk, enter, or tell you what it is in Spanish and English — tapping empty ground does nothing. Up close, face something and press the action button (or E): it changes with what you face — Talk, Read, Enter, Pick up, or Look. Tall grass hides wild criaturas. The island keeps your local time: dawn, day, dusk, and firefly night, and house clocks show your real time — or pick always day or always night in Pause. The island is huge and closed in by hedges, rocks, and rivers: look for passes marked with flowers, cross rivers by bridges or fords, and long zigzag tunnels under the mountains hide crystals and dark criaturas. The sierra blocks the road to Desert Town — the Lake Tunnel is the only way through, and Bruno the miner guards its middle. Every road has a pretty sendero and hidden clearings, and Lago Central sits in the island\'s heart — explore! '
    +"Tap outside any text box or menu to close it. Your battle moves are Spanish words — answer right for a super attack, with over 1,000 different questions across four difficulty levels. Answer to throw a maíz ball and catch. "
-   +"Trainers with a ! challenge you when you come close — be ready before you pass them! Heal free at each Centro — walk into the door to enter, walk over the mat to leave. Houses are visitable too, and sometimes someone inside knows the town's secret. Every town has a problem: lost eggs, a thief monkey, silent bells… Help its people (look for the !), explore its whole territory — sometimes the clue is inside a house — and the gym opens; inside, trainers guard the guardian. Hidden huts on the paths keep big criaturas found nowhere else — help the hut folk and they join you. Between Desert Town and Jungle Town, dry brush closes the road: Don Silvestre camps beside it — help him with his donkey Cenizo and his fox Chispa, and Chispa will teach you quemar, to burn. With a criatura who knows quemar on your team, face the dry brush and tap Burn! to open a path — then douse the embers. Criaturas learn five encantos for exploring: quemar, volar (to fly), empujar (to push), nadar (to swim), and brillar (to shine). Each has a teacher who stays in the world: Don Silvestre (quemar), Doña Pluma by the Snow Tunnel (volar, taught to your Gallito first), Doña Petra in the secret cave near La Granja (empujar, for many strong criaturas), Capitana Brisa in Beach Town (nadar, after the Wave Medal — face water and tap Swim), and Doña Aurora in the Garden (brillar, after the Flower Medal, for the lightless tunnels). No border is crossed by strolling: every town is closed by rock, brush, or water, and the one passage is a tunnel or an encanto with a trainer inside. If your roster changes, return to the teacher and enchant another criatura. Between Jungle Town and Snow Town the cordillera closes the road and huge boulders block the tunnel: fly home, ask Abuela Rosa, and learn strength. Win 8 medals to restore the words El Silencio stole. A town without its medal is black-and-white with muffled music — but its people, the criaturas and sparkling items keep their color. Win the medal and all the color and music return. The Silence's mist blocks roads to towns too far ahead, so follow the circle. In the center of Lago Central sits the heart-shaped Isla del Corazón: the Silence's currents push swimmers back until all eight medals are won — then swim to the island's heart, where La Sombra waits… and then come home. "
-   +"Beto the fisherman, on Lago Central's south shore, gives you a fishing rod: face water, tap Fish!, wait for the !, then Reel in! fast. New fish only bite on the rod: trout in cold water, catfish in the jungle pool, pufferfish in the sea at Pueblo Playa. In Pueblo Selva, Don Pedal's bicycle shop: help him find his lost chain and the red bicycle is yours — 🚲 button or B to ride. Your rival Roco waits on the shore when you push off for the heart island: one last battle before the swim. And complete the Registro: catch all "+REGISTRO_ORDER.length+" criaturas — grass, water, huts, evolution, and rod. Abuela Rosa has a knitted prize for you.</span></div>"
+   +"Challengers with a ! challenge you when you come close — be ready before you pass them! Heal free at each Centro — walk into the door to enter, walk over the mat to leave. Houses are visitable too, and sometimes someone inside knows the town's secret. Every town has a problem: lost eggs, a thief monkey, silent bells… Help its people (look for the !), explore its whole territory — sometimes the clue is inside a house — and the medal house opens; inside, challengers guard the guardian. Hidden huts on the paths keep big criaturas found nowhere else — help the hut folk and they join you. Between Desert Town and Jungle Town, dry brush closes the road: Don Silvestre camps beside it — help him with his donkey Cenizo and his fox Chispa, and Chispa will teach you quemar, to burn. With a criatura who knows quemar on your team, face the dry brush and tap Burn! to open a path — then douse the embers. Criaturas learn five encantos for exploring: quemar, volar (to fly), empujar (to push), nadar (to swim), and brillar (to shine). Each has a teacher who stays in the world: Don Silvestre (quemar), Doña Pluma by the Snow Tunnel (volar, taught to your Gallito first), Doña Petra in the secret cave near La Granja (empujar, for many strong criaturas), Capitana Brisa in Beach Town (nadar, after the Wave Medal — face water and tap Swim), and Doña Aurora in the Garden (brillar, after the Flower Medal, for the lightless tunnels). No border is crossed by strolling: every town is closed by rock, brush, or water, and the one passage is a tunnel or an encanto with a challenger inside. If your roster changes, return to the teacher and enchant another criatura. Between Jungle Town and Snow Town the cordillera closes the road and huge boulders block the tunnel: fly home, ask Abuela Rosa, and learn strength. Win 8 medals to restore the words El Silencio stole. A town without its medal is black-and-white with muffled music — but its people, the criaturas and sparkling items keep their color. Win the medal and all the color and music return. The Silence's mist blocks roads to towns too far ahead, so follow the circle. In the center of Lago Central sits the heart-shaped Isla del Corazón: the Silence's currents push swimmers back until all eight medals are won — then swim to the island's heart, where La Sombra waits… and then come home. "
+   +"Beto the fisherman, on Lago Central's south shore, gives you a fishing rod: face water, tap Fish!, wait for the !, then Reel in! fast. New fish only bite on the rod: trout in cold water, catfish in the jungle pool, pufferfish in the sea at Pueblo Playa. In Pueblo Selva, Don Pedal's bicycle shop: help him find his lost chain and the red bicycle is yours — 🚲 button or B to ride. Your rival Roco waits on the shore when you push off for the heart island: one last battle before the swim. And complete the Registro: catch all "+REGISTRO_ORDER.length+" criaturas — grass, water, huts, transformation, and rod. Abuela Rosa has a knitted prize for you.</span></div>"
    +'<button class="bigbtn" onclick="'+(fromTitle?"closePanelToTitle()":"closePanel()")+'">¡Entendido! · Got it!</button>',
    fromTitle?closePanelToTitle:null);
 }
@@ -9024,7 +9024,7 @@ $("btnPause").addEventListener("click",()=>{audioInit();sfx("blip");showPause()}
    memory bells at the volcán, a flower bouquet in the jardín, and
    escorting a burro up La Montaña. Three pueblos route through a
    wilderness cabaña whose folk keep a big criatura found nowhere
-   else. Inside the gimnasio, trainers guard the guardian; Centros
+   else. Inside the gimnasio, challengers guard the guardian; Centros
    and casas are enterable rooms too. Interiors reuse the world
    coordinates: S.px/S.py are room-local while S.inside is set, and
    the save remembers the room, so a reload wakes you indoors. */
@@ -9071,7 +9071,7 @@ const GYM_GATE={
  selva:{es:"El Capitán Tucán no está: anda por los árboles persiguiendo al mono que le robó el sombrero. Sin sombrero no recibe visitas, dice.",
    en:"Captain Toucan isn't here: he's up in the trees chasing the monkey that stole his hat. No hat, no visitors, he says."},
  nieve:{es:"La Abuela Invierno está en su casa, envuelta en mantas y con mucho frío. No sale al gimnasio hasta tomar su chocolate caliente.",
-   en:"Grandma Winter is home, wrapped in blankets and very cold. She won't come to the gym until she's had her hot chocolate."},
+   en:"Grandma Winter is home, wrapped in blankets and very cold. She won't come to the medal house until she's had her hot chocolate."},
  playa:{es:"Marina no está: está en la bahía ayudando a Alma a buscar su zapato. La capitana no deja a nadie solo con el mar.",
    en:"Marina isn't here: she's at the bay helping Alma look for her shoe. The captain never leaves anyone alone with the sea."},
  volcan:{es:"El Herrero Brasa está en la fragua, tratando de encenderla otra vez. Con las campanas calladas y la fragua fría, no recibe a nadie.",
@@ -9728,7 +9728,7 @@ function questProps(){
             dialogue([{name:"🔔 ¡Din, don, dan!",
               es:"¡Las tres campanas cantan! Grande, pequeña, mediana. Todo el pueblo escucha… y el volcán también.",
               en:"All three bells sing! Big, small, medium. The whole town hears… and so does the volcano."}],
-              ()=>toast("🔔 Habla con Iker","Talk to Iker by the gym"));}
+              ()=>toast("🔔 Habla con Iker","Talk to Iker by the medal house"));}
           else{const next=QUEST_SPOTS.bells.find(x=>x.name===order[prog+1]);
             dialogue([{name:"🔔 La campana "+b.name,
               es:"¡Din! ("+(prog+1)+" de 3) Ahora la campana "+next.name+", "+next.clueEs+".",
@@ -10018,8 +10018,8 @@ function questTalk(n){
         {name:n.name,es:"«¡Los tres huevos! Rojo, azul y amarillo. Toma 4 bolas de maíz, campeón/a.»",
          en:"All three eggs! Red, blue, and yellow. Take 4 maíz balls, champion."},
         {name:"★ El gimnasio",es:"Roco desayunó como un campeón y ya te espera en el gimnasio… ¡pero primero su entrenador Paco!",
-         en:"Roco ate a champion's breakfast and waits in the gym… but first his trainer Paco!"}],
-        ()=>toast("★ ¡Roco te espera!","Roco waits for you in the gym"));
+         en:"Roco ate a champion's breakfast and waits in the medal house… but first his challenger Paco!"}],
+        ()=>toast("★ ¡Roco te espera!","Roco waits for you in the medal house"));
       return true;}
   }
   if(id==="desierto"&&n.slot===0){
@@ -10035,8 +10035,8 @@ function questTalk(n){
         {name:n.name,es:"«¡Agua dulce y fría! Toma 2 jugos de mango. El pueblo bebe otra vez.»",
          en:"Sweet, cold water! Take 2 mango juices. The town drinks again."},
         {name:"★ El gimnasio",es:"Doña Sol volvió con los camellos y ya está en el gimnasio. Sus entrenadores te esperan dentro.",
-         en:"Doña Sol came back with the camels and is in the gym now. Her trainers wait inside."}],
-        ()=>toast("★ ¡El guardián te espera!","The guardian waits for you in the gym"));
+         en:"Doña Sol came back with the camels and is in the medal house now. Her challengers wait inside."}],
+        ()=>toast("★ ¡El guardián te espera!","The guardian waits for you in the medal house"));
       return true;}
   }
   if(id==="selva"&&n.slot===0){
@@ -10075,8 +10075,8 @@ function questTalk(n){
         {name:n.name,es:"«¡Leche, chocolate y azúcar! El chocolate de la Abuela ya huele en todo el pueblo. Toma 2 jugos.»",
          en:"Milk, chocolate, and sugar! Grandma's hot chocolate already smells through the town. Take 2 juices."},
         {name:"★ El gimnasio",es:"La Abuela Invierno llegó al gimnasio, calientita y feliz, con su taza en la mano.",
-         en:"Grandma Winter arrived at the gym, warm and happy, cup in hand."}],
-        ()=>toast("★ ¡El guardián te espera!","The guardian waits for you in the gym"));
+         en:"Grandma Winter arrived at the medal house, warm and happy, cup in hand."}],
+        ()=>toast("★ ¡El guardián te espera!","The guardian waits for you in the medal house"));
       return true;}
   }
   if(id==="nieve"&&st===1&&n.slot>0){
@@ -10121,8 +10121,8 @@ function questTalk(n){
         {name:n.name,es:"«¡Mi zapato! Y un cangrejo dormido. Toma 5 bolas de maíz.»",
          en:"My shoe! And a sleepy crab. Take 5 maíz balls."},
         {name:"★ El gimnasio",es:"Marina volvió de la bahía y ya está en el gimnasio. Sus tres entrenadores te esperan dentro.",
-         en:"Marina came back from the bay and is in the gym now. Her three trainers wait inside."}],
-        ()=>toast("★ ¡El guardián te espera!","The guardian waits for you in the gym"));
+         en:"Marina came back from the bay and is in the medal house now. Her three challengers wait inside."}],
+        ()=>toast("★ ¡El guardián te espera!","The guardian waits for you in the medal house"));
       return true;}
   }
   if(id==="volcan"&&n.slot===0){
@@ -10160,8 +10160,8 @@ function questTalk(n){
         {name:n.name,es:"«¡Qué ramo tan bonito! Roja, amarilla y morada. Toma 60 semillas.»",
          en:"What a pretty bouquet! Red, yellow, and purple. Take 60 seeds."},
         {name:"★ El gimnasio",es:"Doña Flora puso el ramo en la mesa de la fiesta y ya te espera en el gimnasio. ¡Que empiece la fiesta… y la lucha!",
-         en:"Doña Flora set the bouquet on the fiesta table and waits in the gym. Let the fiesta… and the battle begin!"}],
-        ()=>toast("★ ¡El guardián te espera!","The guardian waits for you in the gym"));
+         en:"Doña Flora set the bouquet on the fiesta table and waits in the medal house. Let the fiesta… and the battle begin!"}],
+        ()=>toast("★ ¡El guardián te espera!","The guardian waits for you in the medal house"));
       return true;}
   }
   if(id==="montana"&&n.slot===0){
@@ -10214,8 +10214,8 @@ function hutTalk(hutId){
         en:"The quetzal circles above you and lands on your shoulder. It wants to travel with you! And the Captain's hat… yours to carry too."}],
        ()=>giveEpic("quetzal",hut.lv,()=>{
          dialogue([{name:"★ El gimnasio",es:"El Capitán Tucán oyó el canto del quetzal, se puso su sombrero y volvió al gimnasio.",
-           en:"Captain Toucan heard the quetzal's song. The jungle gym is open."}],
-           ()=>toast("★ ¡El guardián te espera!","The guardian waits for you in the gym"));}));
+           en:"Captain Toucan heard the quetzal's song. The jungle medal house is open."}],
+           ()=>toast("★ ¡El guardián te espera!","The guardian waits for you in the medal house"));}));
       return;}
     say([{name:hut.person,es:"«El quetzal canta otra vez. Gracias, campeón/a de las palabras.»",
       en:"The quetzal sings again. Thank you, word champion."}]);return;
@@ -10236,8 +10236,8 @@ function hutTalk(hutId){
                en:"Yum! The salamander eats the chile and spits a golden ember. Then she follows you, happy. She wants to travel with you!"}],
               ()=>giveEpic("salamandra",hut.lv,()=>{
                 dialogue([{name:"★ El gimnasio",es:"La fragua de Brasa arde otra vez y las campanas cantan. Brasa te espera en el gimnasio.",
-                  en:"Brasa's forge burns again. The volcano gym is open."}],
-                  ()=>toast("★ ¡El guardián te espera!","The guardian waits for you in the gym"));}));
+                  en:"Brasa's forge burns again. The volcano medal house is open."}],
+                  ()=>toast("★ ¡El guardián te espera!","The guardian waits for you in the medal house"));}));
            }else say([{name:hut.person,es:"«Ja, ja… no. Piensa: fuego, volcán, picante… ¡Inténtalo otra vez!»",
              en:"Ha, ha… no. Think: fire, volcano, spicy… Try again!"}]);
          }));
@@ -10256,8 +10256,8 @@ function hutTalk(hutId){
         en:"The condor drops from the hut roof and spreads its enormous wings. The wind sings. It wants to travel with you!"}],
        ()=>giveEpic("condor",hut.lv,()=>{
          dialogue([{name:"★ El gimnasio",es:"Doña Cumbre bajó con Don Aurelio y ya te espera en el gimnasio. El viento te espera dentro.",
-           en:"Doña Cumbre opened the Mountain gym. The wind waits inside."}],
-           ()=>toast("★ ¡El guardián te espera!","The guardian waits for you in the gym"));}));
+           en:"Doña Cumbre opened the Mountain medal house. The wind waits inside."}],
+           ()=>toast("★ ¡El guardián te espera!","The guardian waits for you in the medal house"));}));
       return;}
     say([{name:hut.person,es:"«Mi pierna está mejor. El cóndor te cuida desde el cielo.»",
       en:"My leg is better. The condor watches over you from the sky."}]);return;
@@ -10910,7 +10910,7 @@ function buildInterior(kind,townId,hutId,casaIdx){
         ?"Tu "+town.medalla+" brilla en su vitrina. ¡La ganaste tú!"
         :"La "+town.medalla+" espera en su vitrina. Gana a los entrenadores y después al guardián.",
       S.medallas.includes(townId)?"Your medal shines in its case. You won it!"
-        :"The medal waits in its case. Beat the trainers, then the guardian.","medal");
+        :"The medal waits in its case. Beat the challengers, then the guardian.","medal");
     const biomeProp={granja:["🌾","la paca de heno","the hay bale",
         "Una paca de heno de la granja. Las criaturas entrenan saltando sobre ella.",
         "A farm hay bale. Criaturas train by jumping over it."],
@@ -10919,10 +10919,10 @@ function buildInterior(kind,townId,hutId,casaIdx){
         "A desert cactus in a pot. Don't hug it!"],
       selva:["🌿","las hojas de la selva","the jungle leaves",
         "Hojas grandes de la selva. El gimnasio huele a lluvia verde.",
-        "Big jungle leaves. The gym smells of green rain."],
+        "Big jungle leaves. The medal house smells of green rain."],
       nieve:["⛄","el muñeco de nieve","the snowman",
         "Un muñeco de nieve con bufanda. Es el mascota del gimnasio.",
-        "A snowman with a scarf. It's the gym mascot."],
+        "A snowman with a scarf. It's the medal-house mascot."],
       playa:["🏄","la tabla de surf","the surfboard",
         "Una tabla de surf de Marina. Después de la lucha, ¡al mar!",
         "Marina's surfboard. After the battle, to the sea!"],
@@ -10942,13 +10942,13 @@ function buildInterior(kind,townId,hutId,casaIdx){
       "It's the "+town.en+" banner, in the town's colors.","banner");
     prop(W-1.9,4.3,1.05,1.7,"🚩","la pancarta","the banner",
       "Otra pancarta del gimnasio. ¡Que gane el mejor!",
-      "Another gym banner. May the best win!","banner");
-    prop(W-2.4,7.9,1.25,1.25,"🥊","el muñeco de entrenamiento","the training dummy",
+      "Another medal-house banner. May the best win!","banner");
+    prop(W-2.4,7.9,1.25,1.25,"🥊","el muñeco de entrenamiento","the practice dummy",
       "Es el muñeco de entrenamiento. Los entrenadores practican palabras con él.",
-      "It's the training dummy. Trainers practice words on it.","dummy");
+      "It's the practice dummy. Challengers practice words on it.","dummy");
     prop(1.05,8.9,1.9,0.95,"🏋️","las pesas","the weights",
       "Son las pesas del gimnasio. Fuertes como tus palabras.",
-      "They are the gym weights. Strong like your words.","weights");
+      "They are the medal-house weights. Strong like your words.","weights");
     prop(W-2.6,9.35,1.4,0.95,"🧃","los jugos","the juices",
       "Jugos de mango para después de la lucha. ¡Qué rico!",
       "Mango juices for after the battle. Yum!","juicecrate");
@@ -11027,7 +11027,7 @@ function buildInterior(kind,townId,hutId,casaIdx){
        rock bars between them with gaps that zigzag left, right and
        center, stub walls making dead-end alcoves, and crystals and
        lanterns all the way through — never the whole tunnel on one
-       screen. The trainer stands in the one narrow gap midway, so
+       screen. The challenger stands in the one narrow gap midway, so
        nobody slips past: beat them and they step aside. South mouth
        at the bottom, north mouth at the top. */
     const gapSeq=flip?[18.8,4.2,11.5,4.2,18.8,11.5,18.8,4.2]
@@ -11052,7 +11052,7 @@ function buildInterior(kind,townId,hutId,casaIdx){
       const gl=bar.gx-gapW/2,gr=bar.gx+gapW/2;
       if(gl>0.45)rock(0.4,bar.y,gl-0.4);
       if(gr<W-0.45)rock(gr,bar.y,W-0.4-gr);
-      /* a lantern marks every gap; at the trainer's gap it hangs on
+      /* a lantern marks every gap; at the challenger's gap it hangs on
          the north side, clear of where they step aside. A crystal
          cluster glows on the other side of the gap, so the crystals
          run all the way through the cave, not just in the alcoves */
@@ -11127,7 +11127,7 @@ function buildInterior(kind,townId,hutId,casaIdx){
           +(cv.dark?" There is no light inside: you need brillar.":""),"cavesign");
     }
     if(cv.boulders&&!bouldersMoved(cv)){
-      /* huge boulders choke the gap south of the trainer: empujar
+      /* huge boulders choke the gap south of the challenger: empujar
          is the only way north, whoever you are */
       const bb=bars[Math.max(0,trainerBar-1)];
       prop(bb.gx-1.75,bb.y-0.15,3.5,1.45,"🪨","las rocas enormes",
@@ -11155,7 +11155,7 @@ function enterInterior(b){
   const town=townById(b.town);
   if(b.kind==="gimnasio"&&!questDone(b.town)){
     const obj=questObjective(town),gate=gymGate(b.town);
-    dialogue([{name:"🚪 Gimnasio · Gym — "+town.name,
+    dialogue([{name:"🚪 Gimnasio · Medal house — "+town.name,
       es:gate.es+(obj?" Mientras tanto: "+obj.es.replace(/<[^>]+>/g,"")+".":""),
       en:gate.en+(obj?" Meanwhile: "+obj.en+".":"")}]);
     return;}
@@ -11194,7 +11194,7 @@ function enterInterior(b){
   const names={centro:"Centro ✚",gimnasio:"Gimnasio ★",bicicleteria:"🚲 Bicicletería de Don Pedal",
     casa:"🏠 Casa de "+CASA_FOLK[b.town][b.casa||0][0],cabana:"La cabaña"};
   toast(names[b.kind]+" — "+town.name,
-    b.kind==="gimnasio"?"Beat the trainers, then the guardian!"
+    b.kind==="gimnasio"?"Beat the challengers, then the guardian!"
     :b.kind==="bicicleteria"?"Don Pedal's bicycle shop":null);
 }
 function exitInterior(which){
@@ -11312,7 +11312,7 @@ function casaQuestTalk(p){
     clue:["¿El zapato de Alma? Vi al cangrejo arrastrarlo por la arena hacia el este, cerca de la bahía. Hay montones de arena al suroeste, al sur y al este. Cava… ¡y sigue al cangrejo!",
       "Alma's shoe? I saw the crab drag it through the sand eastward, near the bay. There are sand piles southwest, south, and east. Dig… and follow the crab!"],
     after:["El cangrejo duerme en el zapato, ¿verdad? ¡Qué travieso! Marina ya puede abrir el gimnasio.",
-      "The crab sleeps in the shoe, right? So naughty! Marina can open the gym now."]},
+      "The crab sleeps in the shoe, right? So naughty! Marina can open the medal house now."]},
    volcan:{
     before:["¡Hola! Soy Petra, la campanera. Escucho las campanas del pueblo desde mi casa… últimamente están calladas.",
       "Hi! I'm Petra, the bell-ringer. I hear the town bells from my house… lately they're silent."],
@@ -11361,7 +11361,7 @@ function talkInteriorPerson(p,spotted){
         en:"Good battle! The guardian waits at the back."}]);return;}
     dialogue([{name:(spotted?"❗ ":"")+p.name,
       es:"«"+(spotted?"¡Te vi, {nombre}! ":"¡Hola, {nombre}! ")+"Soy "+p.name+", entrenador/a del gimnasio de "+town.name+". Para llegar a "+town.guardian+", primero luchas conmigo. ¡Mis criaturas saben muchas palabras!»",
-      en:(spotted?"I saw you! ":"Hi! ")+"I'm "+p.name+", a gym trainer in "+town.en+". To reach "+town.guardian+", you battle me first!"}],
+      en:(spotted?"I saw you! ":"Hi! ")+"I'm "+p.name+", a medal-house challenger in "+town.en+". To reach "+town.guardian+", you battle me first!"}],
       ()=>startBattle({kind:"trainer",name:p.name,biome:town.biome,npcId:p.id,
         team:p.team.map(t=>newMon(t[0],t[1]))}));
     return;}
@@ -11370,7 +11370,7 @@ function talkInteriorPerson(p,spotted){
     if(left>0&&!S.medallas.includes(p.town)){
       dialogue([{name:town.guardian,
         es:"«¡"+gw("Bienvenido","Bienvenida","Bienvenido/a")+", {nombre}, a mi gimnasio. Pero primero: mis entrenadores. Te quedan "+left+". ¡Muéstrame tus palabras!»",
-        en:"Welcome to my gym. But first: my trainers. "+left+" to go. Show me your words!"}]);
+        en:"Welcome to my medal house. But first: my challengers. "+left+" to go. Show me your words!"}]);
       return;}
     guardianTalk(p);return;}
 }
@@ -13027,7 +13027,7 @@ function buildingInfo(b,probe){
     const what=b.kind==="centro"?"del Centro":b.kind==="gimnasio"?"del gimnasio":
       b.kind==="bicicleteria"?"de la bicicletería":
       b.kind==="cabana"?"de la cabaña":b.kind==="cueva"?"del túnel":"de la casa";
-    const whatEn=b.kind==="centro"?"the Center door":b.kind==="gimnasio"?"the gym door":
+    const whatEn=b.kind==="centro"?"the Center door":b.kind==="gimnasio"?"the medal-house door":
       b.kind==="bicicleteria"?"the bicycle shop door":
       b.kind==="cabana"?"the hut door":b.kind==="cueva"?"the tunnel mouth":"the house door";
     return{icon:"🚪",es:"la puerta "+what,en:whatEn,
@@ -13036,13 +13036,13 @@ function buildingInfo(b,probe){
   if(b.kind==="centro")return{icon:"✚",es:"el Centro",en:"the Center",
     bodyEs:"Es el Centro de "+town.name+". Aquí curan a tus criaturas gratis, con sopa y canciones. La puerta está al frente.",
     bodyEn:"It's the Center in "+town.en+". They heal your criaturas here for free, with soup and songs. The door is at the front."};
-  if(b.kind==="gimnasio")return{icon:"★",es:"el gimnasio",en:"the gym",
+  if(b.kind==="gimnasio")return{icon:"★",es:"el gimnasio",en:"the medal house",
     bodyEs:questDone(b.town)
       ?"Es el gimnasio de "+town.name+". Dentro, los entrenadores guardan a "+town.guardian+" y la "+town.medalla+". ¡Entra por la puerta!"
       :"Es el gimnasio de "+town.name+". "+gymGate(b.town).es,
     bodyEn:questDone(b.town)
-      ?"It's the gym in "+town.en+". Inside, trainers guard "+town.guardian+" and the medal. Go in the door!"
-      :"It's the gym in "+town.en+". "+gymGate(b.town).en};
+      ?"It's the medal house in "+town.en+". Inside, challengers guard "+town.guardian+" and the medal. Go in the door!"
+      :"It's the medal house in "+town.en+". "+gymGate(b.town).en};
   if(b.kind==="bicicleteria")return{icon:"🚲",es:"la bicicletería",en:"the bicycle shop",
     bodyEs:S.flags.bicicleta
       ?"Es la bicicletería de Don Pedal. Tu bicicleta roja salió de aquí, con su campana y su canasta de flores. Dentro, Don Pedal vende bolas de maíz y jugo de mango."
@@ -13593,7 +13593,7 @@ function updateFishing(now){
   }else if(f.phase==="bite"&&now>f.endsAt){
     sfx("bad");
     endFishing("🐟 ¡Se escapó! Tira cuando veas el ¡!",
-      "It got away! Reel in when you see the !");
+      "It slipped off! Reel in when you see the !");
   }
 }
 function reelIn(){
@@ -13608,7 +13608,7 @@ function reelIn(){
   const roll=Math.random();
   if(roll<0.1){
     endFishing("🐟 ¡Casi! El pez saltó y se fue.",
-      "So close! The fish jumped and got away.");
+      "So close! The fish jumped free.");
     return;}
   if(roll<0.22){
     const gift=choice(["semillas","bolas","jugo"]);
@@ -13714,8 +13714,8 @@ function cancelFloatingJoy(){worldPointer=null;joyVec={x:0,y:0};
 function cancelControls(){walkPlan=null;cancelFloatingJoy();}
 function faceToward(x,y){const dx=x-S.px,dy=y-S.py;
   S.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?"left":"right"):(dy<0?"up":"down");}
-/* Trainers challenge you when you step into their sight radius —
-   route, gym and tunnel trainers alike (the ! over their head is
+/* Challengers challenge you when you step into their sight radius —
+   route, medal-house and tunnel challengers alike (the ! over their head is
    the warning). A short grace after entering a building, leaving
    one, finishing a battle or closing a menu keeps the challenge
    fair: nobody jumps you the instant you appear. Guardians still
@@ -14284,7 +14284,7 @@ function updatePlayer(dt){
      center) moving north and you go straight in — no interact press
      needed. The ¡Entrar! label/button still works up close. Edge-
      triggered (you must cross into the door zone), so holding north
-     against a locked gym door doesn't spam its dialogue, and walking
+     against a locked medal-house door doesn't spam its dialogue, and walking
      past a house along its wall never sucks you inside. Leaving is
      the same in reverse: walk south out the interior door. */
   if(vy<-0.25){
@@ -14473,7 +14473,7 @@ function startBattle(cfg){
   B={kind:cfg.kind,name:cfg.name||"",team:cfg.team,enemyIdx:0,enemy:cfg.team[0],
      activeIdx:ai,biome:cfg.biome||"granja",town:cfg.town||null,npcId:cfg.npcId||null,
      busy:true,pOff:0,eOff:0,pLift:0,eLift:0,pFlash:0,eFlash:0,pDrop:0,eDrop:0,
-     pShake:0,eShake:0,pFlee:0,catchShrink:0,fleeAttempts:0,startT:gameT,eEnterT:gameT,
+     pShake:0,eShake:0,pFlee:0,catchHop:0,catchStep:0,catchTuck:0,fleeAttempts:0,startT:gameT,eEnterT:gameT,
      ball:null,floaters:[],particles:[],xpQueue:[],evoQueue:[],over:false};
   S.seen[B.enemy.sp]=1;
   $("battle").classList.remove("hidden");
@@ -14481,15 +14481,15 @@ function startBattle(cfg){
   $("btnInteract").classList.add("hidden");
   resize();renderBattleCards();
   const sp=SP[B.enemy.sp];
-  if(B.kind==="wild")battleMsg("¡Una criatura salvaje: <b>"+sp.name+"</b>! "+sp.gloss+".",
-    "A wild "+sp.name+" appeared! Catch it with a maíz ball 🌽");
+  if(B.kind==="wild")battleMsg("¡Mira quién salió! <b>"+sp.name+"</b> ("+sp.gloss+") te mira con curiosidad.",
+    "Look who popped out! "+sp.name+" is eyeing you curiously — answer and toss a maíz ball 🌽");
   else if(B.kind==="silencio")battleMsg("<b>El Silencio</b> envía a <b>"+sp.name+"</b>… ¡y <b>La Sombra</b> espera entre las piedras!",
     "The Silence sends out "+sp.name+"… and La Sombra waits among the stones!");
   else battleMsg("<b>"+B.name+"</b> envía a <b>"+sp.name+"</b>!",
     B.name+" sends out "+sp.name+"!");
   /* Intro: you run in, throw the maíz ball, your
      criatura pops out on its platform, and you walk off-screen —
-     the battle proper is criatura vs. criatura, trainer gone.
+     the battle proper is criatura vs. criatura, challenger gone.
      drawBattle choreographs it from B.startT; these timers only
      add the throw sound and the pop sparkle. Reduced motion skips
      straight to the battle. */
@@ -14936,30 +14936,41 @@ async function tryCatch(){
   battleMsg("¡"+(heroName()?escHtml(heroName())+" lanza":"Lanzas")+" la bola de maíz! 🌽",
     (heroName()?escHtml(heroName())+" throws":"You throw")+" the maíz ball!");
   const bs=$("battleScene");
-  B.ball={t:0,phase:"throw",wob:0,wobStart:0};
+  B.ball={t:0,phase:"throw",sprout:0};
   await sleep(750);                                   /* the arc */
   {const L=battleLayout(bs.clientWidth,bs.clientHeight);
-   burst(L.ecx,L.ecy,"#ffe98a",10,"star");}
-  B.ball.phase="suck";sfx("throw");
-  await tweenBattle(reducedMotion()?120:420,p=>{      /* shrink into the ball */
-    B.catchShrink=easeInOut(p);
-    if(B&&p<1){const a=p*9;
+   burst(L.ecx-L.eSize*0.34,bs.clientHeight*0.485,"#ffe98a",16,"dot");}
+  /* The ball lands on the platform and scatters kernels; the
+     criatura hops twice toward the maíz to sniff it. */
+  battleMsg("¡Dos saltitos hacia el maíz! 🌽",
+    "Two little hops toward the maíz!");
+  B.ball.phase="hops";sfx("blip");
+  await tweenBattle(reducedMotion()?160:840,p=>{
+    const hop=p*2,frac=hop-Math.floor(hop);
+    B.catchHop=p>=1?0:Math.sin(frac*Math.PI);
+    B.catchStep=easeInOut(p);
+    if(B&&p<1&&Math.random()<0.5){
       const L=battleLayout(bs.clientWidth,bs.clientHeight);
-      B.particles.push({x:L.ecx+Math.cos(a)*46*(1-p),
-        y:L.ecy+Math.sin(a)*30*(1-p),vx:0,vy:-24,
-        life:0.35,t:0,color:"#ffd94d",r:3.6,shape:"star",rot:a,vr:6});}});
+      B.particles.push({x:L.ecx-L.eSize*0.34+rnd(-26,26),
+        y:bs.clientHeight*0.5,vx:rnd(-24,24),vy:rnd(-70,-24),
+        life:0.4,t:0,color:"#ffd94d",r:3.4,shape:"dot",rot:0,vr:0});}});
+  B.catchHop=0;
   const f=e.hp/maxHp(e);
   const chance=clamp(0.5+(1-f)*0.55,0,0.96);
   const caught=Math.random()<chance;
-  B.ball.phase="wobble";
-  for(let i=0;i<3;i++){B.ball.wob=i+1;B.ball.wobStart=gameT;sfx("blip");
-    await sleep(560);
-    if(!caught&&i===1)break;}
+  /* A sprout grows over the kernel nest and its leaves tuck the
+     criatura in at full size, settling down under the green. */
+  battleMsg("🌱 Las hojas lo arropan…",
+    "The sprout leaves tuck it in…");
+  B.ball.phase="sprout";sfx("good");
+  await tweenBattle(reducedMotion()?160:650,p=>{
+    B.ball.sprout=easeOut(p);B.catchTuck=easeInOut(p);});
+  await sleep(reducedMotion()?250:720);   /* the sprout sways… */
   if(caught){
     B.ball.phase="caught";sfx("catch");
     {const L=battleLayout(bs.clientWidth,bs.clientHeight);
-     burst(L.ecx,L.ecy,"#ffd94d",30,"star");
-     ringFx(L.ecx,bs.clientHeight*0.5,"#ffd94d");}
+     burst(L.ecx-L.eSize*0.34,bs.clientHeight*0.42,"#ffd94d",30,"star");
+     ringFx(L.ecx-L.eSize*0.34,bs.clientHeight*0.485,"#ffd94d");}
     noteCaught(e.sp);
     const toTeam=S.team.length<6;
     const newM={sp:e.sp,lv:e.lv,xp:0,hp:Math.max(1,e.hp)};
@@ -14970,22 +14981,25 @@ async function tryCatch(){
       {const L=battleLayout(bs.clientWidth,bs.clientHeight);
        burst(L.pcx,L.pcy,"#ffd94d",22,"star");
        floater("⭐ ¡Nivel!",L.pcx,L.pcy-L.pSize*0.62,"#f2a007");}}
-    battleMsg("¡<b>"+SP[e.sp].name+"</b> atrapado! 🌽🎉 "
+    battleMsg("🌸 ¡La flor se abrió: <b>"+SP[e.sp].name+"</b> se queda! "
       +(toTeam?"¡Bienvenido a tu equipo!":"Va a La Granja (equipo lleno)."),
-      "Caught "+SP[e.sp].name+" ("+SP[e.sp].gloss+")! "
+      "The sprout bloomed — "+SP[e.sp].name+" ("+SP[e.sp].gloss+") is staying! "
       +(toTeam?"Welcome to your team!":"Sent to the farm (team full)."));
     await sleep(1700);B.ball=null;await finishBattle(null);
   }else{
-    B.ball=null;B.eFlash=1;
-    battleMsg("¡<b>"+SP[e.sp].name+"</b> escapó de la bola! Debilítalo más.",
-      SP[e.sp].name+" broke free! Weaken it more.");
+    B.ball.phase="hopback";B.eFlash=1;
+    battleMsg("¡<b>"+SP[e.sp].name+"</b> saltó fuera del nido de maíz! Debilítalo más.",
+      SP[e.sp].name+" hopped out of the maíz nest! Weaken it more.");
     sfx("bad");
     {const L=battleLayout(bs.clientWidth,bs.clientHeight);
-     burst(L.ecx,L.ecy,"#f5a623",14,"shard");}
-    /* pop back out with a little overshoot */
-    await tweenBattle(reducedMotion()?120:380,p=>{
-      B.catchShrink=1-easeOut(p)-Math.sin(p*Math.PI)*0.14;});
-    B.catchShrink=0;B.eFlash=0;
+     burst(L.ecx-L.eSize*0.34,bs.clientHeight*0.485,"#f5a623",14,"dot");}
+    /* one big hop back to its spot as the sprout wilts */
+    await tweenBattle(reducedMotion()?160:520,p=>{
+      B.catchTuck=1-easeOut(p);
+      B.catchStep=1-easeInOut(p);
+      B.catchHop=Math.sin(p*Math.PI);
+      if(B.ball)B.ball.sprout=1-p*0.7;});
+    B.ball=null;B.catchHop=0;B.catchStep=0;B.catchTuck=0;B.eFlash=0;
     await sleep(450);
     await enemyTurn();
   }
@@ -14997,8 +15011,8 @@ async function tryFlee(){
   if(Math.random()<chance){
     battleMsg(p.lv>e.lv
       ?"¡<b>"+SP[p.sp].name+"</b> es más fuerte — ¡escapaste fácil! 🏃"
-      :"¡Escapaste! ¡Corre, corre! 🏃",
-      p.lv>e.lv?SP[p.sp].name+" out-levels it — easy escape!":"You got away!");
+      :"¡Escapaste entre las flores! 🏃",
+      p.lv>e.lv?SP[p.sp].name+" out-levels it — easy escape!":"You slipped away!");
     const bs=$("battleScene");
     {const L=battleLayout(bs.clientWidth,bs.clientHeight);
      burst(L.pcx,bs.clientHeight*0.84,"#e8dcc0",14,"dot");}
@@ -15017,7 +15031,7 @@ async function winBattle(){
   if(B.kind==="wild"){reward=irnd(8,18);S.semillas+=reward;}
   else if(B.kind==="trainer"){reward=35+B.enemy.lv*2;S.semillas+=reward;
     if(B.npcId)S.trainers[B.npcId]=1;
-    /* a beaten tunnel trainer steps out of the narrow gap */
+    /* a beaten tunnel challenger steps out of the narrow gap */
     if(interior&&interior.kind==="cueva"){
       const keeper=interior.people.find(p=>p.id===B.npcId);
       if(keeper&&keeper.asideX!==undefined)after=()=>{
@@ -15064,7 +15078,7 @@ async function loseBattle(){
     en:"Rest, {nombre}. Your team is healed. Try again!"}]);
 }
 async function finishBattle(after){
-  /* level-up + evolution announcements */
+  /* level-up + transformation announcements */
   const ups=B.xpQueue.slice(),evos=B.evoQueue.slice();
   endBattle();trainerSightGrace(1800);
   for(const u of ups){
@@ -15083,7 +15097,7 @@ async function finishBattle(after){
     await new Promise(res=>flushRegistro(res));
   if(after)after();
 }
-/* living evolution portrait: pulsing glow, white flash and orbiting
+/* living transformation portrait: pulsing glow, white flash and orbiting
    sparkles while it changes; gentle celebratory sparkles after */
 function evoCanvas(spId,size,changing){
   const c=document.createElement("canvas");c.width=size*2;c.height=size*2;
@@ -15122,11 +15136,11 @@ function evolutionScene(m){
     const choiceBtns=old.altEvo
       ?'<button class="bigbtn" id="evoBtn">🦈 ¡'+SP[old.evo].name+"! · "+SP[old.evo].gloss+"</button>"
        +'<button class="bigbtn alt" id="evoAltBtn">🐋 ¡'+SP[old.altEvo].name+"! · "+SP[old.altEvo].gloss+"</button>"
-      :'<button class="bigbtn" id="evoBtn">¡Evoluciona! · Evolve!</button>';
+      :'<button class="bigbtn" id="evoBtn">¡Evoluciona! · Transform!</button>';
     openPanel('<h2 style="text-align:center">✨ ¿Qué pasa? ✨</h2>'
       +'<div class="sub" style="text-align:center">'+old.name+" está brillando…"
       +(old.altEvo?" ¡Tú eliges su evolución!":"")+"<br>"
-      +old.name+" is glowing…"+(old.altEvo?" You choose its evolution!":"")
+      +old.name+" is glowing…"+(old.altEvo?" You choose its transformation!":"")
       +"</div><div style='text-align:center' id='evoArt'></div>"
       +choiceBtns,
       ()=>{const b=$("evoBtn")||$("evoDone");if(b)b.click();});
@@ -15287,7 +15301,7 @@ const ART_HALF={salamandra:[.63,.75],delfin:[.74,.67],condor:[.74,.74],
  iguana:[.62,.63],sapo:[.63,.63],cangrejo:[.63,.63],oso:[.62,.62],
  escorpion:[.62,.62],armadillo:[.62,.62],ajoloton:[.62,.62],
  lagarto:[.61,.62],tucan:[.61,.55],trucha:[.47,.60],lobo:[.50,.60]};
-/* One layout for the whole battle scene, every size. The trainer
+/* One layout for the whole battle scene, every size. The hero
    is NOT part of it: you appear only for the intro throw, then
    walk off-screen, so your criatura owns the lower-left platform
    outright. The two criaturas face EACH OTHER: yours is flipped
@@ -15578,7 +15592,7 @@ function drawBattleFringe(fctx,W,H,biome){
       ell(fctx,gx,H-u*0.055,3.6,3.6);fctx.fill();}}
 }
 /* the maíz ball itself, shared by the intro throw (your criatura
-   comes out of it) and the catch throw (the wild one goes in) */
+   pops out beside it) and the catch throw (kernels and a sprout) */
 function drawMaizBall(fctx,bx,by,r,rot){
   fctx.save();fctx.translate(bx,by);fctx.rotate(rot);
   fctx.fillStyle=grad(fctx,0,0,r,"#ffe98a","#f5a623");
@@ -15623,7 +15637,7 @@ function drawBattle(){
   const rm=reducedMotion();
   /* entrances: the enemy bounds in from the right (a fresh enemy
      mid-battle re-enters the same way); your criatura pops out of
-     the intro ball at bt≈0.7 — see the trainer choreography below */
+     the intro ball at bt≈0.7 — see the hero choreography below */
   const bt=gameT-B.startT;
   const eIn=rm?1:easeOut(clamp((gameT-B.eEnterT)/0.55,0,1));
   const pPop=rm?1:clamp((bt-0.7)/0.28,0,1);
@@ -15637,24 +15651,26 @@ function drawBattle(){
      animal always keeps its color, medalla or no medalla. */
   fctx.setTransform(DPR,0,0,DPR,0,0);fctx.clearRect(0,0,W,H);
   /* enemy: entrance slide, lunge/knockback offsets, hit shake and
-     flash, faint sink-and-fade, catch shrink into the ball.
-     Unflipped, so its head points left, toward your criatura —
-     it bounds in from the right already facing the battle. */
-  if(B.catchShrink<1){
+     flash, faint sink-and-fade, and the catch hops toward the
+     maíz kernels before tucking under the sprout leaves at full
+     size. Unflipped, so its head points left, toward your
+     criatura — it bounds in from the right already facing battle. */
+  if(B.catchTuck<1){
     fctx.save();
     if(B.eFlash)fctx.filter="brightness(2.2)";
-    fctx.globalAlpha=(1-B.eDrop*0.62)*(1-B.catchShrink*0.25);
+    fctx.globalAlpha=(1-B.eDrop*0.62)*(1-B.catchTuck);
     drawCreature(fctx,B.enemy.sp,
-      L.ecx+B.eOff+eShakeX+(1-eIn)*W*0.34,
-      L.ecy+B.eLift+B.eDrop*H*0.055-Math.sin(eIn*Math.PI)*H*0.03,
+      L.ecx+B.eOff+eShakeX+(1-eIn)*W*0.34-B.catchStep*eSize*0.22,
+      L.ecy+B.eLift+B.eDrop*H*0.055-Math.sin(eIn*Math.PI)*H*0.03
+        -B.catchHop*H*0.045+B.catchTuck*H*0.02,
       eSize,{t:gameT,phase:2,
-        scale:(1-B.eDrop*0.16)*(1-B.catchShrink),
-        rot:B.eDrop*0.16});
+        scale:(1-B.eDrop*0.16),
+        rot:B.eDrop*0.16-B.catchHop*0.05});
     fctx.restore();
   }
   /* player creature, ball, particles & floaters share the overlay:
      damage feedback stays readable against the gray scenery */
-  /* The trainer, intro only: run in from the left
+  /* The hero, intro only: run in from the left
      (0–0.35s), throw the ball (0.38s), then turn and walk back
      off-screen (0.75–1.25s). After that you are GONE for the
      whole battle — drawn behind your criatura while leaving, so
@@ -15704,33 +15720,54 @@ function drawBattle(){
   }
   drawBattleFringe(fctx,W,H,B.biome);
   /* maíz ball: arcs in from off-screen left (you throw it from
-     where you stepped out), hovers while the criatura shrinks
-     in, then rocks on the platform with each wobble */
+     where you stepped out), lands on the platform and scatters
+     kernels, the criatura hops twice to it, then a sprout grows
+     over the kernel nest — blooming if it stays. */
   if(B.ball){
     const bl=B.ball;bl.t+=1/60;
     const r=clamp(Math.min(W,H)*0.045,16,30);
+    const gx=L.ecx-eSize*0.34,gy=H*0.485;
     let bx,by,rot;
     if(bl.phase==="throw"){const t=clamp(bl.t/0.75,0,1);
-      bx=lerp(-r,L.ecx,easeOut(t));
-      by=lerp(L.hy-L.htp*0.55,L.ecy,t)-Math.sin(t*Math.PI)*H*0.26;
+      bx=lerp(-r,gx,easeOut(t));
+      by=lerp(L.hy-L.htp*0.55,gy,t)-Math.sin(t*Math.PI)*H*0.26;
       rot=bl.t*9;}
-    else if(bl.phase==="suck"){bx=L.ecx;by=L.ecy+Math.sin(gameT*10)*3;
-      rot=Math.sin(gameT*6)*0.3;}
-    else{bx=L.ecx;by=H*0.485;
-      const wt=gameT-(bl.wobStart||0);
-      rot=bl.phase==="wobble"
-        ?Math.sin(wt*10)*(bl.wob%2?0.55:-0.55)*Math.exp(-wt*2.6)
-        :Math.sin(gameT*3)*0.08;}
+    else{bx=gx;
+      by=gy-(bl.phase==="hops"?Math.abs(Math.sin(gameT*7.5))*3:0);
+      rot=bl.phase==="hops"?Math.sin(gameT*8)*0.1:Math.sin(gameT*3)*0.06;}
     /* ground shadow tracks the ball's height over the platform */
     const hgt=clamp(1-(H*0.52-by)/(H*0.4),0.25,1);
     fctx.fillStyle="rgba(18,38,30,"+(0.32*hgt)+")";
     ell(fctx,bx,H*0.525,r*1.15*hgt,r*0.34*hgt);fctx.fill();
     drawMaizBall(fctx,bx,by,r,rot);
-    if(bl.phase==="wobble"&&gameT-(bl.wobStart||0)<0.3){
-      fctx.fillStyle="#ffd94d";
-      starPath(fctx,bx+r*0.9,by-r*1.1,7);fctx.fill();}
-    if(bl.phase==="caught"){fctx.fillStyle="#ffd94d";
-      starPath(fctx,bx,by-r-16+Math.sin(gameT*6)*4,11);fctx.fill();}
+    if(bl.phase!=="throw"){
+      /* the kernel nest around the ball's base */
+      fctx.fillStyle="#ffd94d";fctx.strokeStyle="#b07a1e";fctx.lineWidth=1.4;
+      for(let i=0;i<7;i++){const ka=i/7*Math.PI*2;
+        ell(fctx,bx+Math.cos(ka)*r*1.25,gy+r*0.72+Math.sin(ka)*r*0.22,
+          r*0.2,r*0.14);fctx.fill();fctx.stroke();}
+    }
+    if(bl.sprout>0){
+      /* sprout: swaying stem and two leaves over the nest */
+      const sway=Math.sin(gameT*3)*4*bl.sprout;
+      const stemH=(r+34)*bl.sprout,topX=bx+sway,topY=by-r*0.7-stemH;
+      fctx.strokeStyle="#2e8b3a";fctx.lineWidth=4;fctx.lineCap="round";
+      fctx.beginPath();fctx.moveTo(bx,by-r*0.6);
+      fctx.quadraticCurveTo(bx+sway*0.4,by-r*0.6-stemH*0.55,topX,topY);
+      fctx.stroke();
+      const leaf=(lx,ly,ang,len,col)=>{fctx.save();fctx.translate(lx,ly);
+        fctx.rotate(ang);fctx.fillStyle=col;
+        ell(fctx,len*0.5,0,len*0.55,len*0.24);fctx.fill();fctx.restore();};
+      leaf(topX,topY+6,-0.7,30*bl.sprout,"#3fae4a");
+      leaf(topX,topY+12,Math.PI+0.55,26*bl.sprout,"#57c46a");
+      if(bl.phase==="caught"){
+        /* the bloom that says it is staying */
+        fctx.fillStyle="#ff8fb3";
+        for(let i=0;i<5;i++){const pa=i/5*Math.PI*2+gameT*0.6;
+          ell(fctx,topX+Math.cos(pa)*9,topY-8+Math.sin(pa)*9,8,8);fctx.fill();}
+        fctx.fillStyle="#ffd94d";ell(fctx,topX,topY-8,6,6);fctx.fill();
+        starPath(fctx,topX+r*0.9,topY-22+Math.sin(gameT*6)*4,10);fctx.fill();}
+    }
   }
   /* particles & floaters: each shape falls its own way — leaves
      flutter, drops plunge, shards tumble, rings expand */
@@ -15779,11 +15816,11 @@ function introDialogue(){
    {name:"Profesora Loti 🩷",es:"«Toma 12 bolas de maíz 🌽 y el Registro. En la hierba alta, responde en español para atrapar criaturas.»",
     en:"Take 12 maíz balls and the Registro. In the tall grass, answer in Spanish to catch criaturas."},
    {name:"Profesora Loti 🩷",es:"«Viaja por los ocho pueblos en círculo y gana las 8 medallas. Pero ojo: cada guardián tiene su vida. A veces está fuera ayudando a su gente, y el gimnasio espera. Ayuda al pueblo y el guardián te recibirá; dentro, los entrenadores guardan al guardián.»",
-    en:"Travel the eight towns in a circle and win the 8 medals. But careful: every guardian has a life. Sometimes they're out helping their people, and the gym waits. Help the town and the guardian will receive you; inside, trainers guard the guardian."},
+    en:"Travel the eight towns in a circle and win the 8 medals. But careful: every guardian has a life. Sometimes they're out helping their people, and the medal house waits. Help the town and the guardian will receive you; inside, challengers guard the guardian."},
    {name:"Profesora Loti 🩷",es:"«La isla es enorme y ninguna frontera se cruza caminando: cada pueblo está cerrado por roca, maleza o agua. Busca el único paso — un túnel, un entrenador, un encanto nuevo — y aprende quemar, volar, empujar, nadar y brillar en el camino.»",
-    en:"The island is huge and no border is crossed by strolling: every town is closed by rock, brush, or water. Find the one passage — a tunnel, a trainer, a new encanto — and learn quemar, volar, empujar, nadar, and brillar along the way."},
+    en:"The island is huge and no border is crossed by strolling: every town is closed by rock, brush, or water. Find the one passage — a tunnel, a challenger, a new encanto — and learn quemar, volar, empujar, nadar, and brillar along the way."},
    {name:"Profesora Loti 🩷",es:"«Primero, Abuela Rosa necesita tu ayuda aquí en la granja. Tu rival Roco te espera en el gimnasio… ¡cuando se abra! Busca el signo ¡!»",
-    en:"First, Abuela Rosa needs your help here at the farm. Your rival Roco waits in the gym… once it opens! Look for the ! sign."}
+    en:"First, Abuela Rosa needs your help here at the farm. Your rival Roco waits in the medal house… once it opens! Look for the ! sign."}
   ],()=>{S.flags.introDone=true;save();updateHUD();showControlHint();
     toast("🎯 Habla con Abuela Rosa","Talk to Abuela Rosa at the farm");});
 }
