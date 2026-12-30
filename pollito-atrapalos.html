@@ -2288,6 +2288,80 @@ const LOCO_QUAD=["gato","puma","zorro","coyote","zorroNieve","panda","tortuga",
  "jabali","oveja","carnero","camello","llama","oso","osoPolar","iguana","lobo",
  "capibara","burro","lagarto","raton","perezoso","armadillo","reno","salamandra"];
 const LOCO_SLOW=["tortuga","tortugon","perezoso","capullo","sapo"];
+/* ---- Living eyes: irregular blinks + wandering gaze ----
+   Every sprite gets its own hashed schedule (seeded by species +
+   phase, or by person), so nobody blinks in unison and nobody
+   blinks on a metronome: the gap between blinks is re-rolled
+   every time (roughly 0.7–7s, averaging ~4s), now and then a
+   blink comes as a quick double, and now and then one is slow
+   and sleepy. Between blinks the gaze holds still, then darts
+   (a ~0.14s saccade) to a new spot — often back near centre,
+   sometimes a proper glance left, right, up or down — and holds
+   there a while. Pure function of (seed, t): the same sprite
+   drawn twice in a frame (world + hero layer) matches exactly,
+   and still portraits (Registro, map) simply pass no t.
+   tempo = [blink-gap scale, blink-duration scale, gaze-gap scale].
+   Fish, snakes and spiders have no eyelids: they never blink,
+   but their eyes still wander. */
+const EYE_NO_BLINK=new Set(["pez","trucha","bagre","pezGlobo","tiburon",
+  "culebra","serpiente","arana"]);
+const EYE_TEMPO={perezoso:[1.9,2.6,2.2],buho:[1.35,1.7,1.5],
+  lechuza:[1.35,1.7,1.5],sapo:[1.3,1.5,1.3],tortuga:[1.25,1.4,1.3],
+  tortugon:[1.25,1.4,1.3],capibara:[1.2,1.3,1.2],sombra:[1.6,2.2,1.8],
+  osoPolar:[1.15,1.2,1.1],murcielago:[0.8,0.85,0.8],raton:[0.75,0.8,0.7],
+  abeja:[0.85,0.85,0.8],reina:[0.9,0.9,0.85],conejo:[0.85,0.9,0.8],
+  liebre:[0.85,0.9,0.8],gato:[1.1,1.1,1.1],puma:[1.1,1.1,1.1],
+  pulpo:[1.2,1.4,1.2],estrella:[1.1,1.2,1.1]};
+function eyeHash(seed,n,salt){
+  let h=Math.imul(seed^Math.imul(n+1,0x9E3779B1),0x85EBCA6B);
+  h^=Math.imul(salt+1,0x27D4EB2F);
+  h=Math.imul(h^(h>>>13),0xC2B2AE35);
+  return((h^(h>>>16))>>>0)/4294967296;}
+function eyeSeedOf(str){let h=2166136261;
+  for(let i=0;i<str.length;i++)h=Math.imul(h^str.charCodeAt(i),16777619);
+  return h>>>0;}
+function blinkCurve(p,dur){
+  if(p<0||p>dur)return 0;
+  const u=p/dur,ss=x=>x*x*(3-2*x);
+  if(u<0.3)return ss(u/0.3);          /* lids drop fast */
+  if(u<0.45)return 1;                 /* a beat fully closed */
+  return 1-ss((u-0.45)/0.55);}        /* then ease back open */
+function eyeLife(seedStr,t,tempo,noBlink){
+  tempo=tempo||[1,1,1];
+  const seed=eyeSeedOf(seedStr);
+  const rm=(typeof reducedMotion==="function"&&reducedMotion())?0.35:1;
+  let blink=0;
+  if(!noBlink){
+    const B=3.9*tempo[0],n=Math.floor(t/B);
+    const eventAt=k=>k*B+0.35+eyeHash(seed,k,1)*(B-0.7);
+    for(let k=n-1;k<=n;k++){
+      if(k<0)continue;
+      const e=eventAt(k);
+      const slow=eyeHash(seed,k,2)<0.1;
+      const dur=(0.19+eyeHash(seed,k,3)*0.1)*tempo[1]*(slow?1.8:1);
+      blink=Math.max(blink,blinkCurve(t-e,dur));
+      if(eyeHash(seed,k,4)<0.16){     /* an occasional double blink */
+        const e2=e+dur+0.16+eyeHash(seed,k,5)*0.14;
+        if(eventAt(k+1)-e2>0.55)
+          blink=Math.max(blink,blinkCurve(t-e2,dur*0.85));}
+    }
+  }
+  const G=2.8*tempo[2],gn=Math.floor(t/G);
+  const target=k=>{
+    if(k<0)return[0,0];
+    const h1=eyeHash(seed,k,12),h2=eyeHash(seed,k,13),h3=eyeHash(seed,k,14);
+    if(h1<0.4)return[(h2-0.5)*0.4,(h3-0.5)*0.3];       /* near centre */
+    if(h1<0.58)return[(h2-0.5)*0.7,(h3<0.5?-1:1)*(0.4+h2*0.45)]; /* up/down */
+    return[(h2<0.5?-1:1)*(0.4+h3*0.5),(h2*2%1-0.5)*0.8];};       /* sideways */
+  const shiftAt=k=>k*G+0.25+eyeHash(seed,k,11)*(G-0.5);
+  let gx,gy;
+  if(t<shiftAt(gn)){const a=target(gn-1);gx=a[0];gy=a[1];}
+  else{
+    const p=clamp((t-shiftAt(gn))/0.14,0,1),e=1-Math.pow(1-p,3);
+    const a=target(gn-1),b=target(gn);
+    gx=lerp(a[0],b[0],e);gy=lerp(a[1],b[1],e);}
+  return{blink:blink,gx:gx*rm,gy:gy*rm};
+}
 function drawCreature(ctx,spId,cx,cy,size,opts){
   opts=opts||{};const sp=SP[spId];if(!sp)return;const t=opts.t||0;
   /* idle life: a gentle hop-bob plus slower breathing (the body
@@ -2312,6 +2386,20 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
   }
   const breath=opts.still?0:Math.sin(t*2.1+(opts.phase||0))*0.022;
   const squash=1+breath;
+  /* living eyes (see eyeLife): no t = a still portrait, eyes open
+     and centred forever. opts.look biases the gaze (battle
+     opponents watch each other); a travelling follower mostly
+     looks where it is going, glancing around as it settles. */
+  const eyes=opts.t===undefined?{blink:0,gx:0,gy:0}
+    :eyeLife(spId+"|"+(opts.phase||0),t,EYE_TEMPO[spId],
+      EYE_NO_BLINK.has(spId));
+  if(opts.look){
+    eyes.gx=clamp(eyes.gx*0.45+opts.look[0]*0.75,-1,1);
+    eyes.gy=clamp(eyes.gy*0.45+opts.look[1]*0.75,-1,1);}
+  if(gAmt>0.05&&gait){
+    const k=Math.min(1,gAmt)*0.7;
+    eyes.gx=lerp(eyes.gx,clamp((gait.dx||0)*(opts.flip?-1:1),-1,1)*0.85,k);
+    eyes.gy=lerp(eyes.gy,clamp(gait.dy||0,-1,1)*0.55,k);}
   const body=sp.pal[0],belly=sp.pal[1],accent=sp.pal[2],detail=sp.pal[3];
   const s=size/100*(ART_SCALE[spId]||1);
   ctx.save();ctx.translate(cx+swayX,cy+bob);
@@ -2359,8 +2447,47 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     Q(x1,y1,(x1+x2)/2,(y1+y2)/2,x2,y2,w,color);};
   const ARC=(x,y,r,a1,a2,w,color)=>{ctx.strokeStyle=color;ctx.lineWidth=w*s;ctx.lineCap="round";
     ctx.beginPath();ctx.arc(x*s,y*s,r*s,a1,a2);ctx.stroke();};
-  const eye=(x,y,r)=>{E(x,y,r*.84,r,"#fff");E(x,y+r*.14,r*.46,r*.6,"#263238");
-    E(x-r*.24,y-r*.32,r*.2,r*.2,"#fff");};
+  /* One living eye: the white (or iris disc) squashes to a slit as
+     the lid comes down, the iris/pupil ride the gaze inside it
+     (clipped, so a hard glance or a half-blink never spills), the
+     highlight fades as the eye closes, and a soft lid line settles
+     over the slit at full blink. eye() is the common white+pupil
+     eye; eyeBall() covers the hand-drawn variants (amber irises,
+     slit pupils, owl discs); eyeDot() is a bead eye with no white;
+     eyeGlow() is La Sombra's pupil-less glow. */
+  const lidLine=(x,y,rx,ry)=>{
+    if(eyes.blink<0.5)return;
+    const a=Math.min(0.88,(eyes.blink-0.5)*1.7);
+    Q(x-rx*0.8,y+ry*0.1,x,y+ry*0.36,x+rx*0.8,y+ry*0.1,
+      Math.max(1.4,rx*0.26),"rgba(38,50,56,"+a.toFixed(2)+")");};
+  const eyeBall=(x,y,rx,ry,outer,inner,irx,iry,o)=>{
+    o=o||{};const bl=eyes.blink,open=1-bl;
+    const cy=y+ry*0.16*bl,sy=Math.max(ry*0.09,ry*(1-0.9*bl));
+    E(x,cy,rx,sy,outer);
+    if(open>0.06){
+      ctx.save();ell(ctx,x*s,cy*s,rx*s,sy*s);ctx.clip();
+      const ix=x+(o.dx||0)+eyes.gx*rx*0.34,
+            iy=y+(o.dy||0)+eyes.gy*ry*0.3+ry*0.1*bl;
+      E(ix,iy,irx,iry,inner);
+      if(o.pupil)E(ix,iy,o.pupil[1],o.pupil[2],o.pupil[0]);
+      if(o.hi&&open>0.3){
+        const hr=o.hi*Math.sqrt(open);
+        E(x+eyes.gx*rx*0.17-rx*0.34,y+eyes.gy*ry*0.15-ry*0.36,hr,hr,"#fff");}
+      ctx.restore();}
+    lidLine(x,y,rx,ry);};
+  const eye=(x,y,r)=>eyeBall(x,y,r*0.84,r,"#fff","#263238",r*0.46,r*0.6,
+    {dy:r*0.14,hi:r*0.2});
+  const eyeDot=(x,y,r,fill)=>{
+    const bl=eyes.blink,open=1-bl;
+    const px=x+eyes.gx*r*0.32,py=y+eyes.gy*r*0.26;
+    E(px,py+r*0.16*bl,r,Math.max(r*0.1,r*(1-0.88*bl)),fill||"#263238");
+    if(open>0.3){const hr=r*0.34*Math.sqrt(open);
+      E(px-r*0.34,py-r*0.38,hr,hr,"#fff");}
+    lidLine(x,y,r,r);};
+  const eyeGlow=(x,y,rx,ry,fill)=>{
+    const bl=eyes.blink;
+    E(x+eyes.gx*rx*0.3,y+eyes.gy*ry*0.22+ry*0.14*bl,rx,
+      Math.max(ry*0.1,ry*(1-0.88*bl)),fill);};
   const dot=(x,y,r,c)=>E(x,y,r,r,c||"#263238");
   const happy=(x,y,r)=>ARC(x,y,r,Math.PI*1.14,Math.PI*1.86,2.7,"#263238");
   const smile=(x,y,r,c)=>ARC(x,y,r,Math.PI*.16,Math.PI*.84,2.8,c||"#5b3a2a");
@@ -2458,8 +2585,8 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     LN(-25,27,-31,43,8,body);LN(25,27,31,43,8,body);
     EO(0,-11,30,20,BG(0,-14,38));
     E(-17,-29,11,11,body);E(17,-29,11,11,body);
-    E(-17,-30,8.4,8.4,"#fff");E(17,-30,8.4,8.4,"#fff");
-    dot(-17,-29,4.4);dot(17,-29,4.4);dot(-18.6,-31,1.6,"#fff");dot(15.4,-31,1.6,"#fff");
+    eyeBall(-17,-30,8.4,8.4,"#fff","#263238",4.4,4.4,{dy:1,hi:1.6});
+    eyeBall(17,-30,8.4,8.4,"#fff","#263238",4.4,4.4,{dy:1,hi:1.6});
     Q(-18,-7,0,5,18,-7,3.2,"#2f6b3a");cheek(-24,-4);cheek(24,-4);hi(-14,-20,10,5);
     break;}
   case "sapo":{
@@ -2469,8 +2596,8 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     [[-30,14],[-18,26],[24,18],[34,28],[-36,28],[8,12],[-8,34],[18,34]].forEach(p=>E(p[0],p[1],4.6,3.6,accent));
     [[-24,-14],[26,-12],[-4,-20],[12,-16]].forEach(p=>E(p[0],p[1],3.8,3,accent));
     E(-17,-23,12,6,accent);E(17,-23,12,6,accent);
-    E(-17,-17,9,7.4,"#fff");E(17,-17,9,7.4,"#fff");
-    dot(-17,-16,4.2);dot(17,-16,4.2);dot(-18.6,-18,1.6,"#fff");dot(15.4,-18,1.6,"#fff");
+    eyeBall(-17,-17,9,7.4,"#fff","#263238",4.2,4.2,{dy:1,hi:1.6});
+    eyeBall(17,-17,9,7.4,"#fff","#263238",4.2,4.2,{dy:1,hi:1.6});
     E(-17,-23.4,9.5,3.2,body);E(17,-23.4,9.5,3.2,body);
     Q(-15,0,0,7,15,0,3.4,"#4a5a2a");cheek(-26,-1);cheek(26,-1);
     LN(-32,28,-38,44,10,body);LN(32,28,38,44,10,body);hi(-16,-14,11,5);
@@ -2486,9 +2613,8 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     P([[-20,-40],[-22,-51],[-10,-44]],"#ffb3c6");P([[20,-40],[22,-51],[10,-44]],"#ffb3c6");
     EO(0,-24,25,22,BG(0,-27,34));
     LN(-7,-44,-7,-37,3.4,accent);LN(0,-46,0,-38,3.4,accent);LN(7,-44,7,-37,3.4,accent);
-    E(-11,-26,6.4,7.4,"#fff");E(11,-26,6.4,7.4,"#fff");
-    E(-11,-25,4.4,5.6,"#2ea84f");E(11,-25,4.4,5.6,"#2ea84f");
-    E(-11,-25,1.7,4.6,"#263238");E(11,-25,1.7,4.6,"#263238");
+    eyeBall(-11,-26,6.4,7.4,"#fff","#2ea84f",4.4,5.6,{dy:1,pupil:["#263238",1.7,4.6]});
+    eyeBall(11,-26,6.4,7.4,"#fff","#2ea84f",4.4,5.6,{dy:1,pupil:["#263238",1.7,4.6]});
     P([[-4,-16],[4,-16],[0,-11]],"#ff8fab");
     ARC(-4,-12,4.4,Math.PI*.1,Math.PI*.9,2.4,"#8a4a26");ARC(4,-12,4.4,Math.PI*.1,Math.PI*.9,2.4,"#8a4a26");
     LN(-16,-14,-30,-17,1.8,"#c9b8a8");LN(-16,-10,-29,-8,1.8,"#c9b8a8");
@@ -2516,8 +2642,8 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     LN(-54,-1,-62,-4.2,1.7,"rgba(255,248,238,.9)");
     LN(-54,1.6,-61.4,2.6,1.7,"rgba(255,248,238,.9)");
     dot(24,8,3,"rgba(138,90,43,.3)");dot(34,14,2.6,"rgba(138,90,43,.3)");dot(16,14,2.4,"rgba(138,90,43,.3)");
-    E(-39,-15,5.6,6.6,"#fff");E(-39.6,-14.4,4,5.2,"#c97a1e");
-    E(-40,-14.2,2,4.2,"#263238");dot(-41.4,-17.4,1.5,"#fff");
+    eyeBall(-39,-15,5.6,6.6,"#fff","#c97a1e",4,5.2,
+      {dx:-0.6,dy:0.6,pupil:["#263238",2,4.2],hi:1.5});
     Q(-45,-22.2,-39,-23.8,-33,-21.8,2.4,shade(accent,-6));
     E(-29,-4,5,3.4,"rgba(255,120,150,.45)");hi(-12,-7,12,5);
     break;}
@@ -2536,9 +2662,8 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     smile(0,-11,6,"#8a4a26");
     LN(-10,-11,-24,-14,1.6,"rgba(138,74,38,.55)");LN(-10,-7,-23,-5,1.6,"rgba(138,74,38,.55)");
     LN(10,-11,24,-14,1.6,"rgba(138,74,38,.55)");LN(10,-7,23,-5,1.6,"rgba(138,74,38,.55)");
-    E(-11,-27,6.2,7.2,"#fff");E(11,-27,6.2,7.2,"#fff");
-    E(-11,-26,4.2,5.4,"#b05c14");E(11,-26,4.2,5.4,"#b05c14");
-    dot(-11,-26,2.4);dot(11,-26,2.4);dot(-12.4,-28.4,1.3,"#fff");dot(9.6,-28.4,1.3,"#fff");
+    eyeBall(-11,-27,6.2,7.2,"#fff","#b05c14",4.2,5.4,{dy:1,pupil:["#263238",2.4,2.4],hi:1.3});
+    eyeBall(11,-27,6.2,7.2,"#fff","#b05c14",4.2,5.4,{dy:1,pupil:["#263238",2.4,2.4],hi:1.3});
     cheek(-19,-16);cheek(19,-16);hi(-11,-36);
     break;}
   case "coyote":{
@@ -2588,7 +2713,7 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     [-1,1].forEach(d=>{for(let i=0;i<3;i++)
       Q(d*24,-28+i*11,d*44,-38+i*13,d*50,-26+i*13,7.5,accent);});
     EO(0,-17,30,23,BG(0,-21,40));
-    dot(-13,-19,4.8);dot(13,-19,4.8);dot(-14.6,-20.8,1.7,"#fff");dot(11.4,-20.8,1.7,"#fff");
+    eyeDot(-13,-19,4.8);eyeDot(13,-19,4.8);
     smile(0,-14,8,detail);cheek(-21,-11);cheek(21,-11);hi(-13,-31,11,5.5);
     break;}
   case "ajoloton":{
@@ -2602,7 +2727,7 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
       dot(d*51,-30+i*13,3.6,detail);}});
     EO(0,-15,34,26,BG(0,-20,46));
     E(0,-42,17,8,detail);dot(-12,-44,4,detail);dot(0,-47,4.6,detail);dot(12,-44,4,detail);
-    dot(-14,-17,5.2);dot(14,-17,5.2);dot(-15.8,-19,1.9,"#fff");dot(12.2,-19,1.9,"#fff");
+    eyeDot(-14,-17,5.2);eyeDot(14,-17,5.2);
     LN(-20,-23,-24,-27,2.6,detail);LN(20,-23,24,-27,2.6,detail);
     smile(0,-11,9,detail);cheek(-24,-8);cheek(24,-8);hi(-15,-32,12,6);
     break;}
@@ -2618,7 +2743,8 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     E(-23,-43,12.5,12.5,"#2b2b2b");E(23,-43,12.5,12.5,"#2b2b2b");
     EO(0,-24,27,24,G(0,-28,38,"#ffffff","#e2e2e2"));
     E(-12,-26,8,11.5,"#2b2b2b",-.42);E(12,-26,8,11.5,"#2b2b2b",.42);
-    dot(-11,-27,3.6,"#fff");dot(11,-27,3.6,"#fff");dot(-11,-27,2);dot(11,-27,2);
+    eyeBall(-11,-27,3.6,3.6,"#fff","#263238",2,2);
+    eyeBall(11,-27,3.6,3.6,"#fff","#263238",2,2);
     E(0,-16,5,3.8,"#2b2b2b");smile(0,-13,6,"#2b2b2b");cheek(-20,-15);cheek(20,-15);
     break;}
   /* ============ Búho (tufts, discs) -> Lechuza (heart face) ============ */
@@ -2630,8 +2756,8 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     P([[-24,-38],[-30,-56],[-10,-44]],accent);P([[24,-38],[30,-56],[10,-44]],accent);
     EO(0,-25,26,22,BG(0,-29,36));
     E(-12,-27,12,12.5,belly);E(12,-27,12,12.5,belly);
-    E(-12,-27,7.4,8,detail);E(12,-27,7.4,8,detail);
-    dot(-12,-27,3.8);dot(12,-27,3.8);dot(-14,-30,1.6,"#fff");dot(10,-30,1.6,"#fff");
+    eyeBall(-12,-27,7.4,8,detail,"#263238",3.8,3.8,{hi:1.6});
+    eyeBall(12,-27,7.4,8,detail,"#263238",3.8,3.8,{hi:1.6});
     P([[-5,-18],[5,-18],[0,-10]],"#f2a007");
     Q(-22,-40,-12,-34,-2,-39,3.4,accent);Q(22,-40,12,-34,2,-39,3.4,accent);
     cheek(-21,-16);cheek(21,-16);hi(-12,-40);
@@ -2644,7 +2770,7 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     EO(0,-27,24,22,BG(0,-31,34));
     E(-11,-29,13.5,14.5,"#ffffff");E(11,-29,13.5,14.5,"#ffffff");
     P([[-13,-18],[13,-18],[0,-4]],"#ffffff");
-    dot(-11,-29,4.6);dot(11,-29,4.6);dot(-12.6,-31,1.7,"#fff");dot(9.4,-31,1.7,"#fff");
+    eyeDot(-11,-29,4.6);eyeDot(11,-29,4.6);
     P([[-4,-20],[4,-20],[0,-13]],"#e8a0a8");
     ARC(-11,-29,14.6,Math.PI*.7,Math.PI*1.75,2.6,accent);
     ARC(11,-29,14.6,Math.PI*1.25,Math.PI*2.3,2.6,accent);
@@ -2676,8 +2802,8 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     E(13,-42,7.4,19.5,body,.22);E(13,-42,3.8,15,"#f2c9b8",.22);E(17.5,-59,5.4,6.2,detail,.22);
     EO(0,-25,20,18,BG(0,-28,30));
     E(0,-14,10,7.4,belly);E(0,-18,4.2,3.2,"#8a5a2b");smile(0,-15,5,"#8a5a2b");
-    E(-9,-28,5.6,6.6,"#fff");E(9,-28,5.6,6.6,"#fff");
-    E(-9,-27,3.8,5,"#b07a1e");E(9,-27,3.8,5,"#b07a1e");dot(-9,-27,2.1);dot(9,-27,2.1);
+    eyeBall(-9,-28,5.6,6.6,"#fff","#b07a1e",3.8,5,{dy:1,pupil:["#263238",2.1,2.1]});
+    eyeBall(9,-28,5.6,6.6,"#fff","#b07a1e",3.8,5,{dy:1,pupil:["#263238",2.1,2.1]});
     cheek(-16,-18);cheek(16,-18);hi(-8,-36);
     break;}
   /* ============ Tortuga -> Tortugón ============ */
@@ -2979,8 +3105,8 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     P([[-20,-40],[-26,-52],[-12,-46]],"#f2e2c4");P([[20,-40],[26,-52],[12,-46]],"#f2e2c4");
     EO(0,-20,27,23,G(0,-25,38,"#ffffff","#e2e2e2"));
     E(-16,-29,13,11,accent,.35);
-    E(-11,-25,6,7,"#fff");E(11,-25,6,7,"#fff");
-    dot(-11,-24,3.4);dot(11,-24,3.4);dot(-12.6,-27,1.5,"#fff");dot(9.4,-27,1.5,"#fff");
+    eyeBall(-11,-25,6,7,"#fff","#263238",3.4,3.4,{dy:1,hi:1.5});
+    eyeBall(11,-25,6,7,"#fff","#263238",3.4,3.4,{dy:1,hi:1.5});
     E(0,-6,19,12,G(0,-8,24,"#ffd6e0",detail));
     E(-8,-6,3.6,4.6,"#c9184a");E(8,-6,3.6,4.6,"#c9184a");
     smile(0,-3,7,"#c9184a");cheek(-22,-12);cheek(22,-12);
@@ -3039,8 +3165,8 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     E(-23,-16,6.4,4,"#ffb3c6",.5);E(23,-16,6.4,4,"#ffb3c6",-.5);
     EO(0,-14,19,21,G(0,-17,28,shade(accent,40),accent));
     E(-9,-32,10.5,8.4,"#fffdf6");E(7,-34,11.5,8.8,"#f7ecd4");E(0,-28,10.5,8.4,"#ffffff");
-    E(-7.6,-16,5.4,6.4,"#fff");E(7.6,-16,5.4,6.4,"#fff");
-    dot(-7.6,-15,3.1);dot(7.6,-15,3.1);
+    eyeBall(-7.6,-16,5.4,6.4,"#fff","#263238",3.1,3.1,{dy:1});
+    eyeBall(7.6,-16,5.4,6.4,"#fff","#263238",3.1,3.1,{dy:1});
     E(0,-6.4,4.4,3.2,"#3b2a20");smile(0,-4.4,5,"#3b2a20");
     cheek(-14,-7);cheek(14,-7);
     break;}
@@ -3160,8 +3286,8 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     ARC(0,10,26,Math.PI*1.15,Math.PI*1.85,3.6,accent);
     dot(-20,8,3.6,detail);dot(20,8,3.6,detail);dot(0,2,3.6,detail);
     LN(-13,-4,-15,-20,6,accent);LN(13,-4,15,-20,6,accent);
-    E(-15,-25,9,10,"#fff");E(15,-25,9,10,"#fff");
-    dot(-15,-24,4.4);dot(15,-24,4.4);dot(-16.6,-27,1.7,"#fff");dot(13.4,-27,1.7,"#fff");
+    eyeBall(-15,-25,9,10,"#fff","#263238",4.4,4.4,{dy:1,hi:1.7});
+    eyeBall(15,-25,9,10,"#fff","#263238",4.4,4.4,{dy:1,hi:1.7});
     smile(0,12,8,detail);cheek(-24,14);cheek(24,14);hi(-16,-2,12,5.5);
     break;}
   /* ============ Camello (side, humps, blanket) ============ */
@@ -3197,8 +3323,8 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     P([[-21,-34],[-25,-58],[-4,-44]],body);P([[21,-34],[25,-58],[4,-44]],body);
     P([[-18,-39],[-20,-51],[-9,-43]],"#ffb3c6");P([[18,-39],[20,-51],[9,-43]],"#ffb3c6");
     EO(0,-21,24,21,BG(0,-25,34));
-    E(-10,-24,6.6,7.6,"#fff");E(10,-24,6.6,7.6,"#fff");
-    dot(-10,-23,3.8);dot(10,-23,3.8);dot(-11.8,-26,1.5,"#fff");dot(8.2,-26,1.5,"#fff");
+    eyeBall(-10,-24,6.6,7.6,"#fff","#263238",3.8,3.8,{dy:1,hi:1.5});
+    eyeBall(10,-24,6.6,7.6,"#fff","#263238",3.8,3.8,{dy:1,hi:1.5});
     E(0,-15,6,4.6,"#ff8fab");
     smile(0,-13,7,detail);
     P([[-8,-9],[-3.4,-9],[-5.7,-1]],"#ffffff");P([[8,-9],[3.4,-9],[5.7,-1]],"#ffffff");
@@ -3250,7 +3376,7 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     E(-19,-41,4.8,4.8,"#ffd6e0");E(19,-41,4.8,4.8,"#ffd6e0");
     EO(0,-25,23,21,G(0,-29,34,"#ffffff","#c4d8ea"));
     E(0,-14,14,10.4,"#eef6fb");E(0,-20,7,5.2,"#22384d");smile(0,-14,6,"#5b6b7d");
-    dot(-10,-28,4);dot(10,-28,4);dot(-11.4,-29.6,1.5,"#fff");dot(8.6,-29.6,1.5,"#fff");
+    eyeDot(-10,-28,4);eyeDot(10,-28,4);
     cheek(-17,-17);cheek(17,-17);
     [[-46,-30],[46,-36]].forEach(p=>{
       P([[p[0],p[1]-5.4],[p[0]+1.8,p[1]-1.4],[p[0]+5.4,p[1]],[p[0]+1.8,p[1]+1.4],
@@ -3303,7 +3429,7 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     P([[-24,-38],[-57,-24],[-53,-10],[-24,-13]],AG(-40,-24,28));
     P([[-49,-27],[-57,-24],[-53,-10],[-45,-14]],detail);
     Q(-25,-27,-40,-24,-52,-17,3,shade(accent,-46));
-    E(-17,-31,8.4,8.4,"#57c4d6");dot(-17,-31,4.2);dot(-18.6,-33,1.6,"#fff");
+    eyeBall(-17,-31,8.4,8.4,"#57c4d6","#263238",4.2,4.2,{hi:1.6});
     cheek(-6,-19);hi(2,-6,9,5);
     break;}
   /* ============ Lobo (howling) ============ */
@@ -3339,7 +3465,7 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     EO(0,23,34,24,BG(0,16,46));
     [-14,0,14].forEach(x=>ARC(x,23,17,Math.PI*1.22,Math.PI*1.78,3.6,accent));
     E(0,35,23,11,G(0,34,30,"#ffffff",belly));
-    dot(-10,9,4.6);dot(10,9,4.6);dot(-11.6,7.2,1.7,"#fff");dot(8.4,7.2,1.7,"#fff");
+    eyeDot(-10,9,4.6);eyeDot(10,9,4.6);
     Q(-16,1,-10,-3,-4,0,3.4,detail);Q(16,1,10,-3,4,0,3.4,detail);
     smile(0,14,7,detail);cheek(-21,15);cheek(21,15);hi(-14,9,11,5.5);
     break;}
@@ -3351,7 +3477,7 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     P([[-20,-30],[-10,-42],[10,-42],[20,-30],[21,4],[12,34],[2,20],[-8,36],[-17,18],[-21,2]],
       G(0,-6,46,shade(accent,30),detail));
     E(0,-23,21,19,detail);
-    E(-9.5,-24,5,7.4,"#ffd94d");E(9.5,-24,5,7.4,"#ffd94d");
+    eyeGlow(-9.5,-24,5,7.4,"#ffd94d");eyeGlow(9.5,-24,5,7.4,"#ffd94d");
     E(0,-11,4.4,5.4,"#b8a8f0");
     [[-38,-40],[40,-30],[-44,-8],[45,10],[-30,30],[32,34]].forEach(p=>dot(p[0],p[1],2.6,detail));
     hi(-13,-38,9,5);
@@ -3465,8 +3591,8 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     EO(0,-22,23,20,BG(0,-25,33));
     E(0,-20,17,14.5,belly);
     E(-9,-24,6.4,8.4,detail,.5);E(9,-24,6.4,8.4,detail,-.5);
-    dot(-9,-24,3,"#fff");dot(9,-24,3,"#fff");
-    dot(-9.8,-25,1.2,"#263238");dot(8.2,-25,1.2,"#263238");
+    eyeBall(-9,-24,3,3,"#fff","#263238",1.2,1.2,{dx:-0.8,dy:-1});
+    eyeBall(9,-24,3,3,"#fff","#263238",1.2,1.2,{dx:-0.8,dy:-1});
     E(0,-16,4.6,3.6,detail);smile(0,-13,6,"#5b3a2a");
     cheek(-15,-14);cheek(15,-14);
     E(10,-44,11,5.4,accent,-.5);LN(2,-40,18,-48,2.4,shade(accent,-30));
@@ -3519,8 +3645,8 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     dot(-18,26,3.4,"rgba(255,255,255,.75)");dot(19,24,3.4,"rgba(255,255,255,.75)");
     EO(0,-20,21,18,BG(0,-23,30));
     eye(-8,-23,6.6);eye(8,-23,6.6);
-    dot(-16,-31,3,"#fff");dot(16,-31,3,"#fff");
-    dot(-16,-31,1.6,"#263238");dot(16,-31,1.6,"#263238");
+    eyeBall(-16,-31,3,3,"#fff","#263238",1.6,1.6);
+    eyeBall(16,-31,3,3,"#fff","#263238",1.6,1.6);
     smile(0,-12,6,detail);
     P([[-7,-12],[-1.5,-12],[-4.2,-3]],"#ffffff");P([[1.5,-12],[7,-12],[4.2,-3]],"#ffffff");
     cheek(-15,-13);cheek(15,-13);
@@ -6091,6 +6217,10 @@ function drawPerson(ctx,x,y,tp,o,t){
   const skin=o.skin,outfit=o.outfit,pants=o.pants||"#33526b",
     hair=o.hair||"#4a2f22",top=o.top||"tunica",bottom=o.bottom||"pantalon",
     style=o.hairStyle||null,dress=top==="vestido",skirt=dress||bottom==="falda";
+  /* living eyes, seeded per person so a crowd never blinks as one;
+     people glance around more slowly than criaturas */
+  const eyes=eyeLife("person|"+(o.phase||0)+"|"+skin+"|"+outfit,
+    t||0,[1.05,1,1.3],false);
   /* Gait: walking left/right the legs scissor along the travel
      axis; walking up/down they must NOT spread sideways — each
      foot stays under its hip and steps in depth instead, the
@@ -6309,19 +6439,32 @@ function drawPerson(ctx,x,y,tp,o,t){
     ctx.quadraticCurveTo(tp*0.3,-tp*0.3,0,-tp*0.34);
     ctx.quadraticCurveTo(-tp*0.3,-tp*0.3,-tp*0.38,-tp*0.66);ctx.closePath();ctx.fill();
     ctx.fillStyle="#2a2440";ell(ctx,0,-tp*0.66,tp*0.26,tp*0.27);ctx.fill();
-    ctx.fillStyle="#b8a8f0";ell(ctx,-tp*0.1,-tp*0.68,tp*0.05,tp*0.07);ctx.fill();
-    ell(ctx,tp*0.1,-tp*0.68,tp*0.05,tp*0.07);ctx.fill();
+    ctx.fillStyle="#b8a8f0";
+    const hoodRy=Math.max(tp*0.008,tp*0.07*(1-0.88*eyes.blink));
+    ell(ctx,-tp*0.1+eyes.gx*tp*0.03,
+      -tp*0.68+eyes.gy*tp*0.02+eyes.blink*tp*0.02,tp*0.05,hoodRy);ctx.fill();
+    ell(ctx,tp*0.1+eyes.gx*tp*0.03,
+      -tp*0.68+eyes.gy*tp*0.02+eyes.blink*tp*0.02,tp*0.05,hoodRy);ctx.fill();
     ctx.restore();ctx.restore();return;}
   const look=o.dir==="left"?-tp*0.06:o.dir==="right"?tp*0.06:0;
   if(o.dir!=="up"){ctx.fillStyle="#263238";
-    ell(ctx,-tp*0.11+look,-tp*0.68,tp*0.04,tp*0.06);ctx.fill();
-    ell(ctx,tp*0.11+look,-tp*0.68,tp*0.04,tp*0.06);ctx.fill();
+    /* gaze wander rides on top of the facing offset (calmer while
+       walking); lids squash the eye to a slit and carry the
+       lashes down with them */
+    const gazeX=eyes.gx*tp*0.028*(o.walking?0.4:1);
+    const eyeY=-tp*0.68+eyes.gy*tp*0.02+eyes.blink*tp*0.018;
+    const eyeRy=Math.max(tp*0.007,tp*0.06*(1-0.9*eyes.blink));
+    ell(ctx,-tp*0.11+look+gazeX,eyeY,tp*0.04,eyeRy);ctx.fill();
+    ell(ctx,tp*0.11+look+gazeX,eyeY,tp*0.04,eyeRy);ctx.fill();
     if(o.gender==="nina"){ctx.strokeStyle="#263238";ctx.lineWidth=Math.max(1.6,tp*0.028);
       ctx.lineCap="round";
+      const lashDrop=eyes.blink*tp*0.04;
       [-1,1].forEach(sd=>{for(let i=0;i<2;i++){
         ctx.beginPath();
-        ctx.moveTo(sd*tp*0.11+look+sd*tp*0.03,-tp*0.73+i*tp*0.035);
-        ctx.lineTo(sd*tp*0.16+look+sd*tp*0.03,-tp*0.76+i*tp*0.045);ctx.stroke();}});}
+        ctx.moveTo(sd*tp*0.11+look+gazeX+sd*tp*0.03,
+          -tp*0.73+i*tp*0.035+lashDrop);
+        ctx.lineTo(sd*tp*0.16+look+gazeX+sd*tp*0.03,
+          -tp*0.76+i*tp*0.045+lashDrop);ctx.stroke();}});}
     ctx.fillStyle="rgba(255,120,150,.6)";
     ell(ctx,-tp*0.19,-tp*0.56,tp*0.06,tp*0.04);ctx.fill();
     ell(ctx,tp*0.19,-tp*0.56,tp*0.06,tp*0.04);ctx.fill();
@@ -7004,7 +7147,7 @@ function eraseGrassVeil(ctx,ex,feetY,tp,isChar){
    challengers, eggs, semillas and every other collectible stay in full
    color against El Silencio's gray, and nothing else does. */
 function drawNpcSprite(ctx,n,tp){
-  if(n.kind==="profesora")drawCreature(ctx,"ajolote",n.x*tp-camX,n.y*tp-camY,tp*1.05,{t:gameT,wave:true});
+  if(n.kind==="profesora")drawCreature(ctx,"ajolote",n.x*tp-camX,n.y*tp-camY,tp*1.05,{t:gameT,wave:true,phase:4});
   else if(n.kind==="pluma"){
     drawPerson(ctx,n.x*tp-camX,n.y*tp-camY,tp,
       {skin:n.skin,outfit:n.outfit,hat:n.hat,phase:n.x,dir:S.px<n.x?"left":"right"},gameT);
@@ -7539,13 +7682,13 @@ function drawWorld(){
   if(qStage("maleza")===2&&cenizoPos){
     ents.push({y:cenizoPos.y+0.35,fn:()=>drawCreature(ctx,"burro",
       cenizoPos.x*tp-camX,cenizoPos.y*tp-camY,tp*1.0,
-      {t:gameT,gait:gaitTrack.cenizo})});
+      {t:gameT,phase:6,gait:gaitTrack.cenizo})});
     ents.push({y:cenizoPos.y+0.38,
       fn:()=>drawCharVeil(ctx,cenizoPos.x,cenizoPos.y+0.35,tp)});}
   if(qStage("maleza")>=3&&MALEZA_DON.x>x0-6&&MALEZA_DON.x<x1+6
      &&MALEZA_DON.y>y0-6&&MALEZA_DON.y<y1+6){
     ents.push({y:MALEZA_DON.y+1.15,fn:()=>drawCreature(ctx,"burro",
-      (MALEZA_DON.x+2.4)*tp-camX,(MALEZA_DON.y+0.8)*tp-camY,tp*1.0,{t:gameT})});
+      (MALEZA_DON.x+2.4)*tp-camX,(MALEZA_DON.y+0.8)*tp-camY,tp*1.0,{t:gameT,phase:4})});
     if(qStage("maleza")===4)
       ents.push({y:MALEZA_DON.y+0.95,fn:()=>drawCreature(ctx,"zorro",
         (MALEZA_DON.x-1.9)*tp-camX,(MALEZA_DON.y+0.6)*tp-camY,tp*0.92,
@@ -7665,7 +7808,7 @@ function drawWorld(){
     if(qStage("maleza")===2&&cenizoPos)
       heroEnts.push({x:cenizoPos.x,y:cenizoPos.y+0.35,char:true,fn:()=>drawCreature(octx,"burro",
         cenizoPos.x*tp-camX,cenizoPos.y*tp-camY,tp*1.0,
-        {t:gameT,gait:gaitTrack.cenizo})});
+        {t:gameT,phase:6,gait:gaitTrack.cenizo})});
     if(lead&&followerDraw)heroEnts.push({x:followerDraw.x,y:followerDraw.y+0.35,char:true,fn:()=>
       inWaterAt(followerDraw.x,followerDraw.y)
         ?drawSwimmerCreature(octx,((playerInWater()&&swimMon())?swimMon():lead).sp,
@@ -12586,7 +12729,7 @@ function drawInterior(){
   }
   if(interior.kind==="centro")
     ents.push({y:4.6,fn:()=>drawCreature(ctx,"rana",
-      ox+2.3*tp,oy+3.9*tp,tp*0.72,{t:gameT,still:true})});
+      ox+2.3*tp,oy+3.9*tp,tp*0.72,{t:gameT,still:true,phase:3})});
   for(const p of interior.people)
     ents.push({y:p.y+0.42,fn:()=>{
       drawPerson(ctx,ox+p.x*tp,oy+p.y*tp,tp,
@@ -15663,7 +15806,7 @@ function drawBattle(){
       L.ecx+B.eOff+eShakeX+(1-eIn)*W*0.34-B.catchStep*eSize*0.22,
       L.ecy+B.eLift+B.eDrop*H*0.055-Math.sin(eIn*Math.PI)*H*0.03
         -B.catchHop*H*0.045+B.catchTuck*H*0.02,
-      eSize,{t:gameT,phase:2,
+      eSize,{t:gameT,phase:2,look:[-0.85,0.12],
         scale:(1-B.eDrop*0.16),
         rot:B.eDrop*0.16-B.catchHop*0.05});
     fctx.restore();
@@ -15714,7 +15857,7 @@ function drawBattle(){
       L.pcx+B.pOff+pShakeX-B.pFlee*W*0.55,
       L.pcy+B.pLift+B.pDrop*H*0.055
         -Math.abs(Math.sin(B.pFlee*Math.PI*3))*H*0.02*B.pFlee,
-      pSize,{t:gameT,flip:!B.pFlee,
+      pSize,{t:gameT,flip:!B.pFlee,look:[-0.85,0.08],
         scale:(1-B.pDrop*0.16)*pPopScale,rot:-B.pDrop*0.16});
     fctx.restore();
   }
