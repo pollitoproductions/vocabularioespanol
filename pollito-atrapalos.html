@@ -53,7 +53,10 @@ canvas.game{position:absolute;inset:0;width:100%;height:100%;display:block}
 #btnInteract{position:absolute;right:16px;bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:20;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe98a,#ffb703 60%,#fb8500);border:4px solid #14524e;color:#5b3400;font-family:Fredoka;font-weight:700;font-size:14.5px;box-shadow:0 5px 0 rgba(20,82,78,.55);line-height:1.1;padding:6px}
 #btnInteract:active{transform:translateY(3px);box-shadow:none}
 #btnInteract small{display:block;font-size:11px;font-weight:600}
-#btnBike{position:absolute;left:14px;bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:20;width:68px;height:68px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b8f1e8,#2a9d8f 62%,#146b52);border:4px solid #14524e;color:#fff;font-family:Fredoka;font-weight:700;font-size:13px;box-shadow:0 5px 0 rgba(20,82,78,.55);line-height:1.05;padding:5px}
+/* bicycle button sits directly above the investigate/talk button:
+   centered over it (right 28px vs its 16px, 68px vs 92px wide),
+   10px clear of its top (26px bottom + 92px tall + 10px gap) */
+#btnBike{position:absolute;right:28px;bottom:calc(128px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:20;width:68px;height:68px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b8f1e8,#2a9d8f 62%,#146b52);border:4px solid #14524e;color:#fff;font-family:Fredoka;font-weight:700;font-size:13px;box-shadow:0 5px 0 rgba(20,82,78,.55);line-height:1.05;padding:5px}
 #btnBike:active{transform:translateY(3px);box-shadow:none}
 #btnBike small{display:block;font-size:10px;font-weight:600}
 #toast{position:absolute;left:50%;top:16%;transform:translateX(-50%) translateY(-8px);background:#14524e;color:#fff7df;padding:10px 18px;border-radius:16px;font-family:Fredoka;font-weight:600;font-size:16px;z-index:60;opacity:0;pointer-events:none;transition:.25s;text-align:center;max-width:88vw;box-shadow:0 6px 18px rgba(0,0,0,.35)}
@@ -143,6 +146,9 @@ canvas.game{position:absolute;inset:0;width:100%;height:100%;display:block}
   #joy{width:96px;height:96px}
   #controlHint{font-size:13px;padding:6px 11px;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   #btnInteract{width:76px;height:76px;right:10px;bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  /* still directly above it: centered (10px + (76-60)/2), 8px clear */
+  #btnBike{width:60px;height:60px;right:18px;bottom:calc(98px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));font-size:11.5px}
+  #btnBike small{font-size:9px}
   #objective{font-size:12px;padding:5px 9px}
   #titleCanvas{width:min(300px,44vw)}
   #dialog{bottom:8px;padding:10px 14px}
@@ -6067,9 +6073,13 @@ function drawBuilding(ctx,b,sx,sy,tp,t){
       tp*(0.11+f*0.17),tp*(0.09+f*0.13));ctx.fill();}
 }
 function drawPerson(ctx,x,y,tp,o,t){
-  const bob=o.walking?Math.abs(Math.sin(t*10))*tp*0.07:Math.sin(t*2+(o.phase||0))*tp*0.02;
+  /* on the bicycle (o.bike) there is no walking bob or ground
+     shadow — the bike draws its own shadow, and the rider only
+     rises a touch with each pedal stroke */
+  const bob=o.bike?Math.abs(Math.sin(o.bike.phase))*tp*0.025
+    :o.walking?Math.abs(Math.sin(t*10))*tp*0.07:Math.sin(t*2+(o.phase||0))*tp*0.02;
   ctx.save();ctx.translate(x,y-bob);
-  ctx.fillStyle="rgba(20,50,40,.3)";ell(ctx,0,tp*0.42+bob,tp*0.3,tp*0.1);ctx.fill();
+  if(!o.bike){ctx.fillStyle="rgba(20,50,40,.3)";ell(ctx,0,tp*0.42+bob,tp*0.3,tp*0.1);ctx.fill();}
   const skin=o.skin,outfit=o.outfit,pants=o.pants||"#33526b",
     hair=o.hair||"#4a2f22",top=o.top||"tunica",bottom=o.bottom||"pantalon",
     style=o.hairStyle||null,dress=top==="vestido",skirt=dress||bottom==="falda";
@@ -6099,7 +6109,47 @@ function drawPerson(ctx,x,y,tp,o,t){
      under the hip; left/right the foot travels along x. The
      farther foot paints first so the nearer one overlaps it. */
   const legCol=skirt||bottom==="shorts"?skin:pants;
-  [-1,1].map(sd=>{
+  if(o.bike){
+    /* Pedaling, never walking: each foot stays on its pedal and
+       pumps UP AND DOWN — the pedal path is a tall, narrow oval
+       (y swings ±0.16tp, x barely ±0.07tp), the two legs exactly
+       opposite, knees bending forward over the crank. Riding
+       up/down the feet pedal either side of the wheel, still
+       rising and falling in turn. Far leg first, a shade darker. */
+    const B=o.bike,pa=B.phase;
+    const bikeLegs=B.side
+      ?[{far:true,ph:pa+Math.PI},{far:false,ph:pa}]
+      :[{sd:-1,ph:pa},{sd:1,ph:pa+Math.PI}];
+    bikeLegs.forEach(L=>{
+      let hip,foot,knee;
+      if(B.side){
+        hip={x:-B.flip*tp*0.06+(L.far?-B.flip*tp*0.05:0),y:tp*0.12};
+        foot={x:B.crankX+B.flip*Math.cos(L.ph)*tp*0.07
+                +(L.far?-B.flip*tp*0.04:0),
+              y:B.crankY+Math.sin(L.ph)*tp*0.16};
+        knee={x:(hip.x+foot.x)/2+B.flip*tp*0.17,
+              y:(hip.y+foot.y)/2-tp*0.03};
+      }else{
+        hip={x:L.sd*tp*0.11,y:tp*0.12};
+        foot={x:L.sd*tp*0.19,y:B.crankY+Math.sin(L.ph)*tp*0.14};
+        knee={x:L.sd*tp*0.26,y:(hip.y+foot.y)/2};
+      }
+      ctx.lineCap="round";ctx.lineJoin="round";
+      ctx.strokeStyle=L.far?shade(legCol,-28):legCol;
+      ctx.lineWidth=tp*0.17;
+      ctx.beginPath();ctx.moveTo(hip.x,hip.y);ctx.lineTo(knee.x,knee.y);ctx.stroke();
+      ctx.lineWidth=tp*0.14;
+      ctx.beginPath();ctx.moveTo(knee.x,knee.y);ctx.lineTo(foot.x,foot.y);ctx.stroke();
+      if(bottom==="shorts"&&!skirt){
+        ctx.strokeStyle=L.far?shade(pants,-28):pants;ctx.lineWidth=tp*0.19;
+        ctx.beginPath();ctx.moveTo(hip.x,hip.y);
+        ctx.lineTo(lerp(hip.x,knee.x,0.55),lerp(hip.y,knee.y,0.55));ctx.stroke();}
+      ctx.fillStyle=L.far?"#dde5ea":"#fff";
+      ell(ctx,foot.x+(B.side?B.flip*tp*0.03:0),foot.y+tp*0.02,
+        tp*0.11,tp*0.055);ctx.fill();
+      ctx.strokeStyle="rgba(30,40,35,.25)";ctx.lineWidth=1.6;ctx.stroke();
+    });
+  }else [-1,1].map(sd=>{
     const s=sd<0?stride:-stride;
     const lift=o.walking?Math.max(0,sd<0?Math.cos(ph):-Math.cos(ph))*tp*0.04:0;
     let cx=sd*tp*0.11,shoeY=tp*0.45-lift,shoeS=1,near=0;
@@ -6121,6 +6171,17 @@ function drawPerson(ctx,x,y,tp,o,t){
   ctx.save();
   if(o.walking&&vert){ctx.translate(-stride*tp*0.025,0);
     ctx.rotate(-stride*0.03);}
+  /* riding: lean forward a little over the handlebars — torso and
+     head tip toward the front wheel (side view, pivoting at the
+     hips), or shift toward the direction of travel up/down. The
+     arms below un-lean their hand targets so the hands still land
+     exactly on the grips. */
+  if(o.bike){
+    if(o.bike.side){
+      ctx.translate(0,tp*0.15);ctx.rotate(o.bike.flip*0.14);
+      ctx.translate(0,-tp*0.15);
+    }else ctx.translate(0,(o.dir==="up"?-1:1)*tp*0.045);
+  }
   /* hood resting behind the shoulders */
   if(top==="sudadera"){ctx.fillStyle=shade(outfit,-28);
     ell(ctx,0,-tp*0.4,tp*0.34,tp*0.2);ctx.fill();}
@@ -6172,7 +6233,8 @@ function drawPerson(ctx,x,y,tp,o,t){
      in depth when walking up/down (hand drops toward the viewer
      as it comes forward), along x when walking left/right. */
   const shortSleeve=top==="camiseta"||dress;
-  [-1,1].forEach(sd=>{
+  /* on the bike side-on, the far arm paints first either way */
+  (o.bike&&o.bike.side?[-o.bike.flip,o.bike.flip]:[-1,1]).forEach(sd=>{
     const s=sd<0?-stride:stride; /* arm forward = leg back */
     let hx=sd*tp*0.4,hy=-tp*0.02,handS=1;
     if(o.walking){
@@ -6180,8 +6242,32 @@ function drawPerson(ctx,x,y,tp,o,t){
         hx+=sd*Math.max(0,s*fwd)*tp*0.03;}
       else{hx+=s*(o.dir==="right"?1:-1)*tp*0.13;
         hy-=Math.abs(s)*tp*0.02;}}
-    const sx=sd*tp*0.28,sy=-tp*0.3;
-    const mx=(sx+hx)/2,my=(sy+hy)/2;
+    let sx=sd*tp*0.28,sy=-tp*0.3;
+    if(o.bike){
+      /* both hands hold the handlebars: arms reach forward to the
+         grips (o.bike.gripX/gripY, in person-local pixels) with a
+         bent elbow, instead of swinging at the sides. Side view
+         the near hand takes the near grip and the far hand the
+         far one, a touch behind and higher; up/down each hand
+         takes its own bar end. Targets are un-leaned (inverse of
+         the torso lean above) so hands land on the grips exactly. */
+      const B=o.bike;
+      if(B.side){
+        const near=sd===B.flip;
+        sx=near?B.flip*tp*0.14:-B.flip*tp*0.02;sy=-tp*0.32;
+        hx=B.gripX-(near?0:B.flip*tp*0.07);
+        hy=B.gripY-(near?0:tp*0.04)-tp*0.02;
+        const a=-B.flip*0.14,px=0,py=tp*0.15;
+        const dx=hx-px,dy=hy-py;
+        hx=px+dx*Math.cos(a)-dy*Math.sin(a);
+        hy=py+dx*Math.sin(a)+dy*Math.cos(a);
+      }else{
+        hx=sd*B.gripX;
+        hy=B.gripY-tp*0.02-(o.dir==="up"?-1:1)*tp*0.045;
+      }
+    }
+    const mx=(sx+hx)/2-(o.bike&&o.bike.side?o.bike.flip*tp*0.04:0);
+    const my=(sy+hy)/2+(o.bike?tp*0.06:0); /* elbow drops: bent arm */
     ctx.lineCap="round";
     ctx.strokeStyle=shade(outfit,-15);ctx.lineWidth=tp*0.15;
     ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(shortSleeve?mx:hx,shortSleeve?my:hy);ctx.stroke();
@@ -7069,82 +7155,181 @@ function drawRipples(ctx,x,y,tp,phase){
     ctx.strokeStyle="rgba(255,255,255,"+(0.55*(1-k))+")";
     ctx.lineWidth=2.4;
     ell(ctx,x,y+tp*0.3,tp*(0.34+k*0.5),tp*(0.13+k*0.2));ctx.stroke();}}
-/* La bicicleta roja: side view with spinning spokes and a flower
-   basket; front/back view up and down the road. */
+/* La bicicleta roja, filled in solid: red body panels, cream-filled
+   wheels with fenders, chain guard, woven flower basket. The rider
+   leans forward holding the handlebars, legs pumping the pedals up
+   and down — never the walking gait. Front/back view up and down
+   the road, same pose. */
 function drawBikeRider(ctx,x,y,tp){
   const side=S.dir==="left"||S.dir==="right";
   const flip=S.dir==="left"?-1:1;
+  const pa=bikeSpin*1.6; /* pedal phase: feet and pegs share it */
+  const bob=Math.abs(Math.sin(pa))*tp*0.025;
   ctx.fillStyle="rgba(20,50,40,.3)";
   ell(ctx,x,y+tp*0.5,tp*(side?0.62:0.34),tp*0.11);ctx.fill();
-  ctx.lineCap="round";
+  ctx.lineCap="round";ctx.lineJoin="round";
   if(side){
     const wy=y+tp*0.24,r=tp*0.27;
     const rear=x-flip*tp*0.46,front=x+flip*tp*0.46;
-    [rear,front].forEach(wx=>{
-      ctx.strokeStyle="#263238";ctx.lineWidth=tp*0.06;
-      ell(ctx,wx,wy,r,r);ctx.stroke();
-      ctx.strokeStyle="rgba(120,140,150,.85)";ctx.lineWidth=tp*0.028;
-      for(let k=0;k<4;k++){const a=bikeSpin+k*Math.PI/4;
-        ctx.beginPath();
-        ctx.moveTo(wx-Math.cos(a)*r*0.92,wy-Math.sin(a)*r*0.92);
-        ctx.lineTo(wx+Math.cos(a)*r*0.92,wy+Math.sin(a)*r*0.92);ctx.stroke();}
-      ctx.fillStyle="#8a97a3";ell(ctx,wx,wy,tp*0.05,tp*0.05);ctx.fill();});
     const seat={x:x-flip*tp*0.2,y:y-tp*0.28};
     const crank={x:x-flip*tp*0.02,y:wy-tp*0.02};
     const bars={x:x+flip*tp*0.34,y:y-tp*0.34};
-    ctx.strokeStyle="#e63946";ctx.lineWidth=tp*0.075;
-    ctx.beginPath();
-    ctx.moveTo(rear,wy);ctx.lineTo(seat.x,seat.y);
-    ctx.lineTo(bars.x,bars.y);ctx.lineTo(front,wy);
-    ctx.moveTo(seat.x,seat.y);ctx.lineTo(crank.x,crank.y);
-    ctx.lineTo(bars.x,bars.y);ctx.stroke();
-    ctx.strokeStyle="#5b3400";ctx.lineWidth=tp*0.09;
-    ctx.beginPath();ctx.moveTo(seat.x-tp*0.13,seat.y-tp*0.05);
-    ctx.lineTo(seat.x+tp*0.13,seat.y-tp*0.05);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(bars.x-flip*tp*0.12,bars.y-tp*0.1);
-    ctx.lineTo(bars.x+flip*tp*0.1,bars.y-tp*0.1);ctx.stroke();
-    /* pedals turning with the wheels */
-    const pa=bikeSpin*1.6;
+    const grip={x:bars.x+flip*tp*0.02,y:bars.y-tp*0.1};
+    /* filled-in frame: solid red body panels, not a wire outline —
+       rear triangle a shade deeper, main triangle lit from above */
+    ctx.fillStyle="#c81f36";
+    ctx.beginPath();ctx.moveTo(rear,wy);ctx.lineTo(seat.x,seat.y);
+    ctx.lineTo(crank.x,crank.y);ctx.closePath();ctx.fill();
+    ctx.fillStyle=grad(ctx,x,y-tp*0.1,tp*0.62,"#ff5964","#d92b3a");
+    ctx.beginPath();ctx.moveTo(seat.x,seat.y);ctx.lineTo(bars.x,bars.y);
+    ctx.lineTo(crank.x,crank.y);ctx.closePath();ctx.fill();
+    ctx.strokeStyle="#8f1224";ctx.lineWidth=tp*0.035;ctx.stroke();
+    /* cream flash along the top tube */
+    ctx.strokeStyle="rgba(255,247,223,.85)";ctx.lineWidth=tp*0.045;
+    ctx.beginPath();ctx.moveTo(seat.x+flip*tp*0.03,seat.y+tp*0.035);
+    ctx.lineTo(bars.x-flip*tp*0.04,bars.y+tp*0.035);ctx.stroke();
+    /* wheels filled in: cream disc inside a fat tire, silver rim,
+       spinning spokes, red hub — then a red fender over the top */
+    [rear,front].forEach(wx=>{
+      ctx.fillStyle="rgba(255,246,221,.94)";
+      ell(ctx,wx,wy,r,r);ctx.fill();
+      ctx.strokeStyle="#263238";ctx.lineWidth=tp*0.075;
+      ell(ctx,wx,wy,r,r);ctx.stroke();
+      ctx.strokeStyle="#b9c9d1";ctx.lineWidth=tp*0.03;
+      ell(ctx,wx,wy,r*0.82,r*0.82);ctx.stroke();
+      ctx.strokeStyle="rgba(94,106,114,.8)";ctx.lineWidth=tp*0.026;
+      for(let k=0;k<4;k++){const a=bikeSpin+k*Math.PI/4;
+        ctx.beginPath();
+        ctx.moveTo(wx-Math.cos(a)*r*0.8,wy-Math.sin(a)*r*0.8);
+        ctx.lineTo(wx+Math.cos(a)*r*0.8,wy+Math.sin(a)*r*0.8);ctx.stroke();}
+      ctx.fillStyle="#e63946";ell(ctx,wx,wy,tp*0.055,tp*0.055);ctx.fill();
+      ctx.fillStyle="#fff7df";ell(ctx,wx,wy,tp*0.024,tp*0.024);ctx.fill();
+      ctx.strokeStyle="#d92b3a";ctx.lineWidth=tp*0.085;
+      ctx.beginPath();ctx.arc(wx,wy,r*1.07,Math.PI*1.06,Math.PI*1.94);ctx.stroke();
+      ctx.strokeStyle="rgba(255,247,223,.8)";ctx.lineWidth=tp*0.028;
+      ctx.beginPath();ctx.arc(wx,wy,r*1.07,Math.PI*1.14,Math.PI*1.86);ctx.stroke();});
+    /* fork + seat stays over the panels */
+    ctx.strokeStyle="#d92b3a";ctx.lineWidth=tp*0.065;
+    ctx.beginPath();ctx.moveTo(bars.x,bars.y);ctx.lineTo(front,wy);
+    ctx.moveTo(seat.x,seat.y);ctx.lineTo(rear,wy);ctx.stroke();
+    /* chain guard: a filled red capsule from crank to rear wheel */
+    ctx.strokeStyle="#b81c30";ctx.lineWidth=tp*0.14;
+    ctx.beginPath();ctx.moveTo(crank.x,crank.y+tp*0.01);
+    ctx.lineTo(rear+flip*tp*0.05,wy+tp*0.01);ctx.stroke();
+    ctx.strokeStyle="rgba(255,247,223,.75)";ctx.lineWidth=tp*0.03;
+    ctx.beginPath();ctx.moveTo(crank.x-flip*tp*0.04,crank.y-tp*0.035);
+    ctx.lineTo(rear+flip*tp*0.1,wy-tp*0.035);ctx.stroke();
+    /* saddle on its post, handlebar stem + dark grips */
     ctx.strokeStyle="#5e6a72";ctx.lineWidth=tp*0.045;
-    ctx.beginPath();
-    ctx.moveTo(crank.x+Math.cos(pa)*tp*0.17,crank.y+Math.sin(pa)*tp*0.17);
-    ctx.lineTo(crank.x-Math.cos(pa)*tp*0.17,crank.y-Math.sin(pa)*tp*0.17);
+    ctx.beginPath();ctx.moveTo(seat.x,seat.y+tp*0.04);
+    ctx.lineTo(seat.x-flip*tp*0.02,seat.y-tp*0.05);ctx.stroke();
+    ctx.fillStyle=grad(ctx,seat.x,seat.y-tp*0.06,tp*0.2,"#a86a35","#6e421c");
+    ell(ctx,seat.x-flip*tp*0.02,seat.y-tp*0.07,tp*0.165,tp*0.07);ctx.fill();
+    ctx.strokeStyle="#4a2c10";ctx.lineWidth=2;ctx.stroke();
+    ctx.strokeStyle="#5e6a72";ctx.lineWidth=tp*0.05;
+    ctx.beginPath();ctx.moveTo(bars.x,bars.y+tp*0.03);
+    ctx.quadraticCurveTo(bars.x+flip*tp*0.03,bars.y-tp*0.07,grip.x,grip.y);
     ctx.stroke();
-    /* flower basket + golden bell */
+    ctx.fillStyle="#263238";
+    ell(ctx,grip.x,grip.y,tp*0.075,tp*0.055);ctx.fill();
+    ell(ctx,grip.x-flip*tp*0.09,grip.y-tp*0.035,tp*0.065,tp*0.05);ctx.fill();
+    /* chainring + pedal pegs exactly where the feet land: the
+       tall narrow oval the legs pump through (up/down, barely
+       fore/aft), far peg first */
+    ctx.fillStyle="#d7e3e8";ell(ctx,crank.x,crank.y,tp*0.105,tp*0.105);ctx.fill();
+    ctx.strokeStyle="#5e6a72";ctx.lineWidth=tp*0.03;ctx.stroke();
+    [{ph:pa+Math.PI,off:-flip*tp*0.04},{ph:pa,off:0}].forEach(p=>{
+      const px2=crank.x+flip*Math.cos(p.ph)*tp*0.07+p.off;
+      const py2=crank.y+Math.sin(p.ph)*tp*0.16;
+      ctx.strokeStyle="#5e6a72";ctx.lineWidth=tp*0.04;
+      ctx.beginPath();ctx.moveTo(crank.x,crank.y);ctx.lineTo(px2,py2);ctx.stroke();
+      ctx.fillStyle="#263238";
+      rr(ctx,px2-tp*0.075,py2+tp*0.015,tp*0.15,tp*0.045,tp*0.02);ctx.fill();});
+    ctx.fillStyle="#e63946";ell(ctx,crank.x,crank.y,tp*0.045,tp*0.045);ctx.fill();
+    /* flower basket, woven, + golden bell */
     const bx=front+flip*tp*0.1,by=y-tp*0.3;
-    ctx.fillStyle="#c98a3d";
+    ctx.fillStyle=grad(ctx,bx,by+tp*0.1,tp*0.3,"#e0a558","#b57a2e");
     ctx.beginPath();ctx.moveTo(bx-tp*0.17,by);ctx.lineTo(bx+tp*0.17,by);
     ctx.lineTo(bx+tp*0.12,by+tp*0.24);ctx.lineTo(bx-tp*0.12,by+tp*0.24);
     ctx.closePath();ctx.fill();
     ctx.strokeStyle="#9e6a26";ctx.lineWidth=2;ctx.stroke();
+    ctx.strokeStyle="rgba(122,74,38,.55)";ctx.lineWidth=tp*0.022;
+    [-0.09,0,0.09].forEach(o2=>{ctx.beginPath();
+      ctx.moveTo(bx+o2*tp,by+tp*0.02);ctx.lineTo(bx+o2*tp*0.8,by+tp*0.22);ctx.stroke();});
+    ctx.beginPath();ctx.moveTo(bx-tp*0.145,by+tp*0.12);
+    ctx.lineTo(bx+tp*0.145,by+tp*0.12);ctx.stroke();
     [["#ff8fab",-0.1],["#ffd94d",0.02],["#ff6b9d",0.12]].forEach(f=>{
       ctx.fillStyle=f[0];ell(ctx,bx+f[1]*tp,by-tp*0.05,tp*0.07,tp*0.07);ctx.fill();
       ctx.fillStyle="#fff3b0";ell(ctx,bx+f[1]*tp,by-tp*0.05,tp*0.03,tp*0.03);ctx.fill();});
     ctx.fillStyle="#ffd94d";ell(ctx,bars.x,bars.y-tp*0.16,tp*0.06,tp*0.05);ctx.fill();
-    drawPerson(ctx,x-flip*tp*0.06,y-tp*0.42,tp,
-      playerLook({dir:S.dir,walking:playerMoving}),gameT);
+    ctx.strokeStyle="#b07a1e";ctx.lineWidth=2;ctx.stroke();
+    /* the rider: seated, leaning forward, hands on the grips,
+       feet pumping the pedals up and down (see drawPerson o.bike) */
+    const px=x-flip*tp*0.06,py=y-tp*0.42;
+    drawPerson(ctx,px,py,tp,playerLook({dir:S.dir,walking:false,
+      bike:{side:true,flip:flip,phase:pa,
+        crankX:crank.x-px,crankY:crank.y-py+bob,
+        gripX:grip.x-px,gripY:grip.y-py+bob}}),gameT);
   }else{
     const wy=y+tp*0.26;
-    ctx.strokeStyle="#263238";ctx.lineWidth=tp*0.06;
+    /* filled wheel: cream disc, fat tire, rim, spokes, red fender */
+    ctx.fillStyle="rgba(255,246,221,.94)";
+    ell(ctx,x,wy,tp*0.13,tp*0.27);ctx.fill();
+    ctx.strokeStyle="#263238";ctx.lineWidth=tp*0.07;
     ell(ctx,x,wy,tp*0.13,tp*0.27);ctx.stroke();
-    ctx.strokeStyle="rgba(120,140,150,.85)";ctx.lineWidth=tp*0.028;
+    ctx.strokeStyle="#b9c9d1";ctx.lineWidth=tp*0.028;
+    ell(ctx,x,wy,tp*0.095,tp*0.22);ctx.stroke();
+    ctx.strokeStyle="rgba(94,106,114,.8)";ctx.lineWidth=tp*0.026;
     for(let k=0;k<3;k++){const a=bikeSpin+k*Math.PI/3;
       ctx.beginPath();
-      ctx.moveTo(x,wy);ctx.lineTo(x+Math.sin(a)*tp*0.11,wy+Math.cos(a)*tp*0.24);
+      ctx.moveTo(x,wy);ctx.lineTo(x+Math.sin(a)*tp*0.09,wy+Math.cos(a)*tp*0.21);
       ctx.stroke();}
-    ctx.strokeStyle="#e63946";ctx.lineWidth=tp*0.07;
-    ctx.beginPath();ctx.moveTo(x,wy-tp*0.24);ctx.lineTo(x,y-tp*0.3);ctx.stroke();
-    ctx.strokeStyle="#5b3400";ctx.lineWidth=tp*0.08;
+    ctx.fillStyle="#e63946";ell(ctx,x,wy,tp*0.05,tp*0.05);ctx.fill();
+    ctx.strokeStyle="#d92b3a";ctx.lineWidth=tp*0.08;
+    ctx.beginPath();ctx.ellipse(x,wy,tp*0.155,tp*0.295,0,
+      Math.PI*1.12,Math.PI*1.88);ctx.stroke();
+    /* filled red frame body up to the bars, fork legs either side */
+    ctx.fillStyle=grad(ctx,x,y-tp*0.05,tp*0.45,"#ff5964","#c81f36");
+    ctx.beginPath();
+    ctx.moveTo(x-tp*0.1,y-tp*0.32);ctx.lineTo(x+tp*0.1,y-tp*0.32);
+    ctx.lineTo(x+tp*0.065,wy-tp*0.02);ctx.lineTo(x-tp*0.065,wy-tp*0.02);
+    ctx.closePath();ctx.fill();
+    ctx.strokeStyle="#8f1224";ctx.lineWidth=tp*0.03;ctx.stroke();
+    ctx.strokeStyle="rgba(255,247,223,.8)";ctx.lineWidth=tp*0.04;
+    ctx.beginPath();ctx.moveTo(x,y-tp*0.28);ctx.lineTo(x,wy-tp*0.08);ctx.stroke();
+    /* handlebar with dark grips at both ends + golden bell */
+    ctx.strokeStyle="#5b3400";ctx.lineWidth=tp*0.075;
     ctx.beginPath();ctx.moveTo(x-tp*0.34,y-tp*0.36);
-    ctx.lineTo(x+tp*0.34,y-tp*0.36);ctx.stroke();
+    ctx.quadraticCurveTo(x,y-tp*0.42,x+tp*0.34,y-tp*0.36);ctx.stroke();
+    ctx.fillStyle="#263238";
+    ell(ctx,x-tp*0.34,y-tp*0.36,tp*0.075,tp*0.06);ctx.fill();
+    ell(ctx,x+tp*0.34,y-tp*0.36,tp*0.075,tp*0.06);ctx.fill();
     ctx.fillStyle="#ffd94d";ell(ctx,x+tp*0.2,y-tp*0.42,tp*0.06,tp*0.05);ctx.fill();
+    ctx.strokeStyle="#b07a1e";ctx.lineWidth=2;ctx.stroke();
+    /* pedal pegs either side of the wheel, rising and falling
+       opposite each other, exactly under the feet */
+    [-1,1].forEach(sd=>{
+      const py2=y+tp*0.18+Math.sin(sd<0?pa:pa+Math.PI)*tp*0.14;
+      ctx.fillStyle="#263238";
+      rr(ctx,x+sd*tp*0.19-tp*0.07,py2+tp*0.015,tp*0.14,tp*0.045,tp*0.02);
+      ctx.fill();});
     if(S.dir==="down"){
-      ctx.fillStyle="#c98a3d";
+      ctx.fillStyle=grad(ctx,x,y-tp*0.12,tp*0.32,"#e0a558","#b57a2e");
       rr(ctx,x-tp*0.2,y-tp*0.24,tp*0.4,tp*0.24,tp*0.05);ctx.fill();
+      ctx.strokeStyle="#9e6a26";ctx.lineWidth=2;ctx.stroke();
+      ctx.strokeStyle="rgba(122,74,38,.55)";ctx.lineWidth=tp*0.022;
+      [-0.1,0,0.1].forEach(o2=>{ctx.beginPath();
+        ctx.moveTo(x+o2*tp,y-tp*0.22);ctx.lineTo(x+o2*tp,y-tp*0.02);ctx.stroke();});
+      ctx.beginPath();ctx.moveTo(x-tp*0.19,y-tp*0.12);
+      ctx.lineTo(x+tp*0.19,y-tp*0.12);ctx.stroke();
       [["#ff8fab",-0.11],["#ffd94d",0.01],["#ff6b9d",0.12]].forEach(f=>{
-        ctx.fillStyle=f[0];ell(ctx,x+f[1]*tp,y-tp*0.28,tp*0.07,tp*0.07);ctx.fill();});}
-    drawPerson(ctx,x,y-tp*0.4,tp,
-      playerLook({dir:S.dir,walking:playerMoving,backpack:S.dir==="up"}),gameT);
+        ctx.fillStyle=f[0];ell(ctx,x+f[1]*tp,y-tp*0.28,tp*0.07,tp*0.07);ctx.fill();
+        ctx.fillStyle="#fff3b0";ell(ctx,x+f[1]*tp,y-tp*0.28,tp*0.03,tp*0.03);ctx.fill();});}
+    drawPerson(ctx,x,y-tp*0.4,tp,playerLook({dir:S.dir,walking:false,
+      backpack:S.dir==="up",
+      bike:{side:false,flip:1,phase:pa,
+        crankX:0,crankY:tp*0.58+bob,
+        gripX:tp*0.34,gripY:tp*0.04+bob}}),gameT);
   }
 }
 function drawFishingGear(ctx,x,y,tp){
@@ -12008,7 +12193,15 @@ function paintInteriorProp(ctx,pr,sx,sy,w,h,tp,town){
   case "bikecounter":{
     box(sx,sy+tp*0.18,w,h-tp*0.18,"#e8f6ee",tp*0.08);
     box(sx-tp*0.06,sy,w+tp*0.12,tp*0.24,wood,tp*0.08);
-    /* a little bike emblem + service bell on the counter front */
+    /* a little bike emblem + service bell on the counter front,
+       filled in like the real bicycle */
+    ctx.fillStyle="rgba(20,107,82,.22)";
+    ctx.beginPath();ctx.moveTo(cx-tp*0.08,sy+tp*0.42);
+    ctx.lineTo(cx+tp*0.24,sy+tp*0.44);ctx.lineTo(cx+tp*0.02,sy+tp*0.66);
+    ctx.closePath();ctx.fill();
+    ctx.fillStyle="#fff6dd";
+    ell(ctx,cx-tp*0.34,sy+tp*0.66,tp*0.17,tp*0.17);ctx.fill();
+    ell(ctx,cx+tp*0.34,sy+tp*0.66,tp*0.17,tp*0.17);ctx.fill();
     ctx.strokeStyle="#146b52";ctx.lineWidth=tp*0.045;ctx.lineCap="round";
     ell(ctx,cx-tp*0.34,sy+tp*0.66,tp*0.17,tp*0.17);ctx.stroke();
     ell(ctx,cx+tp*0.34,sy+tp*0.66,tp*0.17,tp*0.17);ctx.stroke();
@@ -12021,23 +12214,41 @@ function paintInteriorProp(ctx,pr,sx,sy,w,h,tp,town){
     ctx.fillStyle="#5b3400";ell(ctx,sx+w*0.86,sy-tp*0.13,tp*0.035,tp*0.035);ctx.fill();
     break;}
   case "bikes":{
-    /* three bicycles leaning on a rack, red blue green */
+    /* three bicycles leaning on a rack, red blue green — filled in
+       solid like the one you ride: colored body panel, cream wheels */
     box(sx,sy+h*0.72,w,tp*0.12,woodD,tp*0.05);
     ["#e63946","#1d8fd1","#2ea84f"].forEach((col,i)=>{
       const bx=sx+w*(0.2+i*0.3),by=base-tp*0.3,r=tp*0.24;
-      ctx.strokeStyle="#263238";ctx.lineWidth=tp*0.055;
-      ell(ctx,bx-r*1.15,by,r,r);ctx.stroke();
-      ell(ctx,bx+r*1.15,by,r,r);ctx.stroke();
-      ctx.strokeStyle=col;ctx.lineWidth=tp*0.06;ctx.lineCap="round";
+      ctx.fillStyle=col;
+      ctx.beginPath();ctx.moveTo(bx-r*0.25,by-r*1.25);
+      ctx.lineTo(bx+r*0.8,by-r*1.15);ctx.lineTo(bx+r*0.05,by);
+      ctx.closePath();ctx.fill();
+      ctx.globalAlpha=0.75;
       ctx.beginPath();ctx.moveTo(bx-r*1.15,by);
-      ctx.lineTo(bx-r*0.25,by-r*1.25);ctx.lineTo(bx+r*0.8,by-r*1.15);
-      ctx.lineTo(bx+r*1.15,by);ctx.moveTo(bx-r*0.25,by-r*1.25);
-      ctx.lineTo(bx+r*0.05,by);ctx.lineTo(bx+r*0.8,by-r*1.15);ctx.stroke();
+      ctx.lineTo(bx-r*0.25,by-r*1.25);ctx.lineTo(bx+r*0.05,by);
+      ctx.closePath();ctx.fill();ctx.globalAlpha=1;
+      [bx-r*1.15,bx+r*1.15].forEach(wx=>{
+        ctx.fillStyle="#fff6dd";ell(ctx,wx,by,r,r);ctx.fill();
+        ctx.strokeStyle="#263238";ctx.lineWidth=tp*0.06;
+        ell(ctx,wx,by,r,r);ctx.stroke();
+        ctx.strokeStyle="rgba(94,106,114,.75)";ctx.lineWidth=tp*0.024;
+        for(let k=0;k<3;k++){const a=k*Math.PI/3+0.4;
+          ctx.beginPath();
+          ctx.moveTo(wx-Math.cos(a)*r*0.8,by-Math.sin(a)*r*0.8);
+          ctx.lineTo(wx+Math.cos(a)*r*0.8,by+Math.sin(a)*r*0.8);ctx.stroke();}
+        ctx.fillStyle=col;ell(ctx,wx,by,tp*0.045,tp*0.045);ctx.fill();
+        ctx.strokeStyle=col;ctx.lineWidth=tp*0.07;ctx.lineCap="round";
+        ctx.beginPath();ctx.arc(wx,by,r*1.07,Math.PI*1.08,Math.PI*1.92);ctx.stroke();});
+      ctx.strokeStyle=col;ctx.lineWidth=tp*0.06;ctx.lineCap="round";
+      ctx.beginPath();ctx.moveTo(bx+r*0.8,by-r*1.15);
+      ctx.lineTo(bx+r*1.15,by);ctx.stroke();
+      ctx.fillStyle="#6e421c";
+      ell(ctx,bx-r*0.25,by-r*1.36,tp*0.14,tp*0.06);ctx.fill();
       ctx.strokeStyle="#5b3400";ctx.lineWidth=tp*0.07;
-      ctx.beginPath();ctx.moveTo(bx-r*0.45,by-r*1.38);
-      ctx.lineTo(bx-r*0.05,by-r*1.38);ctx.stroke();
       ctx.beginPath();ctx.moveTo(bx+r*0.62,by-r*1.42);
       ctx.lineTo(bx+r*0.98,by-r*1.42);ctx.stroke();
+      ctx.fillStyle="#263238";
+      ell(ctx,bx+r*0.98,by-r*1.42,tp*0.06,tp*0.05);ctx.fill();
       ctx.fillStyle="#ffd94d";ell(ctx,bx+r*0.8,by-r*1.5,tp*0.055,tp*0.055);ctx.fill();});
     break;}
   case "workbench":{
