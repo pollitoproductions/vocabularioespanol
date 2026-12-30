@@ -2070,6 +2070,36 @@ function loadSave(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return 
       d.qdata.malezaBurned.push([MALEZA_GAP.x,MALEZA_GAP.y]);
   }
   applyBurnedCenters(d.qdata.malezaBurned);
+  /* Encantos (field abilities) live on each criatura now — m.enc —
+     so a changing roster can return to each teacher and enchant
+     another animal. An old save's Chispa already knows quemar.
+     A save already in Pueblo Nieve or beyond crossed before the
+     cordillera existed: it is never sent backwards — Gallito knows
+     volar, a strong criatura knows empujar, and the tunnel
+     boulders are already pushed aside. */
+  const allMons=(d.team||[]).concat(d.box||[]);
+  const enchantMon=(m,ab)=>{if(m){m.enc=m.enc||{};m.enc[ab]=1;}};
+  if(d.flags.quemar&&!allMons.some(m=>m.enc&&m.enc.quemar))
+    enchantMon(allMons.find(m=>m.sp==="zorro"||m.sp==="coyote")
+      ||allMons.find(m=>SP[m.sp].type==="Fuego"||SP[m.sp].type2==="Fuego"),
+      "quemar");
+  const beyondNieve=(d.visited||[]).some(id=>
+      townById(id)&&TOWNS.indexOf(townById(id))>=3)
+    ||(d.medallas||[]).some(id=>
+      townById(id)&&TOWNS.indexOf(townById(id))>=3)
+    ||(!d.inside&&typeof d.px==="number"
+      &&TOWNS.indexOf(nearestTown(d.px,d.py))>=3);
+  if(beyondNieve&&(d.quests.vuelo||0)<9){
+    d.quests.vuelo=9;d.flags.volar=1;d.flags.empujar=1;
+    d.qdata.rocasMovidas=1;
+    if(!allMons.some(m=>m.enc&&m.enc.volar))
+      enchantMon(allMons.find(m=>["pollito","gallito","gallo"].includes(m.sp))
+        ||allMons[0],"volar");
+    if(!allMons.some(m=>m.enc&&m.enc.empujar))
+      enchantMon(allMons.find(m=>{const sp=SP[m.sp];
+        return sp.type==="Tierra"||sp.type2==="Tierra"||sp.atk>=66||sp.hp>=82;})
+        ||allMons[0],"empujar");
+  }
   /* the sierra (or any new rock) may now stand where an old save
      was standing: nudge to the nearest standable tile */
   if(!d.inside&&typeof d.px==="number"&&!canStand(d.px,d.py)){
@@ -3853,11 +3883,20 @@ const MALEZA_DON={x:90.5,y:226.5};    /* Don Silvestre's camp */
 const MALEZA_CLUES=[{x:68.5,y:226.5},{x:50.5,y:228.5}];
 const MALEZA_BURRO={x:34.5,y:230.5};  /* Cenizo, tangled in the brush */
 const MALEZA_CHISPA={x:106.5,y:234.5};/* Chispa, hiding east by the river */
+/* The vuelo chain: at the Selva–Nieve border a rock cordillera (not
+   brush — quemar can't open it) walls the road, and the Túnel de la
+   Nieve under it is choked with boulders. Doña Pluma camps by the
+   south mouth and teaches Gallito volar; flying home, Abuela Rosa
+   sends you to a secret cave northwest of La Granja, where Doña
+   Petra teaches empujar to a strong criatura. Push the boulders,
+   cross the tunnel, and Pueblo Nieve is yours. */
+const PLUMA_POS={x:127.5,y:122.5};   /* Doña Pluma's camp, Selva side */
+const SECRET_CAVE_POS={x:262,y:317.6}; /* the secret cave's doorstep */
 function questSpotPoints(){
   return QUEST_SPOTS.eggs.concat(QUEST_SPOTS.mono,QUEST_SPOTS.dig,
     QUEST_SPOTS.bells,QUEST_SPOTS.flowers,
     [QUEST_SPOTS.oasis,QUEST_SPOTS.burro,MALEZA_DON,MALEZA_BURRO,
-     MALEZA_CHISPA].concat(MALEZA_CLUES));}
+     MALEZA_CHISPA,PLUMA_POS,SECRET_CAVE_POS].concat(MALEZA_CLUES));}
 /* Cave tunnels through the ridges, the old way: a rock mouth on each
    side of a territory border, and between them a long zigzagging
    cave — at least as far to walk as the mouths are apart on the map
@@ -3885,6 +3924,18 @@ const CAVES=[
   b:{town:"volcan",x:460,y:168,px:452,py:176},
   trainer:"Gervasio el herrero",team:[["escorpion",29],["murcielago",30]],
   wild:["murcielago","escorpion","lagarto"],item:{kind:"semillas",amount:60}},
+ {id:"tunel-de-la-nieve",name:"Túnel de la Nieve",en:"Snow Tunnel",h:56,
+  boulders:true,
+  a:{town:"selva",x:134,y:112,px:140,py:108},
+  b:{town:"nieve",x:160,y:96,px:154,py:100},
+  trainer:"Casilda la guía",team:[["buho",21],["lobo",22]],
+  wild:["murcielago","buho","arana"],item:{kind:"potion",amount:1}},
+ {id:"cueva-secreta",name:"Cueva Secreta",en:"Secret Cave",h:34,
+  secret:true,
+  a:{town:"granja",x:260,y:314,px:266,py:320},
+  b:{town:"granja",x:260,y:314,px:266,py:320},
+  trainer:null,team:[],
+  wild:["murcielago","lagarto"],item:{kind:"semillas",amount:40}},
  {id:"tunel-de-la-montana",name:"Túnel de la Montaña",en:"Mountain Tunnel",h:52,
   a:{town:"jardin",x:450,y:342,px:446,py:356},
   b:{town:"montana",x:410,y:362,px:420,py:368},
@@ -3928,7 +3979,7 @@ function genWorld(){
   stampPath(434,362,422,358,1.4,1.2);
   /* short spurs from the roads to each tunnel mouth */
   for(const cv of CAVES)for(const e of [cv.a,cv.b])
-    stampPath(e.px,e.py,e.x+2,e.y+3.6,1.4,0.8);
+    if(!cv.secret)stampPath(e.px,e.py,e.x+2,e.y+3.6,1.4,0.8);
   /* Camino del Lago: north from La Granja to the island's heart */
   stampPath(TOWNS[0].x,TOWNS[0].y-4,300,242,1.9,2.6);
   stampPath(324,228,356,252,1.4,1.2);   /* east-shore clearing */
@@ -4036,10 +4087,10 @@ function genWorld(){
   buildings.push({x:418,y:350,w:4,h:3,kind:"cabana",town:"montana",hut:"condor",
     label:"CABAÑA",color:"#b8a88a",roof:"#4a5a44"});
   /* tunnel mouths: rock faces with a dark arch, one on each side */
-  for(const cv of CAVES)for(const e of [cv.a,cv.b])
+  for(const cv of CAVES)for(const e of (cv.secret?[cv.a]:[cv.a,cv.b]))
     buildings.push({x:e.x,y:e.y,w:4,h:3,kind:"cueva",town:e.town,cave:cv.id,
       end:e===cv.a?"a":"b",
-      label:"TÚNEL",color:"#8a7a72",roof:"#5e5049"});
+      label:cv.secret?"":"TÚNEL",color:"#8a7a72",roof:"#5e5049"});
   const inBuilding=(x,y,pad)=>buildings.some(b=>x>=b.x-(pad||0)&&x<b.x+b.w+(pad||0)&&y>=b.y-(pad||0)&&y<b.y+b.h+(pad||0));
   const addDeco=(x,y,kind)=>{x=Math.round(x);y=Math.round(y);
     if(x<1||y<1||x>=MW-1||y>=MH-1||deco.has(x+","+y))return;
@@ -4408,8 +4459,8 @@ function genWorld(){
      "The mist closes faraway towns. Follow the circle's order.",
      "La niebla se fue. El camino respira.",
    "The mist is gone. The road breathes."],
-    ["La marinera Marea","¿Cansado? Toca el mapa y viaja a un pueblo visitado.",
-     "Tired? Tap the map and travel to a visited town.",
+    ["La marinera Marea","¿Cansado? Cuando una criatura sepa volar, toca el mapa y vuela a un pueblo visitado.",
+     "Tired? Once a criatura knows volar, tap the map and fly to a visited town.",
      "¡Viajar con palabras es lo mejor!",
    "Traveling with words is the best!"],
     ["El pastor Elián","La hierba alta guarda criaturas de cada pueblo. ¡Atrápalos!",
@@ -4471,18 +4522,23 @@ function genWorld(){
     town:nearestTown(sg[1],sg[2]).id,es:sg[3],en:sg[4]}));
   /* a carved signpost at every tunnel mouth */
   for(const cv of CAVES)for(const e of [cv.a,cv.b]){
+    if(cv.secret)continue;
     const other=e===cv.a?cv.b:cv.a;
     npcs.push({id:"sign-"+cv.id+"-"+e.town,x:e.x-1.6,y:e.y+4.3,
       name:cv.name,kind:"sign",town:e.town,
       es:"«"+cv.name+"». Bajo la montaña, hasta "+townById(other.town).name+
         (cv.id==="tunel-del-lago"
           ?". Es el único camino: la sierra cierra todo lo demás."
+          :cv.boulders
+          ?". Es el único camino: la cordillera cierra todo lo demás, y unas rocas enormes cierran el túnel por dentro."
           :".")+
         " Lleva una criatura fuerte: en la oscuridad viven criaturas salvajes, y "+
         cv.trainer+" guarda el paso.",
       en:cv.en+". Under the mountain to "+townById(other.town).en+
         (cv.id==="tunel-del-lago"
           ?". It is the only way through: the sierra closes everything else."
+          :cv.boulders
+          ?". It is the only way through: the cordillera closes everything else, and huge boulders block the tunnel inside."
           :".")+
         " Bring a strong criatura: wild ones live in the dark, and "+
         cv.trainer+" guards the way."});}
@@ -4495,6 +4551,15 @@ function genWorld(){
     kind:"sign",town:"desierto",
     es:"La maleza seca cierra el camino a Pueblo Selva. Don Silvestre acampa junto al camino: él conoce el secreto del fuego.",
     en:"Dry brush closes the road to Jungle Town. Don Silvestre camps by the road: he knows the secret of fire."});
+  /* Doña Pluma camps by the Túnel de la Nieve, where the cordillera
+     closes the road north: she teaches volar — to Gallito first */
+  npcs.push({id:"dona-pluma",x:PLUMA_POS.x,y:PLUMA_POS.y,
+    name:"Doña Pluma",kind:"pluma",town:"selva",
+    skin:"#c98a5e",outfit:"#2ea84f",hat:"bun"});
+  npcs.push({id:"sign-cordillera",x:124.5,y:118.5,name:"La cordillera",
+    kind:"sign",town:"selva",
+    es:"La cordillera cierra el camino a Pueblo Nieve: roca alta y fría, sin paso. El único camino es el Túnel de la Nieve, al noreste… pero unas rocas enormes lo cierran por dentro. Doña Pluma acampa junto al camino: ella conoce el secreto del cielo.",
+    en:"The cordillera closes the road to Snow Town: high, cold rock, no way through. The only way is the Snow Tunnel, northeast… but huge boulders block it inside. Doña Pluma camps by the road: she knows the secret of the sky."});
   /* El Silencio waits at home for the finale */
   npcs.push({id:"silencio",x:TOWNS[0].x+0.5,y:TOWNS[0].y-1.6,name:"El Silencio",kind:"silencio",
     skin:"#3a3355",outfit:"#221d3a",hat:"hood"});
@@ -4559,23 +4624,25 @@ function genWorld(){
     }
   }
   /* La maleza seca, planted last like the sierra so nothing punches
-     a hole in it: dry brush walling the whole Desierto–Selva border
-     and on along the Selva–Nieve border. The roads end at the
-     brush; the only way through is quemar. */
+     a hole in it: dry brush walling the whole Desierto–Selva border.
+     The roads end at the brush; the only way through is quemar.
+     North of Pueblo Selva the border is rock instead: la cordillera
+     walls the whole Selva–Nieve border, too high and cold to fly
+     over, and the Túnel de la Nieve under it — choked with boulders
+     until a criatura learns empujar — is the only way to the snow. */
   plantMalezaWall();
+  plantCordillera();
   rebuildDecoBuckets();
 }
-/* The brush wall follows the two territory borders north of Pueblo
-   Desierto: segment 1 is the Desierto–Selva bisector from the west
-   edge to the triple point, segment 2 the Selva–Nieve bisector from
-   there to the north edge — so the snow country is no way around.
-   Three ranks of dry brush, like the sierra's rock. It refuses
-   water, buildings, people, items and quest spots, and it plants
-   over roads: the road ends at the brush until you burn through. */
+/* The brush wall follows the Desierto–Selva territory border from
+   the west edge to the triple point where the cordillera takes over,
+   so the snow country is no way around. Three ranks of dry brush,
+   like the sierra's rock. It refuses water, buildings, people,
+   items and quest spots, and it plants over roads: the road ends
+   at the brush until you burn through. */
 function plantMalezaWall(){
   const segs=[
-    {mx:88,my:220,ux:0.9945,uy:-0.1047,s0:-94,s1:118},
-    {mx:148,my:106,ux:0.4879,uy:0.8729,s0:-124,s1:118}];
+    {mx:88,my:220,ux:0.9945,uy:-0.1047,s0:-94,s1:118}];
   const keepClear=npcs.concat(items,questSpotPoints());
   for(const sg of segs){
     const vx=-sg.uy,vy=sg.ux;   /* across the wall */
@@ -4597,6 +4664,36 @@ function plantMalezaWall(){
       }else decoList.push({x:x,y:y,kind:"maleza"});
       deco.set(x+","+y,"maleza");
     }
+  }
+}
+/* La cordillera: three ranks of rock and pine down the whole
+   Selva–Nieve bisector, from the triple point to the north edge.
+   Quemar can't open rock and it is too high and cold to fly over —
+   the Túnel de la Nieve is the only way, and its boulders wait for
+   empujar. Same keep-clear rules as the brush. */
+function plantCordillera(){
+  const sg={mx:148,my:106,ux:0.4879,uy:0.8729,s0:-124,s1:118};
+  const vx=-sg.uy,vy=sg.ux;
+  const keepClear=npcs.concat(items,questSpotPoints());
+  for(let s=sg.s0;s<=sg.s1;s+=0.55)for(const off of[-1.15,0,1.15]){
+    const jitter=(thash(Math.round(s*2),Math.round(off*10),151)-0.5)*0.7;
+    const x=Math.round(sg.mx+sg.ux*s+vx*(off+jitter));
+    const y=Math.round(sg.my+sg.uy*s+vy*(off+jitter));
+    if(x<1||y<1||x>=MW-1||y>=MH-1)continue;
+    const tt=tileAt(x,y);
+    if(tt===3||tt===4)continue;
+    if(buildings.some(b=>x>=b.x-1&&x<b.x+b.w+1&&y>=b.y-1&&y<b.y+b.h+1))continue;
+    if(keepClear.some(p=>Math.hypot(p.x-(x+0.5),p.y-(y+0.5))<1.55))continue;
+    const existing=deco.get(x+","+y);
+    if(existing&&existing!=="flower"&&existing!=="tuft")continue;
+    if(tt===1||tt===2||tt===5)setTile(x,y,0);  /* road ends at the rock */
+    const h=thash(x,y,152);
+    const kind=h<0.72?"rock":h<0.88?"pine":"deadTree";
+    if(existing){
+      const entry=decoList.find(d=>d.x===x&&d.y===y);
+      if(entry)entry.kind=kind;else decoList.push({x:x,y:y,kind:kind});
+    }else decoList.push({x:x,y:y,kind:kind});
+    deco.set(x+","+y,kind);
   }
 }
 /* Burning a hole: clear the maleza in a small radius and leave a
@@ -6409,6 +6506,11 @@ function eraseGrassVeil(ctx,ex,feetY,tp,isChar){
    color against El Silencio's gray, and nothing else does. */
 function drawNpcSprite(ctx,n,tp){
   if(n.kind==="profesora")drawCreature(ctx,"ajolote",n.x*tp-camX,n.y*tp-camY,tp*1.05,{t:gameT,wave:true});
+  else if(n.kind==="pluma"){
+    drawPerson(ctx,n.x*tp-camX,n.y*tp-camY,tp,
+      {skin:n.skin,outfit:n.outfit,hat:n.hat,phase:n.x,dir:S.px<n.x?"left":"right"},gameT);
+    drawCreature(ctx,"guacamayo",(n.x+1.15)*tp-camX,(n.y+0.25)*tp-camY,tp*0.85,
+      {t:gameT,phase:3});}
   else if(n.kind==="sign"){const gx=n.x*tp-camX,gy=n.y*tp-camY;
     ctx.fillStyle="rgba(20,50,40,.25)";ell(ctx,gx,gy+tp*0.34,tp*0.28,tp*0.1);ctx.fill();
     ctx.fillStyle="#7a4a26";rr(ctx,gx-tp*0.06,gy-tp*0.3,tp*0.12,tp*0.64,tp*0.04);ctx.fill();
@@ -6428,7 +6530,8 @@ function drawNpcSprite(ctx,n,tp){
     ctx.strokeStyle="rgba(20,82,78,.55)";ctx.lineWidth=2;ctx.stroke();
     ctx.fillStyle="#14524e";ctx.fillText(label,n.x*tp-camX,n.y*tp-camY-tp*1.62+tp*0.33);}
   if(!misted&&((n.kind==="trainer"&&!S.trainers[n.id])||n.kind==="silencio"||questMarkerFor(n)
-      ||(n.kind==="silvestre"&&(qStage("maleza")===0||qStage("maleza")===4)))){
+      ||(n.kind==="silvestre"&&(qStage("maleza")===0||qStage("maleza")===4))
+      ||(n.kind==="pluma"&&qStage("vuelo")===0&&S.medallas.includes("selva")))){
     ctx.font="700 "+tp*0.6+"px Fredoka,sans-serif";ctx.textAlign="center";
     const my=n.y*tp-camY-tp*1.75+Math.sin(gameT*5)*3;
     ctx.lineWidth=5;ctx.strokeStyle="#fffaf0";
@@ -6816,6 +6919,50 @@ function malezaObjective(){
     "Douse the embers with water");
   return null;
 }
+/* The vuelo chain outranks Pueblo Nieve until the tunnel is open:
+   Pluma at the border, fly home to Abuela Rosa, the secret cave,
+   Doña Petra, then back north to push the boulders. */
+function vueloObjective(){
+  const st=qStage("vuelo");
+  const O=(pos,es,en,inside)=>({x:pos.x,y:pos.y,es:es,en:en,inside:!!inside});
+  if(st===0){
+    if(S.medallas.includes("selva")&&!S.medallas.includes("nieve"))
+      return O(PLUMA_POS,
+        "La <b>cordillera</b> cierra el camino a Pueblo Nieve: habla con <b>Doña Pluma</b> junto al túnel",
+        "The cordillera closes the road to Snow Town: talk to Doña Pluma by the tunnel");
+    return null;}
+  if(st===1){
+    const rosa=npcs.find(n=>n.town==="granja"&&n.slot===0);
+    return O(rosa||{x:TOWNS[0].x-6.2,y:TOWNS[0].y+0.2},
+      "🪽 ¡<b>Vuela a casa</b>! Abre el mapa 🗺️, toca La Granja y habla con <b>Abuela Rosa</b>",
+      "Fly home! Open the map, tap La Granja, and talk to Abuela Rosa");}
+  if(st===2){
+    if(interior&&interior.kind==="cueva"&&interior.hut==="cueva-secreta")
+      return O({x:interior.W/2,y:4.6},
+        "Habla con <b>Doña Petra</b> en la cueva secreta",
+        "Talk to Doña Petra in the secret cave",true);
+    return O(SECRET_CAVE_POS,
+      "Busca la <b>cueva secreta</b> al noroeste de La Granja, entre rocas y flores",
+      "Find the secret cave northwest of La Granja, among rocks and flowers");}
+  if(st===3){
+    if(interior&&interior.kind==="cueva"&&interior.hut==="tunel-de-la-nieve")
+      return O({x:11.5,y:31},
+        "<b>Empuja las rocas</b> que cierran el túnel",
+        "Push the boulders blocking the tunnel",true);
+    return O({x:136,y:115.6},
+      "🪽 Vuela a Pueblo Selva, entra al <b>Túnel de la Nieve</b> y <b>empuja las rocas</b>",
+      "Fly to Jungle Town, enter the Snow Tunnel, and push the boulders");}
+  if(st===4){
+    if(interior&&interior.kind==="cueva"&&interior.hut==="tunel-de-la-nieve")
+      return O({x:interior.W/2,y:1.2},
+        "Cruza el <b>Túnel de la Nieve</b> hacia Pueblo Nieve",
+        "Cross the Snow Tunnel to Snow Town",true);
+    if(!S.visited.includes("nieve"))
+      return O({x:TOWNS[3].x,y:TOWNS[3].y},
+        "Cruza el túnel y llega a <b>Pueblo Nieve</b>",
+        "Cross the tunnel and reach Snow Town");}
+  return null;
+}
 function currentObjective(){
   if(!S.flags.introDone)return{x:TOWNS[0].x-2.5,y:TOWNS[0].y-1.2,
     es:"Habla con la <b>Profesora Loti</b>",en:"Talk to Professor Loti"};
@@ -6823,6 +6970,7 @@ function currentObjective(){
      &&!S.medallas.includes("selva")
      &&(S.medallas.includes("desierto")||qStage("maleza")>0)){
     const mo=malezaObjective();if(mo)return mo;}
+  const vo=vueloObjective();if(vo)return vo;
   for(const t of TOWNS){
     if(S.medallas.includes(t.id))continue;
     if(!questDone(t.id)){
@@ -6928,7 +7076,8 @@ function monCard(m,i,extraBtn){
    +typeBadge(sp.type)+(sp.type2?" "+typeBadge(sp.type2):"")+"</div>"
    +'<div class="gl">'+sp.gloss+" · "+sp.pron+"</div>"
    +'<div class="hpbar"><div class="hpfill '+hpClass(f)+'" style="width:'+(f*100)+'%"></div></div>'
-   +'<div class="gl">PS '+Math.max(0,m.hp)+" / "+mx+" · XP "+m.xp+" / "+xpNext(m.lv)+"</div></div>"
+   +'<div class="gl">PS '+Math.max(0,m.hp)+" / "+mx+" · XP "+m.xp+" / "+xpNext(m.lv)+"</div>"
+   +encantoBadges(m)+"</div>"
    +(extraBtn||"")+"</div>";}
 function fillArt(container,mons){container.querySelectorAll(".artSlot").forEach((el,i)=>{
   if(mons[i])el.appendChild(creatureCanvas(mons[i].sp,74));});}
@@ -7046,11 +7195,16 @@ function showMap(){
    +'🕳️ Túneles largos y zigzagueantes cruzan bajo las montañas · Long zigzag tunnels cross under the mountains<br>'
    +'⛰️ La sierra cierra el camino a Pueblo Desierto: el único paso es el Túnel del Lago · The sierra blocks the road to Desert Town — the Lake Tunnel is the only way<br>'
    +'🔥 La maleza seca cierra el camino a Pueblo Selva: Don Silvestre y su zorro Chispa saben quemar · Dry brush closes the road to Jungle Town: Don Silvestre and his fox Chispa know quemar, to burn<br>'
-   +'🏚️ Cabañas escondidas guardan criaturas únicas · Hidden huts hold unique criaturas<br>'
+   +'⛰️ La cordillera cierra el camino a Pueblo Nieve: el Túnel de la Nieve pasa por debajo, pero unas rocas enormes lo cierran por dentro · The cordillera closes the road to Snow Town: the Snow Tunnel goes underneath, but huge boulders block it inside<br>'
+   +'✨ Encantos: quemar (Don Silvestre), volar (Doña Pluma, junto al túnel) y empujar (Doña Petra, en la cueva secreta). Vuelve con cada maestro para encantar a otra criatura de tu equipo · Return to each teacher to enchant another criatura<br>'    +'🏚️ Cabañas escondidas guardan criaturas únicas · Hidden huts hold unique criaturas<br>'
    +'❗ Ayuda a cada pueblo y su guardián te recibirá · Help each town and its guardian will receive you<br>'
-   +'Toca un pueblo visitado en el mapa para viajar. <span style="opacity:.8">Tap a visited town to fast-travel.</span></div>'
-   +'<div class="mapTravel">';
-  TOWNS.forEach(t=>{const ok=S.visited.includes(t.id),won=S.medallas.includes(t.id);
+   +(teamKnows("volar")
+     ?'🪽 Toca un pueblo visitado y <b>'+SP[teamKnows("volar").sp].name+'</b> te lleva volando. <span style="opacity:.8">Tap a visited town to fly there.</span></div>'
+     :S.flags.volar
+     ?'🪽 Para volar, una criatura que sepa <b>volar</b> tiene que estar en tu equipo y con salud. <span style="opacity:.8">To fly, a criatura who knows volar must be on your team, healthy.</span></div>'
+     :'🪽 Algún día una criatura aprenderá <b>volar</b> y te llevará entre pueblos visitados. <span style="opacity:.8">Someday a criatura will learn volar and carry you between visited towns.</span></div>')   +'<div class="mapTravel">';
+  const flyMon=teamKnows("volar");
+  TOWNS.forEach(t=>{const ok=S.visited.includes(t.id)&&!!flyMon,won=S.medallas.includes(t.id);
     html+='<button class="mini" data-travel="'+t.id+'"'+(ok?"":" disabled")+">"
       +(t.id===currentId?"📍 ":won?"★ ":ok?"☆ ":"🔒 ")
       +t.name.replace(" de Pollito","")+"</button>";});
@@ -7623,7 +7777,9 @@ function showMap(){
     if(S.qdata.burro){S.qdata.burro=false;burroPos=null;}
     S.px=t.x+0.5;S.py=t.y+1.4;S.dir="down";followerTrail=[];camX=0;camY=0;
     cancelControls();closePanel();trainerSightGrace(1800);save();sfx("good");
-    toast("🏡 "+t.name,t.en+" — ¡bienvenido!");updateHUD();}
+    const fm=teamKnows("volar");
+    toast("🪽 ¡Volar! "+(fm?SP[fm.sp].name+" te lleva a ":"")+t.name,
+      t.en+" — ¡bienvenido!");updateHUD();}
   $("panelBox").querySelectorAll("[data-travel]").forEach(b=>b.onclick=()=>{
     travelTo(townById(b.dataset.travel));});
   c.addEventListener("click",ev=>{
@@ -7633,7 +7789,11 @@ function showMap(){
     TOWNS.forEach(t=>{const p=pos[t.id],d=Math.hypot(p[0]-x,p[1]-y);
       if(d<bd){bd=d;best=t;}});
     if(!best)return;
-    if(isVisited(best.id)){audioInit();travelTo(best);}
+    if(isVisited(best.id)&&teamKnows("volar")){audioInit();travelTo(best);}
+    else if(isVisited(best.id)){sfx("bad");
+      toast(S.flags.volar?"🪽 Trae una criatura que sepa volar":"🪽 Todavía no sabes volar",
+        S.flags.volar?"A criatura who knows volar must be on your team, healthy."
+          :"Doña Pluma, by the Snow Tunnel, teaches volar — to Gallito first.");}
     else{sfx("bad");toast("🔒 Todavía no…","Visit "+best.en+" on foot first!");}});
 }
 /* ---------------- Character creator ----------------
@@ -7778,13 +7938,14 @@ function showHelp(fromTitle){
    +"✚ Cura a tu equipo gratis en el <b>Centro</b> de cada pueblo. <b>Camina hacia una puerta</b> para entrar — y camina hacia el tapete para salir. Las casas también se pueden visitar, y a veces alguien dentro sabe el secreto del pueblo.<br>"
    +"❗ Cada pueblo tiene un <b>problema</b>: huevos perdidos, un mono ladrón, campanas calladas… Ayuda a su gente (busca el <b>!</b>), explora todo su <b>territorio</b> — a veces la pista está dentro de una <b>casa</b> — y el <b>guardián</b> volverá a su <b>gimnasio</b> para recibirte. Dentro te esperan <b>entrenadores</b> antes del guardián.<br>"
    +"🏚️ En los senderos hay <b>cabañas escondidas</b>. Su gente guarda criaturas grandes que no viven en ningún otro lugar. Ayúdalos y se unirán a ti.<br>"
-   +"🔥 Entre Pueblo Desierto y Pueblo Selva, la <b>maleza seca</b> cierra el camino. <b>Don Silvestre</b> acampa junto al camino: ayúdalo con su burro Cenizo y su zorro Chispa, y Chispa te enseñará <b>quemar</b>. Con tu zorro en el equipo, mira la maleza seca y toca <b>¡Quemar!</b> para abrir un camino — y después <b>apaga las brasas</b>.<br>"
+   +"🔥 Entre Pueblo Desierto y Pueblo Selva, la <b>maleza seca</b> cierra el camino. <b>Don Silvestre</b> acampa junto al camino: ayúdalo con su burro Cenizo y su zorro Chispa, y Chispa te enseñará <b>quemar</b>. Con una criatura que sepa quemar en el equipo, mira la maleza seca y toca <b>¡Quemar!</b> para abrir un camino — y después <b>apaga las brasas</b>.<br>"
+   +"✨ Las criaturas aprenden <b>encantos</b> para explorar: <b>quemar</b>, <b>volar</b> y <b>empujar</b>. Cada encanto tiene un maestro que se queda en el mundo: <b>Don Silvestre</b> (quemar), <b>Doña Pluma</b> junto al Túnel de la Nieve (volar, primero a tu Gallito) y <b>Doña Petra</b> en la cueva secreta cerca de La Granja (empujar, para muchas criaturas fuertes). Si tu equipo cambia, <b>vuelve con el maestro</b> y encanta a otra criatura. Entre Pueblo Selva y Pueblo Nieve, la <b>cordillera</b> cierra el camino y unas rocas enormes cierran el túnel: vuela a casa, pregunta a Abuela Rosa y aprende la fuerza.<br>"
    +"★ Gana las <b>8 medallas</b> de los guardianes de los ocho pueblos. Cada medalla devuelve palabras robadas por <b>El Silencio</b>.<br>"
    +"🌈 Sin medalla, un pueblo está en <b>blanco y negro</b> y su música suena apagada — pero su <b>gente</b>, las <b>criaturas</b> y los <b>objetos brillantes</b> guardan su color. Gana la medalla y todo el <b>color y la música</b> vuelven. 🌫️ La niebla de El Silencio cierra los caminos a pueblos demasiado lejanos: sigue el orden del círculo.<br>"
    +"🏡 Al final… <b>vuelve a casa</b>. El círculo se cierra.<br><br>"
    +'<span style="color:#5b7a76">Your character is yours: set your name and change your hair, skin and clothes in Pause or at any Centro. Drag anywhere to move (the floating joystick appears under your thumb), or use arrows/WASD. Tap a person, sign, door, sparkling item, tree, or the water and Pollito walks over to talk, enter, or tell you what it is in Spanish and English — tapping empty ground does nothing. Up close, face something and press the action button (or E): it changes with what you face — Talk, Read, Enter, Pick up, or Look. Tall grass hides wild criaturas. The island keeps your local time: dawn, day, dusk, and firefly night, and house clocks show your real time — or pick always day or always night in Pause. The island is huge and closed in by hedges, rocks, and rivers: look for passes marked with flowers, cross rivers by bridges or fords, and long zigzag tunnels under the mountains hide crystals and dark criaturas. The sierra blocks the road to Desert Town — the Lake Tunnel is the only way through, and Bruno the miner guards its middle. Every road has a pretty sendero and hidden clearings, and Lago Central sits in the island\'s heart — explore! '
    +"Tap outside any text box or menu to close it. Your battle moves are Spanish words — answer right for a super attack, with over 1,000 different questions across four difficulty levels. Answer to throw a maíz ball and catch. "
-   +"Trainers with a ! challenge you when you come close — be ready before you pass them! Heal free at each Centro — walk into the door to enter, walk over the mat to leave. Houses are visitable too, and sometimes someone inside knows the town's secret. Every town has a problem: lost eggs, a thief monkey, silent bells… Help its people (look for the !), explore its whole territory — sometimes the clue is inside a house — and the gym opens; inside, trainers guard the guardian. Hidden huts on the paths keep big criaturas found nowhere else — help the hut folk and they join you. Between Desert Town and Jungle Town, dry brush closes the road: Don Silvestre camps beside it — help him with his donkey Cenizo and his fox Chispa, and Chispa will teach you quemar, to burn. With your fox on your team, face the dry brush and tap Burn! to open a path — then douse the embers. Win 8 medals to restore the words El Silencio stole. A town without its medal is black-and-white with muffled music — but its people, the criaturas and sparkling items keep their color. Win the medal and all the color and music return. The Silence's mist blocks roads to towns too far ahead, so follow the circle… then come home.</span></div>"
+   +"Trainers with a ! challenge you when you come close — be ready before you pass them! Heal free at each Centro — walk into the door to enter, walk over the mat to leave. Houses are visitable too, and sometimes someone inside knows the town's secret. Every town has a problem: lost eggs, a thief monkey, silent bells… Help its people (look for the !), explore its whole territory — sometimes the clue is inside a house — and the gym opens; inside, trainers guard the guardian. Hidden huts on the paths keep big criaturas found nowhere else — help the hut folk and they join you. Between Desert Town and Jungle Town, dry brush closes the road: Don Silvestre camps beside it — help him with his donkey Cenizo and his fox Chispa, and Chispa will teach you quemar, to burn. With a criatura who knows quemar on your team, face the dry brush and tap Burn! to open a path — then douse the embers. Criaturas learn encantos for exploring: quemar, volar (to fly), and empujar (to push). Each has a teacher who stays in the world: Don Silvestre (quemar), Doña Pluma by the Snow Tunnel (volar, taught to your Gallito first), and Doña Petra in the secret cave near La Granja (empujar, for many strong criaturas). If your roster changes, return to the teacher and enchant another criatura. Between Jungle Town and Snow Town the cordillera closes the road and huge boulders block the tunnel: fly home, ask Abuela Rosa, and learn strength. Win 8 medals to restore the words El Silencio stole. A town without its medal is black-and-white with muffled music — but its people, the criaturas and sparkling items keep their color. Win the medal and all the color and music return. The Silence's mist blocks roads to towns too far ahead, so follow the circle… then come home.</span></div>"
    +'<button class="bigbtn" onclick="'+(fromTitle?"closePanelToTitle()":"closePanel()")+'">¡Entendido! · Got it!</button>',
    fromTitle?closePanelToTitle:null);
 }
@@ -7796,7 +7957,13 @@ function showPause(){
     night:"🌙 Siempre de noche · Always night"}[dayNightMode()];
   openPanel('<button class="closeX" onclick="closePanel()">✕</button>'
    +'<h2>Pausa <span class="en">· Pause</span></h2>'+statLine()
-   +(S.flags.quemar?'<div class="sub">🔥 Habilidad: <b>quemar</b> la maleza seca — con tu zorro en el equipo, mírala y toca ¡Quemar!<br>Ability: burn dry brush — with your fox on your team, face it and tap Burn!</div>':"")
+   +((S.flags.quemar||S.flags.volar||S.flags.empujar)
+     ?'<div class="sub">✨ <b>Encantos</b> · Field abilities<br>'
+      +(S.flags.quemar?'🔥 <b>quemar</b> la maleza seca — con una criatura que sepa quemar en el equipo, mírala y toca ¡Quemar! Don Silvestre encanta a otra criatura de Fuego cuando quieras.<br>':"")
+      +(S.flags.volar?'🪽 <b>volar</b> entre pueblos visitados — abre el mapa 🗺️ y toca un pueblo, con una criatura que sepa volar en el equipo. Doña Pluma, junto al Túnel de la Nieve, encanta a otra criatura con alas.<br>':"")
+      +(S.flags.empujar?'💪 <b>empujar</b> rocas enormes — con una criatura fuerte que sepa empujar en el equipo, míralas y toca ¡Empujar! Doña Petra, en la cueva secreta cerca de La Granja, encanta a otra criatura fuerte.<br>':"")
+      +'<span style="color:#7a9691">Return to each teacher any time to enchant another criatura for your changing roster.</span></div>'
+     :"")
    +'<button class="bigbtn" onclick="closePanel()">▶ Seguir jugando · Keep playing</button>'
    +'<div class="rowbtns"><button class="bigbtn alt" id="btnSound">'
    +(S.muted?"🔇 Sonido: NO":"🔊 Sonido: SÍ")+'</button>'
@@ -7957,11 +8124,13 @@ function askChoice(name,es,en,choices,cb){
   $("panelBox").querySelectorAll("[data-choice]").forEach(b=>
     b.onclick=()=>{const i=+b.dataset.choice;closePanel();cb(i);});
 }
-function giveEpic(spId,lv,cb){
+function giveEpic(spId,lv,cb,ab){
   const sp=SP[spId];
   S.seen[spId]=1;S.caught[spId]=(S.caught[spId]||0)+1;
   const toTeam=S.team.length<6;
-  (toTeam?S.team:S.box).push(newMon(spId,lv));
+  const mon=newMon(spId,lv);
+  if(ab)enchant(mon,ab);
+  (toTeam?S.team:S.box).push(mon);
   save();sfx("medal");
   openPanel('<h2 style="text-align:center">🌟 ¡'+sp.name+" se une a ti! 🌟</h2>"
     +'<div class="sub" style="text-align:center">'+sp.gloss+" · Nv. "+lv
@@ -7976,14 +8145,79 @@ function giveEpic(spId,lv,cb){
   $("epicOk").onclick=()=>{closePanel();updateHUD();if(cb)cb();};
 }
 
-/* ---------- Don Silvestre & quemar ----------
-   The first field ability: it lives on a criatura, not in a menu.
-   Don Silvestre entrusts you his zorro Chispa, who knows quemar;
-   with a zorro (or its evolution, coyote) healthy in your team,
-   face any maleza seca and the action button offers ¡Quemar!.
-   Later abilities will arrive the same way — as a friend. */
-function hasQuemarMon(){
-  return S.team.some(m=>(m.sp==="zorro"||m.sp==="coyote")&&m.hp>0);}
+/* ---------- Encantos: quemar, volar, empujar ----------
+   Field abilities live on a criatura, not in a menu: m.enc holds
+   the encantos each animal has been taught. Every ability has a
+   teacher who stays in the world — Don Silvestre (quemar), Doña
+   Pluma at the Selva–Nieve border (volar, taught to Gallito first),
+   Doña Petra in the secret cave (empujar, for many strong animals).
+   Return to a teacher any time and they will enchant another
+   eligible criatura, so a changing roster is never stranded. */
+const VOLAR_OK=new Set(["pollito","gallito","gallo","buho","lechuza",
+  "mariposa","abeja","reina","aguila","aguilaReal","flamenco","tucan",
+  "pato","buitre","guacamayo","gaviota","dragon","murcielago","quetzal",
+  "condor","fenix"]);
+const ABILITIES={
+ quemar:{icon:"🔥",es:"quemar",en:"to burn",teacher:"Don Silvestre",
+   okEs:"una criatura de Fuego",okEn:"a Fire criatura",
+   ok:m=>SP[m.sp].type==="Fuego"||SP[m.sp].type2==="Fuego"},
+ volar:{icon:"🪽",es:"volar",en:"to fly",teacher:"Doña Pluma",
+   okEs:"una criatura con alas",okEn:"a winged criatura",
+   ok:m=>VOLAR_OK.has(m.sp)},
+ empujar:{icon:"💪",es:"empujar",en:"to push",teacher:"Doña Petra",
+   okEs:"una criatura fuerte (de Tierra, o muy fuerte)",
+   okEn:"a strong criatura (Earth type, or very strong)",
+   ok:m=>{const sp=SP[m.sp];
+     return sp.type==="Tierra"||sp.type2==="Tierra"||sp.atk>=66||sp.hp>=82;}}};
+function enchant(m,ab){m.enc=m.enc||{};m.enc[ab]=1;}
+function monKnows(m,ab){return !!(m&&m.enc&&m.enc[ab]);}
+function teamKnows(ab){return S.team.find(m=>monKnows(m,ab)&&m.hp>0)||null;}
+function hasQuemarMon(){return !!teamKnows("quemar");}
+function encantoBadges(m){
+  if(!m||!m.enc)return "";
+  const list=Object.keys(ABILITIES).filter(ab=>m.enc[ab]);
+  if(!list.length)return "";
+  return '<div class="gl">✨ Encantos: '
+    +list.map(ab=>ABILITIES[ab].icon+" "+ABILITIES[ab].es).join(" · ")
+    +"</div>";}
+/* A teacher enchants one criatura from your team. Eligible animals
+   who don't know it yet get a button; the rest say why not, so the
+   roster rule is always readable. opts.filter narrows the choice
+   (volar is taught to Gallito first); opts.onDone(mon) runs after. */
+function showEnchant(teacher,ab,opts){
+  opts=opts||{};
+  const A=ABILITIES[ab];
+  let html='<button class="closeX" id="encClose">✕</button>'
+   +"<h2>"+A.icon+" "+teacher+" · <i>"+A.es+"</i> <span class='en'>· "+A.en+"</span></h2>"
+   +'<div class="sub">'+(opts.introEs
+      ||("«¿A quién le enseño <b>"+A.es+"</b>? Tiene que ser "+A.okEs
+        +", y estar en tu equipo.»"))
+   +"<br>"+(opts.introEn
+      ||("Who shall I teach <b>"+A.es+"</b> ("+A.en+")? It must be "
+        +A.okEn+", and on your team."))+"</div>";
+  S.team.forEach((m,i)=>{
+    const knows=monKnows(m,ab);
+    const eligible=A.ok(m)&&(!opts.filter||opts.filter(m));
+    const btn=knows
+      ?'<button class="mini" disabled>'+A.icon+" Ya sabe · Knows it</button>"
+      :eligible
+      ?'<button class="mini" data-enc="'+i+'">'+A.icon+" ¡Enséñale! · Teach</button>"
+      :'<button class="mini" disabled>No puede · Cannot learn</button>';
+    html+=monCard(m,i,btn);});
+  html+='<div class="sub">¿La criatura que quieres está en La Granja? Cámbiala en cualquier Centro ✚ y vuelve.<br>'
+    +"The one you want is at the farm? Swap at any Centro and come back.</div>"
+    +'<button class="bigbtn alt" id="encLater">Ahora no · Not now</button>';
+  openPanel(html,()=>{closePanel();if(opts.onCancel)opts.onCancel();});
+  fillArt($("panelBox"),S.team);
+  const dismiss=()=>{closePanel();if(opts.onCancel)opts.onCancel();};
+  $("encClose").onclick=dismiss;$("encLater").onclick=dismiss;
+  $("panelBox").querySelectorAll("[data-enc]").forEach(b=>b.onclick=()=>{
+    const m=S.team[+b.dataset.enc];
+    enchant(m,ab);save();sfx("medal");closePanel();
+    toast(A.icon+" ¡"+SP[m.sp].name+" sabe "+A.es+"!",
+      SP[m.sp].name+" knows "+A.es+" — "+A.en+"!");
+    if(opts.onDone)opts.onDone(m);});
+}
 function silvestreTalk(){
   const st=qStage("maleza");
   const say=lines=>dialogue(lines.map(l=>({name:"Don Silvestre",es:"«"+l[0]+"»",en:l[1]})));
@@ -8026,20 +8260,26 @@ function silvestreTalk(){
              en:"Don Silvestre teaches the careful burn: 'First burn the dry brush, little by little. Then douse the embers with water. Fire with respect, eh?'"},
             {name:"🔥 Quemar · To burn",
              es:gapBurned
-               ?"Con tu zorro en el equipo, mira la maleza seca y toca ¡Quemar! para abrir un camino. ¡Buen viaje!"
+               ?"Con Chispa en el equipo, mira la maleza seca y toca ¡Quemar! para abrir un camino. ¡Buen viaje!"
                :"Ahora ve al camino, al norte de mi campamento. Mira la maleza seca y toca ¡Quemar! Chispa hará el resto. Y mantén a Chispa en tu equipo, ¿eh?",
              en:gapBurned
-               ?"With your fox on your team, face the dry brush and tap Burn! to open a path. Safe travels!"
+               ?"With Chispa on your team, face the dry brush and tap Burn! to open a path. Safe travels!"
                :"Now go to the road, north of my camp. Face the dry brush and tap Burn! Chispa will do the rest. And keep Chispa on your team, eh?"}],
-            ()=>toast("🔥 ¡Chispa sabe quemar!","Chispa knows quemar — to burn!"));});});
+            ()=>toast("🔥 ¡Chispa sabe quemar!","Chispa knows quemar — to burn!"));},"quemar");});
     return;
   }
   if(st===5){say([["El camino está al norte de mi campamento. Mira la maleza seca y toca ¡Quemar! Y después, apagar las brasas.",
     "The road is north of my camp. Face the dry brush and tap Burn! And afterwards, douse the embers."]]);return;}
   if(st===6){say([["¡Huele a humo! El camino está abierto, pero apaga las brasas con agua, como te enseñé.",
     "I smell smoke! The road is open, but douse the embers with water, as I taught you."]]);return;}
-  say([["Cenizo duerme feliz y Chispa viaja contigo. Recuerda: con tu zorro en el equipo puedes quemar cualquier maleza seca. Algún día, quizá un pájaro te enseñe volar…",
-    "Cenizo sleeps happily and Chispa travels with you. Remember: with your fox on your team you can burn any dry brush. Someday, maybe a bird will teach you volar — to fly…"]]);
+  dialogue([
+    {name:"Don Silvestre",
+     es:"«Cenizo duerme feliz y Chispa viaja contigo. Recuerda: con una criatura que sepa quemar en tu equipo puedes quemar cualquier maleza seca.»",
+     en:"Cenizo sleeps happily and Chispa travels with you. Remember: with a criatura who knows quemar on your team, you can burn any dry brush."},
+    {name:"Don Silvestre",
+     es:"«¿Tu equipo cambió? Vuelve cuando quieras: le enseño quemar a otra criatura de Fuego. El fuego con respeto se comparte.»",
+     en:"Your team changed? Come back any time: I'll teach quemar to another Fire criatura. Fire with respect is for sharing."}],
+    ()=>showEnchant("Don Silvestre","quemar",{}));
 }
 /* Facing (or tapping) the dry brush: before the quest it explains
    itself; during the lesson it asks the word; once Chispa is yours
@@ -8049,8 +8289,8 @@ function malezaInteract(d){
   if(st===5&&Math.hypot(cx-MALEZA_GAP.x,cy-MALEZA_GAP.y)<4.5){
     if(!hasQuemarMon()){
       dialogue([{name:"🔥 La maleza seca · The dry brush",
-        es:"Chispa tiene que estar en tu equipo y con salud para quemar. Cúralo o tráelo en cualquier Centro ✚.",
-        en:"Chispa must be on your team and healthy to burn. Heal him or swap him in at any Centro."}]);
+        es:"Una criatura que sepa quemar tiene que estar en tu equipo y con salud. Cúrala o tráela en cualquier Centro ✚.",
+        en:"A criatura who knows quemar must be on your team and healthy. Heal it or swap it in at any Centro."}]);
       return;}
     askChoice("🔥 ¡Quemar! · Burn!",
       "Chispa mira la maleza seca. Chispa sabe ____ la maleza seca.",
@@ -8071,8 +8311,8 @@ function malezaInteract(d){
   if(S.flags.quemar){
     if(!hasQuemarMon()){
       dialogue([{name:"🔥 La maleza seca · The dry brush",
-        es:"Tu zorro tiene que estar en tu equipo y con salud para quemar la maleza. Cúralo o tráelo en cualquier Centro ✚.",
-        en:"Your fox must be on your team and healthy to burn the brush. Heal him or swap him in at any Centro."}]);
+        es:"Una criatura que sepa quemar tiene que estar en tu equipo y con salud para quemar la maleza. Cúrala o tráela en cualquier Centro ✚. Don Silvestre puede enseñarle a otra criatura de Fuego.",
+        en:"A criatura who knows quemar must be on your team and healthy to burn the brush. Heal it or swap it in at any Centro. Don Silvestre can teach another Fire criatura."}]);
       return;}
     burnMalezaAt(cx,cy);sfx("fire");
     toast("🔥 ¡Quemar! Camino abierto","Burn! Path open");
@@ -8085,6 +8325,146 @@ function malezaInteract(d){
     en:st===0
       ?"It's dry brush: very dry branches and grass, like a wall. It closes the road north. Don Silvestre camps by the road, south of here… he knows the secret of fire."
       :"It's dry brush, like a wall. You don't know how to burn it yet. Help Don Silvestre at his camp by the road."}]);
+}
+
+/* ---------- Doña Pluma & volar ----------
+   At the Selva–Nieve border the cordillera is too high and cold to
+   fly over and the tunnel is choked with boulders. Doña Pluma
+   teaches volar — to Gallito first, because this flight is his —
+   and afterwards to any winged criatura you bring her. Volar is
+   how you travel between visited pueblos: open the map and tap. */
+function pollitoLineMon(){
+  return S.team.find(m=>["pollito","gallito","gallo"].includes(m.sp))||null;}
+function plumaTalk(){
+  const st=qStage("vuelo");
+  const say=lines=>dialogue(lines.map(l=>({name:"Doña Pluma",
+    es:"«"+l[0]+"»",en:l[1]})));
+  if(st===0&&!S.medallas.includes("selva")){
+    say([["¡Hola, viajero! Soy Doña Pluma. ¿Ves la cordillera? Roca alta y fría: ni quemar ni volar la cruzan. El Túnel de la Nieve pasa por debajo… pero unas rocas enormes lo cierran por dentro.",
+      "Hi, traveler! I'm Doña Pluma. See the cordillera? High, cold rock: neither burning nor flying crosses it. The Snow Tunnel goes underneath… but huge boulders block it inside."],
+     ["Primero ayuda a Pueblo Selva y gana la Medalla Hoja. Después vuelve: tu Gallito tiene alas… y yo sé el secreto del cielo.",
+      "First help Jungle Town and win the Leaf Medal. Then come back: your Gallito has wings… and I know the secret of the sky."]]);
+    return;}
+  if(st===0){
+    const gal=pollitoLineMon();
+    if(!gal){
+      say([["¡La Medalla Hoja! La selva canta otra vez. Escucha: las rocas del túnel necesitan empujar, fuerza de verdad. Pero primero, el cielo.",
+        "The Leaf Medal! The jungle sings again. Listen: the tunnel boulders need empujar, real strength. But first, the sky."],
+       ["¿Dónde está tu Pollito? Él aprende primero: es su vuelo. Tráelo en tu equipo — cámbialo en cualquier Centro ✚ — y vuelve.",
+        "Where is your Pollito? He learns first: this flight is his. Bring him on your team — swap at any Centro — and come back."]]);
+      return;}
+    const gn=SP[gal.sp].name;
+    dialogue([
+      {name:"Doña Pluma",
+       es:"«¡La Medalla Hoja! Y mira a "+gn+": ya tiene alas de verdad. ¿Sabes? Un gallito puede volar… solo tiene que confiar en sus alas.»",
+       en:"The Leaf Medal! And look at "+gn+": real wings now. You know, a young rooster can fly… he just has to trust his wings."},
+      {name:"Doña Pluma",
+       es:"«La cordillera es demasiado alta y fría para cruzarla volando, y las rocas del túnel necesitan fuerza: empujar. El secreto de la fuerza vive en tu casa, en La Granja. Pero caminar hasta allí es muy lejos… ¿volamos?»",
+       en:"The cordillera is too high and cold to fly over, and the tunnel boulders need strength: empujar. The secret of strength lives at your home, La Granja. But walking there is very far… shall we fly?"}],
+      ()=>askChoice("🪽 ¡Volar! · Fly!",
+        gn+" mira el cielo. "+gn+" quiere ____ como los pájaros.",
+        gn+" looks at the sky. "+gn+" wants to ____ like the birds.",
+        ["volar · fly","nadar · swim","dormir · sleep"],i=>{
+          if(i!==0){say([["Ja, ja. No… mira sus alas. ¡Otra vez!",
+            "Ha! No… look at his wings. Once more!"]]);return;}
+          enchant(gal,"volar");S.flags.volar=1;qSet("vuelo",1);save();
+          sfx("medal");
+          dialogue([
+            {name:"🪽 ¡"+gn+" sabe volar!",
+             es:"Doña Pluma corre con "+gn+" por el camino… ¡y "+gn+" vuela! Una vuelta, dos vueltas, ¡y aterriza feliz en tu hombro!",
+             en:"Doña Pluma runs down the road with "+gn+"… and "+gn+" flies! One loop, two loops, and he lands happily on your shoulder!"},
+            {name:"Doña Pluma",
+             es:"«Ahora vuela a casa: abre el mapa 🗺️ y toca La Granja. "+gn+" te lleva. Habla con Abuela Rosa: ella conoce el secreto de la fuerza. Y recuerda: para volar, una criatura que sepa volar tiene que viajar en tu equipo.»",
+             en:"Now fly home: open the map and tap La Granja. "+gn+" will carry you. Talk to Abuela Rosa: she knows the secret of strength. And remember: to fly, a criatura who knows volar must travel on your team."}],
+            ()=>toast("🪽 ¡Vuela a La Granja!","Open the map and fly home to La Granja"));
+        }));
+    return;}
+  if(st===1){
+    say([["¿Todavía aquí? ¡A volar! Abre el mapa 🗺️, toca La Granja y habla con Abuela Rosa. Ella conoce el secreto de la fuerza.",
+      "Still here? Fly! Open the map, tap La Granja, and talk to Abuela Rosa. She knows the secret of strength."]]);
+    return;}
+  dialogue([
+    {name:"Doña Pluma",
+     es:"«¡"+(pollitoLineMon()?SP[pollitoLineMon().sp].name:"Tu Gallito")
+       +" vuela como un campeón! ¿Tu equipo cambió? Vuelve cuando quieras: le enseño volar a otra criatura con alas.»",
+     en:"Your Gallito flies like a champion! Your team changed? Come back any time: I'll teach volar to another winged criatura."}],
+    ()=>showEnchant("Doña Pluma","volar",{}));
+}
+/* ---------- Doña Petra & empujar ----------
+   In the secret cave northwest of La Granja. Many animals can learn
+   strength — Earth types and the very strong — and Petra will
+   enchant another whenever your roster changes. */
+function petraTalk(){
+  const st=qStage("vuelo");
+  const say=lines=>dialogue(lines.map(l=>({name:"Doña Petra",
+    es:"«"+l[0]+"»",en:l[1]})));
+  if(st<2){
+    say([["¿Quién…? ¿Cómo encontraste mi cueva? Abuela Rosa guarda este secreto desde niña. Si ella no te mandó, vuelve a La Granja y pregúntale a ella.",
+      "Who…? How did you find my cave? Abuela Rosa has kept this secret since she was a girl. If she didn't send you, go back to La Granja and ask her."]]);
+    return;}
+  if(st===2){
+    dialogue([
+      {name:"Doña Petra",
+       es:"«Abuela Rosa te mandó, ¿eh? Entonces es verdad: las rocas del Túnel de la Nieve cierran el camino al norte. Yo sé el secreto de la fuerza: empujar.»",
+       en:"Abuela Rosa sent you, eh? Then it's true: the boulders in the Snow Tunnel close the road north. I know the secret of strength: empujar."},
+      {name:"Doña Petra",
+       es:"«Muchas criaturas pueden aprender empujar: las de Tierra y las muy fuertes. Elige una de tu equipo y yo le enseño.»",
+       en:"Many criaturas can learn empujar: Earth types and the very strong. Choose one from your team and I'll teach it."}],
+      ()=>askChoice("💪 ¡Empujar! · Push!",
+        "Para mover las rocas enormes, tu criatura tiene que ____.",
+        "To move the huge boulders, your criatura has to ____.",
+        ["empujar · push","volar · fly","comer · eat"],i=>{
+          if(i!==0){say([["No, no. Las rocas no vuelan ni se comen. ¡Fuerza! Otra vez.",
+            "No, no. Boulders don't fly and you can't eat them. Strength! Once more."]]);return;}
+          showEnchant("Doña Petra","empujar",{
+            introEs:"«¿Quién aprende <b>empujar</b>? Tiene que ser una criatura fuerte: de Tierra, o muy fuerte.»",
+            introEn:"Who learns <b>empujar</b> (to push)? It must be a strong criatura: Earth type, or very strong.",
+            onDone:m=>{S.flags.empujar=1;qSet("vuelo",3);save();
+              dialogue([
+                {name:"Doña Petra",
+                 es:"«¡Eso es! "+SP[m.sp].name+" empuja como una montaña. Ahora vuela a Pueblo Selva, entra al Túnel de la Nieve y empuja las rocas. Pueblo Nieve te espera al otro lado.»",
+                 en:"That's it! "+SP[m.sp].name+" pushes like a mountain. Now fly to Jungle Town, enter the Snow Tunnel, and push the boulders. Snow Town waits on the other side."}],
+                ()=>toast("💪 ¡Al Túnel de la Nieve!","Fly to Jungle Town and push the boulders"));},
+            onCancel:()=>say([["Sin prisa. Trae una criatura fuerte en tu equipo — un burro, un caballo, una vaca, una de Tierra… — y vuelve.",
+              "No hurry. Bring a strong criatura on your team — a donkey, a horse, a cow, an Earth type… — and come back."]])});
+        }));
+    return;}
+  dialogue([
+    {name:"Doña Petra",
+     es:"«La cueva canta bajito hoy. ¿Tu equipo cambió? Muchas criaturas pueden aprender empujar: elige otra y le enseño la fuerza.»",
+     en:"The cave sings softly today. Your team changed? Many criaturas can learn empujar: choose another and I'll teach it strength."}],
+    ()=>showEnchant("Doña Petra","empujar",{}));
+}
+/* The boulders in the Túnel de la Nieve: empujar moves them for
+   good, and the way north opens. */
+function boulderInteract(){
+  const m=teamKnows("empujar");
+  if(!m){
+    const st=qStage("vuelo");
+    dialogue([{name:"🪨 Las rocas · The boulders",
+      es:"Unas rocas enormes cierran el túnel. No se pueden quemar ni volar por encima: hay que empujarlas con una criatura fuerte que sepa empujar."
+        +(st===0?" Doña Pluma acampa junto al camino, al sur del túnel: ella sabe qué hacer."
+          :st===1?" Vuela a La Granja y habla con Abuela Rosa: ella conoce el secreto de la fuerza."
+          :st===2?" Doña Petra, en la cueva secreta cerca de La Granja, enseña empujar."
+          :" Trae a tu criatura fuerte en el equipo, con salud — o vuelve con Doña Petra en la cueva secreta y encanta a otra."),
+      en:"Huge boulders block the tunnel. They can't be burned or flown over: a strong criatura who knows empujar must push them."
+        +(st===0?" Doña Pluma camps by the road, south of the tunnel: she knows what to do."
+          :st===1?" Fly to La Granja and talk to Abuela Rosa: she knows the secret of strength."
+          :st===2?" Doña Petra, in the secret cave near La Granja, teaches empujar."
+          :" Bring your strong criatura on your team, healthy — or return to Doña Petra in the secret cave and enchant another.")}]);
+    return;}
+  S.qdata.rocasMovidas=1;
+  if(qStage("vuelo")<4)qSet("vuelo",4);
+  save();sfx("medal");
+  if(interior)interior.props=interior.props.filter(pr=>pr.draw!=="boulder");
+  dialogue([
+    {name:"💪 ¡Empujar! · Push!",
+     es:"¡"+SP[m.sp].name+" empuja… empuja… y las rocas ruedan a un lado! ¡El camino al norte está abierto!",
+     en:SP[m.sp].name+" pushes… pushes… and the boulders roll aside! The way north is open!"},
+    {name:"🕳️ Túnel de la Nieve",
+     es:"Casilda la guía guarda el centro del túnel, y Pueblo Nieve espera al otro lado. ¡Buen viaje!",
+     en:"Casilda the guide guards the middle of the tunnel, and Snow Town waits on the other side. Safe travels!"}],
+    ()=>toast("💪 ¡Camino abierto!","The way north is open!"));
 }
 
 /* ---------- quest world props (sparkles, mono, bells, beds…) ---------- */
@@ -8431,6 +8811,23 @@ function questProps(){
           ctx.moveTo(sx+o*tp,sy+tp*0.05);
           ctx.quadraticCurveTo(sx+(o+0.12)*tp,sy-tp*0.3,
             sx+o*tp+Math.sin(gameT*3+o*9)*tp*0.08,sy-tp*0.58);ctx.stroke();});});
+  /* La cueva secreta: flowers and a cool breath of air mark the
+     mouth once Abuela Rosa has told you where to look */
+  if(qStage("vuelo")===2)
+    add(SECRET_CAVE_POS.x,SECRET_CAVE_POS.y,"🕳️","la cueva secreta",
+      "Entrar","Enter",()=>{
+        const b=buildings.find(x=>x.kind==="cueva"&&x.cave==="cueva-secreta");
+        if(b)enterBuilding(b);},
+      (ctx,sx,sy,tp)=>{
+        const pulse=0.6+0.4*Math.sin(gameT*4);
+        ctx.fillStyle="rgba(155,231,255,"+(0.35*pulse)+")";
+        ell(ctx,sx,sy-tp*0.5,tp*0.55,tp*0.55);ctx.fill();
+        [["#ff8fab",-0.42,0.18],["#ffd94d",0.4,0.22],["#c77dff",-0.18,0.34],
+         ["#ff8fab",0.16,0.36]].forEach(f=>{
+          ctx.fillStyle=f[0];
+          ell(ctx,sx+f[1]*tp,sy+f[2]*tp,tp*0.11,tp*0.11);ctx.fill();
+          ctx.fillStyle="#fff7df";
+          ell(ctx,sx+f[1]*tp,sy+f[2]*tp,tp*0.045,tp*0.045);ctx.fill();});});
   return out;
 }
 function questMarkerFor(n){
@@ -8440,6 +8837,7 @@ function questMarkerFor(n){
   const giver={granja:0,desierto:0,selva:0,nieve:0,playa:1,volcan:0,jardin:0,montana:0};
   if(st===0&&n.slot===giver[n.town])return true;
   if(n.town==="granja"&&st===2&&n.slot===0)return true;
+  if(n.town==="granja"&&n.slot===0&&qStage("vuelo")===1)return true;
   if(n.town==="desierto"&&st===2&&n.slot===0)return true;
   if(n.town==="selva"&&st===3&&n.slot===1)return true;
   if(n.town==="nieve"&&st===1&&n.slot>0&&
@@ -8457,6 +8855,19 @@ function questTalk(n){
   const id=n.town,st=qStage(id);
   const say=(name,es,en,cb)=>dialogue([{name:name,es:"«"+es+"»",en:en}],cb);
   if(id==="granja"&&n.slot===0){
+    if(qStage("vuelo")===1){
+      qSet("vuelo",2);
+      dialogue([
+        {name:n.name,es:"«¡Ay, mi niño/a! ¡Volaste a casa! Mira a tu Gallito, qué alas tan bonitas. Doña Pluma te mandó, ¿verdad? Las rocas del norte…»",
+         en:"Oh, my child! You flew home! Look at your Gallito, such pretty wings. Doña Pluma sent you, didn't she? The boulders in the north…"},
+        {name:n.name,es:"«Escucha mi secreto: al noroeste de La Granja, entre rocas y flores, hay una cueva secreta. Allí vive Doña Petra. Ella enseña empujar, la fuerza para mover rocas enormes. Dile que Abuela Rosa te manda.»",
+         en:"Listen to my secret: northwest of La Granja, among rocks and flowers, there is a secret cave. Doña Petra lives there. She teaches empujar, the strength to move huge boulders. Tell her Abuela Rosa sends you."}],
+        ()=>toast("🕳️ Busca la cueva secreta al noroeste","Find the secret cave northwest of the farm"));
+      return true;}
+    if(qStage("vuelo")===2){
+      say(n.name,"La cueva secreta está al noroeste de La Granja, entre rocas y flores. Doña Petra te espera dentro: dile que Abuela Rosa te manda.",
+        "The secret cave is northwest of La Granja, among rocks and flowers. Doña Petra waits inside: tell her Abuela Rosa sends you.");
+      return true;}
     if(st===0){qSet(id,1);S.qdata.eggs=[];
       say(n.name,"¡Ay, mi niño/a! La gallina escondió tres huevos de colores por todo el territorio de la granja, lejos de la plaza: uno rojo, uno azul y uno amarillo. La tía Lupita vio a la gallina: entra a la casa del oeste y pregúntale dónde. Roco está en mi cocina esperando el desayuno: ¡sin huevos no lucha, el muy cabezón!",
         "Oh, my child! The hen hid three colored eggs all over the farm's land, far from the plaza: red, blue, and yellow. Tía Lupita saw the hen: go into the west house and ask her where. Roco is in my kitchen waiting for breakfast: no eggs, no battle, the stubborn boy!",
@@ -9533,17 +9944,41 @@ function buildInterior(kind,townId,hutId,casaIdx){
           "It's a stalagmite: the cave made it drop by drop, over a thousand years.","stalagmite");
     });
     lantern(W/2+1.9,H-2.9);
-    prop(8.4,H-3.2,1.15,1.0,"🪧","el letrero del túnel","the tunnel sign",
-      "«"+cv.name+"». Al sur: "+townById(cv.a.town).name+". Al norte: "+
-        townById(cv.b.town).name+". El camino zigzaguea entre cristales, y "+
-        cv.trainer+" guarda el paso en el centro. En la oscuridad viven criaturas salvajes.",
-      cv.en+". South: "+townById(cv.a.town).en+". North: "+
-        townById(cv.b.town).en+". The way zigzags between crystals, and "+
-        cv.trainer+" guards the middle. Wild criaturas live in the dark.","cavesign");
+    if(cv.secret){
+      prop(8.4,H-3.2,1.15,1.0,"🪧","unas marcas en la roca","marks on the rock",
+        "Unas marcas viejas en la roca: una flor, una gallina y una roca enorme. Alguien vive aquí desde hace mucho, mucho tiempo.",
+        "Old marks on the rock: a flower, a hen, and a huge boulder. Someone has lived here a long, long time.","cavesign");
+      /* the cave ends at Petra's chamber: rock seals the north */
+      rock(0.4,1.85,W-0.8);
+      people.push({id:"dona-petra",kind:"petra",name:"Doña Petra",
+        town:townId,x:W/2,y:4.6,skin:"#8a5a3b",outfit:"#7a5a44",hat:"bun"});
+    }else{
+      prop(8.4,H-3.2,1.15,1.0,"🪧","el letrero del túnel","the tunnel sign",
+        "«"+cv.name+"». Al sur: "+townById(cv.a.town).name+". Al norte: "+
+          townById(cv.b.town).name+". El camino zigzaguea entre cristales, y "+
+          cv.trainer+" guarda el paso en el centro. En la oscuridad viven criaturas salvajes."
+          +(cv.boulders&&!S.qdata.rocasMovidas
+            ?" Unas rocas enormes cierran el camino: hay que empujarlas.":""),
+        cv.en+". South: "+townById(cv.a.town).en+". North: "+
+          townById(cv.b.town).en+". The way zigzags between crystals, and "+
+          cv.trainer+" guards the middle. Wild criaturas live in the dark."
+          +(cv.boulders&&!S.qdata.rocasMovidas
+            ?" Huge boulders block the way: they must be pushed.":""),"cavesign");
+    }
+    if(cv.boulders&&!S.qdata.rocasMovidas){
+      /* huge boulders choke the gap south of the trainer: empujar
+         is the only way north, whoever you are */
+      const bb=bars[Math.max(0,trainerBar-1)];
+      prop(bb.gx-1.75,bb.y-0.15,3.5,1.45,"🪨","las rocas enormes",
+        "the huge boulders",
+        "Unas rocas enormes cierran el túnel. Hay que empujarlas con una criatura fuerte.",
+        "Huge boulders block the tunnel. A strong criatura must push them.",
+        "boulder");
+    }
     const tb=bars[trainerBar];
     const asideX=tb.gx+(tb.gx<W/2?2.6:-2.6),asideY=tb.y+2.1;
     const beaten=!!S.trainers["cave-"+cv.id];
-    people.push({id:"cave-"+cv.id,kind:"caveTrainer",name:cv.trainer,
+    if(!cv.secret)people.push({id:"cave-"+cv.id,kind:"caveTrainer",name:cv.trainer,
       town:townId,cave:cv.id,team:cv.team,
       x:beaten?asideX:tb.gx,y:beaten?asideY:tb.y+0.55,
       blockX:tb.gx,blockY:tb.y+0.55,asideX:asideX,asideY:asideY,
@@ -9576,7 +10011,9 @@ function enterInterior(b){
     followerTrail=[];followerPos=null;camX=0;camY=0;
     encounterCooldown=Math.max(encounterCooldown,10);
     sfx("blip");save();updateHUD();
-    toast("🕳️ "+cv.name+" — bajo la montaña",
+    if(cv.secret)toast("🕳️ La cueva secreta",
+      "The secret cave — crystals, and someone lives here…");
+    else toast("🕳️ "+cv.name+" — bajo la montaña",
       cv.en+" — wild criaturas live in the dark. The far mouth is "+
       (b.end==="a"?"north":"south")+".");
     return;}
@@ -9735,6 +10172,7 @@ function talkInteriorPerson(p,spotted){
     const l=p.lines[n%p.lines.length];
     dialogue([{name:p.name,es:"«"+l[0]+"»",en:l[1]}]);return;}
   if(p.kind==="casaQuest"){casaQuestTalk(p);return;}
+  if(p.kind==="petra"){petraTalk();return;}
   if(p.kind==="hutPerson"){hutTalk(p.hut);return;}
   if(p.kind==="caveTrainer"){
     const cv=caveById(p.cave);
@@ -9787,9 +10225,14 @@ function interiorFacing(){
         bodyEn:"It's "+SP[hutSp].name+". Help "+HUTS[interior.hut].person+" and it may travel with you."})},
       6.4,4.3,2.1,0.25);
   for(const pr of interior.props)
-    consider({kind:"prop",label:pr.es,verbEs:"Mirar",verbEn:"Look",icon:"🔎",
-      run:pr.item?()=>inspectItem(pr.item):()=>inspectSay(pr)},
-      pr.x+pr.w/2,pr.y+pr.h/2,2.0,-0.6);
+    if(pr.draw==="boulder")
+      consider({kind:"boulder",label:pr.es,verbEs:"Empujar",verbEn:"Push",
+        icon:"💪",run:()=>boulderInteract()},
+        pr.x+pr.w/2,pr.y+pr.h/2,2.2,0.5);
+    else
+      consider({kind:"prop",label:pr.es,verbEs:"Mirar",verbEn:"Look",icon:"🔎",
+        run:pr.item?()=>inspectItem(pr.item):()=>inspectSay(pr)},
+        pr.x+pr.w/2,pr.y+pr.h/2,2.0,-0.6);
   /* no exit label at all: the door mat art is the sign, and walking
      south through it leaves */
   cands.push({kind:"room",label:"la sala",verbEs:"Mirar",verbEn:"Look",icon:"🔎",score:9,
@@ -10218,6 +10661,23 @@ function paintInteriorProp(ctx,pr,sx,sy,w,h,tp,town){
         ctx.fillStyle="#9be7ff";
         poly(ctx,[[bx,base-bh*0.95],[bx+tp*0.09,base-bh*0.6],[bx-tp*0.09,base-bh*0.6]]);
         ctx.fill();}}
+    break;}
+  case "boulder":{
+    /* three huge round boulders wedged in the gap, crystal glints
+       on top — clearly a thing to empujar, not a wall */
+    [[0.2,0.95,0.34],[0.52,1.12,0.42],[0.84,0.9,0.32]].forEach((b,i)=>{
+      const bx=sx+w*b[0],br=tp*b[2],bh=h*b[1];
+      ctx.fillStyle=i===1?"#8a7a72":"#7d6c66";
+      ell(ctx,bx,base-bh*0.45,br,bh*0.55);ctx.fill();
+      ctx.strokeStyle="rgba(40,30,28,.45)";ctx.lineWidth=2.4;ctx.stroke();
+      ctx.fillStyle="rgba(255,255,255,.2)";
+      ell(ctx,bx-br*0.32,base-bh*0.72,br*0.42,bh*0.2);ctx.fill();
+      ctx.strokeStyle="rgba(40,30,28,.35)";ctx.lineWidth=2;
+      ctx.beginPath();ctx.moveTo(bx-br*0.5,base-bh*0.35);
+      ctx.quadraticCurveTo(bx,base-bh*0.2,bx+br*0.55,base-bh*0.42);ctx.stroke();});
+    ctx.fillStyle="#9be7ff";
+    poly(ctx,[[cx,base-h*1.18],[cx+tp*0.09,base-h*0.92],[cx-tp*0.09,base-h*0.92]]);
+    ctx.fill();
     break;}
   case "stalagmite":{
     ctx.fillStyle="#7d6c66";
@@ -11298,16 +11758,26 @@ function buildingInfo(b,probe){
       ?"It's the gym in "+town.en+". Inside, trainers guard "+town.guardian+" and the medal. Go in the door!"
       :"It's the gym in "+town.en+". "+gymGate(b.town).en};
   if(b.kind==="cueva"){const cv=caveById(b.cave);
+    if(cv.secret)return{icon:"🕳️",es:"una cueva entre las rocas",
+      en:"a cave among the rocks",
+      bodyEs:"Una boca de cueva escondida entre rocas y flores. Huele a tierra mojada y a cristales. Camina hacia la boca para entrar… si te atreves.",
+      bodyEn:"A cave mouth hidden among rocks and flowers. It smells of wet earth and crystals. Walk into the mouth to enter… if you dare."};
     const other=b.end==="a"?cv.b:cv.a;
     return{icon:"🕳️",es:"el "+cv.name,en:"the "+cv.en,
       bodyEs:"Es la boca del "+cv.name+". El túnel zigzaguea bajo la montaña hasta "+
         townById(other.town).name+
-        (cv.id==="tunel-del-lago"?". Es el único camino: la sierra cierra todo lo demás.":".")+
+        (cv.id==="tunel-del-lago"?". Es el único camino: la sierra cierra todo lo demás."
+          :cv.boulders?". Es el único camino: la cordillera cierra todo lo demás"
+            +(S.qdata.rocasMovidas?".":", y unas rocas enormes lo cierran por dentro.")
+          :".")+
         " Dentro hay cristales y criaturas salvajes, y "+cv.trainer+
         " guarda el paso en el centro. Camina hacia la boca para entrar.",
       bodyEn:"It's the mouth of the "+cv.en+". The tunnel zigzags under the mountain to "+
         townById(other.town).en+
-        (cv.id==="tunel-del-lago"?". It is the only way through: the sierra closes everything else.":".")+
+        (cv.id==="tunel-del-lago"?". It is the only way through: the sierra closes everything else."
+          :cv.boulders?". It is the only way through: the cordillera closes everything else"
+            +(S.qdata.rocasMovidas?".":", and huge boulders block it inside.")
+          :".")+
         " Inside are crystals and wild criaturas, and "+cv.trainer+
         " guards the middle. Walk into the mouth to enter."};}
   if(b.kind==="cabana"){const hut=HUTS[b.hut];
@@ -11348,7 +11818,10 @@ function followerInfo(){
   const types=sp.type+(sp.type2?" / "+sp.type2:"");
   const typesEn=TYPES[sp.type].en+(sp.type2?" / "+TYPES[sp.type2].en:"");
   return{icon:"🐾",es:sp.name+" ("+sp.pron+")",en:sp.gloss,
-    bodyEs:sp.desc+" Es tu compañero de viaje, de tipo "+types+".",
+    bodyEs:sp.desc+" Es tu compañero de viaje, de tipo "+types+"."
+      +(lead.enc&&Object.keys(lead.enc).length
+        ?" Sabe "+Object.keys(ABILITIES).filter(ab=>lead.enc[ab])
+          .map(ab=>ABILITIES[ab].es).join(" y ")+".":""),
     bodyEn:"Your travel partner. Type: "+types+" ("+typesEn+")."};
 }
 /* What is Pollito facing right now? Candidates compete on distance
@@ -11515,6 +11988,7 @@ function talkTo(n,spotted){
     dialogue([{name:n.name,es:"«"+(use2?n.es2:n.es)+"»",
       en:use2?(n.en2||n.en):n.en}]);return;}
   if(n.kind==="silvestre"){silvestreTalk();return;}
+  if(n.kind==="pluma"){plumaTalk();return;}
   if(n.kind==="silencio"){silencioDialogue();return;}
   if(n.kind==="guardian"){guardianTalk(n);return;}
   if(n.kind==="trainer"){
@@ -12236,8 +12710,12 @@ function onEnterTile(){
   /* town discovery */
   const t=nearestTown(S.px,S.py);
   if(Math.hypot(t.x-S.px,t.y-S.py)<10&&!S.visited.includes(t.id)){
-    S.visited.push(t.id);S.lastCentro=t.id;save();
-    toast("🏡 ¡"+t.name+"!",t.en+" — viaje rápido desbloqueado · fast travel unlocked");
+    S.visited.push(t.id);S.lastCentro=t.id;
+    if(t.id==="nieve"&&qStage("vuelo")>=4&&qStage("vuelo")<9)qSet("vuelo",9);
+    save();
+    toast("🏡 ¡"+t.name+"!",t.en+(S.flags.volar
+      ?" — ya puedes volar aquí · you can fly here now"
+      :" — pueblo visitado · town visited"));
     sfx("medal");updateHUD();}
   else updateHUD();
   /* wild encounter: gentle rate (~1 per 22 grass tiles) so exploring
@@ -13756,6 +14234,11 @@ function init(){
       burned:S.qdata.malezaBurned||[],gap:MALEZA_GAP,don:MALEZA_DON,
       wall:decoList.filter(d=>d.kind==="maleza").length}),
     burnMalezaAt,malezaInteract,silvestreTalk,resetMaleza,
+    plumaTalk,petraTalk,boulderInteract,teamKnows,ABILITIES,
+    vuelo:()=>({stage:qStage("vuelo"),volar:!!S.flags.volar,
+      empujar:!!S.flags.empujar,rocas:!!S.qdata.rocasMovidas,
+      pluma:PLUMA_POS,secret:SECRET_CAVE_POS,
+      encantos:S.team.map(m=>({sp:m.sp,enc:m.enc||{}}))}),
     talkTo,talkInteriorPerson,hutTalk,HUTS,GYM_TRAINERS,
     buildInterior,interiorSolid,interiorPath,startWalkTo,updateTrainerSight,
     nearestTown,trainerSightGrace,
