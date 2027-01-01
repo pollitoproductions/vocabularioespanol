@@ -2378,6 +2378,126 @@ const LOCO_QUAD=["gato","puma","zorro","coyote","zorroNieve","panda","tortuga",
  "jabali","oveja","carnero","camello","llama","oso","osoPolar","iguana","lobo",
  "capibara","burro","lagarto","raton","perezoso","armadillo","reno","salamandra"];
 const LOCO_SLOW=["tortuga","tortugon","perezoso","capullo","sapo"];
+/* Stepping feet, per species, copied from each animal's own standing
+   art: same stance spots, same foot size, same colours — so when a
+   follower starts moving its planted feet simply begin to step, and
+   no generic stick legs sprout from under the belly. Each foot:
+   [x, groundY, anchorY, legWidth, pawRx, pawRy, legCol, pawCol,
+    layer, phase, kneeX, kneeY, padCol?, anchorX?]
+   Colours are palette keys (b body, d dark body, B belly, a accent,
+   t detail, L light body) or a literal hex. Layer 0 paints behind
+   the body (far-side legs, hind paws peeking past the haunches,
+   bird feet under the belly); layer 1 paints in front (near legs).
+   Phase is in half-turns: quadrupeds trot on diagonal pairs, so
+   near-front + far-hind share a phase and the other diagonal is
+   half a turn later. Knee is the bow of the leg's bend. */
+const GAIT_FEET={
+ pollito:[[-11,45,38,4.6,8.6,4.2,"a","a",0,0,-1.5,-1],[11,45,38,4.6,8.6,4.2,"a","a",0,1,1.5,-1]],
+ gallito:[[-11,48,38,4.8,8,4,"a","a",0,0,-1.5,-1],[11,48,38,4.8,8,4,"a","a",0,1,1.5,-1]],
+ gallo:[[-11,49,40,4.8,8,4,"#fb8500","#fb8500",0,0,-1.5,-1],[11,49,40,4.8,8,4,"#fb8500","#fb8500",0,1,1.5,-1]],
+ gato:[[-25,47,38,9,8.5,4.6,"d","d",0,1,-2.5,-1.5],[25,47,38,9,8.5,4.6,"d","d",0,0,2.5,-1.5],
+   [-10,47,36,9,8,4.5,"b","B",1,0,-2,-1.5],[10,47,36,9,8,4.5,"b","B",1,1,2,-1.5]],
+ zorro:[[-24,47,38,9,8.5,4.6,"d","t",0,1,-2.5,-1.5],[24,47,38,9,8.5,4.6,"d","t",0,0,2.5,-1.5],
+   [-10,47,36,9,8,4.4,"d","t",1,0,-2,-1.5],[10,47,36,9,8,4.4,"d","t",1,1,2,-1.5]],
+ lobo:[[-24,48,38,9.5,8.6,4.6,"d","t",0,1,-2.5,-1.5],[24,48,38,9.5,8.6,4.6,"d","t",0,0,2.5,-1.5],
+   [-10,48,37,9.5,8.4,4.6,"d","t",1,0,-2,-1.5],[10,48,37,9.5,8.4,4.6,"d","t",1,1,2,-1.5]],
+ leonito:[[-23,47,38,9.5,8.6,4.6,"d","B",0,1,-2.5,-1.5],[23,47,38,9.5,8.6,4.6,"d","B",0,0,2.5,-1.5],
+   [-10,47,37,9.5,8.4,4.6,"b","B",1,0,-2,-1.5],[10,47,37,9.5,8.4,4.6,"b","B",1,1,2,-1.5]],
+ leon:[[-25,48,40,11,9.4,5,"d","B",0,1,-3,-1.5],[25,48,40,11,9.4,5,"d","B",0,0,3,-1.5],
+   [-12,48,38,11,9.4,5,"b","B",1,0,-2.5,-1.5],[12,48,38,11,9.4,5,"b","B",1,1,2.5,-1.5]],
+ panda:[[-27,46,38,14,13,6.5,"#2b2b2b","#2b2b2b",0,1,-3,-1.5,"#ffb3c6"],
+   [27,46,38,14,13,6.5,"#2b2b2b","#2b2b2b",0,0,3,-1.5,"#ffb3c6"],
+   [-13,47,38,13,10.5,5.5,"#2b2b2b","#2b2b2b",1,0,-2.5,-1.5,"#ffb3c6"],
+   [13,47,38,13,10.5,5.5,"#2b2b2b","#2b2b2b",1,1,2.5,-1.5,"#ffb3c6"]],
+ oso:[[-26,47,40,14,13,6,"d","d",0,1,-3,-1.5,"B"],[26,47,40,14,13,6,"d","d",0,0,3,-1.5,"B"],
+   [-13,47,38,13,10.5,5.5,"b","d",1,0,-2.5,-1.5,"B"],[13,47,38,13,10.5,5.5,"b","d",1,1,2.5,-1.5,"B"]],
+ osoPolar:[[-27,47,40,14,13.5,6.2,"#d4e4f2","#d4e4f2",0,1,-3,-1.5,"#5b6b7d"],
+   [27,47,40,14,13.5,6.2,"#d4e4f2","#d4e4f2",0,0,3,-1.5,"#5b6b7d"],
+   [-13,47,38,13,10.5,5.5,"#d4e4f2","#d4e4f2",1,0,-2.5,-1.5,"#5b6b7d"],
+   [13,47,38,13,10.5,5.5,"#d4e4f2","#d4e4f2",1,1,2.5,-1.5,"#5b6b7d"]],
+ mono:[[-20,45,38,10,11,5.4,"b","B",1,0,-2.5,-1.5],[20,45,38,10,11,5.4,"b","B",1,1,2.5,-1.5]],
+ gorila:[[-27,47,40,15,14,6.5,"d","d",1,0,-3,-1.5,"B"],[27,47,40,15,14,6.5,"d","d",1,1,3,-1.5,"B"]],
+ vaca:[[-29,47,40,9,8,4.4,"#e4e4e4","a",0,1,-2.5,-1.5],[29,47,40,9,8,4.4,"#e4e4e4","a",0,0,2.5,-1.5],
+   [-20,48,39,9.5,8,4.4,"#ffffff","a",1,0,-2,-1.5],[20,48,39,9.5,8,4.4,"#ffffff","a",1,1,2,-1.5]],
+ cerdo:[[-28,48,40,10,8.4,4.4,"d","t",0,1,-2.5,-1.5],[28,48,40,10,8.4,4.4,"d","t",0,0,2.5,-1.5],
+   [-19,48,39,10.5,8,4.4,"d","t",1,0,-2,-1.5],[19,48,39,10.5,8,4.4,"d","t",1,1,2,-1.5]],
+ oveja:[[-25,49,40,7,7.4,4,"a","t",0,1,-2,-1.5],[25,49,40,7,7.4,4,"a","t",0,0,2,-1.5],
+   [-16,49,40,7,7.4,4,"a","t",1,0,-1.5,-1.5],[16,49,40,7,7.4,4,"a","t",1,1,1.5,-1.5]],
+ carnero:[[-26,49,40,7.6,8,4.2,"a","t",0,1,-2,-1.5],[26,49,40,7.6,8,4.2,"a","t",0,0,2,-1.5],
+   [-17,49,40,7.6,8,4.2,"a","t",1,0,-1.5,-1.5],[17,49,40,7.6,8,4.2,"a","t",1,1,1.5,-1.5]],
+ llama:[[-27,50,41,8,7.8,4,"a","t",0,1,-2,-1.5],[27,50,41,8,7.8,4,"a","t",0,0,2,-1.5],
+   [-18,51,40,8.2,7.8,4,"a","t",1,0,-1.5,-1.5],[18,51,40,8.2,7.8,4,"a","t",1,1,1.5,-1.5]],
+ raton:[[-25,46,40,6,8,4,"d","a",0,1,-2,-1.5],[25,46,40,6,8,4,"d","a",0,0,2,-1.5],
+   [-16,46,40,7,10,5,"a","a",1,0,-1.5,-1.5],[16,46,40,7,10,5,"a","a",1,1,1.5,-1.5]],
+ perezoso:[[-25,47,40,10,9,4.8,"d","d",0,1,-2.5,-1.5],[25,47,40,10,9,4.8,"d","d",0,0,2.5,-1.5],
+   [-15,47,40,10,9.4,5,"d","d",1,0,-2,-1.5],[15,47,40,10,9.4,5,"d","d",1,1,2,-1.5]],
+ zorroNieve:[[-22,46,42,8,8.4,4.6,"#8fb0cc","#5b6b7d",0,1,-2,-1.5],
+   [22,46,42,8,8.4,4.6,"#8fb0cc","#5b6b7d",0,0,2,-1.5],
+   [-12,46,42,8,9,5,"#5b6b7d","#5b6b7d",1,0,-1.5,-1.5],[12,46,42,8,9,5,"#5b6b7d","#5b6b7d",1,1,1.5,-1.5]],
+ pinguino:[[-13,47,43,6,10.6,4.8,"t","t",0,0,-1.5,-1],[13,47,43,6,10.6,4.8,"t","t",0,1,1.5,-1]],
+ pinguinote:[[-13,48,43,6.4,11,5,"t","t",0,0,-1.5,-1],[13,48,43,6.4,11,5,"t","t",0,1,1.5,-1]],
+ pato:[[-10,47,36,4.8,9.6,3.8,"a","a",0,0,-2,-1],[12,47,36,4.8,9.6,3.8,"a","a",0,1,2,-1]],
+ flamenco:[[16,48,28,4.6,7,3.2,"a","a",0,1,5,-2],[2,50,28,4.6,7.4,3.2,"a","a",1,0,5,-2]],
+ puma:[[-17,44,26,9.5,7.6,4.2,"d","d",0,1,-3,-1.5],[24,44,26,9.5,7.6,4.2,"d","d",0,0,3,-1.5],
+   [-26,45,28,10.5,8.6,4.4,"b","B",1,0,-3,-1.5],[32,45,28,10.5,8.6,4.4,"b","B",1,1,3,-1.5]],
+ coyote:[[-17,44,26,9,7.6,4.2,"d","d",0,1,-3,-1.5],[26,44,26,9,7.6,4.2,"d","d",0,0,3,-1.5],
+   [-26,46,28,10,8.4,4.4,"b","t",1,0,-3,-1.5],[34,46,28,10,8.4,4.4,"b","t",1,1,3,-1.5]],
+ capibara:[[-16,48,36,12,8.6,4.6,"d","d",0,1,-2.5,-1.5],[24,48,36,12,8.6,4.6,"d","d",0,0,2.5,-1.5],
+   [-26,49,38,13,9.4,4.8,"b","d",1,0,-2.5,-1.5],[32,49,38,13,9.4,4.8,"b","d",1,1,2.5,-1.5]],
+ potro:[[-15,43,18,7,6,3.6,"d","t",0,1,-3,-2],[26,43,18,7,6,3.6,"d","t",0,0,3,-2],
+   [-22,44,20,8,6.4,3.8,"b","t",1,0,-3,-2],[31,44,20,8,6.4,3.8,"b","t",1,1,3,-2]],
+ caballo:[[-16,46,28,9,7.6,4.2,"d","t",0,1,-3,-1.5],[25,46,28,9,7.6,4.2,"d","t",0,0,3,-1.5],
+   [-27,47,30,11,8.4,4.6,"b","t",1,0,-3,-1.5],[34,47,30,11,8.4,4.6,"b","t",1,1,3,-1.5]],
+ jabali:[[-18,45,32,10.5,8,4.4,"d","t",0,1,-3,-1.5],[26,45,32,10.5,8,4.4,"d","t",0,0,3,-1.5],
+   [-28,47,34,11.5,8.6,4.6,"b","t",1,0,-3,-1.5],[34,47,34,11.5,8.6,4.6,"b","t",1,1,3,-1.5]],
+ camello:[[-15,50,32,8.6,7.4,3.8,"d","t",0,1,-4,-2],[25,50,32,8.6,7.4,3.8,"d","t",0,0,4,-2],
+   [-25,51,34,9.6,8,4,"b","t",1,0,-4,-2],[32,51,34,9.6,8,4,"b","t",1,1,4,-2]],
+ burro:[[-17,47,30,9,7.4,4.2,"d","t",0,1,-3,-1.5],[27,47,30,9,7.4,4.2,"d","t",0,0,3,-1.5],
+   [-26,48,32,10.5,8,4.4,"b","t",1,0,-3,-1.5],[34,48,32,10.5,8,4.4,"b","t",1,1,3,-1.5]],
+ reno:[[-17,47,30,9,7.4,4.2,"d","t",0,1,-3,-1.5],[27,47,30,9,7.4,4.2,"d","t",0,0,3,-1.5],
+   [-26,48,32,10.5,8,4.4,"b","t",1,0,-3,-1.5],[34,48,32,10.5,8,4.4,"b","t",1,1,3,-1.5]],
+ armadillo:[[-19,48,36,8.6,7.6,4.2,"d","t",0,1,-2.5,-1.5],[25,48,36,8.6,7.6,4.2,"d","t",0,0,2.5,-1.5],
+   [-29,48,38,9.6,8.4,4.4,"b","t",1,0,-2.5,-1.5],[33,48,38,9.6,8.4,4.4,"b","t",1,1,2.5,-1.5]],
+ tortuga:[[30,44,36,9,10,5,"d","d",0,0,3,-1],[-24,45,36,10,11,5.5,"b","b",1,0,-3,-1],
+   [24,46,36,10,11.5,5.8,"b","b",1,1,3,-1]],
+ tortugon:[[34,44,34,10,12,5.5,"d","d",0,0,3,-1],[-28,46,36,12,15,6.5,"b","b",1,0,-3,-1],
+   [36,47,36,11,13,6,"b","b",1,1,3,-1]],
+ iguana:[[-38,44,34,9,9,4.4,"d","d",0,1,-5,-2,null,-24],[40,45,34,9,9,4.4,"d","d",0,0,5,-2,null,24],
+   [-44,47,36,10,10,4.8,"b","b",1,0,-5,-2,null,-26],[46,47,36,10,10,4.8,"b","b",1,1,5,-2,null,26]],
+ lagarto:[[-42,44,32,8.5,9,4.4,"d","d",0,1,-5,-2,null,-28],[36,46,32,8.5,9,4.4,"d","d",0,0,5,-2,null,24],
+   [-46,45,34,9,9.4,4.6,"b","b",1,0,-5,-2,null,-32],[22,47,34,9,9.4,4.6,"b","b",1,1,5,-2,null,14]],
+ salamandra:[[-30,44,34,8.5,8,4.4,"b","a",0,1,-4,-2],[30,44,34,8.5,8,4.4,"b","a",0,0,4,-2],
+   [-12,48,36,8.5,8,4.4,"b","a",1,0,-3,-2],[14,48,36,8.5,8,4.4,"b","a",1,1,3,-2]],
+ rana:[[-40,45,36,9,10.5,5,"d","L",1,0,-4,-2],[40,45,36,9,10.5,5,"d","L",1,0,4,-2]],
+ sapo:[[-44,47,38,10,11,5,"d","L",1,0,-4,-2],[44,47,38,10,11,5,"d","L",1,0,4,-2]],
+ conejo:[[-18,46,40,8,14,5.6,"B","B",1,0,-2,-1.5],[18,46,40,8,14,5.6,"B","B",1,0,2,-1.5]],
+ liebre:[[-20,48,42,8,15,5.2,"B","B",1,0,-2,-1.5],[20,48,42,8,15,5.2,"B","B",1,0,2,-1.5]],
+ arana:[[-52,34,-14,6.4,4.6,3,"t","a",0,0,-11,-13,null,-20],[52,34,-14,6.4,4.6,3,"t","a",0,1,11,-13,null,20],
+   [-52,40,2,6.4,4.6,3,"t","a",0,1,-11,-12,null,-20],[52,40,2,6.4,4.6,3,"t","a",0,0,11,-12,null,20],
+   [-52,46,18,6.4,4.6,3,"t","a",0,0,-11,-11,null,-20],[52,46,18,6.4,4.6,3,"t","a",0,1,11,-11,null,20],
+   [-52,50,30,6.4,4.6,3,"t","a",0,1,-11,-9,null,-20],[52,50,30,6.4,4.6,3,"t","a",0,0,11,-9,null,20]],
+ escorpion:[[-50,45,28,5.6,4.4,2.8,"a","a",0,0,-9,-7,null,-24],[50,45,28,5.6,4.4,2.8,"a","a",0,1,9,-7,null,24],
+   [-50,49,35,5.6,4.4,2.8,"a","a",0,1,-9,-6,null,-24],[50,49,35,5.6,4.4,2.8,"a","a",0,0,9,-6,null,24],
+   [-50,52,42,5.6,4.4,2.8,"a","a",0,0,-9,-5,null,-24],[50,52,42,5.6,4.4,2.8,"a","a",0,1,9,-5,null,24]],
+ cangrejo:[[-52,42,22,6,4.6,3,"a","a",0,0,-9,-7,null,-28],[52,42,22,6,4.6,3,"a","a",0,1,9,-7,null,28],
+   [-52,47,30,6,4.6,3,"a","a",0,1,-9,-6,null,-28],[52,47,30,6,4.6,3,"a","a",0,0,9,-6,null,28],
+   [-52,51,38,6,4.6,3,"a","a",0,0,-9,-5,null,-28],[52,51,38,6,4.6,3,"a","a",0,1,9,-5,null,28]],
+ oruga:[[-8,50,42,5,6.4,3.4,"d","d",0,0,-1,-2],[12,50,43,5,6.4,3.4,"d","d",0,.67,0,-2],
+   [30,47,40,5,6.4,3.4,"d","d",0,1.33,1,-2]]};
+/* [stride, lift] overrides; default [8.5,4.8]. Long legs stride
+   longer, waddlers and many-legged crawlers shuffle shorter. */
+const GAIT_STRIDE={flamenco:[10,5],potro:[9.5,5],caballo:[9.5,5],camello:[9,4.6],
+ pinguino:[6,3.6],pinguinote:[6,3.6],zorroNieve:[6.5,4],gorila:[7,4.4],raton:[7,4.2],
+ pollito:[7.5,4.2],pato:[7,4],arana:[5,3.4],escorpion:[5,3.2],cangrejo:[5,3.2],
+ oruga:[4,2.6],iguana:[7.5,4],lagarto:[7.5,4],salamandra:[7.5,4]};
+/* Big sitting feet that the generic planted-foot rule misses (too
+   tall to count as feet): hide these exact ellipses while travelling
+   so the stepping paws replace them instead of doubling up. And the
+   reverse: hands at ground level that must stay while travelling. */
+const GAIT_HIDE={panda:[[-27,41],[27,41]],oso:[[-25,44],[25,44]],
+ osoPolar:[[-27,45],[27,45]],gorila:[[-27,43],[27,43]],
+ tortuga:[[28,39],[-24,41],[26,42]]};
+const GAIT_KEEP={mono:[[-40,45],[40,45]]};
 /* ---- Living eyes: irregular blinks + wandering gaze ----
    Every sprite gets its own hashed schedule (seeded by species +
    phase, or by person), so nobody blinks in unison and nobody
@@ -2462,16 +2582,23 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     LOCO_HOP.includes(spId)?"hop":LOCO_CRAWL.includes(spId)?"crawl":"leg";
   let bob=opts.still?0:Math.sin(t*3+(opts.phase||0))*size*0.028;
   let swayX=0,rock=0,stretch=0;
+  /* Legs step faster than the body sways: at the old one-cycle-per-
+     three-tiles rate the feet dragged across the ground like slow
+     pistons. stepPh runs the feet (and the trot bob) at a scurry
+     that matches the ground covered; wings and swimming keep the
+     slower gPh so fliers don't turn into hummingbirds. */
+  const stepPh=gPh*1.75;
   if(gAmt>0.01){
     const sn=Math.sin(gPh),cs=Math.cos(gPh);let gBob=0;
-    if(loco==="hop"){const arc=Math.abs(Math.sin(gPh/2));
-      gBob=-arc*size*0.115;stretch=(arc-0.45)*0.09;rock=sn*0.02;}
+    if(loco==="hop"){const arc=Math.abs(Math.sin(stepPh/2));
+      gBob=-arc*size*0.115;stretch=(arc-0.45)*0.09;rock=Math.sin(stepPh)*0.02;}
     else if(loco==="fly"||loco==="swim"){
       gBob=sn*size*0.045-size*0.02;swayX=cs*size*0.014;rock=sn*0.055;}
     else if(loco==="crawl"){
-      gBob=-Math.abs(sn)*size*0.018;swayX=sn*size*0.03;rock=sn*0.06;}
-    else{gBob=-Math.abs(sn)*size*0.042;swayX=sn*size*0.013;
-      rock=sn*0.04;stretch=Math.abs(cs)*0.02;}
+      gBob=-Math.abs(Math.sin(stepPh))*size*0.014;swayX=sn*size*0.03;rock=sn*0.06;}
+    else{const ss=Math.sin(stepPh);
+      gBob=-Math.abs(ss)*size*0.03;swayX=ss*size*0.011;
+      rock=ss*0.032;stretch=Math.abs(Math.cos(stepPh))*0.016;}
     bob=bob*(1-gAmt)+gBob*gAmt;swayX*=gAmt;rock*=gAmt;stretch*=gAmt;
   }
   const breath=opts.still?0:Math.sin(t*2.1+(opts.phase||0))*0.022;
@@ -2508,12 +2635,16 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
   ctx.scale(1-breath*0.55-stretch*0.45,squash+stretch);
   /* ---- tiny drawing helpers (unit space) ---- */
   /* While travelling, the sprite's own planted feet and straight
-     static legs are hidden: the stepping legs drawn after the body
-     (drawGaitFeet) replace them, so front legs move too instead of
-     only the splayed back pair showing motion around static art. */
-  let hideStaticLegs=gAmt>0.03&&(loco==="leg"||loco==="hop");
+     static legs are hidden: the stepping paws (drawGaitFeet, in the
+     animal's own stance and colours) replace them. Snakes and the
+     capullo have no stepping feet, so their coils never hide. */
+  let hideStaticLegs=gAmt>0.03&&(loco==="leg"||loco==="hop"
+    ||(loco==="crawl"&&GAIT_FEET[spId]));
+  const gaitHide=GAIT_HIDE[spId]||[],gaitKeep=GAIT_KEEP[spId]||[];
+  const atCenter=(list,x,y)=>list.some(c=>Math.abs(c[0]-x)<0.6&&Math.abs(c[1]-y)<0.6);
   const E=(x,y,rx,ry,fill,rot)=>{
-    if(hideStaticLegs&&y>=42&&ry<=6.5&&Math.abs(x)<=48)return;
+    if(hideStaticLegs&&!atCenter(gaitKeep,x,y)
+      &&((y>=42&&ry<=6.5&&Math.abs(x)<=48)||atCenter(gaitHide,x,y)))return;
     ctx.save();ctx.translate(x*s,y*s);if(rot)ctx.rotate(rot);
     ctx.fillStyle=fill;ell(ctx,0,0,rx*s,ry*s);ctx.fill();ctx.restore();};
   /* Outline rim clipped INSIDE the ellipse: a centred stroke spills
@@ -2533,7 +2664,9 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
   const Q=(x1,y1,qx,qy,x2,y2,w,color)=>{ctx.strokeStyle=color;ctx.lineWidth=w*s;ctx.lineCap="round";
     ctx.beginPath();ctx.moveTo(x1*s,y1*s);ctx.quadraticCurveTo(qx*s,qy*s,x2*s,y2*s);ctx.stroke();};
   const LN=(x1,y1,x2,y2,w,color)=>{
-    if(hideStaticLegs&&y2>=42&&y1>=18&&Math.abs(x2-x1)<=7&&w>=4)return;
+    /* perezoso claws stay: its long arms drag and knuckle along */
+    if(hideStaticLegs&&spId!=="perezoso"&&y2>=42&&y1>=18
+      &&Math.abs(x2-x1)<=7&&w>=2)return;
     Q(x1,y1,(x1+x2)/2,(y1+y2)/2,x2,y2,w,color);};
   const ARC=(x,y,r,a1,a2,w,color)=>{ctx.strokeStyle=color;ctx.lineWidth=w*s;ctx.lineCap="round";
     ctx.beginPath();ctx.arc(x*s,y*s,r*s,a1,a2);ctx.stroke();};
@@ -2590,41 +2723,62 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     +(loco==="fly"?Math.sin(gPh*2)*5*gAmt:0);
   const wave=opts.wave?Math.sin(t*8)*10:0;
   const D=shade(body,-32),L=shade(body,34);
-  /* Stepping legs for a travelling follower, drawn AFTER the body
-     (called below the species switch) so every leg shows its step:
-     front pair and back pair alike, not just the back legs splayed
-     outside the silhouette. The stride runs along the travel
-     direction (sideways travel strides sideways; up/down travel
-     steps in depth), each foot lifting as it swings through, and
-     the planted foot stays on the ground while the body bounces
-     over it. Quadrupeds trot on diagonal pairs. */
-  const drawGaitFeet=()=>{
-    if(!(gAmt>0.03&&(loco==="leg"||loco==="hop"||loco==="crawl")))return;
-    hideStaticLegs=false; /* the stepping legs themselves draw freely */
-    const bobU=bob/s,dx=Math.abs(gait.dx||0),dy=gait.dy||0;
-    const stride=(LOCO_SLOW.includes(spId)?0.55:1)*gAmt;
-    const footCol=shade(body,-40),legCol=shade(body,-24);
-    const step=(bx,ph,hind,tuck)=>{
-      const sw=Math.sin(ph),up=Math.max(0,Math.cos(ph));
-      const fx=bx+sw*7.5*stride*dx;
-      const fy=47-bobU*(tuck===undefined?1:tuck)
-        +sw*4.5*stride*dy-up*6*stride;
-      LN(bx,36-bobU*0.4,fx,fy-2,hind?7:8,hind?shade(body,-34):legCol);
-      E(fx,fy,7.4,3.6,hind?shade(body,-48):footCol);};
-    if(spId==="arana"||spId==="escorpion"||spId==="cangrejo"||spId==="oruga"){
-      [-1,1].forEach(sd=>{for(let i=0;i<3;i++){
-        const ph=gPh+(i%2?Math.PI:0)+(sd>0?Math.PI:0);
-        const sw=Math.sin(ph),up=Math.max(0,Math.cos(ph));
-        const fx=sd*(30+i*3)+sw*4*stride,fy=44-bobU+i*2.5-up*4*stride;
-        LN(sd*16,34+i*4-bobU*0.4,fx,fy,4.4,footCol);
-        E(fx,fy,3.4,2.2,footCol);}});}
-    else if(loco==="hop"){step(-17,gPh,false,0.3);step(17,gPh,false,0.3);}
-    else if(loco==="leg"){
-      if(LOCO_QUAD.includes(spId)){step(-23,gPh+Math.PI,true);step(23,gPh,true);}
-      step(-12,gPh,false);step(12,gPh+Math.PI,false);}
-    /* snakes and capullo slither on sway alone — no feet to step */
+  /* Stepping paws for a travelling follower, from the GAIT_FEET
+     table: each animal steps with its own feet, in its own stance
+     and colours, so starting and stopping never sprouts or sheds
+     legs. Far-side and hind feet paint behind the body (layer 0,
+     called before the species switch), near feet in front (layer 1,
+     after it). Every leg is two tapered segments with a bent knee,
+     mostly tucked under the belly — a paw emerging and planting,
+     not a straight stick. Sideways, the lifted foot swings toward
+     the travel direction (local -x: the art faces left, and moving
+     right mirrors it, so travel is -x in sprite space either way)
+     while the planted foot travels backward under the body; up and
+     down, the step runs in depth instead — forward foot lower and
+     a touch bigger coming down-screen, higher going up — with the
+     hip shifting too, so the leg never telescopes like a piston.
+     Hoppers tuck both feet together with the hop arc. */
+  const drawGaitFeet=layer=>{
+    const feet=GAIT_FEET[spId];
+    if(gAmt<=0.03||!feet)return;
+    const prevHide=hideStaticLegs;hideStaticLegs=false;
+    const bobU=bob/s,dxA=Math.abs(gait.dx||0),dy=gait.dy||0;
+    const ease=gAmt*gAmt*(3-2*gAmt);
+    const st=GAIT_STRIDE[spId]||[8.5,4.8];
+    const stride=st[0]*(LOCO_SLOW.includes(spId)?0.6:1)*ease;
+    const liftA=st[1]*ease;
+    const cols={b:body,d:D,B:belly,a:accent,t:detail,L:L};
+    const col=c=>cols[c]||c;
+    const hopArc=loco==="hop"?Math.abs(Math.sin(stepPh/2)):0;
+    feet.forEach(f=>{
+      if(f[8]!==layer)return;
+      const ph=stepPh+f[9]*Math.PI;
+      const sw=Math.sin(ph),up=Math.pow(Math.max(0,Math.cos(ph)),1.25);
+      let fx=f[0],fy=f[1]-bobU,rot=0,ps=1;
+      if(loco==="hop"){
+        fx+=Math.sign(f[0])*hopArc*3*ease-sw*stride*0.3*dxA;
+        fy-=hopArc*6.5*ease;
+        rot=Math.sign(f[0])*hopArc*0.18*ease;
+      }else{
+        fx-=sw*stride*dxA;
+        fy+=sw*3.1*ease*dy-up*liftA;
+        rot=-Math.cos(ph)*0.16*dxA*ease;
+        ps=1+sw*0.07*dy*ease;
+      }
+      const hipX=(f[13]!==undefined?f[13]:f[0])+(fx-f[0])*0.18;
+      const hipY=f[2]-bobU*0.45+(loco==="hop"?0:sw*1.1*ease*dy);
+      const kneeX=(hipX+fx)/2+(f[10]||0);
+      const kneeY=(hipY+fy)/2+(f[11]||-1.5)-up*1.6*ease;
+      const lc=col(f[6]);
+      Q(hipX,hipY,(hipX+kneeX)/2,(hipY+kneeY)/2,kneeX,kneeY,f[3],lc);
+      Q(kneeX,kneeY,(kneeX+fx)/2,(kneeY+fy)/2,fx,fy-1,f[3]*0.76,lc);
+      E(fx,fy,f[4]*ps,f[5]*ps,col(f[7]),rot);
+      if(f[12])E(fx,fy-0.6,f[4]*0.52*ps,f[5]*0.62*ps,col(f[12]),rot);
+    });
+    hideStaticLegs=prevHide;
   };
 
+  drawGaitFeet(0);
   switch(spId){
   /* ============ Pollito line: chick -> rooster -> sun rooster ============ */
   case "pollito":{
@@ -2924,9 +3078,9 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     EO(-1,17,15,10.5,shade(accent,44));EO(22,18,13,10,shade(accent,44));
     dot(10,-5,3.4,detail);dot(-12,-1,3,detail);dot(31,0,3,detail);
     Q(-32,25,8,41,48,25,3.6,shade(accent,-30));
-    EO(-25,37,22,8.5,BG(-28,34,29),.5);
-    EO(38,40,16,7.5,body,-.5);
-    dot(-28,41,2.6,detail);dot(-17,40,2.4,detail);
+    if(!hideStaticLegs){EO(-25,37,22,8.5,BG(-28,34,29),.5);
+      EO(38,40,16,7.5,body,-.5);
+      dot(-28,41,2.6,detail);dot(-17,40,2.4,detail);}
     Q(-30,8,-38,-2,-41,-13,17,body);
     EO(-43,-18,16.5,13.5,BG(-45,-22,27),-.22);
     E(-53,-12,6.5,6,shade(body,26),-.25);
@@ -3150,11 +3304,11 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     /* foal proportions: long slender legs, small body, big head,
        short upright mane + short tail (Caballo flows, Potro tufts) */
     Q(34,-10,45,-2,43,15,7,accent);E(43,18,5.5,8,accent);
-    LN(24,6,26,42,7.4,D);LN(-13,6,-15,42,7.4,D);
+    if(!hideStaticLegs){LN(24,6,26,42,7.4,D);LN(-13,6,-15,42,7.4,D);}
     E(26,43,6,3.6,detail);E(-15,43,6,3.6,detail);
     EO(5,-6,33,20,BG(3,-13,44));E(4,2,21,9.4,G(4,1,28,belly,shade(belly,-20)));
-    LN(29,8,31,43,8.4,body);LN(-20,8,-22,43,8.4,body);
-    LN(-21.4,32,-22,43,7.6,"#ffffff");
+    if(!hideStaticLegs){LN(29,8,31,43,8.4,body);LN(-20,8,-22,43,8.4,body);
+      LN(-21.4,32,-22,43,7.6,"#ffffff");}
     E(31,44,6.4,3.8,detail);E(-22,44,6.4,3.8,detail);
     Q(-22,-12,-31,-24,-37,-33,13.5,body);
     [[-15,-21],[-20,-28],[-25,-34],[-30,-39]].forEach(p=>E(p[0],p[1],4.2,8.5,accent,.62));
@@ -3367,7 +3521,7 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     break;}
   /* ============ Cangrejo ============ */
   case "cangrejo":{
-    [-1,1].forEach(d=>{for(let i=0;i<3;i++)
+    if(!hideStaticLegs)[-1,1].forEach(d=>{for(let i=0;i<3;i++)
       Q(d*30,20+i*8,d*48,26+i*8,d*52,40+i*5,6.4,accent);});
     Q(-28,8,-44,-2,-44,-14,10,body);Q(28,8,44,-2,44,-14,10,body);
     E(-44,-22,16,19,BG(-46,-26,26),.34);E(44,-22,16,19,BG(46,-26,26),-.34);
@@ -3383,8 +3537,8 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
   /* ============ Camello (side, humps, blanket) ============ */
   case "camello":{
     Q(38,6,50,20,46,38,6,D);E(46,41,6.4,8.4,detail);
-    LN(24,26,27,40,9.4,D);LN(27,40,25,49,8,D);
-    LN(-14,26,-17,40,9.4,D);LN(-17,40,-15,49,8,D);
+    if(!hideStaticLegs){LN(24,26,27,40,9.4,D);LN(27,40,25,49,8,D);
+      LN(-14,26,-17,40,9.4,D);LN(-17,40,-15,49,8,D);}
     EO(3,9,40,24,BG(1,1,50));E(2,19,26,10.6,G(2,18,34,belly,shade(belly,-22)));
     E(-18,-13,16,15.5,BG(-20,-17,25));E(20,-13,16,15.5,BG(18,-17,25));
     ctx.fillStyle="#c92a42";rr(ctx,-13*s,-15*s,28*s,27*s,6*s);ctx.fill();
@@ -3392,8 +3546,8 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     P([[-13,-4],[15,-4],[15,2],[-13,2]],"#ffd94d");P([[-13,6],[15,6],[15,10],[-13,10]],"#2a9d8f");
     dot(-6,-9.5,2.4,"#ffffff");dot(1,-9.5,2.4,"#ffffff");dot(8,-9.5,2.4,"#ffffff");
     [-10,-4,2,8,13].forEach(x=>LN(x,12,x,17,2.6,"#ffd94d"));
-    LN(31,27,34,41,10.4,body);LN(34,41,32,50,8.6,body);
-    LN(-24,27,-27,41,10.4,body);LN(-27,41,-25,50,8.6,body);
+    if(!hideStaticLegs){LN(31,27,34,41,10.4,body);LN(34,41,32,50,8.6,body);
+      LN(-24,27,-27,41,10.4,body);LN(-27,41,-25,50,8.6,body);}
     E(32,51,8,4,detail);E(-25,51,8,4,detail);E(25,50,7.4,3.8,detail);E(-15,50,7.4,3.8,detail);
     Q(-30,2,-42,-16,-44,-30,17,body);
     E(-36,-38,7.4,7.4,body);E(-36,-38,3.8,3.8,"#ffb3c6");
@@ -3474,8 +3628,9 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     break;}
   /* ============ Flamenco (S-neck, one leg) ============ */
   case "flamenco":{
-    LN(2,26,2,50,5,accent);LN(-4,50,10,50,4.4,accent);
-    Q(14,26,24,38,16,46,5,accent);
+    LN(2,26,2,50,5,accent);
+    if(!hideStaticLegs){LN(-4,50,10,50,4.4,accent);
+      Q(14,26,24,38,16,46,5,accent);}
     P([[33,0],[50,-8],[42,8],[50,14],[35,14]],detail);
     EO(7,7,34,24,BG(4,0,46));
     E(11,5,24,15,AG(11,2,32),-.3);
@@ -3492,14 +3647,14 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
   case "iguana":{
     Q(36,22,54,30,45,47,10.5,body);
     Q(48,31,53,35,50,40,11,accent);Q(40,25,46,28,44,33,11,accent);
-    Q(-24,30,-36,40,-44,42,10,D);Q(22,32,32,42,42,44,10,D);
+    if(!hideStaticLegs){Q(-24,30,-36,40,-44,42,10,D);Q(22,32,32,42,42,44,10,D);}
     EO(0,18,42,22,BG(-2,11,52));E(0,28,27,10.6,G(0,27,36,belly,shade(belly,-22)));
     for(let i=0;i<8;i++){const x=-30+i*9;
       P([[x,1-Math.sin(i/7*Math.PI)*4],[x+4.4,-7-Math.sin(i/7*Math.PI)*4],
          [x+8.8,1-Math.sin(i/7*Math.PI)*4]],accent);}
     dot(-12,14,4,detail);dot(10,10,4,detail);dot(24,18,3.6,detail);
-    Q(-26,34,-34,45,-44,46,10.5,body);Q(26,34,36,45,46,46,10.5,body);
-    [-44,46].forEach(x=>{for(let i=-1;i<=1;i++)LN(x,46,x+i*6,50,3.4,D);});
+    if(!hideStaticLegs){Q(-26,34,-34,45,-44,46,10.5,body);Q(26,34,36,45,46,46,10.5,body);
+      [-44,46].forEach(x=>{for(let i=-1;i<=1;i++)LN(x,46,x+i*6,50,3.4,D);});}
     E(-34,17,9,12.5,detail,.24);
     EO(-38,1,20,16,BG(-40,-3,28));
     for(let i=0;i<3;i++)P([[-48+i*9,-11],[-44+i*9,-19],[-39+i*9,-10]],accent);
@@ -3544,7 +3699,7 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     break;}
   /* ============ Escorpión ============ */
   case "escorpion":{
-    [-1,1].forEach(d=>{for(let i=0;i<3;i++)
+    if(!hideStaticLegs)[-1,1].forEach(d=>{for(let i=0;i<3;i++)
       Q(d*26,26+i*7,d*46,30+i*7,d*50,43+i*4,6,accent);});
     Q(26,20,54,2,34,-34,14,AG(50,-6,38));
     Q(45,4,50,-2,46,-9,14.6,detail);Q(41,-18,45,-23,40,-28,14.6,detail);
@@ -3630,10 +3785,10 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     break;}
   case "lagarto":{ /* low, long tail, orange spots, back crest */
     Q(30,20,54,26,58,42,10,D);Q(44,24,56,32,57,42,6,accent);
-    LN(-26,26,-38,42,8.5,D);LN(22,28,32,44,8.5,D);
+    if(!hideStaticLegs){LN(-26,26,-38,42,8.5,D);LN(22,28,32,44,8.5,D);}
     E(-42,44,9,4.4,D);E(36,46,9,4.4,D);
     EO(-2,14,42,21,BG(-4,6,52));E(-4,24,28,10,G(-4,23,36,belly,shade(belly,-18)));
-    LN(-32,24,-42,40,9,body);LN(14,26,20,44,9,body);
+    if(!hideStaticLegs){LN(-32,24,-42,40,9,body);LN(14,26,20,44,9,body);}
     E(-46,42,9.4,4.6,body);E(22,46,9.4,4.6,body);
     [[-24,2],[-8,-4],[8,0],[22,6],[-16,12],[14,14]].forEach(p=>E(p[0],p[1],5,4,accent));
     [[-30,-6],[-16,-11],[0,-12],[16,-8],[30,-1]].forEach(p=>
@@ -3726,7 +3881,7 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     hi(-14,-12,10,5);
     break;}
   case "arana":{ /* eight bent legs, heart-spotted abdomen */
-    [[-1,-26],[-1,-8],[-1,12],[-1,30],[1,-26],[1,-8],[1,12],[1,30]].forEach((l,i)=>{
+    if(!hideStaticLegs)[[-1,-26],[-1,-8],[-1,12],[-1,30],[1,-26],[1,-8],[1,12],[1,30]].forEach((l,i)=>{
       const y=l[1],lift=(i%4)*3;
       Q(l[0]*22,y,l[0]*48,y-16+lift,l[0]*54,y+14+lift,7.4,detail);
       dot(l[0]*54,y+15+lift,4.4,accent);});
@@ -3949,7 +4104,7 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     eye(-10,-24,6);eye(10,-24,6);smile(0,-16,7);cheek(-18,-15);cheek(18,-15);
     break;}
   }
-  drawGaitFeet();
+  drawGaitFeet(1);
   ctx.restore();
 }
 function creatureCanvas(spId,size,silhouette){
