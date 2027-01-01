@@ -4359,7 +4359,7 @@ const CAVE_LAYOUTS={
   route:[[9,36],[9,26],[17,26],[17,18],[25,18],[25,24],[33,24],[33,10],[44,10]],
   trainer:[29,24],aside:[31.2,26.6],boulder:[17,22],
   alcoves:[[13.3,31,"item2"],[37.3,14,"item"],[21,13.7,"crystal"]],
-  obs:[[9.9,30,"icepool"],[13,25.9,"stalagmite"],[21,17.1,"icepool"],
+  obs:[[9.9,30,"icepool"],[13,25.1,"stalagmite"],[21,17.1,"icepool"],
        [24.1,21,"pillar"],[33.9,17,"icepool"],[39,10.9,"stalagmite"]]},
  "cueva-secreta":{W:30,H:30,width:4.2,signSide:-1,
   route:[[15,30],[15,21],[8,21],[8,12],[17,12],[17,6]],
@@ -12327,20 +12327,20 @@ function buildInterior(kind,townId,hutId,casaIdx){
         :st.crystalEs+" Brillan con luz propia, como palabras dormidas.",
       nearExit?"Crystals near the exit. Daylight wakes them. "+st.crystalEn
         :st.crystalEn+" They shine with their own light, like sleeping words.","crystal");
-    const lantern=(cx,cy)=>propC(cx,cy,0.9,1.1,"🏮","la linterna","the lantern",
+    const lantern=(cx,cy)=>propC(cx,cy,0.6,0.8,"🏮","la linterna","the lantern",
       "Una linterna del camino. Su luz dice: «por aquí, viajero».",
       "A lantern on the way. Its light says: 'this way, traveler'.","lantern");
     /* obstacles to navigate around: pools, lava, ice, pines,
        bell-rocks, mushrooms and rock columns, each offset to
        one side so the way weaves past, never a solid wall */
     const OBS={
-      pool:[2.6,1.4,"💧","el lago subterráneo","the underground lake",
+      pool:[2.35,1.2,"💧","el lago subterráneo","the underground lake",
         "Un lago subterráneo, quieto y frío. Una gota cae: «plip… plip…». El camino pasa por el otro lado.",
         "An underground lake, still and cold. A drop falls: 'plip… plip…'. The way goes around the other side."],
-      lava:[2.6,1.4,"🌋","la lava","the lava",
+      lava:[2.35,1.2,"🌋","la lava","the lava",
         "Lava caliente del volcán. ¡No la toques! El camino pasa por el otro lado.",
         "Hot volcano lava. Don't touch it! The way goes around the other side."],
-      icepool:[2.6,1.4,"🧊","el hielo","the ice",
+      icepool:[2.35,1.2,"🧊","el hielo","the ice",
         "Un charco helado, liso como un espejo. El camino pasa por el otro lado.",
         "A frozen pool, smooth as a mirror. The way goes around the other side."],
       stalagmite:[1.4,1.5,"🪨","la estalagmita","the stalagmite",
@@ -12440,26 +12440,70 @@ function buildInterior(kind,townId,hutId,casaIdx){
         blockX:tx,blockY:ty,asideX:layout.aside[0],asideY:layout.aside[1],
         skin:"#c98a5e",outfit:"#5e5049",hat:"cap"});
     }
-    /* lanterns and crystals along the way, tucked to the edges
-       and skipped wherever they would crowd an obstacle, the
-       challenger or the boulders */
+    /* lanterns and crystals along the way, tucked to the edges.
+       A crystal opposite a pool once pinched the Túnel de la
+       Nieve shut to a knife-edge, so no edge prop may narrow
+       the way: each candidate is checked against cross-sections
+       of the route around it (a free run of at least a tile must
+       survive near the centreline), and one that would pinch
+       slides along the route, flips side, or hugs the wall
+       until it fits — decor moves, the way never closes. */
     const crowded=(cx,cy)=>{
       if(layout.trainer&&Math.hypot(cx-layout.trainer[0],cy-layout.trainer[1])<3)return true;
       if(layout.boulder&&cv.boulders&&!bouldersMoved(cv)
         &&Math.hypot(cx-layout.boulder[0],cy-layout.boulder[1])<3)return true;
       return props.some(pr=>cx>pr.x-0.9&&cx<pr.x+pr.w+0.9
         &&cy>pr.y-0.9&&cy<pr.y+pr.h+0.9);};
-    const edgeProp=(frac,side,make)=>{
-      const at=cavePointAt(layout,rp.total*frac);
-      for(const sd of [side,-side]){
-        const cx=at.x+(-at.dy)*1.85*sd,cy=at.y+(at.dx)*1.85*sd;
-        if(cx>1&&cx<W-1&&cy>1&&cy<H-1&&!crowded(cx,cy)){make(cx,cy);return;}}};
-    [0.16,0.36,0.64,0.84].forEach((f,i)=>edgeProp(f,i%2?1:-1,lantern));
-    [0.26,0.74].forEach((f,i)=>edgeProp(f,i%2?-1:1,(x,y)=>crystal(x,y,false)));
+    const grid=caveData.grid;
+    const pointFree=(x,y,cand)=>{
+      const r=0.3;
+      for(const[ox,oy]of[[-r,-r],[r,-r],[-r,r],[r,r]]){
+        const tx=Math.floor(x+ox),ty=Math.floor(y+oy);
+        if(tx<0||ty<0||tx>=W||ty>=H||!grid[ty*W+tx])return false;}
+      for(const pr of props)
+        if(x+r>pr.x&&x-r<pr.x+pr.w&&y+r>pr.y&&y-r<pr.y+pr.h)return false;
+      if(x+r>cand.x&&x-r<cand.x+cand.w&&y+r>cand.y&&y-r<cand.y+cand.h)
+        return false;
+      return !people.some(p=>Math.hypot(p.x-x,p.y-y)<0.62);};
+    const channelOK=(cx,cy,w,h,frac)=>{
+      const cand={x:cx-w/2,y:cy-h/2,w:w,h:h};
+      for(let ds=-3;ds<=3.001;ds+=0.25){
+        const at=cavePointAt(layout,rp.total*frac+ds);
+        let run=0,runStart=0,best=0;
+        for(let t=-3.2;t<=3.201;t+=0.1){
+          const x=at.x+(-at.dy)*t,y=at.y+at.dx*t;
+          if(pointFree(x,y,cand)){
+            if(run===0)runStart=t;
+            run+=0.1;
+            if(runStart<=1.8&&t>=-1.8)best=Math.max(best,run);
+          }else run=0;}
+        if(best<1.0)return false;}
+      return true;};
+    const edgeProp=(frac,side,w,h,make)=>{
+      for(const shift of[0,-1.5,1.5,-3,3,-4.5,4.5]){
+        const f2=frac+shift/rp.total;
+        if(f2<0.04||f2>0.96)continue;
+        const at=cavePointAt(layout,rp.total*f2);
+        for(const sd of[side,-side])for(const off of[1.85,2.1,1.65]){
+          const cx=at.x+(-at.dy)*off*sd,cy=at.y+at.dx*off*sd;
+          if(cx>1&&cx<W-1&&cy>1&&cy<H-1&&!crowded(cx,cy)
+            &&channelOK(cx,cy,w,h,f2)){make(cx,cy);return;}}}};
+    [0.16,0.36,0.64,0.84].forEach((f,i)=>
+      edgeProp(f,i%2?1:-1,0.6,0.8,lantern));
+    [0.26,0.74].forEach((f,i)=>
+      edgeProp(f,i%2?-1:1,1.7,1.1,(x,y)=>crystal(x,y,false)));
     if(!cv.secret){
-      const cx=mouthB.spawnX+(-mouthB.dy)*2.2*(layout.signSide||1);
-      const cy=mouthB.spawnY+(mouthB.dx)*2.2*(layout.signSide||1);
-      if(cx>1&&cx<W-1&&cy>1&&cy<H-1&&!crowded(cx,cy))crystal(cx,cy,true);}
+      /* the exit crystal slides inward the same way */
+      let placed=false;
+      for(const shift of[0,-1.5,-3,-4.5]){
+        if(placed)break;
+        const f2=(rp.total-2.3+shift)/rp.total;
+        const at=cavePointAt(layout,rp.total*f2);
+        for(const sd of[layout.signSide||1,-(layout.signSide||1)]){
+          const cx=at.x+(-at.dy)*2.2*sd,cy=at.y+at.dx*2.2*sd;
+          if(cx>1&&cx<W-1&&cy>1&&cy<H-1&&!crowded(cx,cy)
+            &&channelOK(cx,cy,1.7,1.1,f2)){
+            crystal(cx,cy,true);placed=true;break;}}}}
   }
   const ti2=TOWNS.indexOf(town),ci2=casaIdx==null?0:casaIdx;
   return{kind:kind,town:townId,hut:hutId||null,casa:kind==="casa"?ci2:null,
@@ -13374,32 +13418,183 @@ function paintInteriorProp(ctx,pr,sx,sy,w,h,tp,town){
     }
     break;}
   case "pool":case "lava":case "icepool":{
-    const deep=pr.draw==="lava"?"#8a2a0c":pr.draw==="icepool"?"#5d8aa8":cst.pool[0];
-    const lite=pr.draw==="lava"?"#f2600c":pr.draw==="icepool"?"#bfe6f7":cst.pool[1];
-    ctx.fillStyle=deep;ell(ctx,cx,base-h*0.42,w*0.52,h*0.46);ctx.fill();
-    ctx.fillStyle=lite;ell(ctx,cx,base-h*0.48,w*0.44,h*0.36);ctx.fill();
-    if(pr.draw==="lava"){
+    /* A real cave pool, not a circle: an irregular basin whose
+       outline is seeded by where it sits, so no two pools share
+       a shape — wet rim, deep middle, shallow lit edge, and a
+       stalactite hanging over it, dripping: plip… plip… The
+       ice sheet gets an icicle and branching cracks, the lava
+       a scorched rim, crust plates and a glowing drip. */
+    const lava=pr.draw==="lava",ice=pr.draw==="icepool";
+    const deep=lava?"#7a2408":ice?"#6f9cbd":cst.pool[0];
+    const lite=lava?"#f2600c":ice?"#cfeef9":cst.pool[1];
+    const sI=Math.round(pr.x*10),sJ=Math.round(pr.y*10);
+    const ph1=thash(sI,sJ,41)*6.28,ph2=thash(sI,sJ,42)*6.28,
+          ph3=thash(sI,sJ,43)*6.28;
+    const pcx=cx+(thash(sI,sJ,44)-0.5)*tp*0.16,pcy=base-h*0.46;
+    const rx=w*0.57*(0.94+thash(sI,sJ,45)*0.14),ry=h*0.54;
+    const blob=(scale,ox,oy)=>{
+      const pts=[];
+      for(let i=0;i<20;i++){
+        const a=i/20*Math.PI*2;
+        const m=1+0.10*Math.sin(a*3+ph1)+0.07*Math.sin(a*5+ph2)
+          +0.04*Math.sin(a*8+ph3);
+        pts.push([pcx+ox+Math.cos(a)*rx*scale*m,
+          pcy+oy+Math.sin(a)*ry*scale*(1-(m-1)*0.6)]);}
+      ctx.beginPath();
+      for(let i=0;i<20;i++){
+        const p=pts[i],q=pts[(i+1)%20];
+        const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;
+        if(i===0)ctx.moveTo(mx,my);
+        else{const pp=pts[i-1];
+          ctx.quadraticCurveTo(p[0],p[1],mx,my);}}
+      const p0=pts[0],pL=pts[19];
+      ctx.quadraticCurveTo(p0[0],p0[1],(pL[0]+p0[0])/2,(pL[1]+p0[1])/2);
+      ctx.closePath();};
+    /* damp / snowy / scorched rim, then the basin itself */
+    ctx.fillStyle=lava?"rgba(40,18,12,.55)":ice?"rgba(240,250,255,.75)"
+      :"rgba(18,30,34,.45)";
+    blob(1.1,0,tp*0.05);ctx.fill();
+    const grad=ctx.createRadialGradient(
+      pcx-rx*0.25,pcy-ry*0.35,tp*0.1,pcx,pcy,rx*1.05);
+    grad.addColorStop(0,lite);grad.addColorStop(0.55,deep);
+    grad.addColorStop(1,lava?"#5e1a06":ice?"#4d7699":deep);
+    ctx.fillStyle=grad;blob(1,0,0);ctx.fill();
+    /* shallow lit crescent along the near edge */
+    ctx.strokeStyle=lava?"rgba(255,183,3,.5)":ice?"rgba(255,255,255,.8)"
+      :"rgba(255,255,255,.4)";
+    ctx.lineWidth=tp*0.045;ctx.lineCap="round";
+    ctx.beginPath();
+    ctx.ellipse(pcx,pcy+ry*0.08,rx*0.82,ry*0.78,0,
+      Math.PI*0.15,Math.PI*0.85);ctx.stroke();
+    /* pebbles / snow lumps / embers scattered on the rim */
+    for(let i=0;i<7;i++){
+      const a=thash(sI+i,sJ,46)*6.28;
+      const px2=pcx+Math.cos(a)*rx*1.04,py2=pcy+Math.sin(a)*ry*1.02;
+      ctx.fillStyle=lava?(i%3?"#3a241c":"#f2600c")
+        :ice?"rgba(255,255,255,.9)":cst.rock[i%2];
+      ell(ctx,px2,py2,tp*(0.05+thash(sI+i,sJ,47)*0.05),tp*0.04);
+      ctx.fill();}
+    /* the stalactite (icicle, over ice) and its drip */
+    const tipX=pcx+(thash(sI,sJ,48)-0.5)*w*0.4;
+    const tipY=pcy-ry-tp*0.52,topY=tipY-tp*(1.05+thash(sI,sJ,49)*0.35);
+    const halfW=tp*(0.2+thash(sI,sJ,50)*0.09);
+    const landY=pcy-ry*0.3;
+    const period=2.3+thash(sI,sJ,51)*1.3;
+    const phase=reducedMotion()?0.3
+      :((gameT/period+thash(sI,sJ,52))%1);
+    /* ripples where the drip lands (a glow-ring on lava, a
+       faint ring on the ice) */
+    if(phase>0.78||reducedMotion()){
+      const rp2=reducedMotion()?0.45:(phase-0.78)/0.22;
+      for(let k=0;k<2;k++){
+        const rr2=(rp2-k*0.32);
+        if(rr2<=0)continue;
+        ctx.strokeStyle=lava?"rgba(255,217,77,"+(0.75*(1-rr2))+")"
+          :ice?"rgba(255,255,255,"+(0.5*(1-rr2))+")"
+          :"rgba(255,255,255,"+(0.65*(1-rr2))+")";
+        ctx.lineWidth=1.8;
+        ell(ctx,tipX,landY,tp*0.34*rr2,tp*0.13*rr2);ctx.stroke();}}
+    if(ice){
+      /* branching cracks across the sheet, bubbles frozen in */
+      ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=1.6;
+      for(let i=0;i<5;i++){
+        const a=thash(sI+i,sJ,53)*6.28;
+        let px2=tipX,py2=landY;
+        ctx.beginPath();ctx.moveTo(px2,py2);
+        for(let seg=0;seg<3;seg++){
+          const aa=a+(thash(sI+i*3+seg,sJ,54)-0.5)*0.9;
+          px2+=Math.cos(aa)*rx*0.3;py2+=Math.sin(aa)*ry*0.34;
+          ctx.lineTo(px2,py2);}
+        ctx.stroke();}
+      ctx.fillStyle="rgba(255,255,255,.65)";
+      for(let i=0;i<9;i++){
+        ell(ctx,pcx+(thash(sI+i,sJ,55)-0.5)*rx*1.5,
+          pcy+(thash(sI+i,sJ,56)-0.5)*ry*1.3,
+          tp*0.028,tp*0.02);ctx.fill();}
+      ctx.fillStyle="rgba(255,255,255,.85)";
+      ell(ctx,pcx-rx*0.4,pcy-ry*0.42,tp*0.16,tp*0.045);ctx.fill();
+    }else if(lava){
+      /* crust plates drifting on the melt, cracks glowing */
+      for(let i=0;i<5;i++){
+        const px2=pcx+(thash(sI+i,sJ,57)-0.5)*rx*1.25;
+        const py2=pcy+(thash(sI+i,sJ,58)-0.5)*ry*1.05
+          +Math.sin(gameT*1.6+i*2.1+pr.x)*tp*0.012;
+        const pr2=tp*(0.16+thash(sI+i,sJ,59)*0.16);
+        ctx.fillStyle="#40241a";
+        poly(ctx,[[px2-pr2,py2],[px2-pr2*0.4,py2-pr2*0.42],
+          [px2+pr2*0.55,py2-pr2*0.3],[px2+pr2,py2+pr2*0.12],
+          [px2+pr2*0.3,py2+pr2*0.4],[px2-pr2*0.55,py2+pr2*0.34]]);
+        ctx.fill();
+        ctx.strokeStyle="rgba(255,150,40,.75)";ctx.lineWidth=1.8;
+        ctx.stroke();}
       ctx.fillStyle="#ffb703";
-      [[-0.24,0.5],[0.05,0.62],[0.26,0.44]].forEach((b,i)=>{
+      for(let i=0;i<4;i++){
         const bob=Math.sin(gameT*3+pr.x+i*2.1)*tp*0.02;
-        ell(ctx,cx+w*b[0],base-h*b[1]+bob,tp*0.09,tp*0.05);ctx.fill();});
-      ctx.strokeStyle="rgba(255,217,77,.8)";ctx.lineWidth=2;
-      ctx.beginPath();ctx.moveTo(cx-w*0.3,base-h*0.4);
-      ctx.quadraticCurveTo(cx,base-h*0.62,cx+w*0.32,base-h*0.42);ctx.stroke();
-    }else if(pr.draw==="icepool"){
-      ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=1.8;
-      [[-0.3,0.55,0.1,0.4],[0.05,0.68,0.3,0.45],[-0.12,0.38,0.18,0.3]]
-      .forEach(l=>{ctx.beginPath();
-        ctx.moveTo(cx+w*l[0],base-h*l[1]);
-        ctx.lineTo(cx+w*l[2],base-h*l[3]);ctx.stroke();});
-      ctx.fillStyle="rgba(255,255,255,.9)";
-      ell(ctx,cx-w*0.18,base-h*0.6,tp*0.1,tp*0.035);ctx.fill();
+        ell(ctx,pcx+(thash(sI+i,sJ,60)-0.5)*rx*1.4,
+          pcy+(thash(sI+i,sJ,61)-0.5)*ry+bob,tp*0.07,tp*0.04);
+        ctx.fill();}
     }else{
-      ctx.strokeStyle="rgba(255,255,255,.65)";ctx.lineWidth=2;
-      const rip=(gameT*0.5+(pr.x+pr.y)*0.07)%1;
-      ell(ctx,cx,base-h*0.48,w*0.12+rip*w*0.26,h*0.1+rip*h*0.2);ctx.stroke();
+      /* light streak under the stalactite, sparkle on the water */
+      ctx.strokeStyle="rgba(255,255,255,.35)";ctx.lineWidth=tp*0.05;
+      ctx.beginPath();ctx.moveTo(tipX,landY-ry*0.25);
+      ctx.quadraticCurveTo(tipX+tp*0.05,pcy,tipX-tp*0.03,pcy+ry*0.55);
+      ctx.stroke();
       ctx.fillStyle="rgba(255,255,255,.8)";
-      ell(ctx,cx-w*0.2,base-h*0.58,tp*0.09,tp*0.035);ctx.fill();}
+      ell(ctx,pcx-rx*0.42,pcy-ry*0.4,tp*0.13,tp*0.04);ctx.fill();
+      ell(ctx,pcx+rx*0.3,pcy+ry*0.28,tp*0.08,tp*0.03);ctx.fill();}
+    /* stalactite body: stacked, ridged, wet at the tip */
+    const rockCol=ice?"rgba(205,238,252,.92)":cst.rock[1];
+    const rockDark=ice?"rgba(140,190,220,.9)":cst.rock[0];
+    /* rock cap where it grows out of the ceiling */
+    ctx.fillStyle=rockDark;
+    ell(ctx,tipX,topY-tp*0.04,halfW*1.55,tp*0.16);ctx.fill();
+    ell(ctx,tipX-halfW*0.9,topY+tp*0.02,halfW*0.8,tp*0.12);ctx.fill();
+    ell(ctx,tipX+halfW*0.95,topY+tp*0.03,halfW*0.75,tp*0.11);ctx.fill();
+    const sgrad=ctx.createLinearGradient(tipX-halfW,0,tipX+halfW,0);
+    sgrad.addColorStop(0,rockDark);sgrad.addColorStop(0.45,rockCol);
+    sgrad.addColorStop(1,rockDark);
+    ctx.fillStyle=sgrad;
+    ctx.beginPath();
+    ctx.moveTo(tipX-halfW,topY);
+    ctx.quadraticCurveTo(tipX-halfW*0.55,(topY+tipY)/2,tipX,tipY);
+    ctx.quadraticCurveTo(tipX+halfW*0.55,(topY+tipY)/2,tipX+halfW,topY);
+    ctx.quadraticCurveTo(tipX,topY-tp*0.14,tipX-halfW,topY);
+    ctx.closePath();ctx.fill();
+    ctx.strokeStyle=ice?"rgba(90,140,180,.55)":"rgba(40,30,28,.4)";
+    ctx.lineWidth=1.8;ctx.stroke();
+    /* growth ridges + a lit edge */
+    ctx.strokeStyle=ice?"rgba(255,255,255,.55)":"rgba(255,255,255,.16)";
+    for(let i=1;i<=3;i++){
+      const f=i/4,ryy=topY+(tipY-topY)*f,rw=halfW*(1-f*0.72);
+      ctx.beginPath();
+      ctx.moveTo(tipX-rw,ryy);
+      ctx.quadraticCurveTo(tipX,ryy+tp*0.07,tipX+rw,ryy);
+      ctx.stroke();}
+    ctx.strokeStyle=rockDark;ctx.lineWidth=tp*0.04;
+    ctx.beginPath();
+    ctx.moveTo(tipX+halfW*0.45,topY+tp*0.08);
+    ctx.quadraticCurveTo(tipX+halfW*0.3,(topY+tipY)/2,tipX+tp*0.015,tipY-tp*0.05);
+    ctx.stroke();
+    if(lava){
+      ctx.strokeStyle="rgba(255,150,40,.85)";ctx.lineWidth=1.8;
+      ctx.beginPath();ctx.moveTo(tipX-halfW*0.3,topY+tp*0.2);
+      ctx.quadraticCurveTo(tipX,tipY-tp*0.4,tipX+halfW*0.2,tipY-tp*0.08);
+      ctx.stroke();}
+    /* the drip: swells at the tip, falls, lands — plip */
+    const dropCol=lava?"#ffb703":ice?"rgba(220,245,255,.95)"
+      :"rgba(190,235,255,.95)";
+    ctx.fillStyle=dropCol;
+    if(phase<0.55){
+      const g2=phase/0.55;
+      ell(ctx,tipX,tipY+tp*0.03+g2*tp*0.045,
+        tp*0.028+g2*tp*0.03,tp*0.04+g2*tp*0.055);ctx.fill();
+    }else if(phase<0.78){
+      const f2=(phase-0.55)/0.23;
+      const dy2=tipY+tp*0.09+(landY-tipY-tp*0.09)*f2*f2;
+      ell(ctx,tipX,dy2,tp*0.042,tp*0.075);ctx.fill();
+      ctx.strokeStyle=dropCol;ctx.lineWidth=1.6;
+      ctx.beginPath();ctx.moveTo(tipX,dy2-tp*0.16);
+      ctx.lineTo(tipX,dy2-tp*0.06);ctx.stroke();}
     break;}
   case "lantern":{
     ctx.fillStyle="rgba(255,201,92,"+(0.2+0.06*Math.sin(gameT*7+pr.x*2.1+pr.y*1.3))+")";
