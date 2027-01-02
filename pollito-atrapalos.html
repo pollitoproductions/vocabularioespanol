@@ -583,6 +583,18 @@ function qAdd(tier,key,make){QPOOLS[tier].push({key:key,make:make});}
 function qObj(tier,es,en,answer,choices,speak,explain){
   return{tier:tier,es:es,en:en,answer:answer,choices:shuffle(choices),
     speak:speak||null,explain:explain||""};}
+/* Word-order prompts must never list the words already in sentence
+   order — that hands over the answer and there is no question left.
+   Scramble fresh every time the item is drawn, with no word left
+   sitting in its correct spot. */
+function scrambleWords(list){
+  const words=list.split(" / ");let out=words.slice();
+  for(let tries=0;tries<40;tries++){
+    out=shuffle(words);
+    if(out.every((w,i)=>w!==words[i]))break;
+  }
+  return out.join(" / ");
+}
 function tierStars(t){return "★".repeat(t);}
 function drawQuestion(tier){
   let bag=QBAGS[tier];
@@ -1368,7 +1380,7 @@ const WORD_ORDER=[
  ["una / manzana / roja","Una manzana roja.",["Manzana una roja.","Roja una manzana."],"a red apple"],
  ["el / agua / fría","El agua fría.",["Agua el fría.","Fría agua el."],"the cold water"]];
 WORD_ORDER.forEach((r,i)=>{
-  qAdd(4,"order:"+i,()=>qObj(4,"Ordena las palabras: "+r[0],
+  qAdd(4,"order:"+i,()=>qObj(4,"Ordena las palabras: "+scrambleWords(r[0]),
     "Put the words in order: "+r[3],r[1],[r[1]].concat(r[2]),
     r[1],"«"+r[1]+"» — "+r[3],false));
 });
@@ -1881,7 +1893,7 @@ const WORD_ORDER_2=[
  ["me / levanto / a / las / seis","Me levanto a las seis.",["Levanto me a las seis.","Me a las seis levanto."],"I get up at six"],
  ["tú / y / yo / somos / amigos","Tú y yo somos amigos.",["Tú amigos y yo somos.","Tú yo y somos amigos."],"you and I are friends"]];
 WORD_ORDER_2.forEach((r,i)=>{
-  qAdd(4,"order2:"+i,()=>qObj(4,"Ordena las palabras: "+r[0],
+  qAdd(4,"order2:"+i,()=>qObj(4,"Ordena las palabras: "+scrambleWords(r[0]),
     "Put the words in order: "+r[3],r[1],[r[1]].concat(r[2]),
     r[1],"«"+r[1]+"» — "+r[3],false));
 });
@@ -3980,19 +3992,43 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     dot(-58,-10.4,2.6,"#e63946");
     eye(-38,-18,5.6);cheek(-27,-9);hi(-6,-4,12,5);
     break;}
-  case "delfin":{ /* leaping arc, beak, fluke, spray drops */
-    P([[34,-14],[58,-34],[52,-12],[60,6],[38,2]],accent);
-    P([[-2,-26],[8,-46],[20,-24]],accent);
-    EO(0,-2,46,24,BG(-4,-10,56),-.14);
-    E(-2,10,34,12,G(-2,9,42,"#ffffff",belly),-.12);
-    P([[2,14],[18,34],[26,12]],accent);
-    E(-44,-8,15,11,BG(-47,-11,24),-.2);
-    E(-58,-3,11,6.4,body,-.1);smile(-56,2,5,detail);
-    eye(-40,-13,5.8);cheek(-30,-3);
-    [[-52,26],[-38,34],[-20,38],[24,36]].forEach(p=>{
-      ctx.strokeStyle="rgba(90,180,230,.9)";ctx.lineWidth=2.6*s;
-      ell(ctx,p[0]*s,p[1]*s,4.6*s,4.6*s);ctx.stroke();});
-    hi(-16,-18,13,5.5);
+  case "delfin":{ /* leaping dolphin: melon forehead, short beak with
+       its smile line, small swept-back dorsal fin, paddle flippers
+       and a horizontal two-lobed fluke that beats up and down as it
+       swims — never a shark's tall triangles and vertical tail */
+    const und=opts.still?0:Math.sin(gPh*2+(opts.phase||0))*gAmt
+      +Math.sin(t*2.6+(opts.phase||0))*0.35*(1-gAmt);
+    const rp=(x,y)=>{const a=und*0.16,px=34,py=-6;
+      return[px+(x-px)*Math.cos(a)-(y-py)*Math.sin(a),
+             py+(x-px)*Math.sin(a)+(y-py)*Math.cos(a)];};
+    /* far flipper, tucked behind the belly */
+    E(-2,15,13,5,shade(accent,-26),0.72+und*0.12);
+    /* tail stock + two-lobed fluke, beating around the peduncle;
+       the stock slides under the body and emerges tapered, so the
+       fluke is always joined to the body with no gap and no block */
+    P([[14,-16],[36,-17],[50,-10],[50,-3],[30,5],[14,3]]
+      .map(p=>rp(p[0],p[1])),
+      G(34,-6,36,shade(body,8),shade(body,-34)));
+    P([[46,-14],[63,-27],[61,-10],[51,-5]].map(p=>rp(p[0],p[1])),accent);
+    P([[47,-2],[65,6],[55,13],[45,4]].map(p=>rp(p[0],p[1])),
+      shade(accent,-14));
+    /* sleek body and white belly */
+    EO(-4,-4,44,23,BG(-8,-12,56),-.1);
+    E(-9,10,30,11,G(-9,9,40,"#ffffff",belly),-.08);
+    /* small falcate dorsal fin, swept toward the tail */
+    P([[-8,-18],[-2,-29],[7,-34],[9,-25],[16,-18],[2,-15]],accent);
+    /* melon in the body's own gradient (no outline ring, no seam),
+       tapered beak with its mouth line */
+    E(-39,-9.5,15.5,13,BG(-8,-12,56),-.12);
+    P([[-48,-9],[-62,-5],[-62,-1],[-48,3.5]],shade(body,6));
+    Q(-61,-1,-54,2,-45,1.6,2.6,detail);
+    eye(-42,-13,5.6);cheek(-31,-3);
+    /* near flipper: a rounded paddle, rowing as it swims */
+    E(-16,15,13.5,5.4,accent,0.62+und*0.16);
+    /* spray droplets trailing under the leap */
+    [[-48,24,3.2],[-34,31,2.6],[-16,35,3],[4,36,2.4],[26,31,2.8]]
+      .forEach(p=>dot(p[0],p[1],p[2],"rgba(120,200,240,.85)"));
+    hi(-18,-19,13,5.5);
     break;}
   case "dragon":{ /* sitting, spread wings, horns, smoke curl */
     E(-38,-6,24,30,AG(-40,-10,42),.62);E(38,-6,24,30,AG(40,-10,42),-.62);
@@ -16978,14 +17014,19 @@ function renderBattleCards(){
 function battleMsg(es,en){$("battleMsg").innerHTML=es+(en?'<span class="en">'+en+"</span>":"")}
 /* "back" while a sub-menu with a ← Volver button is up (moves, bag,
    optional switch): tapping the battle scene outside the panel goes
-   back, same as Volver. Questions, forced switches, the main action
-   menu, and animations leave it null, so outside taps do nothing —
-   a question still has to be answered. */
-let battleMenu=null;
-function setBattleBtns(html){battleMenu=null;$("battleBtns").innerHTML=html;
+   back, same as Volver. A move's question sets battleBackFn instead:
+   picking a move does not lock you in — until you actually tap an
+   answer you can back out and choose a different move. Forced
+   switches, the main action menu, catch questions, and animations
+   leave both null, so outside taps do nothing there. */
+let battleMenu=null,battleBackFn=null;
+function setBattleBtns(html){battleMenu=null;battleBackFn=null;
+  $("battleBtns").innerHTML=html;
   $("battleBtns").style.gridTemplateColumns="";}
 $("battleScene").addEventListener("pointerdown",()=>{
-  if(!B||B.busy||B.over||battleMenu!=="back")return;
+  if(!B||B.over)return;
+  if(battleBackFn){audioInit();battleBackFn();return;}
+  if(B.busy||battleMenu!=="back")return;
   audioInit();showActions();
 });
 function showActions(){
@@ -17022,8 +17063,13 @@ function showMoves(){
     b.onclick=()=>playerAttack(moves[+b.dataset.move]));
   $("baBack").onclick=showActions;
 }
-function askQuestion(q){
+/* canBack: a move's question can be backed out of (Volver button or
+   tapping the scene) any time before an answer is tapped — resolves
+   "back" and the player picks a different move. Once an answer is
+   tapped the move is chosen all the way and there is no going back. */
+function askQuestion(q,canBack){
   return new Promise(resolve=>{
+    let settled=false;
     battleMsg('<span id="qHead"><button id="hearBtn" title="Oír · Hear it">🔊</button><span>'
       +'<span class="qtier" title="Nivel de pregunta · question level">'
       +tierStars(q.tier)+"</span> "+q.es
@@ -17031,8 +17077,17 @@ function askQuestion(q){
     $("hearBtn").onclick=()=>{if(q.speak)speak(q.speak)};
     const long=q.choices.some(c=>c.length>26);
     setBattleBtns('<div class="qchoices'+(long?" long":"")+'" style="grid-column:1/-1">'
-      +q.choices.map((c,i)=>'<button class="qbtn" data-q="'+i+'">'+c+"</button>").join("")+"</div>");
+      +q.choices.map((c,i)=>'<button class="qbtn" data-q="'+i+'">'+c+"</button>").join("")+"</div>"
+      +(canBack?'<button class="abtn" id="qBack" style="background:#eee;grid-column:1/-1">← Volver<small>Back · pick a different move</small></button>':""));
+    if(canBack){
+      const goBack=()=>{if(settled)return;settled=true;battleBackFn=null;
+        resolve("back");};
+      battleBackFn=goBack;
+      $("qBack").onclick=goBack;
+    }
     $("battleBtns").querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{
+      if(settled)return;settled=true;battleBackFn=null;
+      const qb=$("qBack");if(qb)qb.disabled=true;
       const ok=q.choices[+b.dataset.q]===q.answer;
       $("battleBtns").querySelectorAll("[data-q]").forEach(x=>{
         x.disabled=true;
@@ -17109,7 +17164,8 @@ async function animateHit(who,dmg,mult,moveType){
 async function playerAttack(move){
   if(B.busy)return;B.busy=true;setBattleBtns("");
   const p=activeMon(),e=B.enemy;
-  const ok=await askQuestion(drawQuestion(moveTier(move)));
+  const ok=await askQuestion(drawQuestion(moveTier(move)),true);
+  if(ok==="back"){B.busy=false;showMoves();return;}
   const mult=ok?1.32:0.42;
   const dmg=calcDamage(p,e,move,mult);
   const tm=typeMult(move.type,SP[e.sp]);
