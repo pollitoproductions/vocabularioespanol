@@ -365,7 +365,7 @@ function wordCount(s){return s.replace(/[.!?¡¿]/g,"").trim().split(/\s+/).leng
 /* Item shape: {ctx, es:{prompt,choices,correct,completed,note}, en:{...}}
    choices[correct] is the right answer; note is written in the OTHER
    language (the interface language when learning this one). */
-function mk(ctx,es,en){return {ctx:ctx,es:es,en:en};}
+function mk(ctx,es,en){if(typeof ctx==="object")return {ctxEs:ctx.es,ctxEn:ctx.en,es:es,en:en};return {ctx:ctx,es:es,en:en};}
 function side(prompt,correctChoice,distractorChoice,completed,note){
   var choices=shuffle([correctChoice,distractorChoice]);
   return {prompt:prompt,choices:choices,correct:choices.indexOf(correctChoice),completed:completed,note:note};
@@ -384,7 +384,7 @@ function genCountingOnce(level){
   var genderItem=(level===2&&n>=200&&n<1000&&n%100===0);
   var cienItem=(n===100);
   if(reverse&&!genderItem&&!cienItem){
-    return mk(esNum(n,false)+" / "+enNum(n),
+    return mk({es:esNum(n,false),en:enNum(n)},
       side("El número es ___.",String(n),String(d),"El número es "+esNum(n,false)+".","Read the Spanish number words, then pick the digits."),
       side("The number is ___.",String(n),String(d),"The number is "+enNum(n)+".","Lee el número en inglés y elige los dígitos."));
   }
@@ -1104,7 +1104,7 @@ function nextCard(){
   while(tries<20&&(item.es.choices[0]===item.es.choices[1]||item.en.choices[0]===item.en.choices[1]||wordCount(item.es.completed)>7||wordCount(item.en.completed)>7));
   state.item=item;
   var side=curSide();
-  $("q-ctx").textContent=item.ctx;
+  $("q-ctx").textContent=item.ctx!==undefined?item.ctx:(state.lang==="es"?item.ctxEs:item.ctxEn);
   $("q-sen").textContent=side.prompt;
   $("trans").style.display="none";$("trans").textContent="";
   $("btn-trans").style.display="inline-block";
