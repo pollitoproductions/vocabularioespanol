@@ -148,6 +148,8 @@ canvas.game{position:absolute;inset:0;width:100%;height:100%;display:block}
   padding:0 8px;font-size:12px;color:#8a5a00;vertical-align:2px;letter-spacing:1px}
 #qHead{display:flex;align-items:center;gap:8px}
 #hearBtn{background:#ffe98a;border:3px solid #14524e;border-radius:50%;width:44px;height:44px;font-size:19px;flex:none}
+#hearBtn:disabled{opacity:.4;filter:grayscale(.7)}
+#hearAfter{background:#ffe98a;border:2.5px solid #14524e;border-radius:50%;width:34px;height:34px;font-size:15px;vertical-align:middle;margin-left:6px}
 @media (orientation:landscape) and (max-height:520px){
   #battle{flex-direction:row}
   #battleScene{flex:1.25}
@@ -580,9 +582,27 @@ const QBAGS={1:[],2:[],3:[],4:[]};
 const QRECENT=[];               /* keys of last 30 questions asked */
 const QRECENT_MAX=30;
 function qAdd(tier,key,make){QPOOLS[tier].push({key:key,make:make});}
-function qObj(tier,es,en,answer,choices,speak,explain){
+/* hearFirst: may the 🔊 button speak BEFORE the player answers?
+   Every generator passes it: true when the audio only reads what
+   is already on screen (the Spanish prompt, the blank sentence),
+   false when the audio contains the answer itself — «¿Cómo se
+   dice…?» items, word order, commands to say — where listening
+   first would hand over the answer and there is no question left.
+   Listening items pass nothing: hearing it IS the question, and
+   the sentence is never shown. When hearFirst is false the button
+   stays locked until an answer is tapped, then the feedback
+   offers the audio as teaching (speakAfter: the completed
+   sentence where speak had a blank). */
+function qObj(tier,es,en,answer,choices,speak,explain,hearFirst){
+  let speakAfter=speak||null;
+  if(speakAfter&&speakAfter.indexOf("…")>=0)
+    speakAfter=speakAfter.replace("…",answer);
+  else if(es.indexOf("→")>=0)speakAfter=answer;
+  else if(es.indexOf("___")>=0)
+    speakAfter=es.replace("___",answer).replace(/\s*\([^)]*\)\s*$/,"");
   return{tier:tier,es:es,en:en,answer:answer,choices:shuffle(choices),
-    speak:speak||null,explain:explain||""};}
+    speak:speak||null,speakAfter:speakAfter,
+    hearFirst:hearFirst!==false,explain:explain||""};}
 /* Word-order prompts must never list the words already in sentence
    order — that hands over the answer and there is no question left.
    Scramble fresh every time the item is drawn, with no word left
@@ -3297,19 +3317,24 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
     P([[-2,14],[14,35],[24,13]],accent);
     EO(0,4,45,24,BG(-4,-4,54));
     E(9,15,29,10.6,"#ffffff");
-    [-8,-2,4].forEach(x=>ARC(x,2,13,Math.PI*0.74,Math.PI*1.26,3,accent));
-    /* face: snout mass carrying a dark grin crescent with
-       separated white teeth and a dark band between the rows,
-       inset inside the snout silhouette */
-    E(-35,3,20,16.5,shade(body,-6));
-    P([[-50,-2],[-40,3],[-29,6.6],[-20,6.4],[-23,14],[-35,17.4],[-47,14.6],[-50,7]],"#7a2434");
-    for(let i=0;i<4;i++){const x=-48+i*7.2;
-      P([[x,.6+i*.8],[x+2.3,7.4+i*.6],[x+4.6,1.4+i*.8]],"#ffffff");}
-    for(let i=0;i<3;i++){const x=-44.4+i*7.2;
-      P([[x,15-i*.6],[x+2.1,10.4-i*.5],[x+4.2,15.4-i*.6]],"#ffffff");}
-    eye(-34,-9,5.8);
-    dot(-49,-5.4,1.5,detail);
-    E(-20,-1,4.6,3.2,"rgba(255,120,150,.45)");hi(-14,-14,13,5.5);
+    [-10,-4,2].forEach(x=>ARC(x,2,12,Math.PI*0.76,Math.PI*1.24,2.6,"rgba(74,107,133,.75)"));
+    /* face: a grin crescent tucked under the snout, curving up
+       at the corner, with small separated teeth — friendly, not
+       a mouthful of fangs. Eye sits on the head, under a soft
+       brow ridge. */
+    P([[-44,1.4],[-37,5.6],[-29.4,7.8],[-22.6,7.6],[-25.6,13.6],[-34.4,16.4],[-42,13],[-44.6,6.8]],"#7a2434");
+    /* teeth as clean filled triangles with gaps between them
+       (P's same-colour stroke would swell them into one slab) */
+    const tooth=(x,y,w,h,down)=>{ctx.beginPath();
+      ctx.moveTo(x*s,y*s);ctx.lineTo((x+w)*s,y*s);
+      ctx.lineTo((x+w/2)*s,(y+(down?h:-h))*s);ctx.closePath();
+      ctx.fillStyle="#ffffff";ctx.fill();};
+    for(let i=0;i<4;i++)tooth(-42.8+i*5.6,3.6+i*1.05,4.2,5,true);
+    for(let i=0;i<3;i++)tooth(-39.8+i*5.6,14.8-i*.7,3.8,3.6,false);
+    Q(-22.6,7.6,-19,7.2,-17,3.8,2.4,"rgba(34,56,77,.55)");
+    eye(-35,-8,5.6);
+    dot(-42,-3.6,1.2,"rgba(34,56,77,.7)");
+    E(-19,-1,4.6,3.2,"rgba(255,120,150,.45)");hi(-14,-14,13,5.5);
     break;}
   /* ============ Potro -> Caballo ============ */
   case "potro":{
@@ -3638,22 +3663,50 @@ function drawCreature(ctx,spId,cx,cy,size,opts){
       P([[p[0],p[1]-5.4],[p[0]+1.8,p[1]-1.4],[p[0]+5.4,p[1]],[p[0]+1.8,p[1]+1.4],
          [p[0],p[1]+5.4],[p[0]-1.8,p[1]+1.4],[p[0]-5.4,p[1]],[p[0]-1.8,p[1]-1.4]],"#bfe3f7");});
     break;}
-  /* ============ Flamenco (S-neck, one leg) ============ */
+  /* ============ Flamenco (S-neck, bent beak, one leg) ============ */
   case "flamenco":{
-    LN(2,26,2,50,5,accent);
-    if(!hideStaticLegs){LN(-4,50,10,50,4.4,accent);
-      Q(14,26,24,38,16,46,5,accent);}
-    P([[33,0],[50,-8],[42,8],[50,14],[35,14]],detail);
-    EO(7,7,34,24,BG(4,0,46));
-    E(11,5,24,15,AG(11,2,32),-.3);
-    ARC(4,2,15,Math.PI*1.1,Math.PI*1.7,3.4,shade(accent,-38));
-    ARC(12,10,13,Math.PI*1.1,Math.PI*1.7,3.4,shade(accent,-38));
-    Q(-20,2,-40,-14,-34,-36,13.5,body);
-    Q(-24,8,-38,-8,-33,-30,6,belly);
-    EO(-31,-42,13,11,BG(-33,-45,20));
-    P([[-40,-46],[-53,-38],[-46,-26],[-38,-34]],belly);
-    P([[-46,-32],[-53,-38],[-46,-26]],detail);
-    eye(-34,-45,4.8);cheek(-26,-36);hi(-6,-8,12,5.5);
+    /* legs first, behind the body: one planted with its backward
+       ankle joint and webbed toes, the other folded up under the
+       belly with its foot tucked back — the classic pose */
+    if(!hideStaticLegs){
+      Q(13,18,23,28,17,37,4.2,shade(accent,-26));
+      LN(17,37,23,41,3,shade(accent,-26));LN(17,37,16,43,3,shade(accent,-26));
+      LN(-2,20,-1,36,4.6,accent);
+      dot(-1,36,3.1,shade(accent,-20));
+      LN(-1,36,-2,48,4,accent);
+      LN(-2,48,-10,51,3.2,accent);LN(-2,48,-2,52,3.2,accent);
+      LN(-2,48,6,51,3.2,accent);}
+    /* short pointed tail tucked behind the wing */
+    P([[33,-9],[48,-3],[38,5],[34,1]],shade(body,-16));
+    /* teardrop body, pale belly */
+    EO(7,4,34,23,BG(3,-3,46),-.1);
+    E(-4,14,21,10.5,G(-5,12,30,"#ffe3ec",belly),-.1);
+    /* S-neck: rises from the chest, curves back, then forward
+       into the head; a faint sheen runs down its front. Drawn
+       before the wing so its base tucks underneath. */
+    Q(-4,16,-28,7,-35,-13,11.5,body);
+    Q(-35,-13,-37,-30,-29,-41,9.5,body);
+    Q(-20,6,-33,-2,-36,-15,3,"rgba(255,255,255,.22)");
+    Q(-36,-15,-37,-29,-32,-39,2.8,"rgba(255,255,255,.22)");
+    /* black flight feathers sweeping out past the body's rear,
+       then the wing over their bases: graded coverts in two
+       scalloped rows */
+    E(36,7,13.5,4.8,detail,-.45);E(34,13,13,4.5,detail,-.32);
+    E(29,18,11.5,4.1,shade(detail,24),-.2);
+    E(13,0,25,14.5,AG(12,-4,34),-.26);
+    E(9,-6,16,7.5,G(8,-8,24,shade(accent,52),accent),-.26);
+    [[0,-3],[11,-5],[22,-3]].forEach(p=>
+      ARC(p[0],p[1],8.2,Math.PI*.16,Math.PI*.84,2.6,"rgba(178,8,74,.42)"));
+    [[5,6],[16,5],[26,7]].forEach(p=>
+      ARC(p[0],p[1],8.2,Math.PI*.16,Math.PI*.84,2.6,"rgba(178,8,74,.42)"));
+    /* head, and the signature beak: pale deep base, then the
+       black tip bending sharply down to a point */
+    EO(-27,-44,11.5,9.5,BG(-29,-47,19),.3);
+    P([[-34,-51],[-46,-42],[-41,-35],[-32,-37]],"#ffe9f0");
+    P([[-46,-42],[-41,-35],[-39,-25],[-45,-31]],detail);
+    dot(-39,-45,1.2,"rgba(190,60,100,.55)");
+    eye(-30,-46,4.7);
+    cheek(-23,-39);hi(-8,-9,12,5.5);
     break;}
   /* ============ Iguana (low, spines, dewlap) ============ */
   case "iguana":{
@@ -15922,12 +15975,14 @@ function reservaAsk(r,kind){
     +'<div class="sub" style="font-size:17px"><span class="qtier">'
     +tierStars(q.tier)+"</span> "+q.es
     +"<br><span style='color:#7a9691'>"+q.en+"</span> "
-    +(q.speak?'<button class="mini" id="rvHear">🔊 Oír</button>':"")
+    +(q.speak?(q.hearFirst
+      ?'<button class="mini" id="rvHear">🔊 Oír</button>'
+      :'<button class="mini" id="rvHear" disabled title="Oír después de responder · Hear it after you answer">🔒 Oír</button>'):"")
     +"</div>"
     +q.choices.map((c,i)=>'<button class="bigbtn alt" data-rvq="'+i+'">'
       +c+"</button>").join(""),
     ()=>closePanel());
-  const hb=$("rvHear");if(hb)hb.onclick=()=>speak(q.speak);
+  const hb=$("rvHear");if(hb)hb.onclick=()=>{if(q.hearFirst)speak(q.speak)};
   $("panelBox").querySelectorAll("[data-rvq]").forEach(b=>
     b.onclick=()=>{
       const ok=q.choices[+b.dataset.rvq]===q.answer;
@@ -15959,11 +16014,14 @@ function reservaAsk(r,kind){
       if(r.anger>=3){closePanel();reservaFlee(r);return;}
       openPanel('<h2>'+sp.name+"</h2>"
         +'<div class="sub" style="font-size:16.5px">'+es
+        +(q.speakAfter?' <button class="mini" id="rvHearAfter">🔊 Oír</button>':"")
         +"<br><span style='color:#7a9691'>"+en+"</span></div>"
         +"<div style='text-align:center' id='reservaArt'></div>"
         +'<button class="bigbtn" id="rvNext">Seguir · Keep going</button>',
         ()=>closePanel());
       $("reservaArt").appendChild(creatureCanvas(r.sp,118));
+      const ha=$("rvHearAfter");
+      if(ha)ha.onclick=()=>speak(q.speakAfter);
       $("rvNext").onclick=()=>reservaEncounter(r);
     });
 }
@@ -17070,11 +17128,14 @@ function showMoves(){
 function askQuestion(q,canBack){
   return new Promise(resolve=>{
     let settled=false;
-    battleMsg('<span id="qHead"><button id="hearBtn" title="Oír · Hear it">🔊</button><span>'
+    battleMsg('<span id="qHead"><button id="hearBtn"'
+      +(q.hearFirst?' title="Oír · Hear it">🔊'
+        :' disabled title="Oír después de responder · Hear it after you answer">🔒')
+      +'</button><span>'
       +'<span class="qtier" title="Nivel de pregunta · question level">'
       +tierStars(q.tier)+"</span> "+q.es
       +'<span class="en">'+q.en+"</span></span></span>");
-    $("hearBtn").onclick=()=>{if(q.speak)speak(q.speak)};
+    $("hearBtn").onclick=()=>{if(q.hearFirst&&q.speak)speak(q.speak)};
     const long=q.choices.some(c=>c.length>26);
     setBattleBtns('<div class="qchoices'+(long?" long":"")+'" style="grid-column:1/-1">'
       +q.choices.map((c,i)=>'<button class="qbtn" data-q="'+i+'">'+c+"</button>").join("")+"</div>"
@@ -17094,9 +17155,15 @@ function askQuestion(q,canBack){
         if(q.choices[+x.dataset.q]===q.answer)x.classList.add("right");
         else if(x===b)x.classList.add("wrong");});
       sfx(ok?"good":"bad");
-      /* always teach: show the correct answer + gloss, longer when wrong */
-      battleMsg(ok?"✅ <b>¡Correcto!</b>":"💡 La respuesta es: <b>"+q.answer+"</b>",
+      /* always teach: show the correct answer + gloss, longer when
+         wrong — and now the 🔊 unlocks, so the answer can be heard
+         pronounced even on items where hearing it first would have
+         given it away */
+      battleMsg((ok?"✅ <b>¡Correcto!</b>":"💡 La respuesta es: <b>"+q.answer+"</b>")
+        +(q.speakAfter?'<button id="hearAfter" title="Oír · Hear it">🔊</button>':""),
         q.explain);
+      const ha=$("hearAfter");
+      if(ha)ha.onclick=()=>speak(q.speakAfter);
       setTimeout(()=>resolve(ok),ok?750:2100);
     });
   });
